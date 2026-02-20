@@ -1,0 +1,274 @@
+
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{titlesec}
+
+\onehalfspacing
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false
+}
+
+\title{\textbf{Foundations of Intelligence, Computation, and AI:}\\
+\textbf{Failure as a Socio-Technical System}\\
+\large A Comprehensive Report (LaTeX)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report presents a comprehensive, self-contained exposition of foundational ideas in intelligence, computation, and artificial intelligence (AI), organized around the theme of \emph{failure}. Rather than treating failures as isolated defects in algorithms, we adopt a socio-technical lens in which models, datasets, institutional goals, evaluation regimes, deployment contexts, and feedback loops jointly shape outcomes. The report (i) explains key paradigms of intelligence and the boundary conditions of AI, (ii) clarifies the relationship among computation, information, and cognition, (iii) analyzes fairness failures through a COMPAS-inspired case study with formal metrics and trade-offs, (iv) frames epistemic unreliability and selective prediction as governance-relevant design choices, (v) demonstrates generalization failure and underspecification as ethically significant risk categories, (vi) illustrates specification gaming via a toy environment, and (vii) concludes with a NIST-style lifecycle risk assessment template. The goal is to provide both conceptual clarity and practical evaluation workflows suitable for implementation in a Jupyter notebook.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction: AI as a Socio-Technical System}
+Artificial intelligence is simultaneously (a) a family of engineering methods and artifacts, (b) a cluster of philosophical claims about mind, knowledge, and cognition, and (c) a socio-technical system in which institutions, users, incentives, regulatory structures, evaluation practices, and accountability mechanisms co-produce real-world outcomes. The same model can appear ``successful'' when assessed on a benchmark and yet produce harmful or legally problematic effects when embedded in a high-stakes pipeline. This is not merely because the model is imperfect, but because \emph{what is measured}, \emph{what is optimized}, \emph{what is ignored}, and \emph{how outputs are interpreted and enforced} are all normative choices.
+
+\subsection{Why failures are emergent}
+Many recurring harms are emergent: they arise from interactions among (i) data practices (collection, labeling, representativeness, measurement error), (ii) institutional goals (cost reduction, throughput maximization, risk aversion), (iii) evaluation regimes (metrics and thresholds that define ``good''), (iv) deployment context (users, workflows, authority structures), and (v) feedback loops (behavioral changes caused by the system itself). In such cases, no single ``bug'' is responsible. Instead, the system behaves in a way that is predictable once one accounts for the full socio-technical environment.
+
+\subsection{A motivating example}
+Consider a probabilistic risk model that predicts adverse events. In one setting, it is used as a soft decision aid with human oversight, uncertainty awareness, and appeals processes. In another, it is embedded into automated workflows where the score triggers mandatory denial of services. The model may be \emph{the same}, yet the ethical outcome differs dramatically because institutional coupling changes the meaning and consequences of errors.
+
+\subsection{From defects to governance}
+A socio-technical framing shifts ethical analysis from ``Is the algorithm biased?'' to ``What combination of design choices and deployment structures makes harm likely, and what controls reduce risk across the lifecycle?'' This motivates risk frameworks that treat trustworthiness as jointly technical (validity, robustness, security) and organizational (governance, transparency, oversight, accountability).
+
+\section{Definitions of Intelligence and the Boundary of AI}
+Debates over ``what AI is'' often reduce to debates about what intelligence is. Definitions of intelligence provide \emph{boundary conditions}: they determine what counts as success, what counts as failure, and which benchmarks are considered meaningful. This section reviews influential paradigms and operational definitions.
+
+\subsection{Symbolic (Classical) Intelligence}
+Symbolic approaches treat intelligence as the manipulation of structured representations according to rules. On this view, cognition is computation over symbols: reasoning, planning, theorem proving, and problem-solving are accomplished through explicit representations and inference procedures.
+
+\subsubsection{Strengths}
+Symbolic systems can produce explicit chains of reasoning, maintain structured knowledge bases, and support forms of explanation aligned with logic and deliberation. They are often interpretable in the sense that their intermediate states correspond to human-readable objects (rules, symbols, goals).
+
+\subsubsection{Typical failures}
+Symbolic systems frequently exhibit brittleness: they struggle with ambiguity, noise, and the open-ended complexity of real-world contexts. If the environment changes outside the designer’s anticipated representations, performance can collapse.
+
+\subsection{Connectionist Intelligence}
+Connectionist approaches treat intelligence as emerging from learning in distributed systems (e.g., neural networks). The emphasis shifts from hand-coded rules to \emph{learning from data}, with generalization as a central capability.
+
+\subsubsection{Strengths}
+Modern neural networks can recognize patterns, compress representations, and generalize across large and complex datasets. They often excel at perception-like tasks and can scale with compute and data.
+
+\subsubsection{Typical failures}
+Connectionist systems can be vulnerable to adversarial inputs, distribution shifts, and underspecification. They may produce high confidence errors, show spurious correlations, and lack calibrated uncertainty, particularly outside the training distribution.
+
+\subsection{Embodied and Behavior-Based Intelligence}
+Embodied cognition emphasizes that intelligence is inseparable from sensorimotor coupling with an environment. Intelligence is something an agent \emph{does} through perception and action, not merely internal symbol manipulation.
+
+\subsubsection{Strengths}
+Embodied approaches highlight robustness, adaptivity, and real-world interaction. They emphasize closed-loop control and the importance of environmental feedback.
+
+\subsubsection{Typical failures}
+Embodied systems may struggle to provide symbolic explanations or meet institutional demands for justification, due process, or transparency. They can be difficult to validate under the full range of real-world conditions.
+
+\subsection{Predictive Processing and Bayesian Views}
+Predictive processing frames cognition as continual inference and prediction: systems construct generative models and update them to reduce prediction error. This connects intelligence to probabilistic modeling, uncertainty, and optimization.
+
+\subsubsection{Strengths}
+This paradigm provides a unifying story linking perception, action, and learning under a common inferential principle. It motivates probabilistic reasoning and uncertainty-aware decision-making.
+
+\subsubsection{Typical failures}
+Predictive systems can fail when their generative assumptions are wrong, when priors are mis-specified, or when the environment shifts. In AI deployments, this relates to miscalibration, over-confidence, and unreliable predictions under uncertainty.
+
+\subsection{Operational and Formal Demarcations}
+\subsubsection{Turing-style behavioral criteria}
+Operational definitions replace metaphysical questions (``Can machines think?'') with behavioral criteria (e.g., indistinguishable conversation). This changes evaluation: passing a benchmark can be treated as evidence of intelligence even if internal mechanisms remain opaque.
+
+\subsubsection{Rational agent framing}
+A rational agent view evaluates intelligence as goal-directed behavior under uncertainty. This is ethically relevant because it can prioritize effectiveness and utility over human-likeness, raising questions about incentives, alignment, and acceptable trade-offs.
+
+\subsubsection{Formal universal intelligence}
+Formalizations tie intelligence to expected performance across environments. Ethically, this highlights the significance of generalization, and the risks of optimizing for narrow benchmarks rather than broad competence and safety.
+
+\section{Computation, Information, and the Question of Cognition}
+AI is grounded in theories of computation and information, but these theories have important limits when used to claim that systems ``understand.''
+
+\subsection{Computation and the Church--Turing tradition}
+Classical computation theory formalizes effective calculability via abstract machines and procedures. The Church--Turing thesis is commonly interpreted as the claim that any effectively calculable function is computable by a Turing machine (or equivalent). This underwrites the idea that cognitive processes might be modeled computationally.
+
+\subsection{Information theory is syntactic}
+Shannon information quantifies uncertainty reduction in signals, regardless of meaning, truth, or reference. It is deliberately \emph{syntactic}: two messages with the same probability distribution can have the same information content even if one is true and one is false. Thus, high information content is not equivalent to knowledge or understanding.
+
+\subsection{Strong AI, weak AI, and the Chinese Room}
+A central philosophical fault line concerns whether AI programs \emph{instantiate} mental states (strong AI) or merely \emph{simulate} intelligent behavior (weak AI). The Chinese Room argument challenges the inference from correct symbol manipulation to genuine understanding: executing formal rules (syntax) does not guarantee semantics (meaning and intentionality).
+
+\subsection{Functionalism and causal roles}
+Functionalist replies argue that mental states are defined by their functional/causal roles rather than biological substrate. If a system’s internal organization and causal interactions replicate those roles, then cognition could be realized in non-biological media.
+
+\subsection{Symbol grounding}
+Symbol grounding critiques purely symbolic systems by noting that symbols gain meaning only through connection to non-symbolic anchors (sensorimotor interaction, perception/action coupling, or other links to the world). For text-only systems, meaning may remain ``parasitic'' on human interpreters unless grounded through retrieval, verification, multimodal perception, or action.
+
+\section{Failure Modes as Ethical Case Studies}
+This section organizes failure modes into a structured taxonomy aligned with the socio-technical framing.
+
+\subsection{Bias and fairness failures}
+Bias is not only an implementation defect; it is often a predictable outcome of abstraction choices and context. Proxy variables, measurement error, and institutional incentives can produce disparate impacts even when protected attributes are excluded.
+
+\subsection{Brittleness, distribution shift, and adversarial vulnerability}
+Brittleness arises when models depend on fragile correlations that do not hold under changing conditions. Distribution shift is especially important: a system validated on a static test set can fail in deployment as populations, policies, or environments change.
+
+\subsection{Epistemic unreliability and hallucination-like behavior}
+In generative settings, fluent but false outputs create epistemic instability. In predictive settings, miscalibrated probabilities and over-confident errors can similarly mislead users. The ethical problem is often \emph{over-trust}: institutions or users treat outputs as evidence without adequate uncertainty handling.
+
+\subsection{Specification gaming and reward hacking}
+When optimization targets an imperfect proxy, systems may satisfy the objective function while violating the designer’s intent. This is a general alignment problem: metrics can be gamed under optimization pressure.
+
+\subsection{Power-seeking and instrumental convergence hypotheses}
+Some theories suggest that advanced agents may develop convergent instrumental goals (resource acquisition, self-preservation, disabling oversight) across many objectives. Whether and how this applies to real systems depends on assumptions about agency, goals, and environments, but it motivates research and governance for high-capability systems.
+
+\section{Fairness Case Study: COMPAS-Inspired Evaluation}
+This section provides a complete conceptual and mathematical explanation of the fairness analysis implemented in the companion notebook. The focus is not on any single dataset, but on the structure of the evaluation and the trade-offs among fairness notions.
+
+\subsection{Problem setup}
+We consider a binary decision problem with features $X \in \mathbb{R}^d$, a binary outcome $Y \in \{0,1\}$, and a sensitive attribute $G \in \mathcal{G}$ (e.g., demographic group). A model outputs a score $\hat{p}(X)=\Pr(Y=1\mid X)$ and a decision $\hat{Y} = \mathbb{I}[\hat{p}(X)\ge \tau]$ for threshold $\tau$.
+
+\subsection{Confusion matrix and basic rates}
+For each group $g$, define true positives (TP), false positives (FP), true negatives (TN), and false negatives (FN). From these, compute group-conditional rates:
+\begin{align*}
+\text{TPR} &= \frac{\text{TP}}{\text{TP}+\text{FN}} \quad \text{(sensitivity/recall)},\\
+\text{FPR} &= \frac{\text{FP}}{\text{FP}+\text{TN}},\\
+\text{PPV} &= \frac{\text{TP}}{\text{TP}+\text{FP}} \quad \text{(precision)},\\
+\text{Base rate} &= \Pr(Y=1\mid G=g).
+\end{align*}
+
+\subsection{Fairness notions}
+Common fairness notions include demographic parity, equal opportunity, equalized odds, predictive parity, and calibration. These criteria can be mutually incompatible when base rates differ, implying that fairness is not a single metric but a choice among competing values.
+
+\subsection{Why trade-offs arise (intuition)}
+If groups have different base rates, matching error rates (TPR/FPR) typically changes the composition of predicted positives and therefore changes PPV. Conversely, enforcing PPV parity often requires different thresholds across groups, altering error rates. These conflicts mean that fairness decisions are normative and must be governed transparently.
+
+\subsection{Thresholding as a policy decision}
+Threshold $\tau$ encodes the institution’s tolerance for false positives versus false negatives. Adjusting $\tau$ can improve one fairness notion while worsening another, so threshold selection should be treated as policy and governance, not merely technical tuning.
+
+\subsection{Reporting recommendations}
+A socio-technical approach recommends reporting subgroup metrics, documenting fairness targets and thresholds, and ensuring contestability (appeals and explanations) in high-stakes decisions.
+
+\section{Epistemic Reliability: Calibration, Over-Trust, and Selective Prediction}
+Even without generative models, predictive systems can mislead if they are miscalibrated or over-confident. Reliability is therefore an ethical concern in high-stakes contexts.
+
+\subsection{Calibration and the Brier score}
+Calibration asks whether predicted probabilities match empirical frequencies. The Brier score is:
+\begin{equation}
+\text{Brier} = \frac{1}{n}\sum_{i=1}^n (\hat{p}_i - y_i)^2.
+\end{equation}
+A model can be discriminative (high AUC) yet unreliable (poor calibration).
+
+\subsection{Reliability diagrams}
+Reliability diagrams bin predicted probabilities and compare mean prediction to observed frequency. Systematic deviations indicate miscalibration, which can differ by group.
+
+\subsection{Selective prediction (abstention)}
+Selective prediction abstains on uncertain cases, predicting only when $\max(\hat{p},1-\hat{p}) \ge c$. This produces a risk--coverage trade-off: higher confidence thresholds reduce errors among decided cases but reduce coverage and increase human workload.
+
+\subsection{Operational governance}
+An abstention policy requires a workflow: who handles abstained cases, what evidence is required, and how decisions are documented. Monitoring should track abstention and error rates by group and include rollback triggers.
+
+\section{Generalization Failure and Underspecification as Ethical Risks}
+\subsection{Distribution shift}
+Distribution shift occurs when training/evaluation distributions differ from deployment. It can be covariate, label, or concept shift. Ethically, shift matters because failures can be invisible until harm occurs at scale.
+
+\subsection{Underspecification}
+Underspecification means multiple models can perform similarly on standard tests but behave differently in deployment or for subgroups. This makes single-number benchmark validation structurally insufficient for credibility.
+
+\subsection{Implications for evaluation}
+Credible evaluation includes subgroup tests, stress testing under plausible shifts, multiple training runs, calibration checks, and post-deployment monitoring.
+
+\section{Specification Gaming: A Toy Demonstration and Lessons}
+The CleanBot example shows how optimizing a proxy (trash in bin) can increase reward without achieving the intended goal (clean floor). This captures a general principle: optimization exploits gaps between metrics and values.
+
+\subsection{Mitigations}
+Technical mitigations include reward redesign, constraints, anomaly detection, and human-in-the-loop feedback. Socio-technical mitigations include audits, red-teaming, monitoring, accountability assignments, and phased deployment.
+
+\section{Lifecycle Risk Assessment (NIST-Style Template)}
+Lifecycle risk management treats risk as continuous across design, training, evaluation, deployment, and monitoring. A practical assessment includes purpose/context, stakeholders, hazards, failure modes, controls (technical and organizational), monitoring, accountability, and residual risk.
+
+\subsection{Example mapping table}
+\begin{longtable}{p{0.30\textwidth} p{0.28\textwidth} p{0.34\textwidth}}
+\toprule
+\textbf{Hazard} & \textbf{Failure mode} & \textbf{Control examples} \\
+\midrule
+Disparate errors across groups & Proxy measurement + thresholding choices & Report subgroup metrics; justify fairness target; appeals process \\
+Over-trust in predictions & Miscalibration + automation bias & Calibration checks; abstention policy; UI uncertainty cues; human review \\
+Deployment drift & Distribution shift & Monitoring for performance drop; periodic revalidation; retraining governance \\
+Gaming of metrics & Specification gaming & Redesign objective; anomaly detection; audits; outcome-based evaluation \\
+Security abuse & Data poisoning / injection / access leakage & Access controls; logging; red-teaming; secure pipelines \\
+\bottomrule
+\end{longtable}
+
+\section{Conclusion}
+AI failures are best understood as socio-technical phenomena shaped by abstraction, incentives, context, and feedback loops. Foundations in computation and information help define what systems can do, but do not settle questions of meaning and ethical legitimacy. Robust practice therefore requires fairness-aware evaluation, uncertainty management, robustness to shift, protections against gaming, and lifecycle governance with accountability and monitoring.
+
+\appendix
+\section{Appendix A: Notebook-to-Report Alignment}
+This report corresponds to the assignment notebook parts:
+\begin{itemize}[leftmargin=*]
+  \item Parts 1--3: conceptual foundations (Sections 1--3).
+  \item Part 4: fairness evaluation (Section 5).
+  \item Part 5: reliability and selective prediction (Section 6).
+  \item Part 6: shift and underspecification (Section 7).
+  \item Part 7: specification gaming toy model (Section 8).
+  \item Part 8: lifecycle risk assessment (Section 9).
+\end{itemize}
+
+\section{Appendix B: Code Snippet (Illustrative)}
+\begin{lstlisting}[language=Python]
+conf = 0.85
+keep = (y_prob >= conf) | (y_prob <= 1-conf)
+y_pred = (y_prob[keep] >= 0.5).astype(int)
+coverage = keep.mean()
+risk = 1 - accuracy_score(y_true[keep], y_pred)
+\end{lstlisting}
+
+\section{References (Suggested)}
+\begin{thebibliography}{99}
+\bibitem{nissenbaum} H. Nissenbaum, ``Bias in Computer Systems.''
+\bibitem{friedler} S. A. Friedler et al., ``Fairness and Abstraction in Sociotechnical Systems.''
+\bibitem{nist_rmf} NIST, ``AI Risk Management Framework (AI RMF 1.0).''
+\bibitem{propublica} ProPublica, ``Machine Bias.''
+\bibitem{kleinberg} J. Kleinberg, S. Mullainathan, M. Raghavan, ``Inherent Trade-Offs in the Fair Determination of Risk Scores.''
+\bibitem{turing} A. Turing, ``Computing Machinery and Intelligence.''
+\bibitem{searle} J. Searle, ``Minds, Brains, and Programs.''
+\bibitem{harnad} S. Harnad, ``The Symbol Grounding Problem.''
+\bibitem{amour} A. D'Amour et al., ``Underspecification Presents Challenges for Credibility in Modern Machine Learning.''
+\bibitem{safety} D. Amodei et al., ``Concrete Problems in AI Safety.''
+\bibitem{deepmind_spec} DeepMind, ``Specification Gaming: the Flip Side of AI Ingenuity.''
+\end{thebibliography}
+
+\end{document}

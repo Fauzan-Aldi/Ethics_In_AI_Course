@@ -1,0 +1,573 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\setstretch{1.15}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Accountability Frameworks for AI Systems}
+\rhead{\thepage}
+
+\title{\textbf{Accountability Frameworks for AI Systems}\\
+\vspace{0.2cm}
+\large A Compliance-by-Design Report and Implementation Guide (LaTeX)}
+\author{Prepared for: Course Assignment / Jupyter Implementation}
+\date{February 20, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{0.8cm}
+\begin{abstract}
+Accountability for AI systems is increasingly operationalized through layered legal and institutional
+mechanisms: ex ante controls (risk-based regulation, design requirements, documentation, and auditing),
+ex post liability (tort and product liability doctrines, strict liability regimes), and governance structures
+(board oversight, compliance processes, third-party certification). This report converts those abstract duties
+into concrete \emph{ML pipeline deliverables} via the principle of \textbf{traceability by design}.
+As a worked example, we describe an audit-ready deployment of a high-impact hiring screening model
+(\textit{HiringAssist}), and we explain how to implement an evidence pack in a Jupyter notebook:
+risk classification, datasheets, model cards, evaluation reports, bias audits, logging schemas, drift monitoring,
+incident reporting, and an enforceable Algorithmic Impact Assessment (AIA) with an EU-style Fundamental
+Rights Impact Assessment (FRIA) addendum. The report also provides governance and compliance mapping
+tables so legal and engineering teams can align on responsibilities, retention, and proof of due diligence.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction: Why AI Accountability Must Be Engineered}
+AI accountability is no longer an abstract ethical aspiration; it is becoming a practical engineering requirement.
+Modern legal regimes increasingly demand \emph{operational hooks} that can be audited: documented risk
+management processes, technical documentation, logging and traceability, monitoring, and incident reporting.
+At the same time, liability doctrines are evolving to treat software and AI outputs as evidence-bearing products
+or services, making it harder for organizations to rely on ``black box'' excuses in disputes.
+
+\subsection{The Core Design Principle: Traceability by Design}
+For complex ML pipelines—where models may evolve, data may drift, and components may come from
+third parties—the guiding principle is \textbf{traceability by design}. This means embedding:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Technical artifacts}: dataset lineage, training logs, evaluation reports, model cards, model
+  registry entries, deployment manifests, inference logs, monitoring reports, and incident reports.
+  \item \textbf{Organizational processes}: risk classification, impact assessments, red-teaming, change control,
+  incident response, and governance sign-offs.
+\end{itemize}
+The goal is that every meaningful system output can be reconstructed: \emph{who} used the system, \emph{what}
+version ran, \emph{which} inputs were processed, \emph{what} decision threshold applied, and \emph{why} this
+configuration was authorized.
+
+\subsection{Report Roadmap}
+This report is structured to mirror how organizations actually build and defend AI systems:
+\begin{enumerate}[leftmargin=1.2em]
+  \item Jurisdictional and legal foundations (what ``accountability'' requires).
+  \item Translating duties into pipeline controls (what engineers must implement).
+  \item Evidence artifacts (what must be produced and retained).
+  \item Governance and audits (who is responsible and how oversight works).
+  \item A worked example: HiringAssist evidence pack (what ``good'' looks like).
+\end{enumerate}
+
+\section{System Under Study: HiringAssist (High-Impact Employment Screening)}
+\subsection{System Description}
+\textbf{HiringAssist} is an AI-assisted employment screening system that ranks applicants for interview
+selection. The system produces a probability score and a binary recommendation (advance / do not advance),
+and a recruiter remains in the loop with the ability to override recommendations.
+
+\subsection{Stakeholders and Harms}
+The main stakeholders are applicants, recruiters, HR leadership, compliance/legal teams, and regulators.
+Key harms include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Discrimination}: disparate selection rates or error rates across protected groups.
+  \item \textbf{Due process / contestability failures}: inability for applicants to understand or challenge outcomes.
+  \item \textbf{Privacy risks}: inappropriate use of personal data or excessive retention of sensitive features.
+  \item \textbf{Automation bias}: recruiters deferring to model outputs without meaningful review.
+  \item \textbf{Operational drift}: performance degradation over time, producing new unfairness patterns.
+\end{itemize}
+
+\subsection{Why This Is High-Impact}
+Employment decisions are a canonical ``high-impact'' domain because they affect livelihood and opportunity.
+As such, jurisdictions increasingly expect impact assessments, bias audits, and documentation bundles.
+
+\section{Legal Foundations: How Major Jurisdictions Operationalize Accountability}
+This section summarizes the dominant accountability logic across regimes.
+Rather than exhaustively cataloging law, we focus on \emph{what is operationally actionable} for builders
+and deployers.
+
+\subsection{European Union: Risk-Based Regulation + Strong Liability}
+EU accountability is characterized by lifecycle obligations (risk management, documentation, logging,
+monitoring) and strengthened ex post remedies (easier access to evidence, presumptions in complex cases).
+In practice this pushes organizations toward strong technical documentation and quality management systems.
+
+\subsection{United States: Sectoral Enforcement + State/Local Process Duties}
+The US lacks a single federal AI statute. Accountability is enforced through:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Agency enforcement} (e.g., consumer protection, anti-discrimination) using existing statutes.
+  \item \textbf{State and local laws} that impose process duties (e.g., bias audits, reasonable care standards).
+\end{itemize}
+Operationally, this produces a ``documentation as defense'' approach: keep records showing reasonable care.
+
+\subsection{United Kingdom: Principles + Data Protection and Transparency Practices}
+The UK emphasizes principles-driven regulation and existing data protection duties.
+Operationally, teams should expect to produce DPIA-style documentation, transparency notes, and governance
+proof that human oversight is meaningful, especially for automated decision-making contexts.
+
+\subsection{China: Administrative Controls on Data, Algorithms, and Content}
+China uses sectoral administrative rules combined with personal information and cybersecurity law.
+Operationally, accountability tends to include data legality checks, recordkeeping, and (depending on the
+application) algorithm registrations and content labeling requirements.
+
+\subsection{International Instruments as Baselines}
+OECD, UNESCO, Council of Europe, and G7 initiatives act as soft-law baselines that regulators and courts may
+use to interpret what ``reasonable'' governance looks like. Even where they do not create direct obligations,
+they shape expectations.
+
+\section{Comparative Summary: Jurisdictional ``Hooks'' and Pipeline Implications}
+Table~\ref{tab:jurisdiction} summarizes how jurisdictions translate AI accountability into operational hooks.
+
+\begin{longtable}{p{2.2cm}p{5.2cm}p{7.0cm}}
+\caption{Jurisdictional Approaches: Operational Hooks and Pipeline Implications}
+\label{tab:jurisdiction}\\
+\toprule
+\textbf{Jurisdiction} & \textbf{Operational Hooks} & \textbf{Pipeline Implications} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Jurisdiction} & \textbf{Operational Hooks} & \textbf{Pipeline Implications} \\
+\midrule
+\endhead
+EU & Lifecycle risk management; technical documentation; automatic logging; post-market monitoring; incident reporting; conformity assessment (for certain systems); strong evidentiary access in disputes & Embed quality management processes; maintain model/version registries; generate audit artifacts at each lifecycle stage; instrument inference logging; define monitoring + incident workflows; retain evidence for defensibility \\
+\addlinespace
+US (state/local) & Process duties (bias audits, reasonable care to prevent discrimination, notices); litigation discovery drives evidence & Standardize bias audits; maintain ``documentation bundles''; create robust logs; keep records that rebut negligence claims; design clear user notices and appeal pathways \\
+\addlinespace
+UK & DPIA-style assessments; transparency and human oversight expectations; public-sector tool registers where applicable & Integrate privacy impact assessment; define lawful basis and minimization; create transparency disclosures; ensure meaningful human review and documentation of overrides \\
+\addlinespace
+China & Data legality and governance; algorithm/content controls in certain services; recordkeeping and audits & Implement training data compliance checks; adopt retention policies; add content labeling/watermarking if relevant; prepare for regulatory filings where required \\
+\bottomrule
+\end{longtable}
+
+\section{From Legal Duties to Engineering Controls: The ``Accountability Pipeline''}
+Accountability becomes concrete when every legal duty is mapped to:
+\begin{enumerate}[leftmargin=1.2em]
+  \item a pipeline control (technical or procedural),
+  \item an artifact that records execution,
+  \item an owner role responsible for quality and sign-off.
+\end{enumerate}
+
+\subsection{Audit Artifacts as Evidence}
+A robust evidence pack typically includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item Dataset datasheet (provenance, limitations, allowed uses).
+  \item Training logs and model registry entries (as-built proof).
+  \item Evaluation reports (overall + subgroup metrics, calibration).
+  \item Bias audit reports (fairness definitions, results, mitigations).
+  \item Model card (intended use, warnings, oversight requirements).
+  \item Logging schema and inference logs (traceability and causation).
+  \item Monitoring/drift reports (post-market vigilance).
+  \item Incident reports (root cause analysis and corrective actions).
+  \item Compliance mapping table (obligation $\rightarrow$ control $\rightarrow$ evidence).
+  \item Governance RACI and audit plan (organizational accountability).
+\end{itemize}
+
+\subsection{An Audit Pipeline Diagram}
+Figure~\ref{fig:auditpipe} shows a lifecycle artifact flow aligned with traceability by design.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=1.5cm,
+  box/.style={draw, rounded corners, align=center, minimum width=3.4cm, minimum height=1.0cm},
+  doc/.style={draw, trapezium, trapezium left angle=70, trapezium right angle=110, align=center, minimum width=3.4cm, minimum height=1.0cm},
+  arrow/.style={-Latex, thick}
+]
+\node[box] (data) {Data Ingestion\\\& Labeling};
+\node[box, right=2.0cm of data] (train) {Training\\\& Validation};
+\node[box, right=2.0cm of train] (deploy) {Deployment\\Controls};
+\node[box, right=2.0cm of deploy] (monitor) {Monitoring\\\& Update};
+
+\node[doc, below=1.0cm of data] (datasheet) {Datasheet\\\& Provenance};
+\node[doc, below=1.0cm of train] (modelcard) {Model Card\\\& Test Report};
+\node[doc, below=1.0cm of deploy] (manifest) {Deployment\\Manifest};
+\node[doc, below=1.0cm of monitor] (logs) {Drift Logs\\\& Incident Reports};
+
+\draw[arrow] (data) -- (train);
+\draw[arrow] (train) -- (deploy);
+\draw[arrow] (deploy) -- (monitor);
+
+\draw[arrow] (data) -- (datasheet);
+\draw[arrow] (train) -- (modelcard);
+\draw[arrow] (deploy) -- (manifest);
+\draw[arrow] (monitor) -- (logs);
+\end{tikzpicture}
+\caption{Audit pipeline: artifacts are produced at each lifecycle stage to support compliance and defensibility.}
+\label{fig:auditpipe}
+\end{figure}
+
+\section{Data Governance: Datasheets, Provenance, Privacy, and Retention}
+\subsection{Why Datasheets Matter}
+Datasets are where many accountability failures begin: unclear collection, hidden biases, dubious consent,
+and license violations. A \textbf{datasheet} makes assumptions explicit, including what the dataset is for and
+what it must never be used for. It is also a foundation for later defenses: it documents that you performed
+due diligence rather than treating data as a black box.
+
+\subsection{Core Datasheet Fields}
+A strong datasheet includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item Motivation, intended use, and out-of-scope uses.
+  \item Composition (features, label definitions, protected attributes used for audit).
+  \item Collection process and provenance (sources, sampling, labeling).
+  \item Preprocessing and quality checks.
+  \item Biases, limitations, and representativeness gaps.
+  \item Privacy/security controls and retention rationale.
+\end{itemize}
+
+\subsection{Privacy by Design in Hiring}
+Even when fairness auditing requires access to protected attributes, privacy principles encourage minimization:
+protected attributes should be used for auditing and governance, not for discriminatory decisioning.
+When logging, raw personal data should typically not be stored; instead, store privacy-preserving hashes and
+schema references so you can reconstruct events without unnecessary exposure.
+
+\section{Model Development and Versioning: Reproducibility as Legal Defense}
+\subsection{Why ``Which Model Did This?'' Matters}
+In disputes, you must be able to show:
+\begin{itemize}[leftmargin=1.2em]
+  \item the model version that produced an output,
+  \item the data snapshot (or hash) used during training,
+  \item the training configuration and hyperparameters,
+  \item the evaluation evidence available at time of deployment.
+\end{itemize}
+Without this, causation analysis collapses and legal exposure rises.
+
+\subsection{Model Registry Entry}
+A robust registry entry includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item system ID and model version string,
+  \item training timestamp,
+  \item data hash (training snapshot fingerprint),
+  \item code hash (git commit or notebook hash),
+  \item hyperparameters and feature schema,
+  \item validation metrics and notes.
+\end{itemize}
+This is the minimal ``chain of custody'' for a model.
+
+\section{Evaluation and Subgroup Analysis: Proving the System Works (and for Whom)}
+\subsection{Overall Metrics Are Not Enough}
+High AUC does not guarantee fairness or safe performance in high-impact decisions.
+Audit-ready evaluation includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item overall performance (AUC, Average Precision, Brier score),
+  \item operational metrics at a decision threshold (confusion matrix),
+  \item subgroup metrics (TPR, FPR, selection rate by protected group),
+  \item calibration analysis and error analysis slices.
+\end{itemize}
+
+\subsection{Threshold Choice as a Governance Decision}
+The choice of decision threshold is not purely technical.
+In hiring, false negatives may deny opportunities; false positives may burden recruiters and distort processes.
+A defensible threshold is justified with:
+\begin{enumerate}[leftmargin=1.2em]
+  \item the intended role of the system (recommendation vs automatic rejection),
+  \item capacity constraints (how many interviews are feasible),
+  \item fairness constraints (avoid extreme selection disparities),
+  \item monitoring triggers (threshold reconsideration under drift).
+\end{enumerate}
+
+\subsection{Calibration and ``Honest Probabilities''}
+If probabilities are used as decision support, calibration matters.
+Brier score and reliability plots indicate whether predicted probabilities correspond to observed frequencies.
+Poor calibration can cause overconfidence and automation bias.
+
+\section{Bias Auditing and Mitigation: Making ``Reasonable Care'' Demonstrable}
+\subsection{Required Fairness Views}
+A complete bias audit includes at minimum:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Selection rate} by group (demographic parity proxy).
+  \item \textbf{Equal opportunity} proxy: TPR by group.
+  \item \textbf{FPR} by group (harm distribution and operational burden).
+  \item narrative of trade-offs and residual risks.
+\end{itemize}
+
+\subsection{Mitigation Strategies}
+Common strategies include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Reweighting} training samples to reduce systematic disparity.
+  \item \textbf{Threshold adjustments} (global) to reduce the worst unfairness, with caution.
+  \item \textbf{Feature governance}: remove or constrain features that proxy protected traits.
+  \item \textbf{Post-processing}: adjust outputs to satisfy fairness constraints (may raise legal issues).
+\end{itemize}
+Mitigation must be documented: what changed, why, and what residual risks remain.
+
+\subsection{Legal and Ethical Notes}
+Group-aware thresholds can improve fairness metrics but may be legally controversial depending on jurisdiction.
+A defensible approach is to:
+\begin{itemize}[leftmargin=1.2em]
+  \item state fairness goals explicitly,
+  \item prefer governance measures that reduce disparities without explicit group conditioning at decision time,
+  \item keep legal review documented.
+\end{itemize}
+
+\section{Traceability by Design: Logging, Lineage, and Causation}
+\subsection{What Must Be Logged}
+Inference logs should allow reconstruction of decisions without storing excessive personal data.
+A minimal schema includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item timestamp, request ID, operator role,
+  \item system ID and model version,
+  \item input schema version and privacy-preserving input hash,
+  \item output score, threshold, decision,
+  \item retention tag and notes (e.g., override reason reference).
+\end{itemize}
+
+\subsection{Why Hash Inputs?}
+Hashing allows you to demonstrate that a particular input was processed without storing raw attributes.
+In a dispute, you can re-hash the same reconstructed input to confirm identity, subject to proper access controls.
+
+\subsection{Retention and Minimization}
+Retention policies should be justified against:
+\begin{itemize}[leftmargin=1.2em]
+  \item legal obligations (minimum log retention where required),
+  \item operational needs (debugging, monitoring, audits),
+  \item privacy principles (do not retain longer than needed),
+  \item litigation risk (avoid spoliation; maintain integrity).
+\end{itemize}
+
+\section{Monitoring and Drift: Post-Deployment Accountability}
+\subsection{Why Monitoring Is a Duty, Not a Feature}
+Model behavior changes in the wild because:
+\begin{itemize}[leftmargin=1.2em]
+  \item applicant populations shift,
+  \item job requirements evolve,
+  \item data collection changes,
+  \item adversarial behavior emerges,
+  \item labels may become stale.
+\end{itemize}
+Accountability frameworks increasingly treat post-deployment vigilance as part of the duty of care.
+
+\subsection{Practical Drift Metrics}
+A practical monitoring suite includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{KS statistic} for numeric distribution shift,
+  \item \textbf{PSI-like} measures for numeric and categorical distribution change,
+  \item \textbf{Fairness drift} checks (e.g., selection rate gap changes).
+\end{itemize}
+Thresholds are governance choices: they should trigger investigation, not blind retraining.
+
+\subsection{Response Playbook}
+A monitoring playbook defines actions per alert type:
+\begin{enumerate}[leftmargin=1.2em]
+  \item validate data pipeline integrity,
+  \item assess whether performance/fairness degraded,
+  \item decide whether to pause or gate outputs,
+  \item retrain with documented change control,
+  \item update AIA and documentation,
+  \item notify stakeholders if required.
+\end{enumerate}
+
+\section{Incident Reporting: Root Cause Analysis and Regulatory Readiness}
+A strong incident report contains:
+\begin{itemize}[leftmargin=1.2em]
+  \item clear description of what happened and when,
+  \item detection method and timeline,
+  \item scope and impacted groups,
+  \item root cause (technical + process),
+  \item corrective actions (immediate + long-term),
+  \item notification decisions by jurisdiction,
+  \item evidence references (model version, hashes, log IDs).
+\end{itemize}
+Incident reporting is both a compliance requirement and a liability mitigation tool: rapid correction and
+transparent documentation can reduce harm and demonstrate reasonable care.
+
+\section{Algorithmic Impact Assessment (AIA) and EU-Style FRIA Addendum}
+\subsection{AIA as the Backbone of Accountability}
+An AIA consolidates the system’s accountability story:
+\begin{itemize}[leftmargin=1.2em]
+  \item why the system exists,
+  \item what decisions it influences,
+  \item who can be harmed and how,
+  \item what controls exist,
+  \item who signed off and why.
+\end{itemize}
+The AIA should be a living document updated when significant changes occur (new model versions, new data,
+new deployment contexts).
+
+\subsection{Risk Register Structure}
+A useful AIA risk register scores risks by likelihood and severity, ties them to evidence artifacts (bias audit,
+monitoring report), and lists mitigations and residual risk. This creates a direct audit trail from risk
+identification to implemented controls.
+
+\subsection{Fundamental Rights Addendum (FRIA-Style)}
+A FRIA-style addendum emphasizes rights impacts:
+non-discrimination, privacy, contestability, and occupational freedom. It documents safeguards such as:
+\begin{itemize}[leftmargin=1.2em]
+  \item applicant notices and explanation pathways,
+  \item human review and appeal policies,
+  \item bias monitoring and mitigation commitments,
+  \item security and access controls.
+\end{itemize}
+
+\section{Robustness and Red-Teaming: Testing Beyond the Happy Path}
+High-impact systems must be tested against:
+\begin{itemize}[leftmargin=1.2em]
+  \item input perturbations (noise, missingness),
+  \item distribution shifts,
+  \item adversarial behavior (gaming features, synthetic resumes, manipulated portfolios),
+  \item security vulnerabilities (data leakage, model extraction concerns).
+\end{itemize}
+Red-teaming results should be documented and fed back into mitigations, monitoring triggers, and the AIA.
+
+\section{Governance, Audits, and Certification}
+\subsection{Why Governance Is a Technical Requirement}
+If no one is accountable for sign-off and monitoring, documentation becomes meaningless.
+Effective governance includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item board-level oversight of AI risk,
+  \item a compliance officer role with authority to block releases,
+  \item an AI governance committee (cross-functional),
+  \item audit cadence (internal + external),
+  \item a RACI mapping for responsibilities.
+\end{itemize}
+
+\subsection{RACI Example}
+Table~\ref{tab:raci} provides a compact example RACI. In practice, organizations should list at least 10--15
+lifecycle activities.
+
+\begin{table}[h!]
+\centering
+\caption{Example RACI for HiringAssist Lifecycle}
+\label{tab:raci}
+\begin{tabular}{p{4.3cm}p{2.7cm}p{2.7cm}p{2.7cm}}
+\toprule
+\textbf{Activity} & \textbf{Responsible} & \textbf{Accountable} & \textbf{Consulted / Informed} \\
+\midrule
+Risk classification \& AIA approval & AI Project Lead & Executive Owner & Compliance, Legal / HR Leadership \\
+Bias audit (annual) & HR Analytics & Compliance Officer & External Auditor / Applicants (notice) \\
+Model release sign-off & ML Engineer & Compliance Officer & Security, Legal / Board Risk Committee \\
+Monitoring review & ML Ops & AI Project Lead & Compliance / HR Leadership \\
+Incident response & Incident Manager & Executive Owner & Legal, Security / Regulators (if required) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Audit Plan}
+An audit plan defines:
+\begin{itemize}[leftmargin=1.2em]
+  \item scope (documentation completeness, fairness, logging integrity, security),
+  \item cadence (e.g., quarterly internal + annual external),
+  \item triggers (incident, drift alert, major model change),
+  \item evidence pack structure and storage,
+  \item board reporting and escalation thresholds.
+\end{itemize}
+
+\section{Compliance Mapping: Obligation $\rightarrow$ Control $\rightarrow$ Evidence}
+A compliance mapping table is the bridge between law and engineering. It should be usable by compliance
+teams without reading code. Each row links:
+\begin{itemize}[leftmargin=1.2em]
+  \item a jurisdictional obligation (or operational hook),
+  \item a pipeline control that satisfies it,
+  \item the exact artifact file that proves it,
+  \item the owner role.
+\end{itemize}
+This table also helps avoid ``checkbox'' compliance: it forces teams to specify what is actually done and what
+evidence exists.
+
+\section{Liability and Policy Trade-Offs}
+\subsection{Negligence vs Strict Liability}
+Negligence focuses on whether reasonable care was exercised; strict liability focuses on defect and harm.
+In practice, strong documentation supports both:
+\begin{itemize}[leftmargin=1.2em]
+  \item It rebuts negligence claims by showing tested and monitored procedures.
+  \item It helps defend defect claims by showing design choices, warnings, and post-market vigilance.
+\end{itemize}
+
+\subsection{Safe Harbors}
+Safe harbors can encourage adoption of standards (e.g., management system alignment, testing procedures).
+However, if too permissive, they risk rewarding minimal compliance. A balanced design ties safe harbor
+to meaningful evidence quality and continuous monitoring.
+
+\subsection{AI Legal Personhood}
+Proposals to assign liability to AI itself are generally rejected in practical accountability design because:
+AI lacks assets, shifting liability away from responsible humans and organizations, and weakening deterrence.
+The better approach is clear chain-of-responsibility contracts and governance sign-offs.
+
+\section{Conclusion}
+AI accountability is achieved when organizations treat compliance evidence as an integral part of ML pipelines,
+not an after-the-fact paperwork exercise. The most robust strategy is traceability by design:
+produce lifecycle artifacts, instrument systems for logging and monitoring, run bias audits and red-teams, and
+maintain enforceable impact assessments with accountable sign-offs. In high-impact domains like hiring,
+these practices reduce harm, support compliance across jurisdictions, and strengthen legal defensibility.
+
+\appendix
+\section{Appendix A: Suggested AIA (Enforceable Template Outline)}
+\begin{enumerate}[leftmargin=1.2em]
+  \item System identification (ID, version, owner, deployment date).
+  \item Decision context (domain, stakes, human oversight).
+  \item Data governance (sources, privacy controls, quality checks).
+  \item Affected groups and stakeholders.
+  \item Risk register (likelihood, severity, evidence, mitigations, residual risk).
+  \item Testing summary (overall + subgroup, robustness).
+  \item Monitoring plan (metrics, triggers, cadence, retention).
+  \item Incident protocol (definitions, reporting lines, remediation).
+  \item Sign-offs (AI lead, compliance, security, executive).
+  \item EU FRIA-style addendum (rights impacts, consultation, safeguards).
+\end{enumerate}
+
+\section{Appendix B: Logging Schema (Illustrative)}
+\begin{lstlisting}[language=json,basicstyle=\ttfamily\small,breaklines=true]
+{
+  "schema_version": "1.0",
+  "fields": [
+    {"name": "timestamp_utc", "type": "string", "required": true},
+    {"name": "request_id", "type": "string", "required": true},
+    {"name": "system_id", "type": "string", "required": true},
+    {"name": "model_version", "type": "string", "required": true},
+    {"name": "operator_role", "type": "string", "required": true},
+    {"name": "input_hash", "type": "string", "required": true},
+    {"name": "input_schema", "type": "string", "required": true},
+    {"name": "score", "type": "float", "required": true},
+    {"name": "threshold", "type": "float", "required": true},
+    {"name": "decision", "type": "int", "required": true},
+    {"name": "retention_tag", "type": "string", "required": true}
+  ],
+  "privacy_notes": "Prefer hashed/minimized inputs; avoid raw protected attributes in logs."
+}
+\end{lstlisting}
+
+\section{Appendix C: Evidence Pack Inventory (Recommended)}
+\begin{itemize}[leftmargin=1.2em]
+  \item \texttt{AIA.json} (with FRIA addendum)
+  \item \texttt{datasheet.md}
+  \item \texttt{model\_card.md}
+  \item \texttt{evaluation\_report.md}
+  \item \texttt{bias\_audit.md}
+  \item \texttt{logging\_schema.json} and inference logs
+  \item \texttt{monitoring\_report.md}
+  \item \texttt{incident\_report.md}
+  \item \texttt{robustness\_redteam.md}
+  \item \texttt{compliance\_mapping.csv}
+  \item \texttt{governance\_raci.csv}
+  \item \texttt{audit\_plan.md}
+\end{itemize}
+
+\end{document}

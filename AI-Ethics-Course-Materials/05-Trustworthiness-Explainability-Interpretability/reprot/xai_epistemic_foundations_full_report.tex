@@ -1,0 +1,634 @@
+
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{url}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\setstretch{1.20}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Epistemic Foundations of XAI}
+\rhead{\thepage}
+\cfoot{}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  xleftmargin=0.7em,
+  xrightmargin=0.7em
+}
+
+\title{\textbf{Epistemic Foundations of Explainability in AI Systems}\\
+\vspace{0.4em}
+\large Full Report (LaTeX) Aligned to the Assignment Notebook}
+\author{}
+\date{February 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report provides a complete, notebook-aligned explanation of the epistemic foundations of explainable AI (XAI). It is written to correspond directly to the assignment structure, covering conceptual framing (what counts as an explanation, why post-hoc explanations are fragile), technical labs (SHAP, LIME, local-to-global pitfalls, causal semantics, adversarial ``explanation gaming,'' attention experiments, mechanistic interventions), and human factors (trust calibration and ``trust theater''). Throughout, we separate \emph{model-facing} claims (what the model is doing) from \emph{world-facing} claims (what causes outcomes in the real world), and we propose evaluation protocols that can be implemented in a Jupyter notebook and audited in high-stakes deployments \cite{doshi2017rigorous, lipton2016mythos}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Executive learning goals (expanded)}
+The assignment (and this report) aims to build \emph{epistemic discipline} in how explanations are produced, interpreted, and evaluated. The core learning goals are:
+
+\begin{enumerate}[leftmargin=*, itemsep=0.4em]
+\item \textbf{Distinguish types of ``explainability'' and their targets.} Students should be able to clearly separate transparency vs.\ comprehensibility, local vs.\ global explanations, and model-facing vs.\ world-facing explanation claims \cite{lipton2016mythos, doshi2017rigorous}.
+
+\item \textbf{Understand that most popular post-hoc tools are distribution-dependent.} Tools like SHAP and LIME can be useful, but their outputs depend on background distributions, perturbation schemes, and locality definitions. They should not be treated as default causal explanations \cite{lundberg2017unified, ribeiro2016lime, janzing2019feature}.
+
+\item \textbf{Develop evaluation instincts.} ``An explanation'' is not just an artifact; it is a claim. Claims require evidence. Students should learn to test stability, faithfulness, and scope alignment \cite{jacovi2020faithful, bucincka2020proxy}.
+
+\item \textbf{Recognize sociotechnical risks.} Explanations can increase perceived trust without improving understanding, which can create ``trust theater.'' Students should learn to target calibrated reliance rather than mere satisfaction \cite{lee2004trust, eiband2019placebo, poursabzi2021manipulating}.
+
+\item \textbf{Connect modern interpretability research to practical auditing.} Beyond post-hoc explainers, mechanistic interpretability uses interventions inside networks to support stronger causal claims about computation \cite{olah2021framework, olah2022induction, anthropic2024mapping, openai2024sparsecircuits}.
+\end{enumerate}
+
+\subsection{What you must submit (checklist, explained)}
+A complete submission should include all of the following, each explained and justified (not merely produced):
+
+\begin{enumerate}[leftmargin=*, itemsep=0.3em]
+\item \textbf{A runnable notebook} that executes end-to-end without manual edits.
+\item \textbf{A baseline predictive model} with clear evaluation (e.g., AUROC, AUPRC, calibration; with train/validation separation).
+\item \textbf{SHAP analysis} (local \& global) with explicit background distribution choices and sensitivity checks.
+\item \textbf{LIME analysis} with surrogate fidelity checks and neighborhood/OOD discussion.
+\item \textbf{A local-to-global critique} showing how naive aggregation can mislead.
+\item \textbf{A causal-semantics lab} demonstrating observational vs.\ interventional divergence in a synthetic SCM.
+\item \textbf{An adversarial ``explanation gaming'' demonstration} (or a robust discussion + attempted replication) based on known attacks \cite{slack2020fooling}.
+\item \textbf{An attention experiment} demonstrating why attention weights are not automatically faithful explanations \cite{jain2019attention, serrano2019attention, wiegreffe2019attention}.
+\item \textbf{A mechanistic mini-lab} showing at least one intervention inside a network and its behavioral effect \cite{olah2021framework, olah2022induction}.
+\item \textbf{A trust/calibration simulation or user-study design} demonstrating how explanations affect reliance \cite{lee2004trust, eiband2019placebo, bucincka2020proxy}.
+\item \textbf{A final capstone protocol} proposing an epistemically responsible XAI plan for deployment.
+\end{enumerate}
+
+\subsection{Primary conceptual basis (why this structure exists)}
+Interpretability is often discussed as if there were a single question: ``Is the model interpretable?'' The conceptual basis of this assignment is that interpretability is not one property but a family of claims that require explicit targets and evaluation \cite{lipton2016mythos, doshi2017rigorous}. A short slogan capturing the assignment’s epistemic stance is:
+
+\begin{quote}
+\emph{Explanations are claims; claims require semantics; semantics require evaluation.}
+\end{quote}
+
+\newpage
+
+\section{0. Environment setup (what each component is doing)}
+This section explains the computational environment you should implement in the notebook and why each part matters for epistemic validity.
+
+\subsection{Reproducibility and randomness control}
+Many explainability methods are stochastic (e.g., LIME sampling) and many training pipelines introduce randomness (e.g., randomized train/validation splits). To make explanations \emph{auditable}, you must:
+\begin{itemize}[nosep]
+\item set random seeds for libraries (e.g., NumPy, PyTorch, scikit-learn),
+\item record package versions,
+\item log data preprocessing steps (imputation, encoding, scaling),
+\item persist artifacts (trained model, explainer settings, background distribution).
+\end{itemize}
+Without these steps, explanation outputs can be irreproducible, and epistemic claims become non-checkable.
+
+\subsection{Data handling assumptions}
+Explainability is sensitive to how features are represented. For example:
+\begin{itemize}[nosep]
+\item scaling and normalization change gradient-based saliency magnitudes,
+\item one-hot encoding changes the ``feature'' units that attributions operate over,
+\item missing value imputation creates synthetic correlations that attributions may amplify.
+\end{itemize}
+Therefore, your notebook must explicitly state feature engineering choices and why they align with the intended explanation semantics.
+
+\subsection{Minimum reporting for this section}
+At the end of the environment setup, report:
+\begin{itemize}[nosep]
+\item dataset description (rows, columns, target prevalence),
+\item train/val/test protocol,
+\item baseline model choice and rationale,
+\item reproducibility settings (seeds, versions).
+\end{itemize}
+
+\newpage
+
+\section{1. Epistemic framing: What counts as an explanation?}
+This section provides the conceptual framework that the later technical labs depend on.
+
+\subsection{Explainability as a relation, not an artifact}
+A common error is to treat a produced visualization (heatmap, feature bar chart) as \emph{the} explanation. But in both philosophy and XAI, explanation is relational: it depends on what is being explained, for whom, and for what purpose \cite{miller2019social, doshi2017rigorous}.
+
+\subsection{Local vs.\ global explanations}
+Local explanations answer why the model produced a particular output for a particular input. Global explanations aim to characterize how the model behaves across populations or input space. Importantly:
+\begin{itemize}[nosep]
+\item local explanations can be correct but unrepresentative,
+\item global explanations derived by aggregating locals require sampling assumptions,
+\item heterogeneity across subgroups can invalidate naive aggregation.
+\end{itemize}
+These are precisely the issues explored in Section 5.
+
+\subsection{Model-facing vs.\ world-facing claims}
+In practice, XAI claims come in two kinds:
+\begin{itemize}[nosep]
+\item \textbf{Model-facing:} ``The model uses feature $X$ to produce prediction $Y$.''
+\item \textbf{World-facing:} ``Feature $X$ causes outcome $Y$ in the world.''
+\end{itemize}
+Most post-hoc explainers are model-facing at best, and even then their faithfulness must be tested \cite{jacovi2020faithful}. World-facing causal claims require causal semantics (Section 6) \cite{janzing2019feature}.
+
+\subsection{Why post-hoc explanations can be epistemically fragile}
+Post-hoc explanations are vulnerable to:
+\begin{itemize}[nosep]
+\item \textbf{Underdetermination:} many different internal reasons can produce the same output.
+\item \textbf{Distribution dependence:} explanations change with background/perturbation distributions.
+\item \textbf{Instability:} small changes in input or explainer settings yield large changes in explanation.
+\item \textbf{Strategic manipulation:} explanations can be ``gamed'' while model behavior stays problematic \cite{slack2020fooling}.
+\end{itemize}
+
+\subsection{Evaluation principles (preview)}
+A rigorous XAI approach should evaluate at minimum:
+\begin{itemize}[nosep]
+\item \textbf{faithfulness} (does it track model behavior?) \cite{jacovi2020faithful},
+\item \textbf{stability} (does it change appropriately?) \cite{bucincka2020proxy},
+\item \textbf{scope alignment} (are claims local vs.\ global correct?) \cite{doshi2017rigorous},
+\item \textbf{human factors} (does it improve calibrated reliance?) \cite{lee2004trust}.
+\end{itemize}
+
+\newpage
+
+\section{2. Core predictive task (tabular) and evaluation baseline}
+Explainability is meaningless without a predictive system to explain and a baseline that establishes how well the system performs.
+
+\subsection{Why evaluation comes before explanation}
+If a model is poorly calibrated or performs poorly, explanations can be misleading because users may assume competence that does not exist. Conversely, if a model is accurate but systematically biased, explanations may hide or reveal failure modes. Therefore, you should report:
+\begin{itemize}[nosep]
+\item classification metrics (e.g., AUROC, AUPRC),
+\item calibration (e.g., reliability curves, Brier score),
+\item subgroup metrics if relevant.
+\end{itemize}
+
+\subsection{Baseline modeling choices}
+Your notebook should justify the baseline model class. For an assignment, common choices are logistic regression, random forests, gradient-boosted trees, or a simple neural network. The key requirement is that:
+\begin{itemize}[nosep]
+\item the model supports consistent inference on held-out data,
+\item the evaluation protocol prevents leakage,
+\item the model’s input representation is clearly defined (for later explainability).
+\end{itemize}
+
+\subsection{Minimum artifacts}
+This section should produce a small, clear set of outputs:
+\begin{itemize}[nosep]
+\item train/validation/test metrics table,
+\item calibration plot,
+\item confusion matrix at a chosen threshold.
+\end{itemize}
+
+\newpage
+
+\section{3. SHAP as a \textit{distribution-dependent} local behavioral summary}
+SHAP is one of the most widely used explanation methods because it offers an additive attribution decomposition motivated by Shapley values \cite{lundberg2017unified}. The epistemic lesson of this section is that SHAP’s meaning depends on distributional assumptions.
+
+\subsection{What SHAP is actually computing}
+At a high level, SHAP assigns each feature an attribution value describing its contribution relative to a baseline expectation. However, the key practical point is \textbf{how features are treated as ``missing''}. In most implementations, missingness is operationalized by expectations over a \emph{background distribution}. Different choices of background distributions can yield different attributions even when the model is unchanged.
+
+\subsection{Background distribution choice (why it changes answers)}
+Typical backgrounds:
+\begin{itemize}[nosep]
+\item \textbf{Global background:} a random sample of the training data.
+\item \textbf{Class-conditional background:} a background restricted to a specific label class.
+\item \textbf{Clustered background:} background chosen from a local cluster.
+\end{itemize}
+Each choice answers a different question. If you do not state the question, SHAP plots become epistemically ambiguous.
+
+\subsection{Correlated features and attribution ambiguity}
+When features are correlated, attributions can shift among them without any change in predictive performance. This is not just ``noise''; it is a structural ambiguity about how responsibility is allocated under dependence. Your notebook should demonstrate this by:
+\begin{itemize}[nosep]
+\item identifying correlated feature pairs/groups,
+\item comparing SHAP results under different dependence settings (where possible),
+\item interpreting shifts as underdetermination rather than ``the model changing its mind.''
+\end{itemize}
+This connects directly to causal semantics in Section 6 \cite{janzing2019feature}.
+
+\subsection{Stability tests specific to SHAP}
+At minimum, compute:
+\begin{itemize}[nosep]
+\item rank correlation of feature importances across different backgrounds,
+\item top-$k$ overlap of important features across seeds/backgrounds,
+\item per-instance stability (do the same cases change explanation drastically?).
+\end{itemize}
+These tests operationalize the general guidance that explanations should be evaluated, not assumed \cite{doshi2017rigorous, jacovi2020faithful}.
+
+\subsection{What to report}
+This section should output:
+\begin{itemize}[nosep]
+\item global SHAP summary plot (with stated background),
+\item several local explanations for representative cases (correct, incorrect, borderline),
+\item a sensitivity/stability report showing how results vary.
+\end{itemize}
+
+\newpage
+
+\section{4. LIME: local surrogate explanations and the OOD neighborhood problem}
+LIME explains a prediction by fitting an interpretable surrogate model in a local neighborhood around an instance \cite{ribeiro2016lime}. This section’s epistemic point is that the neighborhood is \emph{constructed}, and can be out-of-distribution (OOD).
+
+\subsection{LIME’s core mechanism}
+LIME samples perturbed points around the instance, weights them by proximity, queries the black-box model on them, and fits a sparse surrogate (often linear). The output is the surrogate’s coefficients (interpreted as local feature importance).
+
+\subsection{The neighborhood problem}
+If the perturbation distribution produces unrealistic points, the surrogate is effectively learning the model’s behavior in regions that do not correspond to the true data-generating process. This can create:
+\begin{itemize}[nosep]
+\item explanations that look plausible to humans but do not reflect real operational inputs,
+\item unstable explanations that shift with small setting changes,
+\item misleading confidence because the surrogate fits OOD structure.
+\end{itemize}
+
+\subsection{Surrogate fidelity and diagnostic plots}
+A minimum epistemic check is surrogate fidelity: how well does the surrogate approximate the black-box in the sampled neighborhood? Compute and report:
+\begin{itemize}[nosep]
+\item local $R^2$ or classification accuracy of the surrogate on neighborhood points,
+\item sensitivity to kernel width and sample size,
+\item stability across random seeds.
+\end{itemize}
+If fidelity is low, the explanation should be marked unreliable (not merely ``less clean'').
+
+\subsection{What to report}
+This section should include:
+\begin{itemize}[nosep]
+\item multiple LIME explanations with fidelity statistics,
+\item an OOD critique of perturbations (even qualitative is acceptable, but quantitative is better),
+\item a short comparison to SHAP on the same instance: where they agree, where they diverge, and why.
+\end{itemize}
+
+\newpage
+
+\section{5. Local $\rightarrow$ Global: why ``many local explanations'' can mislead}
+A frequent interpretability mistake is to aggregate local explanations and interpret them as global truth. This section explains why that move is epistemically invalid without additional assumptions \cite{doshi2017rigorous}.
+
+\subsection{Non-representative sampling}
+If local explanations are computed only for ``interesting'' cases (errors, outliers, borderline decisions), then aggregating them yields a biased picture. Global claims require representative sampling (random, stratified, or policy-defined).
+
+\subsection{Heterogeneity and subgroup differences}
+Even if you sample representatively, explanation patterns can differ across subgroups (age bands, acquisition protocols, geographies, etc.). Aggregation can hide these differences and produce misleading ``average'' stories.
+
+\subsection{A minimal demonstration}
+Your notebook should include a simple demonstration such as:
+\begin{itemize}[nosep]
+\item compute local explanations across two stratified subgroups,
+\item show that the top features differ,
+\item explain why a single global explanation would misrepresent at least one subgroup.
+\end{itemize}
+The purpose is not to prove a theorem but to show how scope and sampling matter.
+
+\newpage
+
+\section{6. Causal vs.\ correlational explanation (synthetic SCM)}
+This section uses a synthetic structural causal model (SCM) to show the difference between observational patterns and interventional (causal) effects. The epistemic purpose is to clarify why post-hoc attributions are not automatically causal \cite{janzing2019feature}.
+
+\subsection{Key conceptual distinction}
+\begin{itemize}[nosep]
+\item \textbf{Observational:} ``When $X$ is high, $Y$ tends to be high.''
+\item \textbf{Interventional:} ``If we set $X$ higher (holding other causal pathways fixed), $Y$ changes.''
+\end{itemize}
+An SCM provides explicit equations/graphs that generate data; this allows you to compute both observational and interventional quantities and show they differ.
+
+\subsection{What the synthetic lab should show}
+The notebook should demonstrate at least one classic phenomenon:
+\begin{itemize}[nosep]
+\item confounding (a third variable causes both $X$ and $Y$),
+\item mediation (effect of $X$ on $Y$ passes through $M$),
+\item collider bias (conditioning creates spurious association).
+\end{itemize}
+Then connect this to XAI: feature importance derived from observational behavior need not match causal effect.
+
+\subsection{Connection back to SHAP/LIME}
+Explain, in words and (if possible) with a small numeric example, that:
+\begin{itemize}[nosep]
+\item SHAP and LIME are typically defined relative to a data distribution,
+\item their ``removal'' semantics do not necessarily correspond to real interventions,
+\item therefore, interpreting attributions as causal claims is a category mistake unless additional causal assumptions are supplied.
+\end{itemize}
+
+\newpage
+
+\section{7. Adversarial / strategic explainability: scaffolding ``benign'' explanations}
+Even if an explainer is well-implemented, explanations can be gamed. Slack et al.\ show that a model can be constructed so that LIME/SHAP produce misleadingly benign explanations while the model retains biased or undesirable decision logic \cite{slack2020fooling}.
+
+\subsection{What ``fooling'' means epistemically}
+The core epistemic lesson is that explanation methods are \emph{measurement procedures}. Like any measurement, they can be fooled by systems optimized against them. If stakeholders rely on the explanation rather than the actual decision mechanism, governance can be bypassed.
+
+\subsection{Why perturbation-based explainers are vulnerable}
+Many explainers depend on querying the model on perturbed inputs. If a model behaves differently in the perturbed space than it does on real inputs, the explainer can measure the wrong behavior. This is analogous to a scientific instrument that measures a proxy rather than the intended quantity.
+
+\subsection{What your notebook should demonstrate}
+A full replication may be complex, but a minimal acceptable demonstration includes:
+\begin{itemize}[nosep]
+\item a model or pipeline that produces different behavior under specific perturbations,
+\item an explanation output that appears benign (e.g., ignores a sensitive feature),
+\item an evaluation showing the model still uses sensitive information (directly or indirectly).
+\end{itemize}
+You should also discuss defenses: in-distribution perturbations, red-teaming, and governance design.
+
+\newpage
+
+\section{8. Attention is not automatically an explanation (toy transformer experiment)}
+Attention mechanisms are central to transformers \cite{vaswani2017attention}. It is tempting to treat attention weights as explanations, but empirical work shows attention is not automatically faithful as an explanation of model decision-making \cite{jain2019attention, serrano2019attention}. Wiegreffe and Pinter provide a nuanced view emphasizing that the validity of attention-as-explanation depends on definitions and tests \cite{wiegreffe2019attention}.
+
+\subsection{What the toy experiment should show}
+Your notebook should compare at least two signals:
+\begin{itemize}[nosep]
+\item \textbf{Attention weights:} which tokens attend to which.
+\item \textbf{Influence measures:} gradients, input-perturbation effects, or ablations.
+\end{itemize}
+Then show that these can disagree: tokens with high attention may not be the ones that causally change outputs under intervention tests.
+
+\subsection{How to interpret disagreement}
+Disagreement does not mean attention is ``useless.'' It means that a visualization is not automatically a causal explanation. The correct epistemic move is to:
+\begin{itemize}[nosep]
+\item define the explanation target (attention describes routing, not necessarily causal importance),
+\item validate explanation claims with causal tests (ablation/patching),
+\item avoid equating ``looks at'' with ``uses.''
+\end{itemize}
+
+\newpage
+
+\section{9. Mini mechanistic interpretability lab (interventions inside the network)}
+Mechanistic interpretability aims to identify and test causal mechanisms inside a network. Transformer circuit work provides a framework for reasoning about computational subcircuits \cite{olah2021framework, olah2022induction}. Feature extraction work (dictionary learning and sparse features) shows progress toward mapping internal representations to interpretable features \cite{templeton2023dictionary, anthropic2024mapping, openai2024sparsecircuits}.
+
+\subsection{What makes mechanistic evidence stronger?}
+Mechanistic interpretability supports causal claims about computation by intervening on internal states:
+\begin{itemize}[nosep]
+\item ablation (remove a component and observe behavioral change),
+\item activation patching (swap internal activations between inputs),
+\item causal tracing (identify pathways whose interventions matter).
+\end{itemize}
+These methods target \emph{model-facing causality}: they test what computations inside the network are responsible for outputs.
+
+\subsection{What the mini-lab should include}
+A minimal mechanistic lab should:
+\begin{itemize}[nosep]
+\item choose a specific behavior (e.g., a simple token pattern task),
+\item identify an internal component/hook (layer, head, neuron group),
+\item perform an intervention and quantify output change,
+\item interpret results with caution: partial evidence, not full understanding.
+\end{itemize}
+
+\subsection{Connection to post-hoc explainers}
+Mechanistic interventions can sometimes validate or falsify post-hoc explanations. For example, if SHAP claims feature $X$ is crucial but internal intervention shows the network ignores the representation linked to $X$, then the explanation’s faithfulness is doubtful.
+
+\newpage
+
+\section{10. Trust theater and calibrated reliance (simulation study)}
+Explanations can influence users even when they do not improve understanding. Empirical work shows placebo explanations can increase trust \cite{eiband2019placebo}, proxy tasks can mislead evaluation \cite{bucincka2020proxy}, and explanation presence can change behavior without improving accuracy \cite{poursabzi2021manipulating}. Human factors research emphasizes \emph{appropriate reliance} as the goal \cite{lee2004trust}.
+
+\subsection{Trust theater: the epistemic risk}
+``Trust theater'' occurs when explanation artifacts create the appearance of transparency or accountability without improving the user’s ability to detect errors or appropriately rely on the system. In institutional contexts, this can satisfy compliance demands while increasing risk.
+
+\subsection{What the simulation should measure}
+Even if you cannot run a full user study, you can simulate calibrated reliance metrics:
+\begin{itemize}[nosep]
+\item \textbf{Misuse rate:} user accepts wrong AI outputs.
+\item \textbf{Disuse rate:} user rejects correct AI outputs.
+\item \textbf{Reliance calibration:} acceptance probability as a function of AI correctness or confidence.
+\end{itemize}
+If explanations increase acceptance uniformly, they can worsen misuse when the AI is wrong.
+
+\subsection{Minimum outputs}
+Provide:
+\begin{itemize}[nosep]
+\item plots of misuse/disuse under different explanation conditions,
+\item a discussion of why ``higher trust'' is not automatically good,
+\item recommendations for evaluation in real deployments.
+\end{itemize}
+
+\newpage
+
+\section{11. Final synthesis: An epistemically responsible XAI plan (capstone)}
+The capstone is a deployment protocol: a set of steps that an organization can follow to produce explanations with explicit semantics and evidence.
+
+\subsection{Step 1: Specify purpose and audience}
+Before producing any explanation, document:
+\begin{itemize}[nosep]
+\item what decision is being supported,
+\item who uses the explanation (engineer, clinician, auditor, end user),
+\item what action the explanation should enable (debugging, contestability, recourse).
+\end{itemize}
+
+\subsection{Step 2: Choose explanation types aligned to purpose}
+Use post-hoc attributions for debugging and sensitivity analysis; use mechanistic interventions for safety-critical model audits; use recourse-oriented counterfactuals only if causal semantics and feasibility constraints are specified.
+
+\subsection{Step 3: Validate explanations (faithfulness, stability, scope)}
+At minimum, include:
+\begin{itemize}[nosep]
+\item deletion/insertion or intervention tests for faithfulness,
+\item stability audits across seeds and settings,
+\item subgroup/heterogeneity checks,
+\item documentation of what the explanation \emph{does not} claim.
+\end{itemize}
+
+\subsection{Step 4: Human factors evaluation}
+Evaluate explanations with respect to calibrated reliance rather than subjective trust:
+\begin{itemize}[nosep]
+\item measure decision accuracy and error detection,
+\item quantify misuse/disuse,
+\item test placebo controls if feasible.
+\end{itemize}
+
+\subsection{Step 5: Governance and documentation}
+Maintain:
+\begin{itemize}[nosep]
+\item explainer cards documenting semantics and limits,
+\item versioned notebooks for reproducibility,
+\item incident response processes for contested decisions.
+\end{itemize}
+
+\newpage
+
+\section*{Grading rubric (suggested, explained)}
+A suggested rubric (10 points total) aligns with the notebook sections. A strong submission:
+\begin{itemize}[leftmargin=*, itemsep=0.3em]
+\item demonstrates conceptual correctness (no category mistakes between model-facing and causal claims),
+\item implements methods correctly and transparently (settings, assumptions),
+\item provides evidence (faithfulness/stability) rather than relying on visual plausibility,
+\item addresses human factors and governance, not just technical plots.
+\end{itemize}
+
+\newpage
+
+\section*{References (canonical list)}
+\begin{thebibliography}{99}
+
+\bibitem{lipton2016mythos}
+Z. C. Lipton.
+\newblock The mythos of model interpretability.
+\newblock \emph{arXiv preprint} arXiv:1606.03490, 2016.
+\newblock \url{https://arxiv.org/abs/1606.03490}
+
+\bibitem{doshi2017rigorous}
+F. Doshi-Velez and B. Kim.
+\newblock Towards a rigorous science of interpretable machine learning.
+\newblock \emph{arXiv preprint} arXiv:1702.08608, 2017.
+\newblock \url{https://arxiv.org/abs/1702.08608}
+
+\bibitem{lundberg2017unified}
+S. M. Lundberg and S.-I. Lee.
+\newblock A unified approach to interpreting model predictions.
+\newblock In \emph{Proceedings of NeurIPS}, 2017.
+\newblock \url{https://arxiv.org/abs/1705.07874}
+
+\bibitem{ribeiro2016lime}
+M. T. Ribeiro, S. Singh, and C. Guestrin.
+\newblock ``Why should I trust you?'' Explaining the predictions of any classifier.
+\newblock In \emph{Proceedings of KDD}, 2016.
+\newblock \url{https://arxiv.org/abs/1602.04938}
+
+\bibitem{vaswani2017attention}
+A. Vaswani et al.
+\newblock Attention is all you need.
+\newblock In \emph{Proceedings of NeurIPS}, 2017.
+\newblock \url{https://arxiv.org/abs/1706.03762}
+
+\bibitem{jain2019attention}
+S. Jain and B. C. Wallace.
+\newblock Attention is not explanation.
+\newblock In \emph{Proceedings of NAACL}, 2019.
+\newblock \url{https://arxiv.org/abs/1902.10186}
+
+\bibitem{serrano2019attention}
+S. Serrano and N. A. Smith.
+\newblock Is attention interpretable?
+\newblock In \emph{Proceedings of ACL}, 2019.
+\newblock \url{https://arxiv.org/abs/1906.03731}
+
+\bibitem{wiegreffe2019attention}
+S. Wiegreffe and Y. Pinter.
+\newblock Attention is not not explanation.
+\newblock In \emph{Proceedings of EMNLP}, 2019.
+\newblock \url{https://aclanthology.org/D19-1002/}
+
+\bibitem{janzing2019feature}
+D. Janzing, L. Minorics, and P. Bl\"obaum.
+\newblock Feature relevance quantification in explainable AI: A causal problem.
+\newblock \emph{arXiv preprint} arXiv:1910.13413, 2019.
+\newblock \url{https://arxiv.org/abs/1910.13413}
+
+\bibitem{jacovi2020faithful}
+A. Jacovi and Y. Goldberg.
+\newblock Towards faithfully interpretable NLP systems: How should we define and evaluate faithfulness?
+\newblock In \emph{Proceedings of ACL}, 2020.
+\newblock \url{https://aclanthology.org/2020.acl-main.386/}
+
+\bibitem{miller2019social}
+T. Miller.
+\newblock Explanation in artificial intelligence: Insights from the social sciences.
+\newblock \emph{Artificial Intelligence}, 267:1--38, 2019.
+\newblock \url{https://www.sciencedirect.com/science/article/pii/S0004370218305988}
+
+\bibitem{slack2020fooling}
+D. Slack, S. Hilgard, E. Jia, S. Singh, and H. Lakkaraju.
+\newblock Fooling LIME and SHAP: Adversarial attacks on post hoc explanation methods.
+\newblock \emph{arXiv preprint} arXiv:1911.02508, 2020.
+\newblock \url{https://arxiv.org/abs/1911.02508}
+
+\bibitem{poursabzi2021manipulating}
+F. Poursabzi-Sangdeh et al.
+\newblock Manipulating and measuring model interpretability.
+\newblock \emph{CHI}, 2021 (also appears as arXiv:1802.07810).
+\newblock \url{https://dl.acm.org/doi/10.1145/3411764.3445315}
+
+\bibitem{bucincka2020proxy}
+Z. Bu\c{c}inca et al.
+\newblock Proxy tasks and subjective measures can be misleading in evaluating explainable AI systems.
+\newblock \emph{IUI}, 2020 / arXiv:2001.08298.
+\newblock \url{https://arxiv.org/abs/2001.08298}
+
+\bibitem{eiband2019placebo}
+M. Eiband et al.
+\newblock The impact of placebic explanations on trust in intelligent systems.
+\newblock \emph{CHI EA}, 2019.
+\newblock \url{https://dl.acm.org/doi/fullHtml/10.1145/3290607.3312787}
+
+\bibitem{lee2004trust}
+J. D. Lee and K. A. See.
+\newblock Trust in automation: Designing for appropriate reliance.
+\newblock \emph{Human Factors}, 46(1):50--80, 2004.
+\newblock \url{https://pubmed.ncbi.nlm.nih.gov/15151155/}
+
+\bibitem{tonekaboni2019clinicians}
+S. Tonekaboni et al.
+\newblock What clinicians want: Contextualizing explainable machine learning for clinical end use.
+\newblock In \emph{Proceedings of MLHC}, 2019.
+\newblock \url{https://proceedings.mlr.press/v106/tonekaboni19a.html}
+
+\bibitem{dressel2018accuracy}
+J. Dressel and H. Farid.
+\newblock The accuracy, fairness, and limits of predicting recidivism.
+\newblock \emph{Science Advances}, 2018.
+\newblock \url{https://www.science.org/doi/10.1126/sciadv.aao5580}
+
+\bibitem{propublica2016machinebias}
+J. Angwin et al.
+\newblock Machine bias.
+\newblock ProPublica investigation, 2016.
+\newblock \url{https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing}
+
+\bibitem{eba2021ai}
+European Banking Authority.
+\newblock Special topic -- artificial intelligence.
+\newblock 2021.
+\newblock \url{https://www.eba.europa.eu/publications-and-media/publications/special-topic-artificial-intelligence}
+
+\bibitem{olah2021framework}
+C. Olah et al.
+\newblock A mathematical framework for transformer circuits.
+\newblock \emph{Transformer Circuits}, 2021.
+\newblock \url{https://transformer-circuits.pub/2021/framework/index.html}
+
+\bibitem{olah2022induction}
+C. Olah et al.
+\newblock In-context learning and induction heads.
+\newblock \emph{Transformer Circuits}, 2022.
+\newblock \url{https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html}
+
+\bibitem{templeton2023dictionary}
+A. Templeton et al.
+\newblock Decomposing language models with dictionary learning.
+\newblock \emph{Transformer Circuits}, 2023.
+\newblock \url{https://transformer-circuits.pub/2023/monosemantic-features}
+
+\bibitem{anthropic2024mapping}
+Anthropic.
+\newblock Mapping the mind of a large language model.
+\newblock 2024.
+\newblock \url{https://www.anthropic.com/research/mapping-mind-language-model}
+
+\bibitem{openai2024sparsecircuits}
+OpenAI.
+\newblock Understanding neural networks through sparse circuits.
+\newblock 2024.
+\newblock \url{https://openai.com/index/understanding-neural-networks-through-sparse-circuits/}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,905 @@
+
+% !TEX TS-program = pdflatex
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.22}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{pdflscape}
+
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep,topsep=3pt}
+\setlist[enumerate]{noitemsep,topsep=3pt}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.misc,shapes.geometric,fit,calc}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Comparative Analysis of AI Regulatory Frameworks and Enforcement (EU, USA, China, International)},
+  pdfauthor={},
+  pdfsubject={AI governance, risk-based regulation, enforcement, certification},
+  pdfkeywords={EU AI Act, US AI policy, China CAC, OECD, UNESCO, ISO 42001, accreditation, conformity assessment}
+}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Comparative AI Governance (EU--US--China--International)}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\textbf{Comparative Analysis of AI Regulatory Frameworks and Enforcement}\\
+\large EU, United States, China, and International Soft-Law Bodies (OECD/UNESCO)}
+\author{Prepared for: Jupyter Notebook Implementation \& Policy Analysis Coursework\\
+\small (Informational report; not legal advice)}
+\date{February 20, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{0.75cm}
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\textbf{Executive Summary (1--2 pages).}
+This report compares AI governance across the European Union (EU), the United States (US),
+China, and international bodies (OECD/UNESCO), focusing on \emph{enforceability} and
+\emph{risk-based approaches}. The EU Artificial Intelligence Act (AI Act) establishes a tiered,
+binding regime (prohibited, high-risk, transparency/limited-risk, minimal-risk) with concrete
+technical and organizational obligations---including risk management, data governance, technical
+documentation, logging, human oversight, post-market monitoring, and incident reporting---and
+administrative fines that can reach \euro{}35 million or 7\% of global turnover for certain prohibited
+practices.\cite{eu_ai_act_penalties,eu_ai_act_regulation} The AI Act entered into force on 1 August
+2024 and applies in phases; most requirements apply from 2 August 2026, while some
+obligations began earlier (e.g., prohibited practices).\cite{eu_ai_act_timeline}
+
+By contrast, the US still lacks a comprehensive, single federal AI statute comparable to the EU AI Act.
+Instead, governance relies on: (i) voluntary frameworks (the 2022 \emph{Blueprint for an AI Bill of Rights}
+and the NIST AI Risk Management Framework),\cite{ostp_blueprint,nist_ai_rmf} (ii) sectoral regulators
+using existing laws (e.g., FTC Act Section 5, civil rights statutes, consumer finance rules),\cite{ftc_ai_sweep,cfpb_circular_2023_03}
+and (iii) selected targeted federal legislation such as the 2025 TAKE IT DOWN Act addressing nonconsensual intimate imagery and deepfake ``digital forgeries.''\cite{take_it_down_public_law}
+US executive policy shifted after January 2025: the 2023 Biden AI Executive Order (EO 14110) was revoked
+by EO 14148,\cite{eo_14148,eo_14110} and subsequent 2025 orders emphasized reducing regulatory
+barriers and creating a federal ``national framework'' that constrains conflicting state rules.\cite{eo_remove_barriers,eo_national_framework}
+At the state level, Colorado enacted a broad ``Consumer Protections for Artificial Intelligence'' law, but
+implementation has been postponed to June 30, 2026.\cite{co_sb24_205,co_sb25b_004}
+
+China regulates AI primarily through administrative controls and data laws. Core pillars include the
+Cybersecurity Law (2017), Data Security Law (2021), and Personal Information Protection Law (PIPL, 2021),
+which impose data security duties and, in some cases, localization requirements.\cite{china_csl,china_dsl,china_pipl}
+The Cyberspace Administration of China (CAC) also promulgated platform-facing rules for algorithmic
+recommendations (effective March 1, 2022) and ``deep synthesis'' (effective January 10, 2023), requiring
+real-name registration, content labeling and controls, and alignment with ``mainstream values.''\cite{china_algorithms_rules,china_algorithms_clt,china_deep_synthesis_loc}
+
+International instruments (OECD AI Principles, 2019; UNESCO Recommendation on the Ethics of AI, 2021)
+provide high-level ``soft law'' norms centered on trustworthy AI, human rights, transparency and
+accountability.\cite{oecd_ai_rec,unesco_ai_rec} They are influential as policy benchmarks but are generally
+nonbinding and depend on voluntary adoption and peer-pressure mechanisms.
+
+Finally, certification and standards are emerging as cross-border governance tools. The EU AI Act
+requires conformity assessment for high-risk systems (including third-party assessment in many cases)
+and anticipates harmonised standards.\cite{eu_ai_act_regulation} Globally, ISO/IEC 42001 (AI management
+systems) offers a certifiable management standard,\cite{iso_42001} while the ISO/IEC 17000-series provides
+the backbone for accreditation and conformity assessment bodies.\cite{iso_17000} WTO rules (TBT Agreement)
+encourage recognition of conformity assessment results and mutual recognition arrangements.\cite{wto_tbt}
+However, practical uptake of AI certification remains nascent, fragmented, and uneven across jurisdictions.
+
+\textbf{How to use this report in a Jupyter notebook.}
+The report is structured so each major section can become a notebook module (data extraction, schema
+design, comparative tables, and visualization of enforcement pathways). Appendix~\ref{app:notebook}
+provides a ready-to-implement notebook outline (cells and expected outputs).
+\end{minipage}
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose, Scope, and Method}
+\subsection{Purpose}
+The aim is to provide a comparative, implementation-oriented overview of:
+\begin{itemize}
+  \item \textbf{Legal status:} binding law vs. guidance (``soft law'').
+  \item \textbf{Scope and definitions:} what counts as an ``AI system'' or regulated algorithm.
+  \item \textbf{Risk structure:} whether the regime uses explicit risk tiers (EU) or sectoral proxies (US) or
+  content/data controls (China).
+  \item \textbf{Obligations:} what providers/deployers must do to place, use, and monitor systems.
+  \item \textbf{Enforcement:} which agencies enforce, what tools they use, and what penalties apply.
+  \item \textbf{Certification:} the role of conformity assessment, standards, and accreditation.
+\end{itemize}
+
+\subsection{Scope and exclusions}
+This report focuses on \emph{general-purpose} and \emph{predictive/decision-support} AI used in civilian
+contexts, including generative AI where relevant. Military/national security uses are treated only when
+explicitly excluded by law (e.g., EU AI Act exclusions).\cite{eu_ai_act_regulation} Medical devices and other
+``regulated products'' are discussed in the EU context to the extent that the AI Act interacts with product
+safety regimes.
+
+\subsection{Method}
+We synthesize primary legal texts and official guidance (EU AI Act, White House and NIST documents,
+China’s CAC rules and national laws, OECD/UNESCO instruments), supported by selected authoritative
+secondary analysis where helpful. We emphasize aspects that can be translated into \textbf{auditable controls}
+and \textbf{notebook-ready evaluation criteria} (e.g., required documentation, incident reporting triggers,
+organizational roles).
+
+
+\subsection{Assumptions}
+To keep cross-regime comparison coherent, we adopt the following working assumptions:
+\begin{itemize}
+  \item \textbf{Definition of AI.} ``AI'' includes machine-learning systems and other computational systems that
+  infer, predict, recommend, generate content, or support decisions in ways that materially affect people or
+  public interests (health, safety, rights).
+  \item \textbf{Lifecycle lens.} We treat governance as covering the full lifecycle: design, development, testing,
+  deployment, monitoring, and retirement.
+  \item \textbf{Evidence-based compliance.} ``Enforceability'' is evaluated by the presence of (i) explicit duties,
+  (ii) designated enforcement bodies, and (iii) sanctions that can realistically be applied.
+  \item \textbf{Time window.} The analysis spans 2019--February 20, 2026 and reflects official texts and
+  published guidance available in that period.\cite{eu_ai_act_timeline,eo_national_framework}
+\end{itemize}
+
+\section{Conceptual Framework: Risk, Rights, and Enforcement}
+\subsection{Why ``risk-based'' regulation matters}
+Risk-based governance aims to concentrate regulatory effort where harms are most likely and most severe.
+In practice, risk-based schemes vary along three axes:
+\begin{enumerate}
+  \item \textbf{Risk taxonomy:} explicit tiers (EU) vs. implicit ``high-impact'' domains (US civil rights, consumer
+  finance, health) vs. sensitive sectors and public opinion/content (China).
+  \item \textbf{Control types:} product safety controls (testing, documentation, quality management),
+  governance controls (accountability, oversight, audit), and rights controls (notice, redress, opt-out).
+  \item \textbf{Enforcement intensity:} administrative fines, product withdrawal, injunctions, licensing actions,
+  and (in China) potential criminal enforcement.
+\end{enumerate}
+
+\subsection{Provider vs. deployer responsibility}
+A recurring design choice is \textbf{who carries obligations}:
+\begin{itemize}
+  \item \textbf{Providers/developers:} design-time duties (risk management, training data governance,
+  technical documentation, model documentation).
+  \item \textbf{Deployers/users:} use-time duties (human oversight, monitoring, incident reporting, user notice).
+\end{itemize}
+The EU AI Act explicitly allocates and differentiates provider and deployer obligations.\cite{eu_ai_act_regulation}
+US law often assigns responsibility to the deploying entity under sectoral statutes (e.g., employers under
+Title VII, lenders under ECOA), even when technology is provided by a vendor.\cite{eeoc_initiative,cfpb_circular_2023_03}
+China’s CAC rules emphasize the platform/service provider as the responsible actor.\cite{china_algorithms_rules,china_algorithms_clt}
+
+\subsection{Enforcement models}
+We distinguish three stylized enforcement models, used later for comparison:
+\begin{itemize}
+  \item \textbf{Regulatory product model (EU):} ex ante conformity assessment + ex post market surveillance.
+  \item \textbf{Sectoral compliance model (US):} ex post enforcement via consumer protection and civil rights
+  laws + targeted statutes.
+  \item \textbf{Administrative control model (China):} ongoing supervisory control of platforms and content,
+  integrated with data governance and public security apparatus.
+\end{itemize}
+
+\section{European Union: The AI Act as a Binding, Tiered Regime}
+\subsection{Legal status and timeline}
+The EU AI Act is a directly applicable Regulation (EU) 2024/1689.\cite{eu_ai_act_regulation} It entered into
+force on 1 August 2024 and applies in phases; most requirements apply from 2 August 2026, with earlier
+application for certain provisions such as prohibited practices.\cite{eu_ai_act_timeline}
+
+\subsection{Scope, definition, and exclusions}
+The AI Act applies broadly to ``AI systems'' placed on the market, put into service, or used in the EU, including
+systems integrated as components of products.\cite{eu_ai_act_regulation} Key exclusions include certain
+military and national security uses, reflecting EU competence boundaries.
+
+\subsection{Risk taxonomy}
+The Act’s core design is a four-tier risk model:
+\begin{enumerate}
+  \item \textbf{Unacceptable risk (prohibited practices):} practices the EU deems incompatible with
+  fundamental rights or safety.
+  \item \textbf{High-risk AI systems:} specified sectors and uses (e.g., critical infrastructure, employment,
+  education, essential services, law enforcement) plus AI as safety components in certain regulated products.
+  \item \textbf{Limited risk / transparency obligations:} e.g., some interactive systems, deepfakes, emotion
+  recognition in certain contexts.
+  \item \textbf{Minimal risk:} the majority of AI applications, with no new legal duties beyond general law.
+\end{enumerate}
+The categorization is paired with calibrated duties and sanctions.\cite{eu_ai_act_regulation}
+
+
+\subsubsection{Prohibited practices (illustrative, non-exhaustive)}
+The AI Act prohibits a narrow set of uses considered incompatible with EU values and rights. Without
+attempting a full legal reproduction, commonly cited examples include certain forms of social scoring,
+manipulative or exploitative practices, and specific high-intrusion biometric uses, subject to the Act’s
+detailed definitions and exceptions.\cite{eu_ai_act_regulation}
+For notebook work, treat this tier as a \textbf{hard ``do-not-deploy'' rule} that triggers governance escalation
+and legal review.
+
+\subsection{Obligations for high-risk systems}
+For high-risk AI, the Act creates a bundle of requirements that can be operationalized as compliance controls:
+\begin{itemize}
+  \item \textbf{Risk management system:} a continuous process covering foreseeable risks and mitigations.
+  \item \textbf{Data governance:} training/validation/testing data quality and bias controls where relevant.
+  \item \textbf{Technical documentation and record-keeping:} enabling traceability and audit.
+  \item \textbf{Transparency and instructions for use:} adequate information for deployers.
+  \item \textbf{Human oversight:} design and operational measures to ensure meaningful oversight.
+  \item \textbf{Robustness, accuracy, cybersecurity:} resilience to errors, manipulation, and misuse.
+  \item \textbf{Post-market monitoring and incident reporting:} feedback loops and mandatory reporting for
+  serious incidents.
+\end{itemize}
+These elements combine ``product safety'' and ``rights protection'' logic.\cite{eu_ai_act_regulation}
+
+\subsection{Conformity assessment, CE marking, and standards}
+High-risk systems typically require conformity assessment prior to placing on the market. Depending on the
+category, assessment may involve:
+\begin{itemize}
+  \item \textbf{Internal control (self-assessment)} where permitted by the Act; and/or
+  \item \textbf{Third-party assessment} by notified bodies for specified classes of high-risk systems.
+\end{itemize}
+Successful conformity assessment supports CE marking and market access. The EU’s broader ``New
+Legislative Framework'' approach uses harmonised standards to translate legal requirements into
+testable specifications. The Act also anticipates voluntary labeling schemes for trustworthy AI, although the
+market for such labels is still emerging.\cite{eu_ai_act_regulation}
+
+\subsection{Governance and enforcement institutions}
+Enforcement is decentralized to Member State market surveillance authorities and competent authorities,
+coordinated at EU level. The European Commission established a European AI Office within DG CNECT to
+support implementation and to supervise certain obligations (notably for general-purpose AI models).\cite{eu_ai_office_decision,eu_gpai_qa}
+
+\subsection{Penalties}
+The AI Act sets maximum administrative fines scaled by severity and global turnover. For certain prohibited
+practices, fines can reach \euro{}35 million or 7\% of worldwide annual turnover.\cite{eu_ai_act_penalties}
+Other infringements carry lower ceilings, with SME-sensitive caps. Member States implement and apply
+penalties through national procedures consistent with EU law.\cite{eu_ai_act_penalties}
+
+\subsection{General-purpose AI models (GPAI) as a special layer}
+A distinctive late-stage feature of the AI Act is the explicit layer for general-purpose AI models, with
+documentation, transparency, and copyright-related duties and additional systemic-risk duties for the most
+advanced models.\cite{eu_gpai_qa,eu_gpai_code} The Commission has also endorsed a voluntary
+\emph{General-Purpose AI Code of Practice} intended to help providers demonstrate compliance.\cite{eu_gpai_code}
+
+\section{United States: Voluntary Frameworks, Sectoral Enforcement, and a Changing Executive Posture}
+\subsection{Landscape overview}
+As of February 2026, the US does not have a single, economy-wide AI statute comparable to the EU AI Act.
+Governance is instead a patchwork of:
+\begin{itemize}
+  \item \textbf{Voluntary frameworks:} OSTP’s 2022 Blueprint; NIST AI RMF (2023).\cite{ostp_blueprint,nist_ai_rmf}
+  \item \textbf{Sectoral laws and regulators:} FTC consumer protection, civil rights enforcement in employment,
+  consumer finance disclosure rules, and more.\cite{ftc_ai_sweep,cfpb_circular_2023_03,eeoc_initiative}
+  \item \textbf{Targeted statutes:} e.g., the 2025 TAKE IT DOWN Act addressing nonconsensual intimate imagery
+  and deepfakes.\cite{take_it_down_public_law}
+  \item \textbf{State-level AI laws:} emerging ``high-risk'' or ``algorithmic discrimination'' regimes.
+\end{itemize}
+
+\subsection{Blueprint for an AI Bill of Rights (OSTP, 2022)}
+The Blueprint articulates five principles:
+\begin{enumerate}
+  \item Safe and effective systems
+  \item Algorithmic discrimination protections
+  \item Data privacy
+  \item Notice and explanation
+  \item Human alternatives, consideration, and fallback
+\end{enumerate}
+It is explicitly nonbinding but has been influential in shaping agency discussions and procurement
+expectations.\cite{ostp_blueprint}
+
+\subsection{NIST AI Risk Management Framework (RMF 1.0, 2023)}
+NIST’s RMF is a voluntary framework aimed at improving trustworthy AI outcomes. It organizes risk
+management into four functions:
+\textbf{Govern}, \textbf{Map}, \textbf{Measure}, and \textbf{Manage}.\cite{nist_ai_rmf}
+For notebook implementation, the RMF provides a structured taxonomy for mapping risks and controls
+even where the law is fragmented.
+
+\subsection{Executive orders: from EO 14110 to 2025 ``national framework''}
+In October 2023, President Biden issued EO 14110 on ``Safe, Secure, and Trustworthy Development and Use
+of Artificial Intelligence.''\cite{eo_14110} In January 2025, EO 14110 was revoked by EO 14148.\cite{eo_14148}
+Shortly after, a new EO on ``Removing Barriers to American Leadership in Artificial Intelligence'' emphasized
+innovation and instructed agencies to revise or rescind policies seen as hindering AI development.\cite{eo_remove_barriers}
+In December 2025, another EO directed a federal ``national policy framework'' approach and sought to
+restrict conflicting state regulation by tying certain federal funding and support to states’ regulatory posture.\cite{eo_national_framework}
+These shifts matter because, in the US, \textbf{executive direction shapes agency priorities} even when no
+new statute is enacted.
+
+\subsection{Federal enforcement using existing law}
+\paragraph{FTC (consumer protection).}
+The FTC has emphasized that deceptive or unfair AI-related practices can violate Section 5 of the FTC Act,
+and it has announced enforcement actions and ``AI sweep'' initiatives addressing deceptive claims and
+harmful uses of AI.\cite{ftc_ai_sweep}
+
+\paragraph{Consumer finance (CFPB).}
+In credit and lending contexts, CFPB circulars emphasize that adverse action notices must be specific and
+accurate even when complex algorithms are used.\cite{cfpb_circular_2023_03}
+
+\paragraph{Employment discrimination (EEOC/DOJ).}
+The EEOC’s AI/algorithmic fairness initiative highlights that employment tools must comply with federal
+anti-discrimination laws.\cite{eeoc_initiative}
+
+\subsection{State laws: Colorado as the leading ``high-risk'' template}
+Colorado’s SB24-205 (``Consumer Protections for Artificial Intelligence'') creates a state-level framework
+targeting ``high-risk'' AI used in consequential decisions (employment, housing, credit, education, etc.).
+It includes risk management duties for developers and deployers and authorizes enforcement by the
+Attorney General.\cite{co_sb24_205} However, implementation has been postponed to June 30, 2026.\cite{co_sb25b_004}
+This illustrates a US dynamic: \textbf{rapid legislative experimentation} followed by revisions and delays as
+stakeholders negotiate feasibility.
+
+\subsection{Targeted federal statute: the TAKE IT DOWN Act (2025)}
+The TAKE IT DOWN Act (Public Law 119--12) criminalizes certain nonconsensual intimate imagery,
+including computer-generated images, and requires covered platforms to implement a notice-and-removal
+process.\cite{take_it_down_public_law} It is a notable example of the US adopting \emph{problem-specific}
+AI-related regulation rather than broad risk-tiered governance.
+
+\section{China: Administrative Platform Governance and Data-Law Enforcement}
+\subsection{Governing logic}
+China’s AI governance is closely tied to (i) data security and privacy rules, (ii) platform governance, and
+(iii) content and information controls. Compared to the EU’s product-safety approach, China’s system is
+more supervisory and policy-driven, with a strong emphasis on ``mainstream values'' and social stability.\cite{china_algorithms_rules,china_algorithms_clt,china_deep_synthesis_loc}
+
+\subsection{Core data laws}
+\paragraph{Cybersecurity Law (2017).}
+China’s Cybersecurity Law is a cornerstone national law on network security and includes obligations for
+critical information infrastructure operators and other network operators.\cite{china_csl}
+
+\paragraph{Data Security Law (2021).}
+The Data Security Law establishes a broad framework for classifying and protecting data (including
+``important'' and ``core'' data in certain contexts) and sets duties for data security management.\cite{china_dsl}
+
+\paragraph{Personal Information Protection Law (PIPL, 2021).}
+PIPL is China’s comprehensive personal information protection law and includes requirements on lawful
+basis, transparency, individual rights, impact assessments for certain processing, and penalties that can be
+substantial (including turnover-based fines for serious violations).\cite{china_pipl}
+
+\subsection{CAC rules for algorithms and ``deep synthesis''}
+\paragraph{Algorithmic recommendation rules (effective March 1, 2022).}
+The CAC’s algorithmic recommendation provisions apply to internet information services that use
+recommendation algorithms. They require providers to establish management systems, offer user controls,
+and prevent the dissemination of illegal or harmful information; the rules are framed in terms of both
+data protection and information governance.\cite{china_algorithms_rules,china_algorithms_clt}
+
+\paragraph{Deep synthesis rules (effective January 10, 2023).}
+Deep synthesis provisions regulate AI-generated or AI-altered content (e.g., synthetic media) and
+require, among other things, real-name registration in certain cases and content labeling/management
+measures.\cite{china_deep_synthesis_loc}
+
+\subsection{Enforcement actors and tools}
+Enforcement commonly involves the CAC, MIIT, and public security organs, using administrative orders,
+fines, service suspension, and other measures. Data-law violations can involve additional regulatory and
+legal consequences under the national legal framework.\cite{china_dsl,china_pipl}
+
+\section{International Soft Law: OECD and UNESCO}
+\subsection{OECD AI Principles (2019)}
+The OECD Council adopted a Recommendation on AI in 2019 (often summarized as ``OECD AI Principles'').
+It promotes inclusive growth, human-centered values, transparency, robustness, and accountability.\cite{oecd_ai_rec}
+While it is influential for member countries and partners, it is not directly enforceable in domestic courts
+absent national implementation.
+
+\subsection{UNESCO Recommendation on the Ethics of AI (2021)}
+UNESCO’s Recommendation, adopted in 2021, is a global normative instrument emphasizing human rights,
+fairness, non-discrimination, transparency, accountability, and environmental and social considerations.\cite{unesco_ai_rec}
+It is nonbinding but can be operationalized through national strategies, procurement rules, and standards.
+
+\subsection{Practical role of soft law}
+Soft law influences:
+\begin{itemize}
+  \item \textbf{Benchmarking and policy convergence:} shared vocabulary for ``trustworthy AI''.
+  \item \textbf{Standards development:} norms can be translated into ISO/IEEE standards.
+  \item \textbf{Procurement and funding:} governments can require compliance with principles contractually.
+\end{itemize}
+However, absent enforcement, uptake may be uneven and primarily reputational.
+
+\section{Comparative Matrix: Obligations, Enforcement, Penalties, and Rights}
+\subsection{High-level comparison table}
+Table~\ref{tab:matrix} consolidates key dimensions. It is intentionally structured to be ``notebook-ready'': each
+cell can be mapped to categorical variables and used for comparative scoring.
+
+\begin{landscape}
+\begin{longtable}{p{3.1cm}p{6.2cm}p{6.2cm}p{6.2cm}p{6.2cm}}
+\caption{Comparative matrix of AI regulatory approaches (EU, US, China, OECD/UNESCO).}\label{tab:matrix}\\
+\toprule
+\textbf{Dimension} & \textbf{EU (AI Act)} & \textbf{United States} & \textbf{China} & \textbf{OECD/UNESCO} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Dimension} & \textbf{EU (AI Act)} & \textbf{United States} & \textbf{China} & \textbf{OECD/UNESCO} \\
+\midrule
+\endhead
+\midrule \multicolumn{5}{r}{\small Continued on next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Legal status &
+Binding EU Regulation; phased applicability.\cite{eu_ai_act_regulation,eu_ai_act_timeline} &
+No single comprehensive AI law; mix of voluntary guidance, sectoral enforcement, targeted statutes (e.g., TAKE IT DOWN Act).\cite{ostp_blueprint,nist_ai_rmf,take_it_down_public_law} &
+National laws + CAC administrative provisions; enforced through government agencies.\cite{china_dsl,china_pipl,china_algorithms_rules} &
+Nonbinding principles/recommendations.\cite{oecd_ai_rec,unesco_ai_rec} \\
+
+Scope/definition &
+Broad ``AI system'' definition; extraterritorial elements for placing on market/putting into service in EU.\cite{eu_ai_act_regulation} &
+``Automated systems'' and AI addressed via sectoral statutes; definitions vary by agency and state.\cite{ostp_blueprint,cfpb_circular_2023_03} &
+Focus on internet platforms, content generation, and data governance; algorithmic recommendation and deep synthesis defined by CAC rules.\cite{china_algorithms_rules,china_algorithms_clt,china_deep_synthesis_loc} &
+Broad conceptual definitions; guidance rather than jurisdictional scope.\cite{oecd_ai_rec,unesco_ai_rec} \\
+
+Risk approach &
+Explicit risk tiers (prohibited, high-risk, limited/transparency, minimal).\cite{eu_ai_act_regulation} &
+Implicit ``high-impact'' use via civil rights/consumer sectors; some state laws define ``high-risk''.\cite{co_sb24_205} &
+Policy-driven categories (platform algorithms, content, sensitive sectors); emphasis on information governance.\cite{china_algorithms_rules,china_algorithms_clt} &
+No tiers; general ``trustworthy AI'' principles.\cite{oecd_ai_rec,unesco_ai_rec} \\
+
+Provider obligations &
+Detailed high-risk requirements: risk management, data governance, documentation, logs, human oversight, robustness; GPAI duties.\cite{eu_ai_act_regulation,eu_gpai_qa} &
+Recommended controls in Blueprint and NIST RMF; legal duties derive from existing laws (truthfulness, discrimination, disclosure).\cite{ostp_blueprint,nist_ai_rmf,ftc_ai_sweep} &
+Platform/service duties: real-name verification, content labeling/filtering, user controls; data security and privacy duties under national laws.\cite{china_deep_synthesis_loc,china_pipl} &
+No legal duties; encourages risk assessment, transparency, accountability.\cite{oecd_ai_rec,unesco_ai_rec} \\
+
+Deployer obligations &
+High-risk deployers must use as instructed, ensure oversight, monitor, and report incidents.\cite{eu_ai_act_regulation} &
+Often the deploying entity is liable under civil rights or consumer finance; state laws may impose disclosure/human review.\cite{cfpb_circular_2023_03,co_sb24_205} &
+Platforms and operators must prevent illegal content spread; compliance with data laws.\cite{china_algorithms_rules,china_dsl} &
+N/A (guidance only). \\
+
+Enforcement bodies &
+Member State market surveillance/competent authorities; EU coordination; AI Office supports implementation.\cite{eu_ai_office_decision} &
+Diffuse: FTC, DOJ/EEOC, CFPB, sector regulators; state Attorneys General for state laws.\cite{ftc_ai_sweep,eeoc_initiative,co_sb24_205} &
+CAC leads for algorithms/content; MIIT and public security support; courts for some matters.\cite{china_deep_synthesis_loc} &
+No enforcement agencies; peer pressure, capacity-building. \\
+
+Penalties &
+Administrative fines up to \euro{}35M or 7\% turnover for certain violations.\cite{eu_ai_act_penalties} &
+No AI-specific omnibus fine schedule; remedies via existing law and targeted statutes.\cite{ftc_ai_sweep,take_it_down_public_law} &
+Fines, service suspension, licensing and other sanctions; penalties under data laws can be substantial.\cite{china_pipl,china_dsl} &
+None (soft law). \\
+
+Certification/standards &
+Conformity assessment and CE marking for high-risk; harmonised standards anticipated; voluntary instruments for GPAI.\cite{eu_ai_act_regulation,eu_gpai_code} &
+Standards voluntary (NIST RMF, industry); certification market emerging but not mandated broadly. &
+Compliance filings and controls for platforms; standards used but subordinate to administrative rules.\cite{china_algorithms_rules,china_algorithms_clt} &
+Encourages best practices; often feeds into standards and procurement requirements. \\
+
+\end{longtable}
+\end{landscape}
+
+\subsection{Interpretive takeaway}
+The EU is the most ``requirements-dense'' and audit-ready system, with a clear legal trigger (risk tier) and
+formal enforcement mechanisms. The US is the most pluralistic: it can produce strong enforcement in
+specific domains (e.g., discrimination, deceptive marketing) yet lacks a single unifying classification and
+does not impose a standard pre-market compliance program across all sectors. China is the most
+administratively centralized and prescriptive for platforms and content, with an integrated approach that
+connects data, content, and security priorities. OECD/UNESCO shape global norms but do not directly
+enforce.
+
+\section{Enforcement Pathways: Visual Comparison}
+Figure~\ref{fig:flow} provides a simplified flowchart suitable for notebook diagramming. It abstracts away
+jurisdictional detail while preserving the core enforcement logic.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=10mm and 14mm,
+  box/.style={draw, rounded corners, align=center, inner sep=6pt, minimum width=3.4cm},
+  bigbox/.style={draw, rounded corners, align=center, inner sep=8pt, minimum width=4.2cm},
+  arrow/.style={-Latex, thick}
+]
+% EU
+\node[bigbox] (eu_provider) {EU\\Providers / Developers};
+\node[box, below=of eu_provider] (eu_assess) {Conformity\\Assessment\\(Notified Body / Internal)};
+\node[box, below=of eu_assess] (eu_msa) {Market Surveillance\\Authorities};
+\node[box, below=of eu_msa] (eu_sanctions) {Corrective Actions\\Fines / Withdrawal\\Court Review};
+
+\draw[arrow] (eu_provider) -- (eu_assess);
+\draw[arrow] (eu_assess) -- (eu_msa);
+\draw[arrow] (eu_msa) -- (eu_sanctions);
+
+% US
+\node[bigbox, right=40mm of eu_provider] (us_firms) {US\\AI Companies\\(Providers/Deployers)};
+\node[box, below=of us_firms] (us_agencies) {Federal Agencies\\(FTC, CFPB, EEOC, DOJ, etc.)};
+\node[box, below=of us_agencies] (us_state) {State AGs / State Laws\\(selected domains)};
+\node[box, below=of us_state] (us_courts) {Courts\\Injunctions / Penalties\\Settlements};
+
+\draw[arrow] (us_firms) -- (us_agencies);
+\draw[arrow] (us_firms) -- (us_state);
+\draw[arrow] (us_agencies) -- (us_courts);
+\draw[arrow] (us_state) -- (us_courts);
+
+% China
+\node[bigbox, right=40mm of us_firms] (cn_platforms) {China\\Platforms \& AI Services};
+\node[box, below=of cn_platforms] (cn_cac) {CAC / MIIT /\\Public Security};
+\node[box, below=of cn_cac] (cn_actions) {Administrative\\Sanctions\\Fines / Suspension};
+\node[box, below=of cn_actions] (cn_escalate) {Escalation\\(license actions,\\criminal/civil)};
+
+\draw[arrow] (cn_platforms) -- (cn_cac);
+\draw[arrow] (cn_cac) -- (cn_actions);
+\draw[arrow] (cn_actions) -- (cn_escalate);
+
+\end{tikzpicture}
+\caption{Simplified enforcement pathways by regime (conceptual).}
+\label{fig:flow}
+\end{figure}
+
+\section{Certification, Accreditation, and Mutual Recognition}
+\subsection{Why certification is becoming central}
+AI governance increasingly relies on \emph{evidence}: documentation, testing, audits, and third-party checks.
+Certification can reduce information asymmetry between providers, deployers, regulators, and the public.
+It also supports cross-border trade by enabling regulators to rely on recognized assessments rather than
+duplicating audits in each jurisdiction.
+
+\subsection{EU: conformity assessment for high-risk AI}
+The AI Act operationalizes ``trustworthy AI'' through enforceable controls and uses conformity assessment
+as a gatekeeper for high-risk AI systems.\cite{eu_ai_act_regulation} Conformity assessment becomes
+a \textbf{structured compliance artifact}: technical documentation, risk management records, test results,
+and quality management evidence.
+
+\subsection{International standards: ISO/IEC 42001 and the ISO/IEC 17000-series}
+ISO/IEC 42001 provides requirements for an AI management system (AIMS), intended to help organizations
+establish policies and processes for responsible AI across the lifecycle.\cite{iso_42001} In parallel, the
+ISO/IEC 17000-series defines the vocabulary and requirements for conformity assessment and accreditation
+(e.g., bodies that certify systems or personnel).\cite{iso_17000}
+In practice:
+\begin{itemize}
+  \item ISO/IEC 42001 can be used to certify organizational governance (``do you run AI safely and responsibly?'').
+  \item EU AI Act conformity assessment targets system-level compliance (``does this high-risk system meet legal requirements?'').
+\end{itemize}
+
+\subsection{Trade-law context: WTO TBT recognition of conformity assessment}
+The WTO Agreement on Technical Barriers to Trade (TBT) promotes recognition of conformity assessment
+results (Article 6) and encourages mutual recognition arrangements.\cite{wto_tbt} Although the AI Act is not
+a classic ``product standard'' in every respect, the same institutional logic applies: accreditation and
+recognized assessment bodies can enable interoperability and reduce duplicative compliance burdens for
+multinational deployments.
+
+\subsection{Limitations and open issues}
+Despite the promise, AI certification faces real obstacles (and remains an active research and policy topic).\cite{dagstuhl_ai_cert}
+\begin{itemize}
+  \item \textbf{Measurement uncertainty:} bias and discrimination metrics are context-dependent.
+  \item \textbf{Rapid model change:} continual learning and frequent updates challenge static certificates.
+  \item \textbf{Security externalities:} adversarial robustness is hard to certify once-and-for-all.
+  \item \textbf{Fragmented labels:} voluntary labels risk ``ethics washing'' without strong governance.
+\end{itemize}
+
+\section{Practical Implementation: A Cross-Regime Compliance ``Control Map''}
+This section turns policy into implementable controls. It is designed to translate into a notebook that
+builds a control matrix and scores readiness by jurisdiction.
+
+\subsection{A minimal shared control baseline}
+Even across divergent regimes, a common baseline of controls can reduce regulatory risk:
+\begin{enumerate}
+  \item \textbf{System inventory:} list AI systems, use cases, jurisdictions, and owners.
+  \item \textbf{Risk classification:} map to EU risk tiers where applicable; map to US sectoral triggers; identify
+  China platform/content relevance.
+  \item \textbf{Data governance:} provenance, permissions, quality checks, privacy constraints.
+  \item \textbf{Testing and evaluation:} accuracy, robustness, bias testing appropriate to context.
+  \item \textbf{Documentation:} model cards, intended use, limitations, monitoring plans.
+  \item \textbf{Human oversight:} defined escalation routes and fallback processes.
+  \item \textbf{Incident management:} logging, detection of harmful outcomes, reporting obligations.
+  \item \textbf{Supplier and third-party management:} contracts, audit rights, and security assurance.
+\end{enumerate}
+
+\subsection{EU-specific additions}
+Organizations placing systems on the EU market should add:
+\begin{itemize}
+  \item Conformity assessment workflows for high-risk systems.
+  \item EU-style post-market monitoring plans and serious incident reporting criteria.
+  \item Governance for GPAI obligations where relevant (documentation, copyright, systemic risk controls).\cite{eu_gpai_qa}
+\end{itemize}
+
+\subsection{US-specific additions}
+Given the sectoral structure:
+\begin{itemize}
+  \item Map each use case to relevant regulators and statutes (FTC, CFPB, EEOC, HIPAA, etc.).
+  \item Treat ``deceptive claims'' and ``adverse impact'' as first-class risks; align marketing and product claims
+  with evidence.\cite{ftc_ai_sweep}
+  \item Track evolving state-level obligations and effective dates (and potential preemption or conflicts).\cite{eo_national_framework,co_sb25b_004}
+\end{itemize}
+
+\subsection{China-specific additions}
+For operations affecting China or Chinese users:
+\begin{itemize}
+  \item Determine whether services fall under algorithmic recommendation or deep synthesis provisions.\cite{china_algorithms_rules,china_algorithms_clt,china_deep_synthesis_loc}
+  \item Implement content labeling and moderation controls where required.
+  \item Ensure data classification/security obligations and cross-border transfer compliance under data laws.\cite{china_dsl,china_pipl}
+\end{itemize}
+
+
+\section{Recommendations}
+\subsection{For policymakers and regulators}
+\begin{itemize}
+  \item \textbf{Build enforcement capacity.} Invest in regulator technical teams, test protocols, incident
+  reporting infrastructure, and cross-agency coordination.\cite{eu_ai_office_decision,nist_ai_rmf}
+  \item \textbf{Reduce fragmentation.} Where possible, align definitions of ``high-impact'' use and core
+  transparency requirements to enable interoperability and reduce compliance uncertainty.\cite{oecd_ai_rec}
+  \item \textbf{Support conformity assessment ecosystems.} Expand notified bodies/accredited labs and clarify
+  acceptable audit methods (including for foundation models).\cite{eu_gpai_code,dagstuhl_ai_cert}
+  \item \textbf{Protect rights while enabling innovation.} Use regulatory sandboxes and phased obligations to
+  gather evidence on real-world impact while maintaining safeguards.\cite{eu_ai_act_timeline}
+\end{itemize}
+
+\subsection{For organizations (providers and deployers)}
+\begin{itemize}
+  \item \textbf{Adopt an AI management system.} Use ISO/IEC 42001-style governance to institutionalize
+  risk management, documentation, and accountability.\cite{iso_42001}
+  \item \textbf{Create jurisdiction-aware product gates.} Implement ``EU high-risk'' and ``US high-impact''
+  checks in product release pipelines; maintain an audit-ready evidence pack.\cite{eu_ai_act_regulation,ftc_ai_sweep}
+  \item \textbf{Treat claims as regulated statements.} In the US especially, align marketing and public
+  communications with substantiated evidence to reduce FTC risk.\cite{ftc_ai_sweep}
+  \item \textbf{Plan for cross-border certification.} Track accreditation and mutual recognition developments
+  to avoid duplicate testing.\cite{iso_17000,wto_tbt}
+\end{itemize}
+
+\subsection{For international bodies and standards developers}
+\begin{itemize}
+  \item \textbf{Translate principles into testable criteria.} Bridge OECD/UNESCO values to measurable
+  controls (documentation, red-teaming, bias testing, oversight).\cite{oecd_ai_rec,unesco_ai_rec}
+  \item \textbf{Promote interoperability.} Encourage mutual recognition pilots for accredited AI assessments,
+  especially in safety-critical sectors.\cite{wto_tbt}
+\end{itemize}
+
+\section{Research Gaps and Forward Trajectory (2026+)}
+Several uncertainties remain central across regimes:
+\begin{itemize}
+  \item \textbf{Operational definitions of discrimination and fairness:} metrics depend on context, protected classes,
+  and local law.
+  \item \textbf{Auditability of complex models:} how to test ``systemic risk'' for foundation models at scale.
+  \item \textbf{Cross-border enforcement:} which authority has jurisdiction when models are trained in one
+  country and deployed globally.
+  \item \textbf{Regulatory capacity:} regulators need technical expertise, test infrastructure, and incident databases.
+\end{itemize}
+The EU’s governance architecture (AI Office, standards, notified bodies) is designed to grow capacity, but
+its effectiveness will depend on implementation and market practice.\cite{eu_ai_office_decision}
+The US is likely to continue a combination of targeted statutes and sectoral enforcement, with executive
+priorities shaping the intensity of oversight.\cite{eo_national_framework}
+China’s approach will continue to integrate AI governance with platform supervision and data governance,
+with emphasis on information controls.\cite{china_deep_synthesis_loc}
+Internationally, ISO/IEC 42001 and related standards may become a lingua franca for organizational AI
+governance, especially if procurement or insurance markets demand certification.\cite{iso_42001}
+
+\section{Conclusion}
+The regimes surveyed reflect different political economies and regulatory philosophies:
+\begin{itemize}
+  \item The \textbf{EU} is building the most explicit, enforceable, and audit-friendly AI regime, using risk tiers,
+  pre-market conformity assessment, and significant administrative fines.
+  \item The \textbf{US} remains fragmented but can be consequential through sectoral enforcement and targeted
+  legislation; its executive posture has shifted toward deregulation and preemption concerns.
+  \item \textbf{China} uses an administrative governance model combining data law, platform supervision, and
+  content controls with strong enforcement tools.
+  \item \textbf{OECD/UNESCO} provide global benchmarks that shape norms and standards but are not directly
+  enforceable.
+\end{itemize}
+For organizations, the best strategy is to build a common internal control baseline, then layer on
+jurisdiction-specific requirements. For policymakers, the key challenge is interoperability: aligning
+risk metrics, audits, and certification practices without sacrificing local rights and priorities.
+
+\appendix
+
+\section{Timeline of Key AI Governance Milestones (2019--2026)}
+\label{app:timeline}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}X}
+\toprule
+\textbf{Date} & \textbf{Milestone} \\
+\midrule
+May 2019 & OECD Council adopts Recommendation on AI (``OECD AI Principles'').\cite{oecd_ai_rec} \\
+Nov 2021 & UNESCO adopts Recommendation on the Ethics of AI.\cite{unesco_ai_rec} \\
+Oct 2022 & OSTP publishes Blueprint for an AI Bill of Rights.\cite{ostp_blueprint} \\
+Jan 2023 & NIST releases AI Risk Management Framework 1.0.\cite{nist_ai_rmf} \\
+Jul--Aug 2024 & EU AI Act published in Official Journal; enters into force 1 Aug 2024.\cite{eu_ai_act_regulation,eu_ai_act_timeline} \\
+Feb 2025 & EU AI Act prohibited practices apply (phase-in).\cite{eu_ai_act_timeline} \\
+Oct 2023--Jan 2025 & US EO 14110 issued; revoked by EO 14148 in Jan 2025.\cite{eo_14110,eo_14148} \\
+May 2025 & TAKE IT DOWN Act signed into law (Public Law 119--12).\cite{take_it_down_public_law} \\
+Jan--Dec 2025 & US executive actions emphasize deregulation and national framework to address state conflicts.\cite{eo_remove_barriers,eo_national_framework} \\
+Jun 2026 & Colorado SB24-205 implementation postponed to June 30, 2026.\cite{co_sb25b_004} \\
+Aug 2026 & Most EU AI Act obligations apply (phase-in).\cite{eu_ai_act_timeline} \\
+\bottomrule
+\end{tabularx}
+
+\section{Notebook Implementation Outline}
+\label{app:notebook}
+This appendix outlines a full Jupyter notebook plan that matches the report structure.
+
+\subsection*{Notebook structure (recommended)}
+\begin{enumerate}
+  \item \textbf{Setup and data model}
+  \begin{itemize}
+    \item Define a schema for jurisdictions, instruments, obligations, enforcement bodies, penalties.
+    \item Create dataframes: \texttt{jurisdictions}, \texttt{instruments}, \texttt{obligations}, \texttt{penalties}.
+  \end{itemize}
+
+  \item \textbf{EU AI Act module}
+  \begin{itemize}
+    \item Encode risk tiers and obligations as structured rows (article/annex pointers as metadata).
+    \item Visualize phased applicability as a timeline chart.
+  \end{itemize}
+
+  \item \textbf{US module}
+  \begin{itemize}
+    \item Represent voluntary frameworks (Blueprint, NIST RMF) as ``recommended controls''.
+    \item Represent enforcement levers by agency and statute (FTC Act, ECOA, Title VII, TAKE IT DOWN Act).
+    \item Create a state-law tracker table (e.g., Colorado SB24-205 with effective date notes).
+  \end{itemize}
+
+  \item \textbf{China module}
+  \begin{itemize}
+    \item Encode CAC rules (algorithms, deep synthesis) as obligations and enforcement triggers.
+    \item Encode data laws (CSL/DSL/PIPL) as baseline controls.
+  \end{itemize}
+
+  \item \textbf{International standards module}
+  \begin{itemize}
+    \item Map OECD/UNESCO principles to control categories.
+    \item Add ISO/IEC 42001 and ISO/IEC 17000-series as certifiable and accreditation layers.
+  \end{itemize}
+
+  \item \textbf{Comparative scoring}
+  \begin{itemize}
+    \item Create a scoring rubric (0--2) for enforceability, specificity, penalty severity, certification maturity.
+    \item Plot radar charts or bar charts by jurisdiction.
+  \end{itemize}
+
+  \item \textbf{Outputs}
+  \begin{itemize}
+    \item Export the comparative matrix to CSV.
+    \item Export a PDF/HTML notebook report.
+  \end{itemize}
+\end{enumerate}
+
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{eu_ai_act_regulation}
+European Union.
+\textit{Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)}.
+Official Journal L, 12 July 2024. Permanent ELI page: \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng}.
+
+\bibitem{eu_ai_act_timeline}
+European Commission.
+\textit{Regulatory framework for AI / EU AI Act: timeline of application}. ``Shaping Europe’s digital future'' portal.
+See the official timeline and phased applicability dates. \url{https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai}
+
+\bibitem{eu_ai_act_penalties}
+European Commission (AI Act Service Desk).
+\textit{Article 99: Penalties}. \url{https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99}
+
+\bibitem{eu_ai_office_decision}
+European Commission.
+\textit{Commission Decision of 24 January 2024 establishing the European AI Office}.
+EUR-Lex / Official Journal (C-series). \url{https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:C_202401459}
+
+\bibitem{eu_gpai_qa}
+European Commission.
+\textit{General-purpose AI models in the AI Act -- Questions \& Answers}.
+\url{https://digital-strategy.ec.europa.eu/en/faqs/general-purpose-ai-models-ai-act-questions-answers}
+
+\bibitem{eu_gpai_code}
+European Commission.
+\textit{The General-Purpose AI Code of Practice}.
+\url{https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai}
+
+\bibitem{ostp_blueprint}
+White House Office of Science and Technology Policy (OSTP).
+\textit{Blueprint for an AI Bill of Rights} (October 2022).
+\url{https://www.whitehouse.gov/ostp/ai-bill-of-rights/}
+
+\bibitem{nist_ai_rmf}
+National Institute of Standards and Technology (NIST).
+\textit{Artificial Intelligence Risk Management Framework (AI RMF 1.0)} (January 2023).
+\url{https://www.nist.gov/itl/ai-risk-management-framework}
+
+\bibitem{eo_14110}
+Executive Order 14110 (Biden Administration).
+\textit{Safe, Secure, and Trustworthy Development and Use of Artificial Intelligence} (Oct.\ 30, 2023).
+Federal Register entry (with revocation note). \url{https://www.federalregister.gov/documents/2023/11/01/2023-24283/}
+
+\bibitem{eo_14148}
+Executive Order 14148.
+\textit{Initial Rescissions of Harmful Executive Orders and Actions} (Jan.\ 20, 2025).
+\url{https://www.whitehouse.gov/presidential-actions/2025/01/initial-rescissions-of-harmful-executive-orders-and-actions/}
+
+\bibitem{eo_remove_barriers}
+Executive Order 14179 (Trump Administration).
+\textit{Removing Barriers to American Leadership in Artificial Intelligence} (Jan.\ 23, 2025).
+\url{https://www.whitehouse.gov/presidential-actions/2025/01/removing-barriers-to-american-leadership-in-artificial-intelligence/}
+
+\bibitem{eo_national_framework}
+Executive Order.
+\textit{Ensuring a National Policy Framework for Artificial Intelligence} (Dec.\ 11, 2025).
+\url{https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/}
+
+\bibitem{ftc_ai_sweep}
+U.S.\ Federal Trade Commission (FTC).
+\textit{FTC Announces Crackdown on Deceptive AI Claims and Schemes} (Press release, Sept.\ 25, 2024).
+\url{https://www.ftc.gov/news-events/news/press-releases/2024/09/ftc-announces-crackdown-deceptive-ai-claims-schemes}
+
+\bibitem{cfpb_circular_2023_03}
+Consumer Financial Protection Bureau (CFPB).
+\textit{Circular 2023-03: Adverse action notification requirements and the proper use of sample forms} (Sept.\ 19, 2023).
+\url{https://www.consumerfinance.gov/compliance/circulars/circular-2023-03-adverse-action-notification-requirements-and-the-proper-use-of-the-cfpbs-sample-forms-provided-in-regulation-b/}
+
+\bibitem{eeoc_initiative}
+U.S.\ Equal Employment Opportunity Commission (EEOC).
+\textit{EEOC Launches Initiative on Artificial Intelligence and Algorithmic Fairness} (Oct.\ 28, 2021).
+\url{https://www.eeoc.gov/newsroom/eeoc-launches-initiative-artificial-intelligence-and-algorithmic-fairness}
+
+\bibitem{take_it_down_public_law}
+United States Congress.
+\textit{Public Law 119--12: TAKE IT DOWN Act} (May 19, 2025).
+Official text on Congress.gov. \url{https://www.congress.gov/bill/119th-congress/senate-bill/146/text}
+
+\bibitem{co_sb24_205}
+Colorado General Assembly.
+\textit{SB24-205: Consumer Protections for Artificial Intelligence}.
+Bill information page. \url{https://leg.colorado.gov/bills/sb24-205}
+
+\bibitem{co_sb25b_004}
+Colorado General Assembly.
+\textit{SB25B-004: Modify Consumer Protections for Artificial Intelligence}.
+Bill information page (delays implementation to June 30, 2026). \url{https://leg.colorado.gov/bills/sb25b004}
+
+\bibitem{china_csl}
+DIGICHINA (Stanford) translation/resource.
+\textit{Cybersecurity Law of the People's Republic of China} (effective June 1, 2017).
+\url{https://digichina.stanford.edu/work/translation-cybersecurity-law-of-the-peoples-republic-of-china-effective-june-1-2017/}
+
+\bibitem{china_dsl}
+National People's Congress (NPC) of the PRC.
+\textit{Data Security Law of the People's Republic of China} (effective Sept.\ 1, 2021).
+\url{https://npcobserver.com/2021/06/10/data-security-law-of-the-peoples-republic-of-china/}
+
+\bibitem{china_pipl}
+NPC of the PRC.
+\textit{Personal Information Protection Law of the People's Republic of China} (effective Nov.\ 1, 2021).
+\url{https://npcobserver.com/2021/08/20/personal-information-protection-law-pipl-of-the-peoples-republic-of-china/}
+
+\bibitem{china_algorithms_rules}
+Hogan Lovells.
+\textit{China Issues Regulation on Algorithmic Recommendation Management} (effective March 1, 2022).
+\url{https://www.hoganlovells.com/en/publications/china-issues-regulation-on-algorithmic-recommendation-management}
+
+\bibitem{china_algorithms_clt}
+China Law Translate.
+\textit{Provisions on the Management of Algorithmic Recommendations in Internet Information Services}.
+\url{https://www.chinalawtranslate.com/en/algorithms/}
+
+\bibitem{china_deep_synthesis_loc}
+Library of Congress.
+\textit{China: Deep Synthesis Provisions (effective Jan.\ 10, 2023)}.
+\url{https://www.loc.gov/item/global-legal-monitor/2023-03-30/china-deep-synthesis-provisions-regulating-deepfakes-internet-information-services-take-effect/}
+
+\bibitem{oecd_ai_rec}
+OECD.
+\textit{OECD Council Recommendation on Artificial Intelligence} (May 2019).
+\url{https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449}
+
+\bibitem{unesco_ai_rec}
+UNESCO.
+\textit{Recommendation on the Ethics of Artificial Intelligence} (adopted 2021).
+\url{https://www.unesco.org/en/artificial-intelligence/recommendation-ethics}
+
+\bibitem{iso_42001}
+ISO.
+\textit{ISO/IEC 42001: Artificial intelligence -- Management system} (standard information page).
+\url{https://www.iso.org/standard/81230.html}
+
+\bibitem{iso_17000}
+European Accreditation.
+\textit{Conformity assessment vocabulary -- ISO/IEC 17000 series overview} (PDF).
+\url{https://european-accreditation.org/wp-content/uploads/2019/12/14068_VOCABULAIRE_LAY_OUT_06_12_19.pdf}
+
+
+
+\bibitem{dagstuhl_ai_cert}
+B\"ohme, R., et al.
+\textit{AI Certification: An Accreditation Perspective}. OASIcs, SAIA 2024.
+\url{https://drops.dagstuhl.de/opus/volltexte/2024/20198/}
+\bibitem{wto_tbt}
+World Trade Organization (WTO).
+\textit{Agreement on Technical Barriers to Trade (TBT Agreement)} (legal text; see Article 6 on recognition of conformity assessment).
+\url{https://www.wto.org/english/docs_e/legal_e/17-tbt.pdf}
+
+\end{thebibliography}
+
+\end{document}
