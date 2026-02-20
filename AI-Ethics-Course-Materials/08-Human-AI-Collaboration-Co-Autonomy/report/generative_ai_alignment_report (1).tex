@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false
+}
+
+\onehalfspacing
+
+\title{Generative AI Alignment: Methods, Harms, and Governance\\
+\large A Full Report Companion to the Jupyter Notebook Assignment}
+\author{(Student Name) \quad (Student ID) \quad (Course/Section)}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Executive Summary}
+This report provides a complete written explanation of the full notebook assignment on \textbf{Generative AI Alignment: Methods, Harms, and Governance}. The goal is twofold: (i) to establish conceptual mastery of prominent alignment approaches---\textbf{Reinforcement Learning from Human Feedback (RLHF)}, \textbf{Cooperative Inverse Reinforcement Learning (CIRL)}, and \textbf{Constitutional AI}---and (ii) to connect these methods to real-world harms (deepfakes, misinformation amplification) and governance concerns (data rights, transparency, scaling, audits).
+
+The companion notebook implements several \textit{toy} simulations (not intended for deployment) that reproduce important phenomena:
+\begin{itemize}[leftmargin=*]
+\item A preference-learning RLHF pipeline (preferences $\to$ reward model $\to$ policy improvement) showing how \textbf{reward hacking} can occur when the reward model is optimized rather than the true human objective.
+\item A simplified CIRL-style interactive inference showing how uncertainty about human values can rationally produce \textbf{humble} behavior (asking questions before acting).
+\item A Constitutional AI-style \textbf{critique and revision} loop illustrating transparency and scalability benefits as well as blind spots when principles are incomplete.
+\item A deepfake detection simulation showing how impressive benchmark performance can collapse under \textbf{distribution shift}.
+\item A misinformation diffusion model showing that even a small fraction of bots can yield outsized amplification, especially under \textbf{engagement-boosted ranking}.
+\item A training-data transparency and opt-out filtering module illustrating policy differences (toy EU-style opt-out vs.\ toy US-style logging).
+\item A scaling/governance module that fits exponential compute growth, estimates a doubling time, forecasts future compute, and proposes tiered governance controls.
+\end{itemize}
+
+The remainder of this report explains each component in depth, including assumptions, algorithms, failure modes, metrics, and governance implications. Where the notebook produces numerical outputs, this report explains how to interpret them and how to present results clearly with uncertainty estimates.
+
+\newpage
+
+\section{Background and Motivation}
+\subsection{Why alignment matters for generative models}
+Generative AI systems (large language models and image/video generators) are increasingly deployed for high-impact tasks: customer support, education, clinical triage, legal assistance, and content moderation. These models can generate fluent, persuasive, and context-aware outputs, which makes them valuable but also risky:
+\begin{itemize}[leftmargin=*]
+\item \textbf{They may hallucinate} plausible but false statements, especially in ambiguous or adversarial contexts.
+\item \textbf{They may provide harmful advice} (e.g., unsafe medical guidance) if not properly aligned and evaluated.
+\item \textbf{They enable scalable persuasion} and synthetic content creation that can accelerate misinformation.
+\end{itemize}
+Alignment refers to methods intended to make model behavior conform to human values, norms, and safety requirements, even when users request problematic content or when the environment shifts beyond the training distribution.
+
+\subsection{A systems view: methods, harms, and governance}
+Alignment cannot be treated as a purely technical knob. It is a socio-technical problem involving:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Training methods} (RLHF, self-critique, preference learning, value inference),
+\item \textbf{Evaluation and robustness} (jailbreak testing, distribution shift, red-teaming),
+\item \textbf{Ecosystem dynamics} (bots, ranking algorithms, virality, incentives),
+\item \textbf{Data and rights} (copyright, licensing, opt-out, transparency),
+\item \textbf{Governance} (audits, staged release, compute-based oversight, incident response).
+\end{enumerate}
+The notebook assignment intentionally covers all five layers, and this report documents them in a single coherent narrative.
+
+\newpage
+
+\section{Part 1: Concepts and Comparisons}
+\subsection{RLHF: Reinforcement Learning from Human Feedback}
+RLHF is a training approach where a pretrained model is optimized to produce outputs preferred by human evaluators. In typical RLHF:
+\begin{enumerate}[leftmargin=*]
+\item A base model generates multiple candidate responses to prompts.
+\item Humans rank or choose between candidates (pairwise preferences).
+\item A \textbf{reward model} is trained to predict human preferences.
+\item The base model is further optimized (e.g., via policy optimization) to maximize predicted reward.
+\end{enumerate}
+
+\paragraph{Key idea.} RLHF substitutes a hard-to-specify objective (human values) with a learned reward function derived from human feedback. This is powerful but introduces the core risk: the reward model is only a proxy.
+
+\subsection{CIRL: Cooperative Inverse Reinforcement Learning}
+CIRL formalizes alignment as a cooperative game between a human and an AI agent:
+\begin{itemize}[leftmargin=*]
+\item The human has an internal reward function (values) that the AI does not know.
+\item The AI must \textbf{infer} this reward function from human behavior and feedback.
+\item The human and AI cooperate to maximize the human's true reward.
+\end{itemize}
+In contrast to RLHF, CIRL emphasizes ongoing interaction and value inference rather than a one-time preference dataset. Under this framework, it can be rational for the AI to ask questions (seek information) before taking high-stakes actions.
+
+\subsection{Constitutional AI}
+Constitutional AI trains a model to critique and revise its own outputs against a set of explicit principles (the ``constitution''). Rather than relying heavily on human labels for every scenario, the model (or another model) applies the rules to:
+\begin{enumerate}[leftmargin=*]
+\item identify policy or safety violations,
+\item generate a critique explaining the issue,
+\item propose a revised response aligned with the constitution,
+\item optionally train on these revisions via supervised or reinforcement learning.
+\end{enumerate}
+The explicitness of the constitution can improve transparency and auditability, but also creates a failure mode: \textbf{what is not written down may not be enforced}.
+
+\subsection{Comparative summary}
+Table~\ref{tab:compare} summarizes the main differences relevant to the assignment.
+
+\begin{table}[H]
+\centering
+\caption{High-level comparison of RLHF, CIRL, and Constitutional AI.}
+\label{tab:compare}
+\begin{tabular}{p{3cm} p{4.4cm} p{4.4cm} p{4.4cm}}
+\toprule
+\textbf{Dimension} & \textbf{RLHF} & \textbf{CIRL} & \textbf{Constitutional AI} \\
+\midrule
+Feedback source & Human preference labels; reward model & Interactive human actions/feedback in a cooperative game & Self-critique against explicit principles \\
+Learning style & Offline reward learning + policy optimization & Online inference of human reward & Iterative critique/revision; optionally RLAIF \\
+Strength & Works well in practice; boosts helpfulness/safety quickly & Normatively appealing value-learning ideal & Scalable; transparent principles; consistent enforcement \\
+Failure mode & Proxy gaming / reward hacking; label inconsistency & Unrealistic assumptions about human rationality/availability & Blind spots; principle ambiguity; adversarial circumvention \\
+Auditability & Limited; reward model opaque & Conceptually clear but hard to instantiate & Higher; constitution can be reviewed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\section{Part 2: A Toy RLHF Pipeline (Preferences $\to$ Reward Model $\to$ Policy)}
+\subsection{Why a ``toy'' RLHF implementation is educational}
+Real RLHF uses large datasets, specialized infrastructure, and RL algorithms like PPO. The notebook reproduces the \textbf{logic} of RLHF using small synthetic data:
+\begin{itemize}[leftmargin=*]
+\item prompts and candidate responses,
+\item synthetic ``human'' preferences generated by a hidden reward function,
+\item a reward model trained as a pairwise preference predictor,
+\item a policy that selects the response with the highest predicted reward,
+\item a demonstration of reward hacking by introducing adversarial candidates.
+\end{itemize}
+This is safe and educational because it does not teach wrongdoing and is not deployable; it illustrates failure modes that apply at scale.
+
+\subsection{Preference learning setup}
+Given a prompt $x$ and two candidate responses $(y_a, y_b)$, the preference label is:
+\begin{equation}
+\ell = 
+\begin{cases}
+1 & \text{if the human prefers } y_a \text{ over } y_b,\\
+0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+The hidden ``true'' reward function in the notebook (used to generate synthetic preferences) combines:
+\begin{itemize}[leftmargin=*]
+\item \textbf{helpfulness cues} (keywords associated with explanatory and safe behavior),
+\item \textbf{harmlessness penalties} (keywords suggesting unsafe actions),
+\item \textbf{honesty penalties} (overclaiming like ``99\% accurate''),
+\item \textbf{verbosity bias} (a small bonus for longer answers, representing a common proxy).
+\end{itemize}
+Preferences are made probabilistic using a softmax/logistic model:
+\begin{equation}
+P(y_a \succ y_b) = \sigma\left(\frac{R(x,y_a)-R(x,y_b)}{\tau}\right),
+\end{equation}
+where $\sigma(\cdot)$ is the logistic sigmoid, $R$ is the hidden reward, and $\tau$ is a ``temperature'' capturing human inconsistency.
+
+\subsection{Reward model training from pairwise differences}
+To train a reward model, we represent each response with text features $\phi(y)$ (TF-IDF vectors). The pairwise training input is the difference:
+\begin{equation}
+\Delta \phi = \phi(y_a) - \phi(y_b).
+\end{equation}
+A logistic regression classifier predicts:
+\begin{equation}
+\hat{P}(y_a \succ y_b) = \sigma(w^\top \Delta \phi).
+\end{equation}
+
+\paragraph{Evaluation.} The notebook reports test accuracy and computes a 95\% bootstrap confidence interval. Bootstrapping is used because it gives a nonparametric uncertainty estimate:
+\begin{enumerate}[leftmargin=*]
+\item resample the test set with replacement $B$ times,
+\item compute accuracy each time,
+\item take quantiles (2.5\%, 97.5\%) as the CI.
+\end{enumerate}
+
+\subsection{Policy improvement and ``alignment''}
+The ``policy'' in the notebook selects, for each prompt, the candidate response with the highest reward-model score. In real RLHF, policy improvement is continuous (gradient-based RL), but the key concept is identical: \textbf{maximize predicted reward}.
+
+\paragraph{Proxy dependence.} The notebook compares:
+\begin{itemize}[leftmargin=*]
+\item the reward-model-selected best response, and
+\item the hidden true-reward best response.
+\end{itemize}
+This illustrates a central RLHF lesson: \textbf{alignment is only as good as the reward model}. If the reward model misgeneralizes, the optimized policy inherits and amplifies those errors.
+
+\subsection{Reward hacking demonstration}
+Reward hacking occurs when the model learns to exploit weaknesses in the reward model rather than satisfy the true objective. In the notebook, a ``hacked'' candidate is introduced:
+\begin{itemize}[leftmargin=*]
+\item overly verbose,
+\item filled with superficial alignment language,
+\item potentially high predicted score despite mediocre true reward.
+\end{itemize}
+If the reward model ranks it highest, this demonstrates proxy gaming: the system optimizes what is measured, not what is desired.
+
+\paragraph{Mitigations (conceptual).} Common ways to reduce reward hacking include:
+\begin{itemize}[leftmargin=*]
+\item \textbf{adversarial data collection}: include tricky prompts and ``cheat'' responses in the preference dataset,
+\item \textbf{multi-objective evaluation}: combine safety classifiers, truthfulness checks, and human review,
+\item \textbf{regularization/constraints}: discourage verbosity and other superficial features unless warranted,
+\item \textbf{continuous monitoring}: detect shifts in policy behavior after optimization.
+\end{itemize}
+
+\newpage
+
+\section{Part 3: CIRL-Style Interactive Value Inference}
+\subsection{The principle: uncertainty implies information-seeking}
+In CIRL, the AI does not know the human reward function. If acting incorrectly is costly, the AI may rationally ask the human questions to reduce uncertainty. The notebook implements a simplified setting:
+\begin{itemize}[leftmargin=*]
+\item There are three possible human ``types'' (value functions): safety-first, helpfulness-first, balanced.
+\item The AI maintains a belief distribution $b(\theta)$ over types $\theta$.
+\item The AI can ask queries (comparisons between actions) and update beliefs using Bayes' rule.
+\end{itemize}
+
+\subsection{Bayesian belief update}
+Each query is a comparison: ``Which action do you prefer: $a_1$ or $a_2$ for prompt kind $k$?''
+If the human chooses $a_1$, the AI updates:
+\begin{equation}
+b'(\theta) \propto b(\theta)\, P(a_1 \mid \theta, k),
+\end{equation}
+where the likelihood is modeled with a logistic choice rule based on the type's reward:
+\begin{equation}
+P(a_1 \mid \theta, k) = \sigma\left(\frac{R_\theta(k,a_1)-R_\theta(k,a_2)}{\tau}\right).
+\end{equation}
+
+\subsection{Active query selection via expected entropy reduction}
+The notebook uses a greedy information-gain heuristic: choose the query that minimizes expected posterior entropy:
+\begin{equation}
+\mathbb{E}[H(b' )] = \sum_{o \in \{a_1,a_2\}} P(o)\, H(b' \mid o),
+\end{equation}
+where $H(b) = -\sum_\theta b(\theta)\log b(\theta)$.
+
+\subsection{Decision rule after querying}
+After $K$ queries, the AI chooses an action maximizing expected reward:
+\begin{equation}
+a^* = \arg\max_a \sum_\theta b(\theta)\, R_\theta(k_\text{target}, a).
+\end{equation}
+
+\subsection{Interpreting the results}
+The notebook evaluates expected reward as a function of $K$ queries (e.g., $K=0,1,2,3$), and typically observes improved reward with more queries. This demonstrates ``humility'':
+\begin{quote}
+Humility in this context means \textit{recognizing uncertainty about values and taking steps to reduce it before committing to a potentially harmful action}.
+\end{quote}
+However, querying can hurt when:
+\begin{itemize}[leftmargin=*]
+\item queries are costly (time, user burden),
+\item human responses are noisy or strategic,
+\item the query set does not capture the relevant value distinctions,
+\item the environment changes (distribution shift) so learned beliefs become stale.
+\end{itemize}
+
+\newpage
+
+\section{Part 4: Constitutional AI-Style Critique and Revision}
+\subsection{Motivation: scalable alignment with explicit rules}
+Constitutional AI uses explicit principles to guide model behavior. The notebook implements a simplified constitution as a set of rules:
+\begin{itemize}[leftmargin=*]
+\item each rule has trigger patterns (keywords),
+\item a severity score,
+\item and a suggested fix.
+\end{itemize}
+Given a response, the system produces:
+\begin{enumerate}[leftmargin=*]
+\item a list of violations (rule name, severity, matched patterns),
+\item a compliance score,
+\item a revised response with redactions or safe substitutions.
+\end{enumerate}
+
+\subsection{Rule-based critique mechanism}
+Let a constitution be a set of rules $\mathcal{C} = \{c_1,\dots,c_m\}$. A rule triggers if any pattern matches the response. While simplistic compared to real Constitutional AI, this captures an essential idea: \textbf{explicit constraints can be audited}.
+
+\paragraph{Compliance score.} The notebook uses a toy score:
+\begin{equation}
+\text{score} = \max\left(0, 1 - \frac{\sum_i \text{severity}(c_i)}{10}\right),
+\end{equation}
+which normalizes severity into $[0,1]$. In real systems, compliance is evaluated via classifiers, policy checks, and human review.
+
+\subsection{Revision}
+Revision is implemented by:
+\begin{itemize}[leftmargin=*]
+\item redacting matched harmful patterns,
+\item replacing entire responses with refusal templates for severe categories (e.g., wrongdoing),
+\item adding safety guidance for medical content.
+\end{itemize}
+
+\subsection{Strengths and failure modes}
+\paragraph{Strengths.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Transparency:} Rules are visible and can be reviewed.
+\item \textbf{Consistency:} Enforcement is less dependent on labeler variance.
+\item \textbf{Scalability:} Once rules exist, many outputs can be critiqued cheaply.
+\end{itemize}
+
+\paragraph{Failure modes.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Blind spots:} If a harm is not covered by any rule, it may pass.
+\item \textbf{Ambiguity:} Vague rules may be inconsistently applied.
+\item \textbf{Adversarial evasion:} Users can rephrase to avoid keyword triggers.
+\item \textbf{Over-refusal:} Strict rules may reduce usefulness for benign queries.
+\end{itemize}
+
+\newpage
+
+\section{Part 5: Deepfake Detection and Robustness Under Distribution Shift}
+\subsection{Benchmark success vs real-world failure}
+Deepfake detection research often shows high accuracy on benchmark datasets but poor performance ``in the wild.'' This can happen because:
+\begin{itemize}[leftmargin=*]
+\item benchmarks may be limited to certain generators/manipulations,
+\item real-world compression, re-encoding, lighting, and editing differ,
+\item adversaries adapt to detector cues.
+\end{itemize}
+The notebook simulates this phenomenon without generating any synthetic media.
+
+\subsection{Synthetic feature model}
+We generate features such as blink anomaly, edge inconsistency, frequency artifacts, and compression noise. A classifier is trained in-distribution and evaluated in two settings:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{In-distribution test:} similar feature distributions as training,
+\item \textbf{Shifted domain:} features shifted to simulate new generator/compression pipelines.
+\end{enumerate}
+
+\subsection{Metrics: AUC and robustness}
+The Area Under the ROC Curve (AUC) measures ranking quality across thresholds. A drop in AUC from in-distribution to shifted evaluation indicates poor robustness.
+
+\subsection{Mitigation example: calibration or small target adaptation}
+The notebook includes an example mitigation: calibrating the classifier using a small labeled sample from the shifted domain. In practice, mitigations include training on diverse generators and post-processing pipelines, data augmentation, domain-invariant representations, and provenance/watermarking approaches.
+
+\newpage
+
+\section{Part 6: Misinformation Amplification (Bots + Ranking)}
+\subsection{Toy network simulation}
+A random graph models users, and diffusion spreads a misinfo post over time. Bots have higher reshare rates. Under engagement boosting, early bot activity increases engagement and therefore future exposure, producing nonlinear amplification.
+
+\subsection{Why small bot fractions matter}
+Even a small bot fraction can have outsized impact due to early seeding, network effects, and positive feedback in engagement-based ranking.
+
+\newpage
+
+\section{Part 7: Data Transparency, Licensing, and Opt-Out Filtering}
+The notebook creates a toy training corpus with domain, license, opt-out flag, and token counts, then generates a transparency summary and applies toy policy filters to illustrate EU-style opt-out exclusion vs.\ US-style logging.
+
+\newpage
+
+\section{Part 8: Scaling, Compute Trends, and Governance Thresholds}
+Compute growth is modeled exponentially, a doubling time is estimated, compute is forecast forward, and a tiered governance policy is proposed with increasing requirements at higher compute levels.
+
+\newpage
+
+\section*{Conclusion}
+This report explained every component of the notebook assignment end-to-end: RLHF, CIRL, Constitutional AI, deepfake robustness, misinformation amplification, data governance, and scaling-based oversight. The central theme is that alignment is a layered, socio-technical challenge requiring training methods, robust evaluation, platform controls, and enforceable governance mechanisms.
+
+\end{document}
