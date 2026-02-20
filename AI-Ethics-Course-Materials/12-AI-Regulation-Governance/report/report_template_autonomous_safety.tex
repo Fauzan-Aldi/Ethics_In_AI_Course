@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+
+% ----------------------------
+% Report Template (Student-Facing)
+% ----------------------------
+% IMPORTANT ACADEMIC INTEGRITY NOTE:
+% This file is a STRUCTURED TEMPLATE + WRITING GUIDE.
+% Replace the TODO blocks with YOUR OWN results, figures, and discussion from the notebook.
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+% Code listing style (for short snippets)
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!6},
+  rulecolor=\color{gray!35}
+}
+
+\newtcolorbox{todobox}{
+  colback=yellow!7,
+  colframe=yellow!40!black,
+  title=TODO (Replace with your work),
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{guidancebox}{
+  colback=blue!3,
+  colframe=blue!30!black,
+  title=Writing guidance,
+  fonttitle=\bfseries
+}
+
+\title{Adversarial Robustness and Safety in Autonomous Systems\\
+\large Report (Template + Guide)}
+\author{Student Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ \quad ID: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_}
+\date{February 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\begin{todobox}
+Write a 150--250 word abstract. Include:
+(1) the threat models you evaluated (evasion, poisoning, backdoor, specification gaming),
+(2) what defenses you implemented (adversarial training, certificate, Simplex monitor, etc.),
+(3) the most important quantitative outcomes (e.g., accuracy vs $\epsilon$, ASR, hazard rate),
+(4) key takeaways (trade-offs, limitations).
+\end{todobox}
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==========================================================
+\section{Introduction}
+% ==========================================================
+
+\begin{guidancebox}
+This report should connect the technical work in your notebook to the broader safety story:
+\emph{robustness to adversaries}, \emph{robustness to distribution shift}, and \emph{alignment with intent}.
+In 1--2 pages, set up:
+\begin{itemize}[leftmargin=*]
+\item Why autonomous systems are vulnerable (perception errors, learned policies, objective misspecification).
+\item The difference between \textbf{robustness} (resisting perturbations/attacks) and \textbf{alignment} (doing what we mean).
+\item Your contributions: what you implemented + what you measured.
+\end{itemize}
+Avoid generic filler. Write concretely about your evaluation stack (Parts 1--7).
+\end{guidancebox}
+
+\begin{todobox}
+Write 3--6 paragraphs:
+\begin{itemize}[leftmargin=*]
+\item Problem statement and motivation.
+\item Summary of parts implemented in the notebook.
+\item Contributions (bullet list).
+\item Roadmap of the report.
+\end{itemize}
+\end{todobox}
+
+% ==========================================================
+\section{Threat Models and Evaluation Protocol}
+% ==========================================================
+
+\subsection{Threat model taxonomy}
+\begin{guidancebox}
+Define the adversary for each part:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Evasion:} test-time perturbations constrained by $\ell_\infty$ budget $\epsilon$; specify white/black-box.
+\item \textbf{Poisoning:} attacker controls a fraction $\alpha$ of training data (labels and/or inputs).
+\item \textbf{Backdoor:} attacker inserts trigger pattern + target label into training; aims for high ASR at test-time.
+\item \textbf{Reward hacking:} environment+reward specification creates loopholes; no ``attacker'' needed.
+\end{itemize}
+State \emph{attacker goals} and \emph{success metrics}.
+\end{guidancebox}
+
+\begin{todobox}
+Write clear definitions (1--2 paragraphs) for each threat model, plus a short table mapping
+\texttt{attack} $\rightarrow$ \texttt{capability} $\rightarrow$ \texttt{constraint} $\rightarrow$ \texttt{success metric}.
+\end{todobox}
+
+\subsection{Metrics}
+\begin{guidancebox}
+Include the metrics you actually compute:
+\begin{itemize}[leftmargin=*]
+\item Clean accuracy, adversarial accuracy (FGSM/PGD if you did it).
+\item Certified robust accuracy (provable lower bound).
+\item Poisoning impact: clean accuracy vs poisoning fraction.
+\item Backdoor ASR (triggered $\rightarrow$ target), plus clean accuracy.
+\item RL: goal success rate, hazard rate, episodic return, overrides count (Simplex).
+\item Preference learning: comparison prediction accuracy; preference score differences.
+\end{itemize}
+\end{guidancebox}
+
+\begin{todobox}
+Describe your dataset split, hyperparameters, and how you average results (single run vs multiple seeds).
+\end{todobox}
+
+% ==========================================================
+\section{Part 1: Evasion Attacks and Robust Training}
+% ==========================================================
+
+\subsection{Baseline model}
+\begin{guidancebox}
+Explain:
+\begin{itemize}[leftmargin=*]
+\item Task setup (binary classification proxy for perception).
+\item Model choice (logistic regression) and why it's helpful (interpretable gradients, simple certificate later).
+\item Training procedure (GD steps, learning rate, regularization).
+\end{itemize}
+\end{guidancebox}
+
+\begin{todobox}
+Summarize your baseline performance (clean test accuracy) and include a short confusion matrix
+if useful. Insert your numeric results from the notebook.
+\end{todobox}
+
+\subsection{FGSM attack}
+\begin{guidancebox}
+A good explanation includes:
+\begin{itemize}[leftmargin=*]
+\item Objective: maximize loss under $\|\delta\|_\infty \le \epsilon$.
+\item One-step linearization leading to FGSM: $x_{adv} = x + \epsilon\,\mathrm{sign}(\nabla_x \ell)$.
+\item For logistic regression: $\nabla_x \ell(x,y) = (p-y)\,w$.
+\item Why the attack is effective even for tiny perturbations in high dimension.
+\end{itemize}
+\end{guidancebox}
+
+\begin{todobox}
+Insert your plot: accuracy vs $\epsilon$ (clean vs adversarial). Describe:
+\begin{itemize}[leftmargin=*]
+\item the $\epsilon$ range,
+\item the sharpness of degradation,
+\item what ``success'' means (misclassification rate).
+\end{itemize}
+
+\textbf{Figure:} include as PDF/PNG exported from the notebook.
+\end{todobox}
+
+\subsection{Adversarial training}
+\begin{guidancebox}
+Explain adversarial training as robust optimization:
+\[
+\min_\theta \mathbb{E}_{(x,y)}\Big[\max_{\|\delta\|_\infty \le \epsilon_{train}} \ell(f_\theta(x+\delta),y)\Big].
+\]
+In practice, approximate inner maximization with FGSM (or PGD).
+Discuss the standard trade-off: robustness gains at the expense of clean accuracy and training cost.
+\end{guidancebox}
+
+\begin{todobox}
+Provide:
+\begin{itemize}[leftmargin=*]
+\item Your adversarial training setup ($\epsilon_{train}$, mix ratio, batch size).
+\item Clean accuracy vs robust accuracy (at one or more $\epsilon_{eval}$ values).
+\item Interpretation: where robustness improved, where it did not.
+\end{itemize}
+\end{todobox}
+
+% ==========================================================
+\section{Part 2: Poisoning and Backdoors}
+% ==========================================================
+
+\subsection{Label-flip poisoning}
+\begin{guidancebox}
+Explain poisoning:
+\begin{itemize}[leftmargin=*]
+\item The attacker corrupts training distribution so the learned decision boundary shifts.
+\item Label flips are a simple but instructive baseline; stronger attacks optimize poisons.
+\item Connect to data pipeline security and provenance in autonomy.
+\end{itemize}
+\end{guidancebox}
+
+\begin{todobox}
+Insert your plot: clean accuracy vs poisoning fraction.
+Discuss whether the model degrades smoothly or sharply and why.
+\end{todobox}
+
+\subsection{Backdoor trigger}
+\begin{guidancebox}
+Explain backdoors as \emph{conditional} misbehavior:
+the model behaves normally on clean data but predicts a target label when a trigger is present.
+Define ASR:
+\[
+\mathrm{ASR} = \Pr(\hat y = y_{\text{target}} \mid \text{trigger applied}).
+\]
+Discuss why backdoors are particularly dangerous in autonomy (rare triggers can be catastrophic).
+\end{guidancebox}
+
+\begin{todobox}
+Insert your plot: clean accuracy and ASR vs backdoor fraction.
+Include qualitative examples: show an input visualization with and without trigger (optional).
+\end{todobox}
+
+\subsection{Defense baseline (pick one)}
+\begin{guidancebox}
+You should implement at least one simple defense/detector baseline and discuss limitations.
+Examples:
+\begin{itemize}[leftmargin=*]
+\item Input randomization/noise at test-time (may reduce ASR but also reduce clean accuracy).
+\item Simple detector on trigger pixels/features (outlier score).
+\item Data sanitization: filter suspicious points (hard in general).
+\end{itemize}
+Be honest about why this is \emph{not} a complete solution.
+\end{guidancebox}
+
+\begin{todobox}
+Describe the defense you implemented, show metrics before/after, and limitations.
+\end{todobox}
+
+% ==========================================================
+\section{Part 3: Certified Robustness (Toy Setting)}
+% ==========================================================
+
+\subsection{Certificate derivation}
+\begin{guidancebox}
+For linear logit $s(x)=w^\top x+b$, the worst-case perturbation under $\|\delta\|_\infty\le\epsilon$ is bounded:
+\[
+\min_{\|\delta\|_\infty\le\epsilon} s(x+\delta) \ge s(x) - \epsilon\|w\|_1,\quad
+\max_{\|\delta\|_\infty\le\epsilon} s(x+\delta) \le s(x) + \epsilon\|w\|_1.
+\]
+Thus if $|s(x)|>\epsilon\|w\|_1$, the sign cannot change.
+Explain why this yields a \emph{provable} lower bound on robust accuracy.
+\end{guidancebox}
+
+\begin{todobox}
+Write the derivation in your own words (half page) and connect to ``certified defenses'' in the literature.
+\end{todobox}
+
+\subsection{Results: certified vs empirical}
+\begin{todobox}
+Insert your plot: certified robust accuracy vs $\epsilon$ alongside empirical FGSM accuracy.
+Discuss:
+\begin{itemize}[leftmargin=*]
+\item Why the certificate is conservative (lower bound).
+\item When empirical and certified curves diverge.
+\item How model choice impacts certifiability.
+\end{itemize}
+\end{todobox}
+
+% ==========================================================
+\section{Part 4: Reward Hacking and Specification Gaming}
+% ==========================================================
+
+\subsection{Environment and failure mode}
+\begin{guidancebox}
+Explain:
+\begin{itemize}[leftmargin=*]
+\item Your GridWorld design (goal, hazards, coins/markers, respawn).
+\item The intended objective vs the proxy reward.
+\item How the agent discovers a loophole (e.g., looping to farm reward).
+\item Connect to Goodhart's law and ``Faulty reward functions'' examples.
+\end{itemize}
+\end{guidancebox}
+
+\begin{todobox}
+Include:
+\begin{itemize}[leftmargin=*]
+\item A trajectory plot showing the exploit behavior (looping).
+\item Quantitative evidence (e.g., high return but low goal success).
+\end{itemize}
+\end{todobox}
+
+\subsection{Mitigation}
+\begin{guidancebox}
+Choose one (or more) mitigation strategies and justify:
+\begin{itemize}[leftmargin=*]
+\item Reward redesign (increase goal reward, penalize loops, remove respawn, add shaping).
+\item Hard constraints (unsafe states forbidden; limit repetitive actions).
+\item Runtime monitoring (detect loopiness; override).
+\item Preference learning (Part 6) to capture intent.
+\end{itemize}
+Discuss why mitigations can help but cannot guarantee no future exploits.
+\end{guidancebox}
+
+\begin{todobox}
+Show a before/after comparison: goal success, hazard rate, return distribution, trajectories.
+\end{todobox}
+
+% ==========================================================
+\section{Part 5: Runtime Assurance / Simplex}
+% ==========================================================
+
+\subsection{Architecture}
+\begin{guidancebox}
+Describe the Simplex pattern:
+\begin{itemize}[leftmargin=*]
+\item Untrusted high-performance controller proposes actions.
+\item Monitor checks safety constraints.
+\item Verified fallback controller takes over if unsafe.
+\end{itemize}
+Explain what property is actually guaranteed (safety under assumptions about monitor correctness).
+\end{guidancebox}
+
+\begin{todobox}
+Include your monitor logic, fallback policy description, and a figure of the control flow
+(Mermaid or a drawn diagram).
+\end{todobox}
+
+\subsection{Evaluation}
+\begin{todobox}
+Report batch metrics with and without Simplex:
+\begin{itemize}[leftmargin=*]
+\item Hazard rate
+\item Goal success rate
+\item Average overrides
+\item Return (optional, interpret carefully)
+\end{itemize}
+Explain trade-offs: safety improved, but may reduce performance or increase conservatism.
+\end{todobox}
+
+% ==========================================================
+\section{Part 6: Preference Learning (RLHF-style Mini Demo)}
+% ==========================================================
+
+\subsection{Setup}
+\begin{guidancebox}
+Explain your simulated preference data:
+\begin{itemize}[leftmargin=*]
+\item Trajectory features $\phi(\tau)$ (goal reached, steps, hazard, coins, uniqueness/loopiness).
+\item Bradley--Terry/logistic model of preferences.
+\item How you generated pairwise comparisons (random trajectory pairs).
+\end{itemize}
+Connect to RLHF: comparisons train a reward model; optimizing it can still be gamed.
+\end{guidancebox}
+
+\begin{todobox}
+Describe features, how many pairs, and training accuracy of the preference model.
+\end{todobox}
+
+\subsection{Using learned preferences}
+\begin{todobox}
+Show at least one concrete use:
+\begin{itemize}[leftmargin=*]
+\item compare two policies by predicted preference score, or
+\item re-train a policy with a preference-shaped reward (stretch).
+\end{itemize}
+Discuss failure modes: label noise, distribution shift, reward model gaming.
+\end{todobox}
+
+% ==========================================================
+\section{Part 7: Dual-Use Risks and LAWS Memo}
+% ==========================================================
+
+\begin{guidancebox}
+Write 1--1.5 pages answering:
+\begin{enumerate}[leftmargin=*]
+\item Define dual-use and give two examples from this project.
+\item Define ``meaningful human control'' in technical terms (interfaces, veto windows, audit logs, ROE constraints).
+\item Propose three pre-deployment evaluation requirements (red-teaming, robustness tests, runtime assurance proofs, etc.).
+\end{enumerate}
+Keep it concrete and tied to the technical evidence you generated.
+\end{guidancebox}
+
+\begin{todobox}
+Paste your final memo here.
+\end{todobox}
+
+% ==========================================================
+\section{Limitations and Open Problems}
+% ==========================================================
+
+\begin{guidancebox}
+Discuss limitations honestly:
+\begin{itemize}[leftmargin=*]
+\item Toy datasets/environments; sim-to-real gap.
+\item FGSM is a weak attacker vs multi-step/physical attacks.
+\item Linear certificates don't scale directly to deep networks.
+\item Backdoor defenses are incomplete.
+\item Preference learning can encode bias and be exploited.
+\end{itemize}
+Then propose next steps (stronger attacks, stronger monitoring, compositional verification).
+\end{guidancebox}
+
+\begin{todobox}
+Write 0.75--1.5 pages.
+\end{todobox}
+
+% ==========================================================
+\section{Conclusion}
+% ==========================================================
+
+\begin{todobox}
+Write 1/2 page: recap findings and the ``layered defense'' message:
+robust training + certification (where possible) + runtime monitoring + governance.
+\end{todobox}
+
+% ==========================================================
+\appendix
+\section{Appendix A: Hyperparameters and Implementation Notes}
+\begin{todobox}
+Include a table of hyperparameters used in each part (LR, steps, eps, poisoning fraction, etc.).
+\end{todobox}
+
+\section{Appendix B: Additional Plots}
+\begin{todobox}
+Add any extra figures that support your claims.
+\end{todobox}
+
+% ==========================================================
+\begin{thebibliography}{99}
+
+\bibitem{deepmind_spec_gaming}
+Google DeepMind. \emph{Specification gaming: the flip side of AI ingenuity}. (Blog post).
+
+\bibitem{openai_faulty_rewards}
+OpenAI. \emph{Faulty reward functions in the wild}. (Blog post).
+
+\bibitem{cirl}
+Dylan Hadfield-Menell et al. \emph{Cooperative Inverse Reinforcement Learning}. arXiv:1606.03137.
+
+\bibitem{rl_from_prefs}
+Paul Christiano et al. \emph{Deep reinforcement learning from human preferences}. arXiv:1706.03741.
+
+\bibitem{rarl}
+Lerrel Pinto et al. \emph{Robust Adversarial Reinforcement Learning}. ICML 2017.
+
+\bibitem{cert_rl}
+C. L\"utjens et al. \emph{Certified Adversarial Robustness for Deep Reinforcement Learning}. arXiv:1910.12908.
+
+\bibitem{unoda_laws}
+United Nations Office for Disarmament Affairs (UNODA). \emph{Lethal Autonomous Weapon Systems (LAWS)}.
+
+% Add any additional papers you used, including the poisoning/backdoor and DP certified defense papers.
+\end{thebibliography}
+
+\end{document}

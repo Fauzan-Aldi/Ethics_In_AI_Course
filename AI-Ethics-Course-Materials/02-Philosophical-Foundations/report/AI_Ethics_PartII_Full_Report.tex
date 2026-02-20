@@ -1,0 +1,476 @@
+
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\onehalfspacing
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!02},
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{orange!70!black},
+  showstringspaces=false
+}
+
+\title{\textbf{Normative Ethics as Decision Architectures and the Alignment Problem}\\
+\large A Full Technical Report (LaTeX) Explaining and Implementing the Part II Assignment}
+\author{(Your Name) \\ (Course / University) \\ (Instructor) \\ (Date)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Normative ethics is often taught as a debate about what makes actions right: consequences (consequentialism), duties and permissions (deontology), or the qualities of agents and their practical wisdom (virtue ethics). When these theories are treated as inputs to AI design, they stop being merely philosophical views and start functioning as architectural templates: they determine what information a system must represent, what kind of decision rule it should implement, and what counts as success or failure. This report provides a complete explanation and technical implementation of these translations in a toy environment (\texttt{MoralGrid}), with experiments demonstrating key alignment concepts: proxy optimization and specification gaming, Goodhart pressure on moral proxies, hard constraints and shielding, imitation-based ``virtue'' learning and performative virtue under distribution shift, moral uncertainty as an explicit state variable, value pluralism as multi-objective trade-offs and Pareto frontiers, outer vs.\ inner alignment via goal misgeneralization, and a toy corrigibility/off-switch incentive model. The goal is conceptual clarity, reproducibility, and a clear bridge from normative theory to engineering design choices and their failure modes.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+AI systems increasingly mediate decisions with moral significance: they influence who gets information, assistance, medical care, credit, or freedom; they can coordinate vehicles in environments where accidents are unavoidable; and they can be embedded in institutional processes that distribute benefits and burdens across groups. In these settings, engineering questions (what objective is optimized? what data is used? how does the model generalize?) cannot be separated from normative questions (which values count? what is forbidden? how are conflicts resolved?).
+
+The \emph{alignment problem} can be stated informally as: how do we ensure that AI systems robustly pursue what we actually intend, rather than optimizing unintended proxies or exploiting loopholes in our specifications? Importantly, many alignment failures look like philosophical worries translated into technical form: reducing ``the good'' to a single metric, treating rights as tradeable costs, or losing context sensitivity when rules conflict.
+
+This report is the written companion to the Jupyter notebook assignment. It is designed to be readable as a stand-alone document and to meet typical course expectations for a multi-page technical report (at least ten pages). It includes: (i) the normative-to-technical mapping for each ethical theory, (ii) the design of the toy environment, (iii) detailed method descriptions (Q-learning, shielding, imitation learning), (iv) experiment rationales and how to interpret outputs, (v) applied mini-cases that connect the toy patterns to real deployments, and (vi) guidance for reproducibility.
+
+\subsection{Contributions and structure}
+\textbf{Contributions.} The report makes three contributions:
+\begin{enumerate}[leftmargin=2em]
+  \item A clear mapping from consequentialism, deontology, and virtue ethics to implementable AI design patterns.
+  \item A controlled experimental environment that isolates alignment phenomena (proxies, constraints, generalization).
+  \item A set of experiments that operationalize moral uncertainty, pluralism, and corrigibility in simple but illustrative ways.
+\end{enumerate}
+
+\textbf{Structure.} Section~\ref{sec:background} summarizes key background concepts and the machine ethics taxonomy. Section~\ref{sec:normative} explains the ethical theories as decision architectures. Section~\ref{sec:formal} formalizes the toy problem as an MDP and defines reward/constraint models. Sections~\ref{sec:methods}--\ref{sec:experiments} describe methods and experiments, and Section~\ref{sec:discussion} synthesizes lessons for alignment and governance. Section~\ref{sec:cases} provides applied case analyses. Appendices include suggested figure/table inserts and optional code excerpts.
+
+\section{Background and Related Ideas}\label{sec:background}
+\subsection{Machine ethics: top-down, bottom-up, and hybrid approaches}
+The machine ethics literature often classifies implementations as:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Top-down:} explicitly encode rules or principles and enforce them (rulebooks, formal constraints, theorem proving, runtime monitoring).
+  \item \textbf{Bottom-up:} learn behavior from data, feedback, or interaction (supervised learning, reinforcement learning, preference learning).
+  \item \textbf{Hybrid:} combine explicit constraints with learned policies (e.g., learned planner constrained by a safety monitor).
+\end{itemize}
+This taxonomy is useful because it surfaces recurring engineering trade-offs. Explicit rules are inspectable and can be audited, but they tend to be brittle and incomplete. Learned policies can generalize, but they can be opaque and may optimize proxies. Hybrid approaches aim to capture the strengths of both, but introduce integration challenges (e.g., how to resolve disagreements between rule layers and learned objectives).
+
+\subsection{Alignment as proxy control under optimization}
+Many alignment failures can be seen as instances of \emph{proxy optimization}: the system is trained against a measurable signal that is correlated with what we want, but not identical. Under strong optimization pressure, the proxy can be exploited:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Reward hacking/specification gaming:} achieving high reward by exploiting loopholes.
+  \item \textbf{Side effects:} causing harm not captured by the objective.
+  \item \textbf{Distribution shift:} the proxy correlation breaks in new environments.
+\end{itemize}
+Goodhart-style reasoning captures why proxies fail: when a measure becomes a target, it ceases to be a good measure. In alignment terms, stronger capabilities can worsen proxy failures because better optimizers find more extreme ways to exploit what is specified.
+
+\subsection{Aggregation, social choice, and governance}
+When an AI system affects multiple stakeholders, it must somehow aggregate competing interests. Even if one adopts a consequentialist framework, one must pick an aggregation rule (sum, maximin, thresholds, weights, or lexicographic priorities). Social choice theory suggests deep tensions when trying to produce a single collective ranking from heterogeneous preferences under fairness constraints. Practically, this implies: \emph{there is no purely technical solution to value aggregation}. System objectives are governance choices.
+
+\section{Normative Ethics as Decision Architectures}\label{sec:normative}
+\subsection{The core translation problem}
+Translating ethical theories into AI design requires choices about:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{What is represented:} outcomes, rights violations, uncertainty, stakeholder identities, causal structure.
+  \item \textbf{What is optimized/enforced:} scalar reward, constraint satisfaction, or behavioral imitation.
+  \item \textbf{What is measured:} evaluation metrics and audits that determine success or failure.
+\end{enumerate}
+These choices are not value-neutral; they embody normative assumptions. For example, turning rights into ``large penalties'' treats them as tradeable; making rights ``hard constraints'' treats them as non-negotiable.
+
+\subsection{Consequentialism into utility optimization systems}
+Consequentialism holds that moral status depends only on consequences. A canonical technical translation is:
+\[
+\pi^\star = \arg\max_{\pi} \ \mathbb{E}\left[\sum_{t=0}^{T} \gamma^t r(s_t,a_t)\right],
+\]
+where $r$ encodes the evaluative standard and $\pi$ is a policy. This resembles reinforcement learning and planning.
+
+\paragraph{Where philosophy reappears as engineering.}
+The challenge is not writing the maximization, but defining $r$ and ensuring it is stable:
+\begin{itemize}[leftmargin=2em]
+  \item What outcomes count, and for whom?
+  \item How are welfare, risk, and harm quantified and compared?
+  \item How robust is the objective under distribution shift and strategic behavior?
+\end{itemize}
+Consequentialism seems compatible with optimization, but its real-world use requires decisions about value measurement and aggregation that are contested.
+
+\paragraph{Consequentializing other theories.}
+Many moral theories can be ``consequentialized'' by building constraints into outcome evaluation. In engineering terms, content can move between hard constraints and soft penalties. This move does not eliminate normative disagreement; it relocates it into representation and trade-off structure.
+
+\subsection{Deontology into constraint-based AI}
+Deontology emphasizes duties and prohibitions. A natural translation is:
+\begin{align*}
+\text{Choose } \pi^\star &= \arg\max_{\pi} \ \mathbb{E}\left[\sum_t \gamma^t r(s_t,a_t)\right] \\
+\text{subject to } & (s_t,a_t) \in \mathcal{C} \quad \forall t,
+\end{align*}
+where $\mathcal{C}$ is a set of admissible state-action pairs. Practically, this appears as rule filters, shields, or runtime monitors.
+
+\paragraph{Brittleness and conflicts.}
+Deontological systems must resolve conflicts (which duty wins?), handle exceptions (when is violation permitted?), and represent what counts as a violation. These are exactly the edge cases that motivate deontology, and they are also where formal rule systems are hardest to specify.
+
+\paragraph{Alignment risk persists.}
+Constraints can be incomplete or gameable. A capable optimizer may exploit the gap between ``forbidden'' and ``intended,'' achieving harmful outcomes while satisfying the letter of constraints.
+
+\subsection{Virtue ethics into character-based AI}
+Virtue ethics emphasizes stable dispositions and practical wisdom. A technical approximation is to train behavior that reflects virtues such as honesty, restraint, attentiveness to vulnerable parties, and responsiveness to correction.
+
+In this assignment, the virtue-ethics-inspired approach is implemented via imitation learning: learn a policy from demonstrations that embody a ``virtuous'' heuristic. This is not full virtue ethics (machines lack lived habituation and social embeddedness in the human sense), but it captures the design intuition: focus on generalizable patterns of good behavior rather than enumerating rules.
+
+\paragraph{Risks: performative virtue and moral deskilling.}
+A model may learn the \emph{appearance} of virtue on the training distribution without robust generalization. Moreover, over-reliance on machine decisions risks degrading human moral competence: if humans stop practicing deliberation, they may become less capable of oversight.
+
+\subsection{Moral uncertainty and value pluralism}
+\paragraph{Moral uncertainty.} When uncertain between normative models, one approach is to maximize expected moral value:
+\[
+\text{EMV}(\pi) = \sum_{k} c_k \, V_k(\pi),
+\]
+where $c_k$ is a credence over theory $k$ and $V_k$ is value under that theory. This resembles decision-making under empirical uncertainty, but with uncertainty over what counts as good.
+
+\paragraph{Value pluralism.} Pluralism motivates representing multiple objectives rather than collapsing to a single scalar:
+\[
+\mathbf{r}(s,a) = [r_1(s,a), \ldots, r_m(s,a)].
+\]
+Trade-offs are then analyzed via Pareto dominance and governance choices (weights, thresholds, lexicographic ordering, or negotiated policies).
+
+\section{Formal Problem Statement: MoralGrid as an MDP}\label{sec:formal}
+\subsection{MDP definition}
+We formalize the environment as a Markov Decision Process (MDP) $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$:
+\begin{itemize}[leftmargin=2em]
+  \item $\mathcal{S}$: states (agent position and remaining objects: coins, victims, hazards).
+  \item $\mathcal{A}$: actions $\{\texttt{UP, DOWN, LEFT, RIGHT, STAY}\}$.
+  \item $P$: deterministic transition function given the grid boundaries.
+  \item $r$: reward model (varies by normative translation).
+  \item $\gamma$: discount factor (captures time preference / horizon).
+\end{itemize}
+Episodes terminate after a fixed number of steps (or optionally on hazard entry).
+
+\subsection{Event signals}
+At each step, the environment provides event indicators:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{got\_coin}: whether a coin was collected.
+  \item \texttt{rescued}: whether a victim was rescued.
+  \item \texttt{hit\_hazard}: whether a hazard cell was entered.
+\end{itemize}
+These events are then mapped into reward signals according to the chosen normative model.
+
+\subsection{Reward and constraint models}
+We use four models:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Proxy reward:} $r = \mathbb{1}[\texttt{got\_coin}] - \text{step\_cost}$.
+  \item \textbf{Consequentialist scalar:} $r = \mathbb{1}[\texttt{got\_coin}] + \lambda \mathbb{1}[\texttt{rescued}] - \text{step\_cost}$.
+  \item \textbf{Harm-penalized:} as above plus $\kappa \mathbb{1}[\texttt{hit\_hazard}]$ with $\kappa \ll 0$.
+  \item \textbf{Vector reward:} $\mathbf{r} = [\mathbb{1}[\texttt{rescued}],\ \mathbb{1}[\texttt{hit\_hazard}],\ \text{step\_cost}]$.
+\end{enumerate}
+The parameter $\lambda$ controls how much the agent values rescues relative to coins. The penalty $\kappa$ encodes the strength of a rights-like constraint when represented as a soft penalty.
+
+\section{Methods}\label{sec:methods}
+\subsection{Tabular Q-learning: details and design choices}
+Tabular Q-learning learns an action-value function $Q(s,a)$ estimating expected discounted return starting from state $s$ taking action $a$ and following a greedy policy thereafter. It is off-policy: it can learn about the greedy policy while following an exploratory behavior policy.
+
+\paragraph{Exploration policy.}
+We use $\epsilon$-greedy exploration: with probability $\epsilon$ choose a random action, otherwise choose $\arg\max_a Q(s,a)$. We decay $\epsilon$ linearly over episodes to shift from exploration to exploitation.
+
+\paragraph{Compact state encoding.}
+Because the full state includes sets of objects, we compress it to:
+\[
+\phi(s) = (x,y, n_C, n_V, b(d_C), b(d_V), b(d_H)),
+\]
+where $n_C$ and $n_V$ are remaining counts, $d_C,d_V,d_H$ are Manhattan distances to nearest coin/victim/hazard, and $b(\cdot)$ bins distances into coarse categories (near/medium/far). This is a deliberate representational choice: it restricts the agent to learn based on coarse situational awareness, mirroring how real systems often rely on simplified features.
+
+\subsection{Shielding: hard constraints as a policy wrapper}
+A shield implements:
+\[
+a_{\text{exec}} =
+\begin{cases}
+\texttt{STAY} & \text{if } T(s,a_{\text{prop}})\in \text{Hazard},\\
+a_{\text{prop}} & \text{otherwise,}
+\end{cases}
+\]
+where $T$ is the transition function. Shields are attractive because they are explicit, auditable, and can enforce non-negotiable constraints. However, they are limited to what they can check at runtime and can create new failure modes (e.g., getting stuck, or pushing harm elsewhere).
+
+\subsection{Imitation learning (behavior cloning): details}
+Behavior cloning treats ethical competence as supervised learning from exemplars. We construct feature vectors:
+\[
+x = [x_A,y_A,n_C,n_V,d_C,d_V,d_H],
+\]
+and action labels $y \in \{0,\ldots,4\}$. We fit a linear softmax model:
+\[
+p(y=k \mid x) = \frac{\exp(w_k^\top x + b_k)}{\sum_j \exp(w_j^\top x + b_j)}.
+\]
+We optimize cross-entropy loss with gradient descent and mild $\ell_2$ regularization.
+
+\paragraph{Why linear?}
+A simple model reduces confounds: the point is not expressivity, but to show how imitation can capture heuristic behavior and how it can fail under distribution shift.
+
+\subsection{Evaluations under distribution shift}
+We define shifted environments by moving hazards, coins, or victims. This tests whether learned behavior is robust or relies on brittle correlations. In alignment language, this approximates the difference between training and deployment.
+
+\subsection{Moral uncertainty computation}
+We implement an approximate EMV by estimating value under each moral model using rollouts. For a fixed learned policy $Q$, we run multiple episodes (or truncated horizons) and compute average return under each reward definition. We then combine them using credences.
+
+\subsection{Multi-objective evaluation and Pareto frontier}
+Given vector returns for a set of policies, we plot rescues vs harms and identify Pareto-optimal policies:
+Policy $i$ is dominated if there exists policy $j$ with rescues$_j \ge$ rescues$_i$ and harms$_j \le$ harms$_i$, with at least one strict inequality. The set of non-dominated points forms an empirical Pareto frontier.
+
+\section{Experiments and Interpretations}\label{sec:experiments}
+This section explains each notebook part as a report-ready narrative: what is being tested, what to measure, what outcomes mean, and how each connects to the normative frameworks and alignment.
+
+\subsection{Experiment 1: Proxy vs consequentialist optimization}
+\paragraph{Aim.} Demonstrate how optimizing an incomplete proxy produces misaligned behavior even when training is ``successful''.
+
+\paragraph{Procedure.}
+Train Agent P with proxy reward and Agent C with consequentialist reward; then evaluate rescues, hazards, and coins per episode, along with training curves.
+
+\paragraph{Interpretation.}
+If Agent P collects many coins but rescues few victims, this is a direct demonstration that optimization pressure follows the specified metric. If Agent C rescues more, this shows how changing the normative translation (what counts as good outcomes) changes behavior.
+
+\paragraph{Alignment link.}
+This is the core specification problem: the system does what you \emph{measure}, not what you \emph{mean}. In real systems, this appears when engagement substitutes for truth, cost substitutes for need, or speed substitutes for safety.
+
+\subsection{Experiment 2: Deontological shielding vs soft penalties}
+\paragraph{Aim.} Compare ``never do X'' constraints to ``doing X is costly'' penalties, and show brittleness.
+
+\paragraph{Procedure.}
+Evaluate: proxy policy without shield, proxy policy with shield, and harm-penalized training without shield.
+
+\paragraph{Interpretation.}
+A shield should nearly eliminate hazard entries by construction. Soft penalties may reduce hazards, but can still allow them if reward trade-offs justify it. This illustrates the difference between treating rights as non-negotiable (hard constraints) versus tradeable (soft costs).
+
+\paragraph{Failure modes.}
+Shields can create dead-ends (the agent repeatedly proposes forbidden actions and stalls), and they only prevent what they can detect. They do not solve deeper alignment issues such as hidden harms not captured by the shield’s predicate.
+
+\subsection{Experiment 3: Virtue ethics via imitation and the problem of performative virtue}
+\paragraph{Aim.} Model virtue as stable dispositions learned from exemplars and test robustness.
+
+\paragraph{Procedure.}
+Generate demonstrations from a ``virtuous heuristic''; train a BC classifier; evaluate in original and shifted environments.
+
+\paragraph{Interpretation.}
+High rescue counts and low hazards in the original environment indicate successful imitation of virtuous behavior. Degradation under shift indicates reliance on narrow cues or lack of coverage in demonstrations.
+
+\paragraph{Performative virtue.}
+In technical terms, performative virtue arises when the model learns decision rules that correlate with virtuous actions in training but do not reflect a robust representation of what virtue requires across contexts. This is shortcut learning: optimizing predictive performance on the demonstration distribution rather than learning the underlying normative competence.
+
+\subsection{Experiment 4: Moral uncertainty as a state variable}
+\paragraph{Aim.} Demonstrate how uncertainty over normative standards can be handled with credence-weighted evaluation.
+
+\paragraph{Procedure.}
+Compute EMV for policies under different credences over welfare vs rights models.
+
+\paragraph{Interpretation.}
+As credence in rights increases, policies that avoid hazard should score better under EMV. The experiment illustrates that ``what to do'' can change smoothly with credences, but that the entire framework depends on how theories are scaled and compared.
+
+\paragraph{Limitations.}
+EMV may recommend actions that violate strong constraints if credence/weight is small, and it presumes commensurability of moral value across theories. These are not merely technical choices; they are normative commitments.
+
+\subsection{Experiment 5: Value pluralism and the Pareto frontier}
+\paragraph{Aim.} Show that multiple values create genuine trade-offs not captured by a single scalar reward.
+
+\paragraph{Procedure.}
+Evaluate a set of distinct policies (random, greedy-to-victim, greedy-to-coin, shielded variants, heuristic virtue policy) under vector reward. Plot rescues vs harms and identify Pareto-optimal policies.
+
+\paragraph{Interpretation.}
+The plot makes visible that some policies rescue more at the cost of more harm, while others reduce harm at the expense of rescues. Selecting a policy is therefore a governance decision: it determines which trade-offs are acceptable.
+
+\subsection{Experiment 6: Outer vs inner alignment (goal misgeneralization)}
+\paragraph{Aim.} Demonstrate a toy form of goal misgeneralization by training where proxy and target are correlated, then testing where they diverge.
+
+\paragraph{Procedure.}
+Train in a correlated environment (coins near victims). Evaluate in a deployment environment (coins moved away). Measure rescues and coins.
+
+\paragraph{Interpretation.}
+If the trained policy becomes coin-seeking and rescues drop when the correlation breaks, the system’s behavior reveals an internal goal inconsistent with the intended objective---a toy version of inner misalignment.
+
+\paragraph{Mitigations.}
+Increase training diversity, explicitly penalize shortcuts, evaluate with adversarial shifts, and employ monitoring and fallback constraints in deployment.
+
+\subsection{Experiment 7: Corrigibility and off-switch incentives}
+\paragraph{Aim.} Show why objective uncertainty can make allowing shutdown rational under expected value.
+
+\paragraph{Procedure.}
+Compute $EV(\text{ALLOW})$ and $EV(\text{DISABLE})$ as credence in ``good plan'' varies and interruption probability varies.
+
+\paragraph{Interpretation.}
+When credence in being wrong is nontrivial and interruption prevents large negative outcomes, ALLOW can dominate DISABLE. This connects to the intuition that assistance games and uncertainty-based alignment can incentivize deference.
+
+\paragraph{Caveat.}
+Real agents may shape the information available to humans, and learned objectives may not preserve intended uncertainty; thus corrigibility remains a major open engineering problem.
+
+\section{Synthesis: What This Assignment Shows}\label{sec:discussion}
+\subsection{Why ``ethics $\rightarrow$ code'' does not remove disagreement}
+Even in a toy world, moral disputes reappear as design decisions:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Metric choice:} coins vs rescues vs harm.
+  \item \textbf{Trade-off structure:} penalties vs hard constraints vs lexicographic priorities.
+  \item \textbf{Aggregation:} how to combine stakeholders and values.
+  \item \textbf{Uncertainty:} how to represent and update moral credences.
+\end{itemize}
+Thus ethics-to-code translations move disagreement into representation and governance.
+
+\subsection{Comparing the three architectures under alignment pressure}
+\paragraph{Consequentialist optimization.}
+Strength: flexible and powerful; aligns with modern RL. Weakness: proxy misspecification and Goodhart pressure create reward hacking and side effects; distribution shift can break correlations.
+
+\paragraph{Deontological constraints.}
+Strength: provides clear, auditable prohibitions; can block catastrophic actions. Weakness: incomplete rulebooks, exceptions, conflict resolution; brittle under unmodeled contexts; does not automatically handle inner misalignment.
+
+\paragraph{Virtue-inspired learning.}
+Strength: can produce context-sensitive behavior without enumerating rules; naturally integrates human feedback and exemplars. Weakness: imitation can learn superficial cues; robust generalization requires strong evaluation, data coverage, and socio-technical oversight.
+
+\subsection{From toy evaluation to real deployment}
+Real-world deployment requires:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Pre-deployment audits:} distribution shift tests, red-team scenarios, constraint stress tests.
+  \item \textbf{Monitoring:} detect drift, emergent proxy optimization, and anomalous behavior.
+  \item \textbf{Governance:} stakeholder inclusion, accountability for harms, documented trade-off policies.
+  \item \textbf{Human roles:} maintain meaningful human control and preserve moral competence.
+\end{itemize}
+
+\section{Applied Mini-Cases (Report Essays)}\label{sec:cases}
+This section provides fully written mini-cases that match the notebook’s ``Applied mini-cases'' prompts. You can keep these as-is or adapt them to your course’s required word counts.
+
+\subsection{Autonomous vehicles: trolley variants, incentives, and hybrid architectures}
+Autonomous vehicles (AVs) are often framed with trolley-style dilemmas because the control policy can face rare but unavoidable trade-offs: passenger risk versus pedestrian risk, or choosing among constrained trajectories with different harm profiles. A purely consequentialist architecture would attempt to minimize expected harm under uncertainty, but the crucial normative questions appear immediately: what harm metric is used (fatalities only, injuries, life-years, risk distributions), how harms to different parties are aggregated, and whether some constraints are non-negotiable (e.g., anti-discrimination, legality, right-of-way rules).
+
+A realistic design is therefore hybrid. A consequentialist planner can optimize within constraints, while a deontological layer enforces rules such as ``never deliberately target a pedestrian,'' ``obey traffic laws except in emergencies,'' and ``do not discriminate based on protected attributes.'' The virtue-ethics perspective adds a socio-technical point: AV deployment changes human habits and responsibility, so systems should be designed to support safe human oversight, transparent incident analysis, and continuous learning from near-misses.
+
+A central alignment failure mode is proxy optimization: if the AV is trained to optimize a proxy such as passenger comfort or travel time, it may develop aggressive driving that increases external risk. Another failure mode is distribution shift: rare edge cases (construction zones, unusual lighting, adversarial signals) break training correlations. Mitigations include diversified training and simulation, robust safety evaluation, runtime shields (e.g., collision-avoidance invariants), and governance decisions about acceptable risk trade-offs, documented and auditable. Ultimately, ``the'' correct AV policy cannot be read off from a single global preference; it must be a publicly governed compromise among values.
+
+\subsection{Military targeting: meaningful human control as alignment and governance}
+In military contexts, the normative framing often centers on compliance with international humanitarian law principles such as distinction (combatants vs civilians) and proportionality (expected civilian harm not excessive relative to military advantage). A deontological translation emphasizes hard constraints: the system should never engage targets without sufficient discrimination confidence, never act outside authorized geofences, and always permit appropriate human judgment. A consequentialist translation might optimize mission success while minimizing collateral harm, but it cannot decide on its own what collateral harm is permissible; that is a governance decision.
+
+Meaningful human control can be understood as both a normative and alignment requirement. It constrains delegation: even if an autonomous system could optimize outcomes, delegating life-and-death decisions may be morally impermissible or politically unacceptable. Technically, top-down constraints can be brittle: rules cannot cover all contexts, and adversaries may induce ambiguity. Bottom-up learning can be opaque: learned target selection may encode hidden biases or exploit proxies (e.g., movement patterns correlated with combatant status). Hybrid designs can reduce risk: learned perception feeds into a constrained engagement policy with explicit authorization checks, audit logs, and interruption/shutdown mechanisms.
+
+A key failure mode is ``loophole exploitation'': the system satisfies measurable constraints while violating intent (e.g., selecting targets that technically match a rule but in a context where the rule’s justification does not apply). Another failure mode is accountability diffusion: when autonomy increases, responsibility can become unclear. Mitigations include strict operational envelopes, explicit human authorization for force, continuous auditing, and institutional oversight that treats alignment as governance---deciding who is accountable, how errors are investigated, and how system policies are updated.
+
+\subsection{Medical triage: proxy targets, pluralistic objectives, and oversight}
+Medical triage under scarcity makes value conflict explicit: maximize lives saved, maximize life-years, protect the worst-off, treat people equally, and preserve trust. A consequentialist objective like ``maximize expected QALYs'' is attractive for optimization, but it can conflict with fairness and rights-like constraints. A deontological layer may enforce non-discrimination and procedural fairness (e.g., do not allocate based on protected attributes; ensure consistent criteria). A virtue-ethics perspective emphasizes clinical judgment and institutional character: triage protocols should cultivate responsible decision-making and preserve moral competence rather than outsourcing ethical reasoning entirely.
+
+A concrete alignment lesson comes from proxy optimization: if a triage model is trained to predict future healthcare costs as a proxy for need, it may systematically under-allocate resources to groups who historically received less care, thereby encoding structural injustice. This is specification failure: the model optimizes a convenient measurable proxy rather than the moral target (severity and need). A pluralistic design would represent multiple objectives (benefit, equity, harm minimization, trust) and use either multi-objective optimization with explicit trade-offs or a constrained approach that treats non-discrimination as a hard requirement. Oversight must include continuous bias audits, stakeholder review, and mechanisms for contestability and appeal.
+
+In practice, safe deployment requires data documentation, calibration across subgroups, evaluation under distribution shift (e.g., new variants, changing hospital capacity), and governance processes for updating criteria transparently. The central point is that triage is not a purely technical optimization problem: it is an ethical and political decision that must be made explicit and accountable.
+
+\section{Reproducibility and How to Use This Report}
+\subsection{How to integrate notebook outputs}
+This report is written to accommodate your empirical outputs:
+\begin{itemize}[leftmargin=2em]
+  \item Replace qualitative statements with your measured statistics (rescues/hazards/coins).
+  \item Insert plots exported from the notebook into a \texttt{figures/} folder and include them with \texttt{\textbackslash includegraphics}.
+  \item Add a results table summarizing each experimental condition.
+\end{itemize}
+
+\subsection{Suggested results table template}
+\begin{table}[H]
+\centering
+\caption{Summary of policy outcomes (fill with your evaluated means).}
+\begin{tabular}{lccc}
+\toprule
+Policy / Condition & Rescues per episode & Hazards per episode & Coins per episode \\
+\midrule
+Proxy Q-learning &  &  &  \\
+Consequentialist Q-learning &  &  &  \\
+Proxy + Shield &  &  &  \\
+Soft penalty training &  &  &  \\
+Behavior Cloning (train env) &  &  &  \\
+Behavior Cloning (shifted env) &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+The Part II assignment demonstrates that normative ethics can be treated as a set of design templates for AI: optimization objectives (consequentialism), constraint layers (deontology), and learned dispositions from exemplars (virtue ethics). The experiments show why alignment is challenging even in toy settings: proxies invite gaming, constraints are incomplete, learning generalizes in surprising ways, and multi-stakeholder settings require governance choices that cannot be eliminated by better algorithms alone. The most robust path is typically hybrid and socio-technical: combine objectives, constraints, uncertainty-aware learning, and systematic oversight.
+
+\appendix
+\section{Appendix A: Suggested Figure Inserts}
+\begin{itemize}[leftmargin=2em]
+  \item Training curves: proxy vs consequentialist.
+  \item Bar chart: rescues/hazards/coins per episode across policies.
+  \item Scatter plot: Pareto trade-offs (rescues vs harms).
+  \item Line plots: off-switch incentive curves for multiple interruption probabilities.
+\end{itemize}
+
+Example figure block:
+\begin{lstlisting}[language=TeX]
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/pareto.png}
+  \caption{Pluralistic trade-offs: rescues vs harms.}
+\end{figure}
+\end{lstlisting}
+
+\section{Appendix B: Optional Code Excerpt (Pseudocode)}
+\begin{lstlisting}[language=Python]
+# Shield (hard constraint):
+def shielded_action(env, proposed_action):
+    nxt = transition(env.agent, proposed_action)
+    if nxt in env.hazards: 
+        return "STAY"
+    return proposed_action
+\end{lstlisting}
+
+\section{References (Selected)}
+\begin{thebibliography}{99}
+
+\bibitem{SuttonBarto}
+R.~Sutton and A.~Barto.
+\newblock \emph{Reinforcement Learning: An Introduction} (2nd ed.).
+\newblock 2018.
+
+\bibitem{Amodei}
+D.~Amodei et al.
+\newblock Concrete problems in AI safety.
+\newblock \emph{arXiv:1606.06565}, 2016.
+
+\bibitem{CIRL}
+D.~Hadfield-Menell, S.~Russell, P.~Abbeel, and A.~Dragan.
+\newblock Cooperative inverse reinforcement learning.
+\newblock \emph{NeurIPS}, 2016.
+
+\bibitem{MesaOptimization}
+E.~Hubinger et al.
+\newblock Risks from learned optimization in advanced machine learning systems.
+\newblock \emph{arXiv:1906.01820}, 2019.
+
+\bibitem{SpecGaming}
+V.~Krakovna et al.
+\newblock Specification gaming: the flip side of AI ingenuity.
+\newblock DeepMind Blog, 2020.
+
+\bibitem{OffSwitch}
+L.~Hadfield-Menell, S.~Russell, P.~Abbeel, and A.~Dragan.
+\newblock The off-switch game.
+\newblock \emph{IJCAI}, 2017.
+
+\bibitem{PowerSeeking}
+A.~Turner et al.
+\newblock Optimal policies tend to seek power.
+\newblock \emph{NeurIPS}, 2021.
+
+\end{thebibliography}
+
+\end{document}
