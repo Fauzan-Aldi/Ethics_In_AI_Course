@@ -1,0 +1,47 @@
+{
+  "system_id": "HA-20260221-f3ff01",
+  "model_version": "0.1.0-20260221013844",
+  "trained_at": "2026-02-21T01:38:44.686915",
+  "data_hash": "1671ca2a6e8de8eca22cdee99f5ba845047bfebc1aea18e98f76c50698c95f47",
+  "code_hash": "TODO: set to git commit or leave as 'notebook'",
+  "algorithm": "LogisticRegression",
+  "hyperparameters": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": null,
+    "max_iter": 2000,
+    "multi_class": "deprecated",
+    "n_jobs": null,
+    "penalty": "l2",
+    "random_state": null,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "feature_schema": [
+    "gender",
+    "age_band",
+    "eth_proxy",
+    "years_exp",
+    "test_score",
+    "portfolio_score",
+    "education",
+    "job_family",
+    "gap_months"
+  ],
+  "protected_attributes": [
+    "gender",
+    "age_band",
+    "eth_proxy"
+  ],
+  "validation_metrics": {
+    "auc": 0.5566814090251212,
+    "average_precision": 0.6846445556853592,
+    "brier": 0.2274197916360808
+  },
+  "notes": "TODO: add notes on training, exclusions, known issues."
+}

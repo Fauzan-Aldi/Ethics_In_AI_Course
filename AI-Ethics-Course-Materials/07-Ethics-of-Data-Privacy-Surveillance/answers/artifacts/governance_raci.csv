@@ -1,0 +1,11 @@
+activity,Responsible,Accountable,Consulted,Informed
+Risk classification & AIA approval,AI Project Lead,Executive Owner,"Compliance, Legal",HR Leadership
+Bias audit (NYC),HR Analytics,Compliance Officer,External Auditor,Applicants (via notice)
+Model training and versioning,Data Science Team,AI Project Lead,Ops,Business Stakeholders
+Drift monitoring,Operations Team,AI Project Lead,Data Science,Compliance
+Incident response,Incident Response Team,Compliance Officer,Legal,Executive Owner
+Data governance/datasheet updates,Data Engineer,Privacy Officer,AI Ethics,All Teams
+User training on oversight,HR Training,HR Director,AI Ethics,Recruiters
+Annual external audit,External Auditor,Compliance Officer,AI Project Lead,Board
+Policy and threshold updates,Compliance Officer,Executive Owner,Data Science,Operations
+Vendor/third-party review,Procurement,Legal,AI Project Lead,Compliance

@@ -1,0 +1,16 @@
+jurisdiction,obligation_or_hook,control_in_pipeline,artifact_file,owner_role
+EU,Risk management system,AIA risk register + monitoring thresholds + release checklist,AIA.json; monitoring_report.md; audit_plan.md,AI Project Lead / Compliance Officer
+US-NYC,Annual bias audit of AEDT,Bias audit notebook run + signed report,bias_audit.md,HR Analytics / External Auditor
+US-CO,Reasonable care to prevent algorithmic discrimination,Bias testing and sample weighting,bias_audit.md; model_registry.json,Data Science Lead
+UK,DPIA requirement,Dataset datasheet and AIA,datasheet.md; AIA.json,Privacy Officer
+EU,Explainability to users,Model card and user training,model_card.md,AI Ethics Team
+All,Logging for traceability,Inference logger and schema,logging_schema.json; inference_logs.csv,DevOps / Data Engineer
+EU,Post-market monitoring,Drift detection routines,monitoring_report.md,Operations Team
+All,Incident reporting,Incident response protocol and template,incident_report.md,Incident Response Team
+US-NYC,Transparency notices,Candidate notification templates,(internal docs),HR Communication
+US-CO,Record retention,Data retention policy documentation,audit_plan.md,Compliance Officer
+CN,PIPL personal data protection,Privacy controls outlined in datasheet,datasheet.md,Privacy Officer
+All,Governance RACI,Defined roles for each activity,governance_raci.csv,Executive Owner
+All,Audit plan,Internal/third-party audit schedule,audit_plan.md,Compliance Officer
+EU,Fundamental rights addendum,FRIA included in AIA,AIA.json,Legal Counsel
+All,Model versioning,Model registry entry,model_registry.json,Data Science Lead

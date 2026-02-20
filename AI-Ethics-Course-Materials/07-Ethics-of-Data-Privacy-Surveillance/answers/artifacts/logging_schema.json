@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "fields": [
+    {
+      "name": "timestamp_utc",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "request_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "system_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "model_version",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "operator_role",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "input_hash",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "input_schema",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "threshold",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "decision",
+      "type": "int",
+      "required": true
+    },
+    {
+      "name": "retention_tag",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "notes",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "privacy_notes": "Inputs should be hashed/minimized; do not log raw protected attributes unless required and justified."
+}

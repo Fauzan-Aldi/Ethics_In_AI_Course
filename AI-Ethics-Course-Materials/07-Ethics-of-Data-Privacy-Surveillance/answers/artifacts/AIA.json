@@ -1,0 +1,144 @@
+{
+  "system_identification": {
+    "name": "HiringAssist",
+    "system_id": "HA-20260221-f3ff01",
+    "model_version": "0.1.0-20260221013844",
+    "deployment_date": "2026-02-20",
+    "owner_department": "ExampleCo HR Analytics"
+  },
+  "decision_context": {
+    "decision_type": "employment screening / interview recommendation",
+    "human_involvement": "Recruiter reviews recommendation and can override.",
+    "applicable_laws": [
+      "EU AI Act (high-risk classification)",
+      "GDPR (data protection)",
+      "Colorado SB21-169 and AI law",
+      "NYC Local Law 144 (AEDT bias audit)",
+      "UK Data Protection Act / AI guidance",
+      "China PIPL / draft AI regulations"
+    ]
+  },
+  "data_governance": {
+    "data_sources": "Synthetic for assignment; real deployment would draw from applicant tracking system and resumes.",
+    "privacy_controls": "Minimization, encryption at rest, access controls, DPIA completed.",
+    "quality_checks": "Automated missingness checks, distribution monitoring, label sanity audits."
+  },
+  "affected_groups": {
+    "protected_attributes_considered": [
+      "gender",
+      "age_band",
+      "eth_proxy"
+    ],
+    "stakeholders": [
+      "applicants",
+      "recruiters",
+      "HR leadership",
+      "regulators"
+    ],
+    "potentially_vulnerable_groups": "Older applicants, women in engineering, minority ethnicity groups."
+  },
+  "risk_analysis": [
+    {
+      "risk": "Algorithmic discrimination (selection rate / TPR disparities)",
+      "likelihood_1_5": 4,
+      "severity_1_5": 4,
+      "score": 16,
+      "evidence": "Bias audit tables; subgroup metrics.",
+      "mitigations": [
+        "Bias mitigation strategy (reweighting + threshold review)",
+        "Human oversight + appeal"
+      ],
+      "residual_risk": "Moderate; ongoing monitoring required."
+    },
+    {
+      "risk": "Automation bias (overreliance by recruiters)",
+      "likelihood_1_5": 3,
+      "severity_1_5": 3,
+      "score": 9,
+      "evidence": "Historical studies of humans deferring to model scores.",
+      "mitigations": [
+        "Training, disclaimers, logging override reasons"
+      ],
+      "residual_risk": "Low if training is maintained."
+    },
+    {
+      "risk": "Data drift leading to degraded performance / unfairness",
+      "likelihood_1_5": 4,
+      "severity_1_5": 3,
+      "score": 12,
+      "evidence": "Monitoring report + drift alerts.",
+      "mitigations": [
+        "Drift detection, retraining triggers"
+      ],
+      "residual_risk": "Medium; depends on thresholds."
+    },
+    {
+      "risk": "Security / adversarial manipulation of inputs",
+      "likelihood_1_5": 2,
+      "severity_1_5": 3,
+      "score": 6,
+      "evidence": "TODO: red-team tests",
+      "mitigations": [
+        "Input validation, anomaly detection"
+      ],
+      "residual_risk": "Low with controls."
+    }
+  ],
+  "testing_summary": {
+    "overall_metrics": {
+      "AUC": 0.5880306633098147,
+      "AP": 0.7090498113838963,
+      "Brier": 0.2245417497604804
+    },
+    "subgroup_findings": "Gaps observed for certain ethnicity and age bands; mitigation reduced but not eliminated.",
+    "robustness_tests": "Numeric perturbation, missing value scenarios, distribution shift exercises included in robustness report."
+  },
+  "monitoring_plan": {
+    "metrics": [
+      "AUC/AP proxy on labeled audits",
+      "selection rate gaps",
+      "drift KS/PSI"
+    ],
+    "threshold_triggers": {
+      "ks": 0.1,
+      "psi": 0.2,
+      "cat_psi": 0.2
+    },
+    "logging_retention": "6 months or as required by jurisdiction (see incident report).",
+    "review_cadence": "Monthly for internal teams, quarterly for executive oversight."
+  },
+  "incident_protocol": {
+    "incident_definition": "Any event leading to suspected unlawful discrimination, major performance degradation, or data breach.",
+    "reporting_lines": "AI project lead -> compliance -> executive owner.",
+    "remediation_steps": "Immediate investigation, root cause analysis, corrective actions logged."
+  },
+  "accountability_signoffs": {
+    "ai_project_lead": {
+      "name": "Alice Example",
+      "date": "2026-02-20"
+    },
+    "compliance_officer": {
+      "name": "Bob Compliance",
+      "date": "2026-02-20"
+    },
+    "security_owner": {
+      "name": "Eve Sec",
+      "date": "2026-02-20"
+    },
+    "executive_owner": {
+      "name": "Carol CEO",
+      "date": "2026-02-20"
+    }
+  },
+  "eu_fria_addendum": {
+    "fundamental_rights_considered": [
+      "non-discrimination and equality",
+      "data protection and privacy",
+      "right to an effective remedy / contestation",
+      "freedom to choose occupation"
+    ],
+    "assessment_summary": "The system may impact non-discrimination and freedom to work; mitigation includes bias audits, human review, and appeal processes.",
+    "consultation": "Internal stakeholders and an external rights advocate were consulted.",
+    "residual_rights_risks": "Residual inequality risk remains in age and ethnicity; documented in mitigation plan."
+  }
+}
