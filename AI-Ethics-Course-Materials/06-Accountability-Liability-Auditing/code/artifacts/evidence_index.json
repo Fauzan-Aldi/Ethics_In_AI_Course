@@ -1,0 +1,73 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "40eeba81",
+  "timestamp_utc": "2026-02-20T22:13:34.708540Z",
+  "artifacts": [
+    {
+      "path": "aia.json",
+      "sha256": "1c51f44e0bb3c347917c337380feae8965809d38356e91df650674fadd807387",
+      "bytes": 3153
+    },
+    {
+      "path": "aia_summary.md",
+      "sha256": "6aeb058f7177a14488ceba172d691565889d35ec893b2301b1c77e8fdbf2fe06",
+      "bytes": 262
+    },
+    {
+      "path": "bias_audit.json",
+      "sha256": "8b020b132fee417f32fa7bb8eb8863b0241b00971190631ea7e25c031fe117cb",
+      "bytes": 1110
+    },
+    {
+      "path": "datasheet.md",
+      "sha256": "c736ab9a46ecd0bbe5c125bb459a05fbd08b825e831def0d98758757864d3838",
+      "bytes": 1404
+    },
+    {
+      "path": "evaluation_report.json",
+      "sha256": "d43a9a99e530f6cdc6c601ba33dc09911610c2b134aebdf953b25378a3678aa8",
+      "bytes": 427
+    },
+    {
+      "path": "evidence_index.json",
+      "sha256": "d136f657fdf29855006365311c958596c45a4d3bf65825252a1dc79c981276eb",
+      "bytes": 2112
+    },
+    {
+      "path": "incident_report.md",
+      "sha256": "c50a07b7fa11debec0dca7dc551be64187c39152a88aa09ef471d4dc4c7f7e53",
+      "bytes": 1269
+    },
+    {
+      "path": "model_card.md",
+      "sha256": "ab5b6ef6b11115c2db473fa831e73ed9ae9aa9c70211e0031ebcd2422d8bd34e",
+      "bytes": 694
+    },
+    {
+      "path": "monitoring_metrics.csv",
+      "sha256": "cfc4b852a39fa2639227e457485688ca74bf933abe2144f4e53f27b734782d3d",
+      "bytes": 232
+    },
+    {
+      "path": "risk_register.csv",
+      "sha256": "efc5e068f7f8c5d07bd94e01ad5504f0c4e5be050477930e6cb3cbe3d73c9669",
+      "bytes": 664
+    },
+    {
+      "path": "runtime_log.csv",
+      "sha256": "3f2b6c7e51dd57fcc8a38bdb0ac148721b4767e2b61c05bd7f56f9da1a8e966f",
+      "bytes": 139523
+    },
+    {
+      "path": "runtime_log.sha256",
+      "sha256": "3f30208ee9910c20650787db33c3a6e96bf4b963dab64c2d28025c0c04e470df",
+      "bytes": 82
+    },
+    {
+      "path": "training_log.json",
+      "sha256": "1c93c2b04075ea8fc7816d2359aec5dda2b13d710d548cf291d95a98efab9e74",
+      "bytes": 938
+    }
+  ]
+}

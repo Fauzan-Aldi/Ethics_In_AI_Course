@@ -1,0 +1,3 @@
+timestamp_utc,batch_id,max_feature_psi,selection_rate_A,selection_rate_B,disparate_impact_B_over_A
+2026-02-20T22:13:21.144501Z,batch1,0.033057586451438734,1.0,1.0,1.0
+2026-02-20T22:13:21.145408Z,batch2,6.839504328829985,1.0,1.0,1.0

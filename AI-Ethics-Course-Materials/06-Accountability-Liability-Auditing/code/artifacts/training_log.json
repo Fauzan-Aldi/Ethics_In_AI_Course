@@ -1,0 +1,38 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "40eeba81",
+  "timestamp_utc": "2026-02-20T22:10:54.943924Z",
+  "model_type": "LogisticRegression (with StandardScaler)",
+  "hyperparameters": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": null,
+    "max_iter": 500,
+    "multi_class": "deprecated",
+    "n_jobs": null,
+    "penalty": "l2",
+    "random_state": 42,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "data_hash_full": "412988906a4634c60f149ef50aabd6445522702e5b22b1ee87392ea17977670e",
+  "train_split_hash": "1ab9dc1a8961953bf89e1509bc8152547042d040ca18f9dd77ee8f8240da4954",
+  "feature_columns": [
+    "years_exp",
+    "test_score",
+    "edu_level",
+    "gap_months"
+  ],
+  "excluded_columns": [
+    "group"
+  ],
+  "train_size": 6000,
+  "test_size": 2000,
+  "threshold": 0.5
+}

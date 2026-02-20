@@ -1,0 +1,23 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "40eeba81",
+  "timestamp_utc": "2026-02-20T22:10:54.943924Z",
+  "metrics_overall": {
+    "accuracy": 0.822,
+    "auc": 0.5636003581289811,
+    "precision": 0.822,
+    "recall": 1.0,
+    "confusion_matrix": [
+      [
+        0,
+        356
+      ],
+      [
+        0,
+        1644
+      ]
+    ]
+  },
+  "notes": "Overall performance metrics on holdout set."
+}

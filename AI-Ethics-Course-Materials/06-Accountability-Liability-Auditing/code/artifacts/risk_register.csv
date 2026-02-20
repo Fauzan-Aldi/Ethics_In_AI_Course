@@ -1,0 +1,6 @@
+risk_id,category,risk,likelihood,severity,mitigation
+R1,Bias/Discrimination,Disparate selection rates across groups,3,4,Threshold review; bias mitigation; human oversight; audit cadence
+R2,Privacy,Personal data misuse or over-collection,2,4,Data minimization; DPIA; access controls; retention limits
+R3,Security,Model inversion / leakage of sensitive attributes,2,3,Security testing; least-privilege access; logging
+R4,Safety/Incorrect decisions,False negatives exclude qualified applicants,3,3,Appeals process; periodic review; calibration checks
+R5,Drift,Performance degrades due to applicant pool shift,3,3,Drift monitoring; retraining triggers; change control

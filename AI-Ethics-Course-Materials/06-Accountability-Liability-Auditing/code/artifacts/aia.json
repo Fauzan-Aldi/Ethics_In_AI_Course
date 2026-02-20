@@ -1,0 +1,113 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "40eeba81",
+  "timestamp_utc": "2026-02-20T22:10:54.943924Z",
+  "purpose_and_scope": {
+    "decision_context": "Employment screening recommendation",
+    "intended_users": [
+      "Recruiters",
+      "HR"
+    ],
+    "affected_parties": [
+      "Job applicants"
+    ],
+    "out_of_scope": [
+      "Fully automated adverse actions",
+      "Termination/promotion decisions"
+    ]
+  },
+  "data_governance": {
+    "data_sources": [
+      "Applications",
+      "Assessment tests",
+      "Work history"
+    ],
+    "privacy_controls": [
+      "Data minimization",
+      "Access control",
+      "Retention limits"
+    ],
+    "notes": "For real deployments, attach DPIA/FRIA outputs and data processing records."
+  },
+  "risks": [
+    {
+      "risk_id": "R1",
+      "category": "Bias/Discrimination",
+      "risk": "Disparate selection rates across groups",
+      "likelihood": 3,
+      "severity": 4,
+      "score": 12,
+      "mitigation": "Threshold review; bias mitigation; human oversight; audit cadence"
+    },
+    {
+      "risk_id": "R2",
+      "category": "Privacy",
+      "risk": "Personal data misuse or over-collection",
+      "likelihood": 2,
+      "severity": 4,
+      "score": 8,
+      "mitigation": "Data minimization; DPIA; access controls; retention limits"
+    },
+    {
+      "risk_id": "R3",
+      "category": "Security",
+      "risk": "Model inversion / leakage of sensitive attributes",
+      "likelihood": 2,
+      "severity": 3,
+      "score": 6,
+      "mitigation": "Security testing; least-privilege access; logging"
+    },
+    {
+      "risk_id": "R4",
+      "category": "Safety/Incorrect decisions",
+      "risk": "False negatives exclude qualified applicants",
+      "likelihood": 3,
+      "severity": 3,
+      "score": 9,
+      "mitigation": "Appeals process; periodic review; calibration checks"
+    },
+    {
+      "risk_id": "R5",
+      "category": "Drift",
+      "risk": "Performance degrades due to applicant pool shift",
+      "likelihood": 3,
+      "severity": 3,
+      "score": 9,
+      "mitigation": "Drift monitoring; retraining triggers; change control"
+    }
+  ],
+  "monitoring_plan": {
+    "metrics": [
+      "AUC",
+      "selection_rate_by_group",
+      "TPR_by_group",
+      "feature_drift_PSI"
+    ],
+    "cadence": {
+      "drift": "weekly",
+      "fairness": "monthly"
+    },
+    "triggers": [
+      {
+        "trigger": "PSI > 0.25 on any key feature",
+        "action": "review + potential retraining"
+      },
+      {
+        "trigger": "Disparate impact < 0.8",
+        "action": "bias investigation + mitigation"
+      }
+    ]
+  },
+  "incident_protocol": {
+    "definition": "A serious incident includes widespread discriminatory outcomes, security breach, or systemic malfunction impacting applicants.",
+    "reporting": "Notify compliance lead and create incident report within 72 hours; regulators as required by jurisdiction."
+  },
+  "accountability_signoff": {
+    "ai_project_lead": "TODO_NAME",
+    "compliance_officer": "TODO_NAME",
+    "ciso": "TODO_NAME",
+    "board_risk_owner": "TODO_NAME",
+    "signoff_date_utc": "TODO_DATE"
+  }
+}
