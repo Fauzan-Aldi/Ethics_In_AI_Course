@@ -292,7 +292,27 @@ This section should include:
 \item a short comparison to SHAP on the same instance: where they agree, where they diverge, and why.
 \end{itemize}
 
-The notebook produced example LIME bar charts showing local feature weights and scatterplots of perturbed samples colored by predicted probability; these plots were useful for visually assessing surrogate fit. A supplemental histogram compared the z‑distance distribution of LIME perturbations to real data points, making the OOD issue evident.
+The notebook produced example LIME bar charts showing local feature weights and scatterplots of perturbed samples colored by predicted probability; these plots were useful for visually assessing surrogate fit. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/lime_bar_chart.png}
+\caption{LIME bar chart for a selected instance, displaying the surrogate coefficients for the most influential features.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/lime_perturb_scatter.png}
+\caption{Scatterplot of perturbed samples used by LIME, colored by the black-box model’s predicted probability, illustrating the neighbourhood and potential OOD points.}
+\end{figure}
+
+A supplemental histogram compared the z‑distance distribution of LIME perturbations to real data points, making the OOD issue evident. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/lime_ood_hist.png}
+\caption{Histogram of z‑distance scores for LIME perturbations versus actual data points, showing many perturbed examples are out‑of‑distribution.}
+\end{figure}
 
 \newpage
 
