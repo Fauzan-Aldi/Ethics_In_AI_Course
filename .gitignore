@@ -1,0 +1,36 @@
+## --- LaTeX Temporary Files (The ones causing your \@@BOOKMARK error) ---
+*.aux
+*.out
+*.log
+*.toc
+*.gz
+*.pdfsync
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.pyg
+
+## --- Jupyter Notebook & Python ---
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+
+## --- System Files ---
+.DS_Store
+Thumbs.db
