@@ -12,13 +12,12 @@
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{amsmath, amssymb}
-% \usepackage{hyperref}
+\usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{float}
 \usepackage{url}
 \usepackage{color}
-\usepackage[unicode]{hyperref}
 \usepackage{listings}
 \usepackage{fancyhdr}
 
@@ -258,25 +257,8 @@ This section should output:
 \end{itemize}
 
 \subsection{Empirical findings from the notebook}
-In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. 
+In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. Beeswarm plots and waterfall diagrams were generated for several test instances, illustrating how the same instance could receive materially different attributions under different baseline choices; these figures visualized feature importance distributions and helped diagnose the sensitivity discussed above. A histogram of the stability metrics made clear that a non‑negligible fraction of cases exhibited substantial variation.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{figs/shap_beeswarm.png}
-\caption{Beeswarm plot showing distribution of SHAP attributions for the random forest model with a global background. Features are ordered by mean absolute attribution.}
-\end{figure}
-
-\subsubsection*{Beeswarm interpretation}
-The beeswarm visualizes per-instance SHAP attributions for each feature: the horizontal axis shows the attribution value (positive values push the prediction toward the positive class, negative values toward the negative class), each point is a test instance, color encodes the raw feature value (low to high), and the vertical ordering ranks features by mean absolute attribution. Dense horizontal spreads indicate features whose effects vary in sign or magnitude across cases, while tight concentrated bands indicate consistently signed contributions. Crucially, this plot is conditional on the chosen background distribution and missingness semantics: compare beeswarms computed under alternative baselines to diagnose distribution sensitivity before making substantive claims.
-
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{figs/shap_waterfall.png}
-\caption{Waterfall diagram for a representative test instance illustrating how different baseline choices shift the contribution of individual features.}
-\end{figure}
-
-A histogram of the stability metrics (generated in the notebook) made clear that a non‑negligible fraction of cases exhibited substantial variation; see the companion notebook for the full stability histogram and associated numeric summaries.
 \newpage
 
 \section{4. LIME: local surrogate explanations and the OOD neighborhood problem}
@@ -352,35 +334,34 @@ In the notebook this was accompanied by a table or heatmap comparing average loc
 This section uses a synthetic structural causal model (SCM) to show the difference between observational patterns and interventional (causal) effects. The epistemic purpose is to clarify why post-hoc attributions are not automatically causal \cite{janzing2019feature}.
 
 \subsection{Key conceptual distinction}
-  \begin{itemize}[nosep]
-  \item \textbf{Observational:} ``When $X$ is high, $Y$ tends to be high.''
-  \item \textbf{Interventional:} ``If we set $X$ higher (holding other causal pathways fixed), $Y$ changes.''
-  \end{itemize}
-  An SCM provides explicit equations/graphs that generate data; this allows you to compute both observational and interventional quantities and show they differ.
+\begin{itemize}[nosep]
+\item \textbf{Observational:} ``When $X$ is high, $Y$ tends to be high.''
+\item \textbf{Interventional:} ``If we set $X$ higher (holding other causal pathways fixed), $Y$ changes.''
+\end{itemize}
+An SCM provides explicit equations/graphs that generate data; this allows you to compute both observational and interventional quantities and show they differ.
 
 \subsection{What the synthetic lab should show}
-  The notebook should demonstrate at least one classic phenomenon:
-  \begin{itemize}[nosep]
-  \item confounding (a third variable causes both $X$ and $Y$),
-  \item mediation (effect of $X$ on $Y$ passes through $M$),
-  \item collider bias (conditioning creates spurious association).
-  \end{itemize}
-  Then connect this to XAI: feature importance derived from observational behavior need not match causal effect.
+The notebook should demonstrate at least one classic phenomenon:
+\begin{itemize}[nosep]
+\item confounding (a third variable causes both $X$ and $Y$),
+\item mediation (effect of $X$ on $Y$ passes through $M$),
+\item collider bias (conditioning creates spurious association).
+\end{itemize}
+Then connect this to XAI: feature importance derived from observational behavior need not match causal effect.
 
 \subsection{Connection back to SHAP/LIME}
-  Explain, in words and (if possible) with a small numeric example, that:
-  \begin{itemize}[nosep]
-  \item SHAP and LIME are typically defined relative to a data distribution,
-  \item their ``removal'' semantics do not necessarily correspond to real interventions,
-  \item therefore, interpreting attributions as causal claims is a category mistake unless additional causal assumptions are supplied.
-  \end{itemize}
+Explain, in words and (if possible) with a small numeric example, that:
+\begin{itemize}[nosep]
+\item SHAP and LIME are typically defined relative to a data distribution,
+\item their ``removal'' semantics do not necessarily correspond to real interventions,
+\item therefore, interpreting attributions as causal claims is a category mistake unless additional causal assumptions are supplied.
+\end{itemize}
 
-  The notebook produced a line plot comparing the observational estimate of $E[Y|X]$ across quantile bins to the interventional $E[Y|do(X=x)]$ curve computed by simulation. The two curves diverged noticeably, visually reinforcing the text’s claim that observational associations can mislead about causal effect.
-  \begin{figure}[H]
-  \centering
-  \includegraphics[width=0.8\linewidth]{figs/causal_vs_observational.png}
-  \caption{Observational versus interventional curves from the synthetic SCM lab.}
-  \end{figure}
+The notebook produced a line plot comparing the observational estimate of $E[Y|X]$ across quantile bins to the interventional $E[Y|do(X=x)]$ curve computed by simulation. The two curves diverged noticeably, visually reinforcing the text’s claim that observational associations can mislead about causal effect.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/causal_vs_observational.png}
+\caption{Observational versus interventional curves from the synthetic SCM lab.}
+\end{figure}
 
 \newpage
 
