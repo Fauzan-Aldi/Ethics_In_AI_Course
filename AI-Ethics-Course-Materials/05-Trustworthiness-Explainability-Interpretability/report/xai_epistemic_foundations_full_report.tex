@@ -12,12 +12,13 @@
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{amsmath, amssymb}
-\usepackage{hyperref}
+% \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{float}
 \usepackage{url}
 \usepackage{color}
+\usepackage[unicode]{hyperref}
 \usepackage{listings}
 \usepackage{fancyhdr}
 
@@ -257,7 +258,25 @@ This section should output:
 \end{itemize}
 
 \subsection{Empirical findings from the notebook}
-In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. Beeswarm plots and waterfall diagrams were generated for several test instances, illustrating how the same instance could receive materially different attributions under different baseline choices; these figures visualized feature importance distributions and helped diagnose the sensitivity discussed above. A histogram of the stability metrics made clear that a non‑negligible fraction of cases exhibited substantial variation.
+In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/shap_beeswarm.png}
+\caption{Beeswarm plot showing distribution of SHAP attributions for the random forest model with a global background. Features are ordered by mean absolute attribution.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/shap_waterfall.png}
+\caption{Waterfall diagram for a representative test instance illustrating how different baseline choices shift the contribution of individual features.}
+\end{figure}
+
+% A histogram of the stability metrics made clear that a non‑negligible fraction of cases exhibited substantial variation. \begin{figure}[H]
+% \centering
+% \includegraphics[width=0.8\linewidth]{figs/shap_stability_hist.png}
+% \caption{Histogram of rank-correlation stability scores across background distributions.}
+% \end{figure}
 
 \newpage
 
@@ -315,6 +334,18 @@ Your notebook should include a simple demonstration such as:
 The purpose is not to prove a theorem but to show how scope and sampling matter.
 
 In the notebook this was accompanied by a table or heatmap comparing average local sensitivity scores for each subgroup, and a bar plot highlighting the feature whose importance flipped signs between groups. Those plots make the heterogeneity visually striking and support the textual argument.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/subgroup_heatmap.png}
+\caption{Average local sensitivity heatmap for the two subgroups, illustrating feature importance heterogeneity.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/subgroup_heatmap.png}
+\caption{Average local sensitivity heatmap for the two subgroups, illustrating feature importance heterogeneity.}
+\end{figure}
 
 \newpage
 
