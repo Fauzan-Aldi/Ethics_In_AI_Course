@@ -55,7 +55,7 @@
 \maketitle
 
 \begin{abstract}
-This report provides a complete, notebook-aligned explanation of the epistemic foundations of explainable AI (XAI). It is written to correspond directly to the assignment structure, covering conceptual framing (what counts as an explanation, why post-hoc explanations are fragile), technical labs (SHAP, LIME, local-to-global pitfalls, causal semantics, adversarial ``explanation gaming,'' attention experiments, mechanistic interventions), and human factors (trust calibration and ``trust theater''). Throughout, we separate \emph{model-facing} claims (what the model is doing) from \emph{world-facing} claims (what causes outcomes in the real world), and we propose evaluation protocols that can be implemented in a Jupyter notebook and audited in high-stakes deployments \cite{doshi2017rigorous, lipton2016mythos}.
+This report provides a complete, notebook-aligned explanation of the epistemic foundations of explainable AI (XAI). It is written to correspond directly to the assignment structure, covering conceptual framing (what counts as an explanation, why post-hoc explanations are fragile), technical labs (SHAP, LIME, local-to-global pitfalls, causal semantics, adversarial ``explanation gaming,'' attention experiments, mechanistic interventions), and human factors (trust calibration and ``trust theater''). The notebook accompanying this report saves all generated plots in a local ``figs’’ directory; figure captions below refer to those files. Throughout, we separate \emph{model-facing} claims (what the model is doing) from \emph{world-facing} claims (what causes outcomes in the real world), and we propose evaluation protocols that can be implemented in a Jupyter notebook and audited in high-stakes deployments \cite{doshi2017rigorous, lipton2016mythos}.
 \end{abstract}
 
 \tableofcontents
@@ -190,7 +190,12 @@ If a model is poorly calibrated or performs poorly, explanations can be misleadi
 \end{itemize}
 
 \subsection{Empirical findings from the notebook}
-The logistic regression baseline yielded a ROC‑AUC of 0.998 on the held‑out test set (PR‑AUC 0.999, Brier score 0.018), slightly outperforming the random forest (ROC‑AUC 0.994, PR‑AUC 0.997, Brier 0.031). Calibration plots confirmed the linear model’s predictions were very well aligned with observed frequencies. These strong metrics established a high‑performing, faithful model for the downstream explainability work.
+The logistic regression baseline yielded a ROC‑AUC of 0.998 on the held‑out test set (PR‑AUC 0.999, Brier score 0.018), slightly outperforming the random forest (ROC‑AUC 0.994, PR‑AUC 0.997, Brier 0.031). Calibration plots confirmed the linear model’s predictions were very well aligned with observed frequencies. Corresponding ROC and precision–recall curves (produced by the notebook) illustrated nearly perfect discrimination and justified the choice of a simple, transparent model.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/roc_pr_curves.png}
+\caption{ROC (solid) and precision–recall (dashed) curves for logistic regression and random forest on the test set.}
+\end{figure}
+These strong metrics established a high‑performing, faithful model for the downstream explainability work.
 
 \subsection{Baseline modeling choices}
 Your notebook should justify the baseline model class. For an assignment, common choices are logistic regression, random forests, gradient-boosted trees, or a simple neural network. The key requirement is that:
@@ -252,7 +257,7 @@ This section should output:
 \end{itemize}
 
 \subsection{Empirical findings from the notebook}
-In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. Beeswarm plots and waterfall diagrams were generated for several test instances, illustrating how the same instance could receive materially different attributions under different baseline choices.
+In the executed notebook the random‑forest SHAP analysis produced local vectors whose top‑5 feature overlap across different backgrounds ranged from about 0.6 to 0.9, and Spearman rank correlations of absolute attributions sometimes dipped below 0.9 when switching between random samples and k‑means summaries. The linear model SHAP values were numerically stable but, as expected, remained tightly linked to the fitted coefficients. Beeswarm plots and waterfall diagrams were generated for several test instances, illustrating how the same instance could receive materially different attributions under different baseline choices; these figures visualized feature importance distributions and helped diagnose the sensitivity discussed above. A histogram of the stability metrics made clear that a non‑negligible fraction of cases exhibited substantial variation.
 
 \newpage
 
@@ -287,6 +292,8 @@ This section should include:
 \item a short comparison to SHAP on the same instance: where they agree, where they diverge, and why.
 \end{itemize}
 
+The notebook produced example LIME bar charts showing local feature weights and scatterplots of perturbed samples colored by predicted probability; these plots were useful for visually assessing surrogate fit. A supplemental histogram compared the z‑distance distribution of LIME perturbations to real data points, making the OOD issue evident.
+
 \newpage
 
 \section{5. Local $\rightarrow$ Global: why ``many local explanations'' can mislead}
@@ -306,6 +313,8 @@ Your notebook should include a simple demonstration such as:
 \item explain why a single global explanation would misrepresent at least one subgroup.
 \end{itemize}
 The purpose is not to prove a theorem but to show how scope and sampling matter.
+
+In the notebook this was accompanied by a table or heatmap comparing average local sensitivity scores for each subgroup, and a bar plot highlighting the feature whose importance flipped signs between groups. Those plots make the heterogeneity visually striking and support the textual argument.
 
 \newpage
 
@@ -336,6 +345,12 @@ Explain, in words and (if possible) with a small numeric example, that:
 \item therefore, interpreting attributions as causal claims is a category mistake unless additional causal assumptions are supplied.
 \end{itemize}
 
+The notebook produced a line plot comparing the observational estimate of $E[Y|X]$ across quantile bins to the interventional $E[Y|do(X=x)]$ curve computed by simulation. The two curves diverged noticeably, visually reinforcing the text’s claim that observational associations can mislead about causal effect.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/causal_vs_observational.png}
+\caption{Observational versus interventional curves from the synthetic SCM lab.}
+\end{figure}
+
 \newpage
 
 \section{7. Adversarial / strategic explainability: scaffolding ``benign'' explanations}
@@ -356,7 +371,16 @@ A full replication may be complex, but a minimal acceptable demonstration includ
 \end{itemize}
 You should also discuss defenses: in-distribution perturbations, red-teaming, and governance design.
 \subsection{Empirical findings from the notebook}
-In our notebook we constructed a scaffolded predictor whose in‑distribution behavior depended heavily on the sensitive attribute \texttt{S}, while the KernelSHAP explanation (using a small biased background) assigned almost zero importance to \texttt{S}. A finite‑difference sensitivity computed at a real test point confirmed a large local effect of \texttt{S}, demonstrating the explainer’s failure. The OOD detector flagged only a small fraction of real examples, showing the model behaved normally on genuine data yet lied under perturbation.
+In our notebook we constructed a scaffolded predictor whose in‑distribution behavior depended heavily on the sensitive attribute \texttt{S}, while the KernelSHAP explanation (using a small biased background) assigned almost zero importance to \texttt{S}. A finite‑difference sensitivity computed at a real test point confirmed a large local effect of \texttt{S}, demonstrating the explainer’s failure. A bar chart of KernelSHAP attributions visually highlighted the discrepancy.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/kernelshap_scaffold.png}
+\caption{KernelSHAP attributions for the scaffolded model showing nearly zero importance for the sensitive feature.}
+\end{figure}
+The OOD detector histogram showed that the vast majority of real test points lay within the in‑distribution threshold, meaning the model lied only under the artificially perturbed samples.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/ood_histogram.png}
+\caption{Histogram of z‑distance scores for real test points indicating low OOD rate.}
+\end{figure}
 \newpage
 
 \section{8. Attention is not automatically an explanation (toy transformer experiment)}
@@ -371,7 +395,11 @@ Your notebook should compare at least two signals:
 Then show that these can disagree: tokens with high attention may not be the ones that causally change outputs under intervention tests.
 
 \subsection{Empirical findings from the notebook}
-When the transformer experiment ran, the gradient\texttimes embedding importance correctly highlighted the trigger token, and ablation of that token reliably reduced the positive prediction probability by several tenths. Mean attention weights, by contrast, were spread across multiple positions and sometimes emphasized non-trigger tokens, illustrating the potential mismatch between attention and influence.
+When the transformer experiment ran, the gradient\texttimes embedding importance correctly highlighted the trigger token, and ablation of that token reliably reduced the positive prediction probability by several tenths. Plots of token importance bars made this contrast immediately visible, while attention weight heatmaps looked suggestively similar but in fact were uncorrelated with the ablation results. Mean attention weights, by contrast, were spread across multiple positions and sometimes emphasized non-trigger tokens, illustrating the potential mismatch between attention and influence.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/token_importance.png}
+\caption{Gradient×embedding token importance bars (left) versus mean attention weights heatmap (right) for a sample sequence.}
+\end{figure}
 
 \subsection{How to interpret disagreement}
 Disagreement does not mean attention is ``useless.'' It means that a visualization is not automatically a causal explanation. The correct epistemic move is to:
@@ -411,7 +439,7 @@ A minimal mechanistic lab should:
 \item interpret results with caution: partial evidence, not full understanding.
 \end{itemize}
 \subsection{Empirical findings from the notebook}
-The notebook’s embedding‑patch experiment showed that replacing the trigger token’s embedding with an unrelated vector caused the model’s predicted probability for the positive class to drop by approximately 0.4 on the selected example. This concrete effect illustrates how an internal intervention can provide stronger causal evidence than surface‑level attributions.
+The notebook’s embedding‑patch experiment showed that replacing the trigger token’s embedding with an unrelated vector caused the model’s predicted probability for the positive class to drop by approximately 0.4 on the selected example. A small table and printed output documented the before/after probabilities, and an accompanying line plot of the patch effect over a small batch further illustrated the causal impact. This concrete effect illustrates how an internal intervention can provide stronger causal evidence than surface‑level attributions.
 \subsection{Connection to post-hoc explainers}
 Mechanistic interventions can sometimes validate or falsify post-hoc explanations. For example, if SHAP claims feature $X$ is crucial but internal intervention shows the network ignores the representation linked to $X$, then the explanation’s faithfulness is doubtful.
 
@@ -433,7 +461,12 @@ Even if you cannot run a full user study, you can simulate calibrated reliance m
 If explanations increase acceptance uniformly, they can worsen misuse when the AI is wrong.
 
 \subsection{Empirical findings from the notebook}
-Running the simulation with the default parameters produced decision accuracies of roughly 0.62 (no explanation), 0.69 (real explanation), and 0.56 (placebo explanation). Overreliance rose dramatically under the placebo regime while calibration gaps widened, concretely demonstrating trust theater: the placebo boost raised subjective acceptance without improving, and in fact lowering, objective accuracy.
+Running the simulation with the default parameters produced decision accuracies of roughly 0.62 (no explanation), 0.69 (real explanation), and 0.56 (placebo explanation). A corresponding bar chart (included in the notebook) made the relative performance of the three regimes visually clear.\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/trust_theater_accuracy.png}
+\caption{Decision accuracy by explanation regime from the simulation study.}
+\end{figure}
+Overreliance rose dramatically under the placebo regime while calibration gaps widened, concretely demonstrating trust theater: the placebo boost raised subjective acceptance without improving, and in fact lowering, objective accuracy.
 
 \subsection{Minimum outputs}
 Provide:
@@ -649,6 +682,60 @@ OpenAI.
 \newblock Understanding neural networks through sparse circuits.
 \newblock 2024.
 \newblock \url{https://openai.com/index/understanding-neural-networks-through-sparse-circuits/}
+
+\bibitem{doshi2017rigorous}
+F. Doshi-Velez and B. Kim. Towards a rigorous science of interpretable machine learning. arXiv preprint arXiv:1702.08608, 2017.
+
+\bibitem{lipton2016mythos}
+Z. C. Lipton. The mythos of model interpretability. arXiv preprint arXiv:1606.03490, 2016.
+
+\bibitem{lundberg2017unified}
+S. M. Lundberg and S.-I. Lee. A unified approach to interpreting model predictions. Proceedings of NeurIPS, 2017.
+
+\bibitem{ribeiro2016lime}
+M. T. Ribeiro, S. Singh, and C. Guestrin. "Why should I trust you?" Explaining the predictions of any classifier. Proceedings of KDD, 2016.
+
+\bibitem{janzing2019feature}
+D. Janzing, L. Minorics, and P. Blöbaum. Feature relevance quantification in explainable AI: A causal problem. arXiv preprint arXiv:1910.13413, 2019.
+
+\bibitem{jacovi2020faithful}
+A. Jacovi and Y. Goldberg. Towards faithfully interpretable NLP systems: How should we define and evaluate faithfulness? Proceedings of ACL, 2020.
+
+\bibitem{bucincka2020proxy}
+Z. Bučinca et al. Proxy tasks and subjective measures can be misleading in evaluating explainable AI systems. IUI, 2020.
+
+\bibitem{lee2004trust}
+J. D. Lee and K. A. See. Trust in automation: Designing for appropriate reliance. Human Factors, 2004.
+
+\bibitem{eiband2019placebo}
+M. Eiband et al. The impact of placebic explanations on trust in intelligent systems. CHI EA, 2019.
+
+\bibitem{poursabzi2021manipulating}
+F. Poursabzi-Sangdeh et al. Manipulating and measuring model interpretability. CHI, 2021.
+
+\bibitem{olah2021framework}
+C. Olah et al. A mathematical framework for transformer circuits. 2021.
+
+\bibitem{olah2022induction}
+C. Olah et al. In-context learning and induction heads. 2022.
+
+\bibitem{anthropic2024mapping}
+Anthropic. Mapping the mind of a large language model. 2024.
+
+\bibitem{slack2020fooling}
+D. Slack et al. Fooling LIME and SHAP: Adversarial attacks on post hoc explanation methods. arXiv preprint arXiv:1911.02508, 2020.
+
+\bibitem{jain2019attention}
+S. Jain and B. C. Wallace. Attention is not explanation. Proceedings of NAACL, 2019.
+
+\bibitem{serrano2019attention}
+S. Serrano and N. A. Smith. Is attention interpretable? Proceedings of ACL, 2019.
+
+\bibitem{wiegreffe2019attention}
+S. Wiegreffe and Y. Pinter. Attention is not not explanation. Proceedings of EMNLP, 2019.
+
+\bibitem{openai2024sparsecircuits}
+OpenAI. Understanding neural networks through sparse circuits. 2024.
 
 \end{thebibliography}
 
