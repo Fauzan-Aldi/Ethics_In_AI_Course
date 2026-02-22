@@ -1,0 +1,79 @@
+
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+\geometry{a4paper, margin=1in}
+\setstretch{1.5}
+
+\title{Reasoning, Awareness, and Moral Status in Advanced AI Systems}
+\author{AI Ethics Course - Graduate/Advanced Undergraduate}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report explores the key concepts of reasoning architectures in AI, awareness/self-modeling, and moral status under uncertainty, in the context of advanced AI systems. Through the implementation of symbolic reasoning engines, we examine the implications of different AI architectures (symbolic, neural, and neuro-symbolic) in terms of systematicity, compositionality, robustness, and interpretability. The report also discusses the challenges of assessing moral status in AI systems under conditions of uncertainty, with a focus on how these concepts translate into measurable proxies and actionable insights.
+\end{abstract}
+
+\section{Introduction}
+The advent of advanced AI systems has sparked significant debate in the realms of ethics, governance, and technology. This report focuses on three key areas: reasoning architectures, awareness and self-modeling, and moral status under uncertainty. By examining the limitations and capabilities of symbolic, neural, and neuro-symbolic systems, the report aims to explore the trade-offs between these approaches and their implications for the design and use of AI systems.
+
+\section{Background}
+\subsection{Reasoning Architectures}
+Reasoning in AI can be implemented through various approaches, each with distinct advantages and disadvantages. The most prominent paradigms include:
+
+\begin{itemize}
+    \item \textbf{Symbolic Reasoning:} This approach treats cognition as operating over structured symbolic expressions and explicit inference procedures. Systems based on symbolic reasoning excel at tasks that require compositionality and systematicity, such as logic and rule-based inference.
+    \item \textbf{Neural Reasoning:} Neural networks encode knowledge in distributed parameters, with inference being executed via parallel activation dynamics. While this approach is more flexible and scalable, it can struggle with tasks requiring compositionality and systematic generalization.
+    \item \textbf{Neuro-Symbolic Reasoning:} This hybrid approach aims to combine the strengths of both symbolic and neural architectures, enabling robust, interpretable reasoning while maintaining flexibility.
+\end{itemize}
+
+\subsection{Awareness and Self-Modeling}
+Self-awareness in AI systems is a critical component for tasks such as metacognition, decision-making, and error detection. However, self-reports from AI systems, such as large language models (LLMs), are often unreliable due to their inability to possess true self-representation. This section explores how self-modeling can be operationalized and why it is challenging to measure reliably in practice.
+
+\subsection{Moral Status under Uncertainty}
+In the context of AI governance, determining the moral status of AI systems involves navigating uncertainties about their capabilities, intentions, and impacts. This section discusses how moral status can be assessed and how AI systems should be treated in situations where evidence is incomplete and moral theories conflict.
+
+\section{Methodology}
+The report explores several approaches to reasoning in AI by implementing minimal systems to test the properties of symbolic reasoning engines. We implement a symbolic inference engine, a planning/search algorithm, and an evaluation harness to measure faithfulness, calibration, and other key metrics.
+
+\subsection{Symbolic Inference Engine Implementation}
+A minimal symbolic inference engine was implemented using forward chaining to simulate logical deductions. We used two knowledge bases (KB1 and KB2) to demonstrate the engine's ability to infer conclusions based on a set of rules and initial facts.
+
+\subsection{Planning/Search Algorithm}
+A simple planning algorithm was developed to demonstrate systematicity and compositionality in symbolic reasoning. The system was designed to evaluate how well the inference engine could handle complex relationships and variables.
+
+\subsection{Evaluation Harnesses}
+The evaluation harness measures the faithfulness and calibration of the reasoning engine. We use metrics like the Brier score, reliability diagrams, and Expected Calibration Error (ECE) to assess the engine's performance.
+
+\section{Experiments}
+\subsection{KB1: Chaining Demonstration}
+The first knowledge base (KB1) demonstrates a chain of reasoning starting from an initial fact, progressively applying rules to infer further facts. The goal was to show how symbolic reasoning can propagate information systematically without requiring retraining of the model.
+
+\subsection{KB2: Systematicity Test}
+The second knowledge base (KB2) tests the challenge posed by Fodor and Pylyshyn regarding systematicity. The inference engine was tested with facts involving ordered pairs, and the results showed how symbolic reasoning could effectively handle compositionality.
+
+\section{Results}
+\subsection{KB1 Results Explanation}
+The closure output of KB1 shows how the engine starts with fact `A` and applies the rules to derive the sequence of facts up to `G`. The engine effectively demonstrates systematic propagation without retraining, highlighting the strength of symbolic inference in maintaining consistency across different steps.
+
+\subsection{KB2 Results Explanation}
+KB2 illustrates the challenge of systematicity by testing the inference engine with different argument orderings. The engine correctly infers `Happy(Mary)` from `Loves(John,Mary)`, and `Happy(John)` from `Loves(Mary,John)`, showing the symbolic system's ability to handle compositionality.
+
+\section{Discussion}
+The experiments demonstrate the advantages of symbolic reasoning in handling systematicity and compositionality, which are often challenging for purely neural systems. Neuro-symbolic reasoning could offer a hybrid approach, combining the interpretability of symbolic systems with the flexibility of neural networks.
+
+\section{Conclusion}
+This report has explored the key aspects of reasoning, awareness, and moral status in AI systems. The results show that symbolic reasoning offers clear advantages in terms of interpretability, systematicity, and compositionality. However, there are trade-offs in terms of scalability and flexibility, which may be addressed through neuro-symbolic approaches.
+
+\end{document}
