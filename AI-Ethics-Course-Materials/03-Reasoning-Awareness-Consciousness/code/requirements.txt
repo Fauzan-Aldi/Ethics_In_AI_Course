@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+scipy
+jupyter
+seaborn
+# add any additional packages used by notebooks in this folder
