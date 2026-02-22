@@ -1,6 +1,5 @@
 # AI Ethics
 
-
 This repository contains course materials for **AI Ethics**: readings, deep research reports, and summaries organized by syllabus topic.
 
 ## Course Description
@@ -40,31 +39,6 @@ This course examines the ethical, social, and policy dimensions of artificial in
 | 10 | `10-Ethics-Generative-AI-LLMs-Alignment` | Constitutional AI, misalignment, deepfakes, RLHF, CIRL, outer/inner alignment |
 | 11 | `11-Societal-Environmental-Impacts` | Labor, automation, inequality, Global South, environmental costs of AI |
 | 12 | `12-AI-Regulation-Governance` | EU AI Act, U.S. AI Bill of Rights, China, OECD, liability, certification |
-
----
-
-## Building & Clean-up 🛠️
-
-To regenerate the `.pdf` versions of the written reports you need a LaTeX installation (e.g. TeX Live, MacTeX, MikTeX).
-From the repository root run:
-```sh
-# compile all top‑level .tex documents
-grep -R -l '\\documentclass' AI-Ethics-Course-Materials | \
-  while IFS= read -r tex; do
-    dir=$(dirname "$tex")
-    base=$(basename "$tex")
-    (cd "$dir" && pdflatex -interaction=nonstopmode "$base" > /dev/null 2>&1 && \
-        pdflatex -interaction=nonstopmode "$base" > /dev/null 2>&1)
-  done
-```
-
-Auxiliary files (`.aux`, `.log`, `.toc`, …) are ignored by `.gitignore`; to remove them manually use:
-```sh
-find . -type f \( -name "*.aux" -o -name "*.log" -o -name "*.out" \
-            -o -name "*.toc" -o -name "*.synctex.gz" \) -delete
-```
-
-Other archives (`*.zip`) included for distribution can be deleted or recreated as needed; they are also ignored in `.gitignore`.
 
 ---
 
