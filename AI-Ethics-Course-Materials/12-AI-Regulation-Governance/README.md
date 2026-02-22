@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -25,6 +26,7 @@ See the repository root README for general course information, build commands, a
 - alignment_shift_aware_paper_ready.py
 
 ### Report directory
+- Comparative Analysis of AI Regulatory Frameworks and Enforcement.pdf
 - adversarial_report_package
 - report.pdf
 - report.tex

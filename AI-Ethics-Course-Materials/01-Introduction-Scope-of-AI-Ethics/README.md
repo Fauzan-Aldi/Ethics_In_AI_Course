@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -24,6 +25,8 @@ See the repository root README for general course information, build commands, a
 - Foundations_AI_Failure_Assignment.ipynb
 
 ### Report directory
+- Foundations of Intelligence, Computation, and AI Failure(EX).pdf
+- Foundations of Intelligence, Computation, and AI Failure.pdf
 - Foundations_AI_Failure_Report.pdf
 - Foundations_AI_Failure_Report.tex
 - Foundations_AI_Failure_Report_FULL_v2.pdf

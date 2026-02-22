@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -33,3 +34,5 @@ See the repository root README for general course information, build commands, a
 - AI_Accountability_Full_Report.lot
 - AI_Accountability_Full_Report.pdf
 - AI_Accountability_Full_Report.tex
+- Accountability Frameworks for AI Systems_ Report.pdf
+- Legal and Institutional Accountability Frameworks for AI Systems in Complex ML Pipelines.pdf

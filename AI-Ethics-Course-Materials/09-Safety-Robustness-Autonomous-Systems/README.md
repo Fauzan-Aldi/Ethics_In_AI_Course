@@ -17,12 +17,15 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
 - generative_ai_alignment_assignment.ipynb
 
 ### Report directory
+- Adversarial Robustness and Safety in Autonomous Systems.pdf
+- Executive Summary.pdf
 - generative_ai_alignment_report.pdf
 - generative_ai_alignment_report.tex
 - generative_ai_alignment_report_COMPLETE.pdf

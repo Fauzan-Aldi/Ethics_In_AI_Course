@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -40,6 +41,8 @@ See the repository root README for general course information, build commands, a
 - requirements_hai_advanced.txt
 
 ### Report directory
+- Cognitive, Behavioral, and Societal Dynamics of Human–AI Interaction.pdf
+- Data Governance, Privacy-Preserving AI, and Surveillance_ Balancing Utility, Privacy, and Democracy.pdf
 - Generative_AI_Alignment_Full_Report_Complete 2.pdf
 - Generative_AI_Alignment_Full_Report_Complete 2.tex
 - Generative_AI_Alignment_Full_Report_Complete.pdf

@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -28,3 +29,4 @@ See the repository root README for general course information, build commands, a
 - AI_Ethics_PartII_Full_Report.tex
 - AI_Ethics_Report.pdf
 - AI_Ethics_Report.tex
+- Part II — Normative Ethics and the Alignment Problem.pdf

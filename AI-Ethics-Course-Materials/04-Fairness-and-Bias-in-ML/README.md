@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -25,5 +26,7 @@ See the repository root README for general course information, build commands, a
 - fairness_bias_structural_inequality_assignment.ipynb
 
 ### Report directory
+- Fairness, Bias, and Structural Inequality in Algorithmic Systems.pdf
+- Fairness, Bias, and Structural Inequality.pdf
 - fairness_full_report.pdf
 - fairness_full_report.tex

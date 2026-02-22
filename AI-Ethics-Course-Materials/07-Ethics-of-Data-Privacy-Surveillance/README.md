@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -28,12 +29,14 @@ See the repository root README for general course information, build commands, a
 
 ### Report directory
 - AIA.json
+- Accountability Frameworks for AI Systems_ Report.pdf
 - Accountability_Frameworks_AI_Report.pdf
 - Accountability_Frameworks_AI_Report.tex
 - Accountability_Frameworks_AI_Report_COMPLETE.lof
 - Accountability_Frameworks_AI_Report_COMPLETE.lot
 - Accountability_Frameworks_AI_Report_COMPLETE.pdf
 - Accountability_Frameworks_AI_Report_COMPLETE.tex
+- Data governance frameworks, privacy-preserving ML, and surveillance infrastructures_ trade-offs betw.pdf
 - README.md
 - audit_plan.md
 - bias_audit.md

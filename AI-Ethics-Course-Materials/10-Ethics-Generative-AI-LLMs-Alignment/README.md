@@ -17,6 +17,7 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 
 See the repository root README for general course information, build commands, and contribution guidelines.
 
+
 ## Contents
 
 ### Code directory
@@ -27,3 +28,4 @@ See the repository root README for general course information, build commands, a
 ### Report directory
 - AI_at_Scale_Report.pdf
 - AI_at_Scale_Report.tex
+- Generative AI Alignment_ Methods, Harms, and Governance.pdf
