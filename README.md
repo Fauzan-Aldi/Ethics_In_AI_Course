@@ -16,7 +16,7 @@ This course examines the ethical, social, and policy dimensions of artificial in
 
 ### Overview
 
-- **`AI-Ethics-Course-Materials/`** — Main folder. Contains the full **AI Ethics Course Deep Research Report** (and its **Executive Summary**), plus one subfolder per syllabus topic with topic-specific readings, code, notebooks, and final reports.
+- **`AI-Ethics-Course-Materials/`** — Main folder. Contains the full **AI Ethics Course Deep Research Report** (and its **Executive Summary**) located in the `report/` subfolder, plus one subfolder per syllabus topic with topic-specific readings, code, notebooks, and final reports.
   - Each topic folder generally has this layout:
     ```
     <topic-number>-<topic-name>/
