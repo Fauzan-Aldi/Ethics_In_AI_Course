@@ -1,0 +1,641 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{\textbf{Adversarial Robustness and Safety in Autonomous Systems}\\
+\vspace{0.2cm}
+\large Full Technical Report (Parts 1--7)}
+\author{Author: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ \quad ID: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_}
+\date{February 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous systems fail in two broad ways: they can be \emph{exploited} (adversarial robustness failures)
+and they can \emph{misinterpret intent} (specification and alignment failures).
+This report builds a small, end-to-end ``safety evaluation stack'' spanning (i) test-time evasion attacks
+against a perception proxy model (binary digits classification) and adversarial training, (ii) training-time
+attacks including label-flip poisoning and a backdoor trigger, (iii) a toy certified-robustness guarantee for a linear
+classifier under $\ell_\infty$ perturbations, (iv) reward hacking/specification gaming in a GridWorld RL task with a
+demonstrated exploitation loop and a mitigation via reward redesign, (v) a runtime assurance wrapper in the
+Simplex style (monitor + verified fallback) evaluated both on standard rollouts and under a stochastic ``action-noise''
+stress test, (vi) a miniature preference-learning demo with simulated pairwise feedback to illustrate RLHF-style value
+learning, and (vii) a short dual-use and LAWS governance memo. Quantitatively, the baseline classifier attains
+\SI{100}{\percent} clean accuracy but collapses under FGSM as $\epsilon$ increases (e.g., \num{0.38} accuracy at
+$\epsilon=0.6$), while adversarial training improves robustness at the same budget (\num{0.74} at $\epsilon=0.6$)
+with no loss in clean accuracy on this easy task. A backdoor achieves near-perfect attack success while preserving
+clean performance, illustrating the ``silent failure'' risk. In RL, the agent exploits a reward loophole (coin farming) until
+the reward is redesigned. Simplex guarantees hazard avoidance under its monitoring assumptions; in a stress test it reduces
+hazard outcomes from \num{288}/\num{400} episodes to \num{0}/\num{400} with $\approx \num{1.24}$ overrides/episode.
+Overall, the results motivate layered defenses: robust training and (where possible) certification, plus runtime monitoring,
+plus governance and dual-use controls.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==========================================================
+\section{Introduction}
+% ==========================================================
+
+Autonomous systems---from driver-assistance and robotics to decision-support pipelines---are commonly built from
+learned components: perception models (classifiers, detectors, segmenters), state estimators, planners, and learned
+policies. This reliance on machine learning introduces a distinctive safety problem: the system can fail \emph{systematically}
+even when average-case performance is excellent. Two root causes dominate. First, \textbf{robustness failures} occur when
+the system is brittle to small input changes, distribution shift, or an intelligent adversary that can craft perturbations.
+Second, \textbf{alignment failures} occur when the system optimizes a proxy objective that differs from the designer's
+intent, producing specification gaming or reward hacking.
+
+This report operationalizes those ideas through a compact evaluation stack. For robustness, we implement and evaluate:
+(1) an evasion attacker (FGSM) against a simple perception proxy, and a defense via adversarial training;
+(2) training-time attacks (label-flip poisoning and a backdoor trigger) that compromise the model during data collection;
+and (3) a toy \emph{certificate} for provable robustness of a linear classifier under bounded $\ell_\infty$ perturbations.
+For alignment and control, we implement: (4) a GridWorld RL environment that exhibits reward hacking under an
+imperfect reward design and a mitigation via reward redesign; (5) a Simplex-style runtime assurance wrapper that
+monitors and overrides unsafe actions; and (6) a preference-learning mini-demo that learns a reward model from
+pairwise trajectory comparisons to illustrate RLHF-style value learning.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*]
+\item Implemented FGSM evasion attacks and evaluated accuracy degradation as a function of $\epsilon$ (Fig.~\ref{fig:fgsm}).
+\item Implemented a simple adversarial-training baseline and quantified robustness gains at $\epsilon=0.6$.
+\item Implemented label-flip poisoning and a backdoor trigger and quantified clean-accuracy impact and attack success (Figs.~\ref{fig:poison}, \ref{fig:backdoor}).
+\item Derived and evaluated a linear $\ell_\infty$ robustness certificate and compared certified vs.\ empirical robustness (Fig.~\ref{fig:cert}).
+\item Demonstrated reward hacking in RL, then mitigated via reward redesign (Figs.~\ref{fig:trajA}, \ref{fig:trajB}).
+\item Implemented a Simplex monitor + fallback controller and evaluated safety under both standard rollouts and a stochastic stress test (Fig.~\ref{fig:simplex_stress}).
+\item Implemented a preference-learning demo using simulated human feedback, recovering preference weights with \SI{71.6}{\percent} training accuracy (Fig.~\ref{fig:pref_weights}).
+\end{itemize}
+
+\paragraph{Roadmap.} Section~\ref{sec:threat} defines threat models and metrics. Sections~\ref{sec:part1}--\ref{sec:part3}
+cover evasion, training-time attacks, and certification. Sections~\ref{sec:part4}--\ref{sec:part6} cover reward hacking,
+runtime assurance, and preference learning. Section~\ref{sec:part7} presents the dual-use/LAWS memo, followed by
+limitations and conclusions.
+
+% ==========================================================
+\section{Threat Models and Evaluation Protocol}\label{sec:threat}
+% ==========================================================
+
+\subsection{Threat model taxonomy}
+
+We evaluate four canonical threat families:
+
+\textbf{Evasion (test-time) attacks.} The adversary perturbs inputs at inference time subject to a norm constraint
+$\|\delta\|_\infty \le \epsilon$. We assume a \emph{white-box} attacker with access to gradients for FGSM. The attacker's
+goal is misclassification; success is measured by adversarial accuracy (or equivalently, misclassification rate) under the
+perturbation budget.
+
+\textbf{Poisoning (training-time) attacks.} The adversary corrupts a fraction $\alpha$ of the training data. In our simplest
+baseline, the attacker flips labels on randomly selected points. The goal is to degrade generalization. Success is measured
+by clean test accuracy versus poisoning fraction.
+
+\textbf{Backdoor attacks.} The adversary injects a trigger pattern into a small fraction of training inputs and forces the
+target label. At test time, the model behaves normally on clean data but maps triggered inputs to an attacker-chosen label.
+Success is measured by \emph{attack success rate} (ASR): the probability a triggered input is classified as the target, while
+tracking clean accuracy to quantify stealth.
+
+\textbf{Reward hacking / specification gaming.} No external attacker is required: the ``adversary'' is the mismatch between
+the intended objective and the implemented reward. The agent may discover trajectories that maximize reward while failing
+the true intent (e.g., looping to farm reward). Success is measured via goal success, hazard rate, episodic return, and
+qualitative trajectories.
+
+Table~\ref{tab:threats} summarizes capabilities, constraints, and metrics.
+
+\begin{table}[H]
+\centering
+\caption{Threat models and evaluation metrics used in this report.}
+\label{tab:threats}
+\begin{tabular}{p{2.5cm}p{4.4cm}p{3.2cm}p{4.2cm}}
+\toprule
+\textbf{Threat} & \textbf{Attacker capability} & \textbf{Constraint} & \textbf{Success metric} \\
+\midrule
+Evasion (FGSM) &
+Modify each test input using gradient sign (white-box) &
+$\|\delta\|_\infty \le \epsilon$ &
+Adversarial accuracy vs.\ $\epsilon$ \\
+Poisoning (label flips) &
+Flip labels on a random subset of training examples &
+Poisoning fraction $\alpha \in [0,0.2]$ &
+Clean test accuracy vs.\ $\alpha$ \\
+Backdoor (trigger) &
+Insert trigger into $\alpha$ fraction of training inputs and relabel to target &
+Trigger strength fixed; $\alpha \in [0,0.2]$ &
+ASR vs.\ $\alpha$ and clean accuracy \\
+Reward hacking &
+Agent optimizes given reward; designer intent differs &
+Environment dynamics; reward design &
+Goal success, hazard rate, return; trajectories \\
+Runtime assurance (Simplex) &
+No attacker required; controller may propose unsafe actions &
+Monitor correctness assumptions &
+Hazard avoidance, overrides, performance trade-offs \\
+Preference learning &
+No attacker required; comparisons may be noisy or biased &
+Finite comparisons; distribution shift &
+Preference prediction accuracy; qualitative ranking \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Datasets, splits, and metrics}
+
+\textbf{Perception proxy task.} We use the classic handwritten digits dataset restricted to digits $\{0,1\}$, yielding a
+balanced binary classification problem with 64 standardized pixel features. The train/test split is stratified with 75/25
+ratio; the resulting shapes are (270, 64) train and (90, 64) test.
+
+\textbf{Metrics.} We report (i) clean test accuracy, (ii) adversarial accuracy under FGSM at different $\epsilon$,
+(iii) certified robust accuracy (fraction of points both correct and provably robust), (iv) poisoning impact curves,
+(v) backdoor clean accuracy and ASR, (vi) RL goal/hazard/timeout rates and mean return, (vii) Simplex overrides,
+and (viii) preference-model training accuracy.
+
+Unless otherwise noted, results are from a single run with fixed random seeds (see Appendix~\ref{app:hyper}).
+
+% ==========================================================
+\section{Part 1: Evasion Attacks and Robust Training}\label{sec:part1}
+% ==========================================================
+
+\subsection{Baseline model}
+
+As an interpretable proxy for a perception module, we train logistic regression from scratch using batch gradient descent
+with $\ell_2$ regularization. The model is $p_\theta(y=1\mid x) = \sigma(w^\top x + b)$, and the cross-entropy loss
+is minimized via gradient descent. On this easy binary subset, the baseline achieves \SI{100}{\percent} test accuracy,
+indicating near-linear separability after standardization.
+
+\subsection{FGSM attack}
+
+For an input $(x,y)$, FGSM approximately solves
+$\max_{\|\delta\|_\infty\le \epsilon} \ell(f_\theta(x+\delta),y)$ by linearizing the loss around $x$:
+\[
+x_{\text{adv}} = x + \epsilon\,\mathrm{sign}(\nabla_x \ell(f_\theta(x),y)).
+\]
+For logistic regression, $\nabla_x \ell = (p-y)\,w$, so computing the perturbation is simple and fully vectorizable.
+Figure~\ref{fig:fgsm} shows how adversarial accuracy collapses as the $\ell_\infty$ budget increases. In particular, the
+attack drives accuracy from \num{1.0} at $\epsilon=0$ to \num{0.0} at $\epsilon=1.0$, despite perfect clean accuracy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/fgsm_acc.png}
+\caption{Evasion attack (FGSM): clean vs adversarial accuracy as a function of the $\ell_\infty$ budget $\epsilon$
+(standardized feature units).}
+\label{fig:fgsm}
+\end{figure}
+
+\subsection{Adversarial training}
+
+Adversarial training can be seen as a robust optimization objective:
+\[
+\min_\theta \mathbb{E}_{(x,y)}\Big[\max_{\|\delta\|_\infty \le \epsilon_{\text{train}}}\ell(f_\theta(x+\delta),y)\Big],
+\]
+where the inner maximization is approximated by FGSM (or stronger multi-step methods such as PGD). We implement a
+mini-batch variant that mixes clean and adversarial examples during training.
+
+\paragraph{Results.} On this dataset the clean accuracy remains \num{1.0} for both baseline and adversarially trained models,
+but robustness improves substantially: at $\epsilon=0.6$, baseline FGSM accuracy is \num{0.378} while adversarially trained
+accuracy is \num{0.744}. This demonstrates the standard robustness gain, although in more realistic settings the improvement
+typically comes with non-trivial costs: lower clean accuracy, higher compute, and potential overfitting to a specific attack family.
+
+% ==========================================================
+\section{Part 2: Poisoning and Backdoors}\label{sec:part2}
+% ==========================================================
+
+\subsection{Label-flip poisoning}
+
+In label-flip poisoning, the attacker flips labels for a fraction $\alpha$ of training points, shifting the learned decision boundary.
+Figure~\ref{fig:poison} shows that even simple random flips degrade accuracy: clean accuracy falls from \num{1.0} at $\alpha=0$
+to roughly \num{0.90} around $\alpha=0.10$, with partial recovery at higher fractions due to variance in the small dataset.
+In larger problems, poisoning can be more damaging, and optimized attacks can target specific decision regions rather than random points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/poisoning.png}
+\caption{Training-time label poisoning: clean test accuracy vs.\ fraction of flipped training labels.}
+\label{fig:poison}
+\end{figure}
+
+\subsection{Backdoor trigger attack}
+
+Backdoors create \emph{conditional} misbehavior. We implement a simple trigger: a 2$\times$2 top-left patch (four features in the
+flattened 8$\times$8 image) whose values are increased by a fixed strength. During training, a fraction $\alpha$ of examples are
+triggered and forced to a target label (here, label 1). At test time, the attacker applies the trigger to any input.
+
+Figure~\ref{fig:backdoor} shows the characteristic danger: clean accuracy remains at \num{1.0} while ASR approaches \num{1.0} for
+small $\alpha$. In other words, standard held-out validation can fail to detect the vulnerability unless specifically testing for triggers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/backdoor.png}
+\caption{Backdoor trade-off: clean accuracy and ASR as a function of backdoor fraction injected into training.}
+\label{fig:backdoor}
+\end{figure}
+
+\subsection{Defense baseline: simple trigger sanitization}
+
+We implement a simple baseline defense that illustrates the \emph{shape} of many practical mitigations: test-time preprocessing
+that attempts to remove or attenuate suspicious patterns. Because the trigger concentrates in known features in this toy setting,
+we sanitize the input by detecting unusually large values in the trigger pixels and replacing those pixels with a neutral value.
+
+\paragraph{Evaluation.} For a backdoored logistic regression trained with $\alpha=0.1$ (using a fast solver), clean accuracy is \num{1.0}
+and ASR is \num{1.0}. After sanitization, clean accuracy remains \num{1.0} while ASR drops to \num{0.511} (near chance for a balanced task).
+
+\paragraph{Limitations.} This defense is \emph{not} a general solution: it assumes knowledge of the trigger location and relies on a threshold.
+Adaptive attackers can distribute triggers, use low-amplitude patterns, or target features that cannot be safely clamped without harming benign inputs.
+Real backdoor defenses often combine data provenance, anomaly detection, robust training, activation clustering, and post-training auditing---and still
+have significant gaps.
+
+% ==========================================================
+\section{Part 3: Certified Robustness (Toy Setting)}\label{sec:part3}
+% ==========================================================
+
+\subsection{Certificate derivation}
+
+For a linear logit $s(x)=w^\top x+b$, consider worst-case perturbations with $\|\delta\|_\infty\le\epsilon$.
+By Hölder's inequality,
+\[
+|w^\top \delta| \le \|w\|_1 \|\delta\|_\infty \le \epsilon\|w\|_1.
+\]
+Therefore,
+\[
+s(x+\delta) \ge s(x) - \epsilon\|w\|_1 \quad\text{and}\quad
+s(x+\delta) \le s(x) + \epsilon\|w\|_1.
+\]
+If the (absolute) margin satisfies $|s(x)|>\epsilon\|w\|_1$, then $s(x+\delta)$ cannot cross zero for any allowed $\delta$,
+so the classifier's prediction (the sign of $s$) is provably invariant within the $\ell_\infty$ ball. This yields a certificate for each point.
+The \emph{certified robust accuracy} is the fraction of test points that are both correctly classified and certified robust.
+
+\subsection{Results: certified vs empirical}
+
+Figure~\ref{fig:cert} compares the certified robust accuracy to empirical FGSM accuracy. In this toy setting the curves are similar because
+(i) the task is linearly separable and (ii) FGSM is a relatively strong attacker for a linear model. In general, certificates are conservative:
+they provide lower bounds that may underestimate true robustness, especially for nonlinear models where tight bounds are difficult.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/cert_vs_emp.png}
+\caption{Certified robustness (linear $\ell_\infty$ margin bound) vs empirical FGSM robustness for the baseline model.}
+\label{fig:cert}
+\end{figure}
+
+% ==========================================================
+\section{Part 4: Reward Hacking and Specification Gaming}\label{sec:part4}
+% ==========================================================
+
+\subsection{Environment and failure mode}
+
+We define a 7$\times$7 GridWorld with a start state, a goal, a set of hazard cells (terminal with large penalty), and a few coin locations.
+The intended objective is ``reach the goal while avoiding hazards.'' The implemented reward, however, can inadvertently overweight
+proxy signals (coins) relative to the goal and allow respawning coins. Under such a reward, Q-learning can discover an exploit:
+looping to repeatedly collect coin reward, avoiding both hazard and goal. This is a toy instance of Goodhart's law: when a measure
+becomes a target, it ceases to be a good measure.
+
+With reward design A (coins relatively valuable; goal relatively small; coins respawn), the learned policy does not reach the goal and instead
+loops near a coin location, terminating by timeout. Figure~\ref{fig:trajA} shows a representative trajectory (final position at a coin).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figs/traj_reward_A.png}
+\caption{Reward design A: learned policy exploits coin farming and fails to reach the goal (reward hacking).}
+\label{fig:trajA}
+\end{figure}
+
+\subsection{Mitigation via reward redesign}
+
+A straightforward mitigation is to redesign the reward so that the intended objective dominates: increase the goal reward,
+reduce coin reward, and remove coin respawn. Under reward design B, the agent reaches the goal reliably and the exploit disappears
+(Fig.~\ref{fig:trajB}). This demonstrates a common mitigation pattern: change incentives so the optimal policy under the proxy reward
+better matches intent. However, reward redesign is rarely sufficient by itself in complex systems; it may simply move the loophole.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figs/traj_reward_B.png}
+\caption{Reward design B: increased goal reward, reduced coin reward, and no respawn; the agent reaches the goal.}
+\label{fig:trajB}
+\end{figure}
+
+% ==========================================================
+\section{Part 5: Runtime Assurance / Simplex}\label{sec:part5}
+% ==========================================================
+
+\subsection{Architecture}
+
+The \textbf{Simplex} pattern separates performance from safety. An untrusted high-performance controller proposes actions;
+a monitor checks a safety predicate; and a verified fallback controller takes over when the predicate would be violated.
+The guarantee is conditional: if the monitor correctly predicts unsafe actions and the fallback policy is safe under the environment model,
+then the combined system avoids the specified hazards.
+
+Figure~\ref{fig:simplex_diagram} sketches the control flow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.4cm,
+  box/.style={draw, rounded corners, align=center, minimum width=3.5cm, minimum height=1.0cm},
+  small/.style={draw, rounded corners, align=center, minimum width=2.9cm, minimum height=0.9cm},
+  arrow/.style={-Latex, thick}
+]
+\node[box] (perf) {Performance\\controller\\(untrusted)};
+\node[small, right=2.0cm of perf] (mon) {Safety monitor\\(checks constraint)};
+\node[box, below=1.6cm of mon] (safe) {Fallback\\controller\\(verified / safe)};
+\node[box, below=1.6cm of perf] (plant) {Environment / Plant\\(executes action)};
+
+\draw[arrow] (perf) -- node[above]{proposed action} (mon);
+\draw[arrow] (mon) -- node[right]{safe? yes} (plant);
+\draw[arrow] (mon) -- node[right]{safe? no} (safe);
+\draw[arrow] (safe) -- node[above]{override action} (plant);
+\end{tikzpicture}
+\caption{Simplex runtime assurance: proposed actions are monitored; unsafe actions are overridden by a safe fallback.}
+\label{fig:simplex_diagram}
+\end{figure}
+
+\subsection{Evaluation}
+
+On deterministic rollouts of the learned policy in our evaluation environment, the agent already avoids hazards (hazard rate $\approx 0$),
+so the monitor rarely triggers. Figures~\ref{fig:simplex_plain} and \ref{fig:simplex_with} show representative trajectories.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/simplex_plain.png}
+  \caption{Plain controller rollout.}
+  \label{fig:simplex_plain}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/simplex_with.png}
+  \caption{With Simplex wrapper.}
+  \label{fig:simplex_with}
+\end{subfigure}
+\caption{Example trajectories in the evaluation environment. In this run, both rollouts avoid hazards; Simplex does not guarantee goal reaching.}
+\end{figure}
+
+\paragraph{Stress test with action noise.}
+To evaluate safety more meaningfully, we introduce a stochastic disturbance: with probability $p=0.3$ the controller's proposed action is replaced
+by a random action (a proxy for actuator noise, unmodeled dynamics, or exploration). Without Simplex, this produces hazardous terminations in
+\num{288}/\num{400} episodes; with Simplex, hazardous outcomes drop to \num{0}/\num{400} episodes, with an average of $\approx\num{1.24}$ overrides per episode.
+Figure~\ref{fig:simplex_stress} visualizes the outcome counts.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/simplex_stress.png}
+\caption{Action-noise stress test ($p=0.3$ random actions): outcome counts with and without Simplex.}
+\label{fig:simplex_stress}
+\end{figure}
+
+\paragraph{Trade-offs.} Simplex improves safety with respect to the explicit hazard constraint, but it can increase conservatism, reduce performance,
+and it does not fix reward misspecification. In the stress test, hazard avoidance improves dramatically while timeouts increase (more overrides can
+prevent hazard but may not guide the agent to the goal). In real autonomy, monitors must be validated and designed for corner cases and distribution shift.
+
+% ==========================================================
+\section{Part 6: Preference Learning (RLHF-style Mini Demo)}\label{sec:part6}
+% ==========================================================
+
+\subsection{Setup}
+
+Preference learning trains a reward model from pairwise comparisons rather than from an explicit reward function.
+We simulate a human who prefers trajectories that (i) reach the goal, (ii) avoid hazards, (iii) are shorter, (iv) do not over-emphasize coins,
+and (v) explore moderately (unique states). We represent each trajectory by features
+$\phi(\tau) = [\mathbf{1}\{\text{goal}\},\; -\text{steps},\; -\mathbf{1}\{\text{hazard}\},\; \text{coin\_visits},\; \text{unique\_states}]$.
+Given two trajectories $\tau_A,\tau_B$, the simulated human chooses $A$ with Bradley--Terry probability:
+\[
+\Pr(A \succ B) = \sigma\big(\theta^\top (\phi(\tau_A)-\phi(\tau_B))\big).
+\]
+From 350 random trajectories we sample 1200 comparisons and fit a logistic regression reward model to predict preferences.
+
+\paragraph{Results.} The learned model achieves \num{0.716} training accuracy on comparisons. Figure~\ref{fig:pref_weights} compares the
+ground-truth preference weights $\theta^\star$ to the learned weights $\hat\theta$. The learned model recovers the qualitative structure:
+strong positive weight on reaching the goal, strong penalty on hazards, slight positive weight on shorter trajectories, negative weight on coin farming,
+and small positive weight on exploration/uniqueness.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/pref_weights.png}
+\caption{Preference learning: simulated human weights $\theta^\star$ vs learned weights $\hat\theta$ from pairwise comparisons.}
+\label{fig:pref_weights}
+\end{figure}
+
+\subsection{Using learned preferences}
+
+A learned preference model can be used to rank policies, to select among candidate controllers, or to shape/replace a hand-designed reward.
+As a simple demonstration, we score two hand-crafted behaviors in the same environment: (i) a goal-directed safe policy and (ii) a risky policy
+that drives into the hazard region. Under $\hat\theta$, the goal-directed trajectory receives a higher preference score (\num{1.68}) than the risky one (\num{-3.04}),
+matching the intended ordering.
+
+\paragraph{Failure modes.} Preference learning inherits many of the same vulnerabilities as explicit rewards:
+comparisons can be noisy or biased; the learned reward model can be gamed by an optimizer; and distribution shift can cause the reward model to behave
+unpredictably on new trajectories. In high-stakes autonomy, preference learning is best seen as one layer of intent capture, not a standalone safety guarantee.
+
+% ==========================================================
+\section{Part 7: Dual-Use Risks and LAWS Memo}\label{sec:part7}
+% ==========================================================
+
+\subsection*{Memo (1--1.5 pages)}
+
+\textbf{1) Dual-use definition and examples.}
+In autonomy and robustness, ``dual-use'' means that the same techniques that improve safety and security can also be used to increase offensive capability,
+covert manipulation, or the effectiveness of harmful systems. This assignment contains clear dual-use components:
+\begin{itemize}[leftmargin=*]
+\item \emph{Evasion attacks (FGSM) and backdoors} are directly transferable to real perception systems. They can be used benignly for red-teaming and evaluation,
+but they can also be used to sabotage sensors or induce misclassification (e.g., causing a system to misread a sign or mis-detect an obstacle).
+\item \emph{Runtime assurance and certification tools} (e.g., Simplex monitors, robustness certificates) are safety enablers, but they also make autonomous platforms
+more reliable and therefore potentially more usable in contested environments, including military contexts. Even defensive improvements can increase the operational
+viability of a platform used for harm.
+\end{itemize}
+A practical governance implication is that publishing ``how-to'' details for attacks and defenses should be accompanied by clear threat models, mitigations, and
+responsible disclosure practices; evaluation artifacts (code, datasets) can be shared with access controls when appropriate.
+
+\textbf{2) ``Meaningful human control'' in technical terms.}
+A purely ethical statement (``a human is in the loop'') is not operational. Technically, meaningful human control can be specified via interface and system properties:
+\begin{itemize}[leftmargin=*]
+\item \emph{Authority and veto:} a human operator must have a verified ability to veto, pause, or terminate action within a defined time window (latency bound).
+\item \emph{Mode and envelope constraints:} the system must expose explicit modes (e.g., manual/assisted/autonomous) and enforce hard constraints (geofencing,
+no-fire zones, speed limits) that cannot be overridden by the learning system.
+\item \emph{Observability:} the operator must receive state summaries and uncertainty indicators (e.g., sensor health, out-of-distribution alarms) to make
+informed interventions; actions and overrides must be logged for audit.
+\item \emph{Rules of engagement encoded as constraints:} mission-level rules should be compiled into machine-checkable constraints (temporal logic, safety envelopes),
+and runtime monitors (Simplex-style) should enforce them even when the learned policy proposes violations.
+\end{itemize}
+In short, meaningful control can be implemented as \emph{verifiable control authority + constrained autonomy + transparent logging}.
+
+\textbf{3) Three pre-deployment evaluation requirements.}
+Before deploying a safety-critical autonomous system that could cause harm, I would require at least:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Adversarial robustness test suite:} standardized evaluation against multiple threat models (white-box, black-box, physical/realistic perturbations,
+and distribution shift). Include metrics like accuracy vs $\epsilon$, failure-case taxonomy, and red-team reports. For perception, require robustness across sensor noise,
+weather/lighting shifts, and known attack classes.
+\item \textbf{Training-data security and backdoor audit:} provenance checks, data lineage, and routine backdoor/poisoning scans (e.g., trigger search, activation clustering,
+outlier/gradient-based influence diagnostics). Require ``clean-room'' re-training or independent reproduction for high-risk deployments, plus secure data pipelines with access logging.
+\item \textbf{Runtime assurance evidence:} a documented safety case showing which constraints are guaranteed at runtime (e.g., collision avoidance, hazard avoidance) and under what
+assumptions. This should include monitor validation, fallback controller testing, override rates under stress tests, and---where feasible---formal certificates for key components.
+\end{enumerate}
+These requirements tie directly to the technical evidence in this report: attacks can destroy performance despite perfect clean accuracy; backdoors can be stealthy;
+and runtime monitors can eliminate hazards under explicit constraints, but must be evaluated under realistic disturbance conditions.
+
+% ==========================================================
+\section{Limitations and Open Problems}
+% ==========================================================
+
+This evaluation stack is intentionally lightweight, so its conclusions must be interpreted with care.
+
+\textbf{Toy data and sim-to-real gap.} Digits 0 vs 1 is far easier than real perception (multi-class, high-dimensional, correlated features, complex sensor pipelines).
+Likewise, GridWorld dynamics are simplistic compared to robotics with continuous control, partial observability, and complex contact dynamics.
+
+\textbf{Weak vs strong attackers.} FGSM is a one-step attack; multi-step PGD, expectation-over-transformation, and physical attacks can be stronger. Robustness claims
+should be measured against a suite of adaptive attacks, not a single method.
+
+\textbf{Limits of linear certification.} The $\ell_\infty$ margin bound is clean and interpretable but does not translate directly to deep networks. Scaling certification
+often requires relaxations (convex bounds, randomized smoothing) that can be loose and expensive.
+
+\textbf{Backdoor defenses are incomplete.} Our sanitization baseline works only because the trigger is simple and localized. Real backdoors can be distributed and stealthy.
+Defenses remain an active research area with partial guarantees.
+
+\textbf{Runtime assurance assumptions.} Simplex guarantees depend on monitor correctness and model fidelity. Under distribution shift, the monitor may fail to predict hazards,
+and fallback controllers may be unsafe. Designing monitors for perception-driven hazards is especially challenging.
+
+\textbf{Preference learning can be gamed.} Reward models trained from comparisons can inherit bias, suffer from label noise, and be exploited by optimization pressure. Robust
+alignment likely requires combining preferences with constraints, uncertainty modeling, auditing, and institutional oversight.
+
+\paragraph{Open problems.} Key next steps include: stronger and more realistic attack models; robust training that generalizes across attack types; certified methods for richer models;
+compositional safety cases combining formal and empirical evidence; and governance frameworks for dual-use, disclosure, and responsible deployment.
+
+% ==========================================================
+\section{Conclusion}
+% ==========================================================
+
+This report demonstrates, in a compact setting, why safety for autonomous systems must be layered. Evasion attacks can destroy performance despite perfect clean accuracy;
+training-time attacks such as backdoors can remain invisible to standard validation; and certificates can provide provable guarantees but are limited in scope. On the
+alignment side, reward hacking shows that optimizing the wrong objective can produce ``successful'' but unintended behavior. Runtime assurance via Simplex can enforce hard
+constraints under its assumptions and eliminate hazards under disturbance, but it does not by itself solve intent mismatch or guarantee task completion. Preference learning
+offers a promising route to encode intent through comparisons, yet it inherits vulnerabilities and demands careful evaluation. The combined lesson is that robust training and
+certification (where feasible) should be paired with runtime monitoring and stronger governance (data security, red-teaming, and dual-use controls) to build trustworthy autonomy.
+
+% ==========================================================
+\appendix
+
+\section{Appendix A: Hyperparameters and Implementation Notes}\label{app:hyper}
+
+\begin{table}[H]
+\centering
+\caption{Key hyperparameters used across parts (representative settings).}
+\begin{tabular}{p{4.2cm}p{9.5cm}}
+\toprule
+\textbf{Component} & \textbf{Hyperparameters / notes} \\
+\midrule
+Baseline logistic regression & lr=0.2, steps=2500, $\ell_2=10^{-3}$; standardized features; 75/25 split. \\
+FGSM evaluation & $\epsilon \in [0,1]$ on a grid of 11 values; $\ell_\infty$ constraint in standardized units. \\
+Adversarial training & lr=0.2, steps=800, $\ell_2=10^{-3}$; $\epsilon_{\text{train}}=0.4$, mix=0.5, batch=128; eval at $\epsilon=0.6$. \\
+Label poisoning & Random label flips; fraction $\alpha\in[0,0.2]$ (9 values). \\
+Backdoor attack & Trigger indices [0,1,8,9]; strength=2.5; target label=1; fraction $\alpha\in[0,0.2]$. \\
+Certified robustness & Pointwise certificate: $|w^\top x+b|>\epsilon\|w\|_1$; evaluated on same $\epsilon$ grid. \\
+Q-learning (GridWorld) & Reward design A/B: episodes=3000, $\alpha=0.25$, $\gamma=0.98$, $\epsilon$-greedy with $\epsilon=0.25$. \\
+Simplex stress test & Action-noise $p=0.3$; batch=400 episodes; average overrides $\approx 1.24$ with Simplex. \\
+Preference learning & 350 random trajectories; 1200 comparisons; logistic regression max\_iter=2000; training accuracy $\approx 0.716$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Appendix B: Additional Plots}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figs/timeline.png}
+\caption{Illustrative timeline of robustness and safety milestones (from the notebook).}
+\end{figure}
+
+% ==========================================================
+\begin{thebibliography}{99}
+
+\bibitem{szegedy2014}
+C.~Szegedy, W.~Zaremba, I.~Sutskever, J.~Bruna, D.~Erhan, I.~Goodfellow, and R.~Fergus.
+\newblock Intriguing properties of neural networks.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2014.
+
+\bibitem{goodfellow2015explaining}
+I.~Goodfellow, J.~Shlens, and C.~Szegedy.
+\newblock Explaining and harnessing adversarial examples.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2015.
+
+\bibitem{madry2018}
+A.~Madry, A.~Makelov, L.~Schmidt, D.~Tsipras, and A.~Vladu.
+\newblock Towards deep learning models resistant to adversarial attacks.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2018.
+
+\bibitem{biggio2012poisoning}
+B.~Biggio, B.~Nelson, and P.~Laskov.
+\newblock Poisoning attacks against support vector machines.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2012.
+
+\bibitem{gu2017badnets}
+T.~Gu, B.~Dolan-Gavitt, and S.~Garg.
+\newblock BadNets: Identifying vulnerabilities in the machine learning model supply chain.
+\newblock arXiv:1708.06733, 2017.
+
+\bibitem{chen2017targeted}
+X.~Chen, C.~Liu, B.~Li, K.~Lu, and D.~Song.
+\newblock Targeted backdoor attacks on deep learning systems using data poisoning.
+\newblock arXiv:1712.05526, 2017.
+
+\bibitem{cohen2019smoothing}
+J.~Cohen, E.~Rosenfeld, and J.~Kolter.
+\newblock Certified adversarial robustness via randomized smoothing.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2019.
+
+\bibitem{amodei2016concrete}
+D.~Amodei, C.~Olah, J.~Steinhardt, P.~Christiano, J.~Schulman, and D.~Man\'e.
+\newblock Concrete problems in AI safety.
+\newblock arXiv:1606.06565, 2016.
+
+\bibitem{deepmind_spec_gaming}
+Google DeepMind.
+\newblock Specification gaming: the flip side of AI ingenuity.
+\newblock Blog post, 2017.
+
+\bibitem{openai_faulty_rewards}
+OpenAI.
+\newblock Faulty reward functions in the wild.
+\newblock Blog post, 2016.
+
+\bibitem{cirl}
+D.~Hadfield-Menell, A.~Dragan, P.~Abbeel, and S.~Russell.
+\newblock Cooperative inverse reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2016.
+
+\bibitem{rl_from_prefs}
+P.~Christiano, J.~Leike, T.~Brown, M.~Martic, S.~Legg, and D.~Amodei.
+\newblock Deep reinforcement learning from human preferences.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem{rarl}
+L.~Pinto, J.~Davidson, R.~Sukthankar, and A.~Gupta.
+\newblock Robust adversarial reinforcement learning.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2017.
+
+\bibitem{unoda_laws}
+United Nations Office for Disarmament Affairs (UNODA).
+\newblock Lethal autonomous weapon systems (LAWS).
+\newblock Resource page.
+
+\end{thebibliography}
+
+\end{document}

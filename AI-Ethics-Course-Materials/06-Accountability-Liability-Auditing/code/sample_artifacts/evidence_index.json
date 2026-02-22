@@ -1,0 +1,68 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "714f9c01",
+  "timestamp_utc": "2026-02-20T16:16:25.191108Z",
+  "artifacts": [
+    {
+      "path": "aia.json",
+      "sha256": "b96fc4cc864b0c259bcf6c58bde103bdefc6e26a13e086b7e93000160f308662",
+      "bytes": 2376
+    },
+    {
+      "path": "aia_summary.md",
+      "sha256": "0a4ede270b971fb0478847d86afd1e5a0ff2978e1d77812cdb2c7e127b2dac3d",
+      "bytes": 849
+    },
+    {
+      "path": "bias_audit.json",
+      "sha256": "ba61d85aa09ed35dae151f416b28ba45bf55204b9a69311e5fb5e211526fce0f",
+      "bytes": 853
+    },
+    {
+      "path": "datasheet.md",
+      "sha256": "4e08b7e765ffbbdb8da754c3efec40ee1474d108cf4b787c68995bc359ee8ff8",
+      "bytes": 515
+    },
+    {
+      "path": "evaluation_report.json",
+      "sha256": "28671e494bd6addf98f3a483954337cd39c2639064033882f0eb09023cf88e11",
+      "bytes": 427
+    },
+    {
+      "path": "incident_report.md",
+      "sha256": "dcc81fb898f1b938e848b9e85aecc7f1812205001a0be6c5c2b0c345daf2445e",
+      "bytes": 59
+    },
+    {
+      "path": "model_card.md",
+      "sha256": "c60eddf54bfe1149b3b8ac9275e339b37fca46e1f9b427a488f5e786e5108661",
+      "bytes": 958
+    },
+    {
+      "path": "monitoring_metrics.csv",
+      "sha256": "8995f583bbc53326d4e7d12789eae76d48609bb26a71493ff9631e81c2437b38",
+      "bytes": 232
+    },
+    {
+      "path": "risk_register.csv",
+      "sha256": "303ed868ab0d2cbdee275371ded91e9a968a53fe4c48759a77dc93d41db43ea2",
+      "bytes": 550
+    },
+    {
+      "path": "runtime_log.csv",
+      "sha256": "28e1ca6c867852a78ee7dfdcb518a9917d05a1b0932e30506d3284c239fa00b2",
+      "bytes": 139515
+    },
+    {
+      "path": "runtime_log.sha256",
+      "sha256": "0f5aa80b4b0e9c6a3f705f59ea2d18f862394a97f1438a4480c2db8f0066a491",
+      "bytes": 82
+    },
+    {
+      "path": "training_log.json",
+      "sha256": "f6dcdb8dc03281aa18edcaee6b465529b85513f47be64a78c4e09b25a0c96b9f",
+      "bytes": 932
+    }
+  ]
+}

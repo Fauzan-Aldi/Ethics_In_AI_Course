@@ -1,0 +1,3 @@
+jurisdiction,obligation_or_hook,control_in_pipeline,artifact_file,owner_role
+EU,Risk management system,AIA risk register + monitoring thresholds + release checklist,AIA.json; monitoring_report.md; audit_plan.md,AI Project Lead / Compliance Officer
+US-NYC,Annual bias audit of AEDT,Bias audit notebook run + signed report,bias_audit.md,HR Analytics / External Auditor

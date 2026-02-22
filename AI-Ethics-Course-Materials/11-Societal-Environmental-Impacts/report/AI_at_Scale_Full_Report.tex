@@ -1,0 +1,663 @@
+
+\documentclass[11pt,a4paper]{report}
+
+% =========================
+% Packages
+% =========================
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+
+% Figures / diagrams
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfgantt}
+
+% =========================
+% Document settings
+% =========================
+\setstretch{1.15}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% Convenience macros
+\newcommand{\coTwo}{CO$_2$}
+\newcommand{\coTwoe}{CO$_2$e}
+\newcommand{\kwh}{kWh}
+
+\title{\textbf{AI at Scale: Macroeconomic, Geopolitical, and Ecological Impacts}\\
+\vspace{0.3cm}
+\large A fully expanded literature-style report with policy options, tables, and diagrams}
+\author{Prepared for the user (LaTeX source file)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report synthesizes major claims and findings in the recent literature on \emph{AI at scale}—the
+macroeconomic effects of widespread AI adoption, distributional impacts on labor and inequality,
+geopolitical dynamics (including ``AI colonialism'' and supply-chain choke points), and the ecological
+footprint of training and deploying large models.
+It compares common modeling approaches (task-exposure methods and computable general equilibrium
+models), summarizes emerging empirical evidence, and outlines policy options with explicit trade-offs.
+\end{abstract}
+
+\tableofcontents
+\listoftables
+\listoffigures
+\newpage
+
+% ============================================================
+\chapter{Introduction and Scope}
+% ============================================================
+Artificial intelligence (AI)—and in particular large language models (LLMs) and frontier foundation
+models—has moved from research labs into general-purpose business and consumer workflows.
+When AI becomes a general-purpose technology (GPT in the economic sense), it can reshape
+productivity, wages, industrial organization, and geopolitics, while also drawing heavily on
+energy, water, and materials.
+
+This report is organized around four questions:
+
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+\item \textbf{Macroeconomy:} What are plausible ranges of AI-driven productivity and GDP effects, and why do forecasts vary so widely?
+\item \textbf{Labor and inequality:} How might AI reallocate tasks and jobs, and which groups are most exposed? What does early evidence show?
+\item \textbf{Geopolitics and governance:} How do compute concentration, supply chains, and ``AI colonialism'' shape power and dependency?
+\item \textbf{Ecology:} What are the life-cycle environmental impacts of training and deploying AI systems, and what mitigation levers exist?
+\end{enumerate}
+
+Throughout, we distinguish \textbf{exposure} (a task can be affected in principle) from \textbf{realized automation}
+(the task is actually replaced or reorganized), because policy and business constraints often create
+large gaps between feasibility and deployment.
+
+\paragraph{Time window.}
+The empirical evidence summarized here largely reflects data and analyses through roughly 2024--2026,
+depending on the source. Where numbers vary across references, we present ranges and explain why.
+
+% ============================================================
+\chapter{Macroeconomic Impacts: Productivity and GDP}
+% ============================================================
+\section{Why forecasts diverge}
+Macro forecasts of AI impacts vary because they embed assumptions about:
+(i) \emph{adoption speed} and diffusion across industries;
+(ii) \emph{substitution vs.\ complementarity} (does AI replace tasks or amplify workers?);
+(iii) \emph{pass-through} (do cost savings become lower prices/higher output, or rents captured by capital?);
+and (iv) \emph{general-equilibrium} adjustments (new demand, new tasks, sectoral shifts).
+
+A central point is that \emph{AI capability} does not automatically imply \emph{economic transformation}.
+Many GPTs (electricity, computers, the internet) produced large productivity effects only after
+organizational change, complementary investments, and new business processes emerged.
+
+\section{Model families}
+\subsection{Task-based exposure and simulation}
+Task-based models map model capabilities onto occupational tasks and then translate potential task change
+into productivity and/or displacement scenarios. A widely cited approach estimates that a large fraction of
+workers have at least some tasks that could be affected by LLMs \cite{eloundou2024science}. Exposure is
+typically highest in knowledge-work tasks involving text processing, coding, and information synthesis.
+
+\subsection{Computable General Equilibrium (CGE) and economy-wide models}
+CGE models attempt to capture economy-wide feedback: substitution between capital and labor, changes in
+prices, reallocation across sectors, and changes in investment. These models can produce
+very different outcomes depending on elasticities and assumed diffusion.
+
+\section{Representative quantitative projections}
+Table~\ref{tab:macro_models} summarizes a set of representative studies often cited in policy discussions.
+These should be read as \emph{scenario outputs}, not point forecasts.
+
+\begin{table}[H]
+\centering
+\caption{Representative macroeconomic studies and assumptions (illustrative comparison).}
+\label{tab:macro_models}
+\begin{tabular}{p{3.3cm} p{3.1cm} p{6.3cm} p{2.4cm}}
+\toprule
+\textbf{Study (Year)} & \textbf{Model type} & \textbf{Key assumptions} & \textbf{Illustrative output} \\
+\midrule
+Arnon \& Smetters (2025) & Dynamic CGE (U.S.) & Partial diffusion; labor-cost savings on the order of $\sim$25--40\%; general-equilibrium adjustment & Material share of U.S.\ GDP affected over decades \\
+\addlinespace
+Goldman Sachs (Briggs \& Kodnani, 2023) & Macro simulation / exposure-linked & Widespread generative AI adoption; productivity lift concentrated in exposed tasks & $\sim$7\% increase in global GDP over 10 years (order $\sim$\$7T) \cite{goldman2023} \\
+\addlinespace
+IMF (2025) & Task-based + macro calibration & High-income tasks are AI-augmentable; capital gains matter for distribution & Potential for wage-compression within countries; wealth inequality may rise \cite{imf2025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Interpreting ``\$7T over 10 years''}
+The claim that generative AI could raise global GDP by around 7\% over a decade (roughly \$7 trillion
+given current world GDP) is often used as a headline estimate \cite{goldman2023}. It is best interpreted as:
+\emph{If} broad adoption occurs and productivity improvements translate into higher output rather than
+entirely rents, \emph{then} global output could rise by a few to several percentage points over a decade.
+Whether those gains accrue broadly (wages, prices, public revenue) or narrowly (profits, market power)
+is a distributional question addressed later.
+
+% ============================================================
+\chapter{Labor Markets: Displacement, Reallocation, and Evidence}
+% ============================================================
+\section{Exposure vs.\ displacement}
+Exposure measures indicate \emph{how much} of an occupation's task bundle could be affected by AI tools.
+For example, one influential estimate suggests roughly 80\% of U.S.\ workers are in occupations with at
+least 10\% of tasks exposed to LLM capabilities \cite{eloundou2024science}. But exposure is not equivalent to
+job loss: the same model may \textbf{assist} a worker (faster drafting, search, translation) rather than replace them.
+
+A useful decomposition is:
+\[
+\Delta \text{Labor demand} \approx (\text{Automation effect}) + (\text{Output/expansion effect}) + (\text{New tasks effect}),
+\]
+where automation reduces labor demand for some tasks, but output expansion (lower costs $\rightarrow$
+more demand) and new tasks (new products, oversight, compliance, integration) increase demand elsewhere.
+
+\section{What early empirical evidence suggests}
+Recent empirical work has not (so far) found an economy-wide ``jobs apocalypse'' attributable to LLMs.
+For example, the Yale Budget Lab tracks AI usage and labor-market outcomes and reports limited evidence
+of unemployment increases associated with AI exposure through at least mid/late 2025 \cite{yale2025}.
+This aligns with broader reviews emphasizing within-job task changes and productivity gains rather than
+immediate mass layoffs \cite{lawandpolicy2026}.
+
+However, the absence of aggregate job loss does \emph{not} imply no harm. Several mechanisms can show up
+first in \textbf{career ladders}:
+\begin{itemize}
+\item \textbf{Entry-level contraction:} if AI performs routine junior tasks, firms may hire fewer juniors.
+\item \textbf{Task hollowing:} mid-level roles built from junior tasks can shrink, creating a ``missing middle''.
+\item \textbf{Within-firm reallocation:} output may rise while staffing stays constant, shifting evaluation and
+promotion dynamics.
+\end{itemize}
+
+\section{A stylized timeline of impact}
+Because diffusion is uncertain, timelines are best expressed as scenarios.
+Figure~\ref{fig:gantt} gives a stylized sequence consistent with many policy discussions: early adoption
+followed by enterprise scaling, followed by deeper integration and re-optimization.
+
+\begin{figure}[H]
+\centering
+\caption{Stylized timeline of AI labor-market impact (scenario, not prediction).}
+\label{fig:gantt}
+\begin{ganttchart}[
+  hgrid,
+  vgrid,
+  time slot format=isodate-year,
+  compress calendar
+]{2022}{2040}
+\gantttitlecalendar{year}\\
+\ganttgroup{Adoption}{2022}{2030} \\
+\ganttbar{Early AI tools (consumer + pilots)}{2022}{2023} \\
+\ganttbar{Enterprise rollout (workflow integration)}{2024}{2026} \\
+\ganttbar{Major industry integration (process redesign)}{2027}{2030} \\
+\ganttsubgroup{Effects}{2022}{2040} \\
+\ganttbar{Productivity gains (support, R\&D, writing)}{2022}{2025} \\
+\ganttbar{Entry-level shocks (junior task substitution)}{2024}{2027} \\
+\ganttbar{Reskilling and output expansion}{2025}{2030} \\
+\ganttbar{New equilibrium (institutions + norms)}{2030}{2040} \\
+\end{ganttchart}
+\end{figure}
+
+\section{Policy options for labor impacts}
+Table~\ref{tab:labor_policy} summarizes common policy levers and their trade-offs. In practice, the most
+credible strategies combine (i) skills and mobility, (ii) safety nets, and (iii) incentives for job-creating
+innovation.
+
+\begin{table}[H]
+\centering
+\caption{Policy options for labor impacts: mechanisms and trade-offs.}
+\label{tab:labor_policy}
+\begin{tabular}{p{4.4cm} p{5.2cm} p{5.2cm}}
+\toprule
+\textbf{Policy} & \textbf{Upside} & \textbf{Main challenges / risks} \\
+\midrule
+Skill development and lifelong learning (AI literacy, domain training) & Raises complementarity; helps workers use AI as a productivity tool & Expensive; slow to scale; benefits uneven without access to tools and time \\
+\addlinespace
+Active labor market policies (reskilling, job matching, apprenticeships) & Targets displacement; can be tailored by sector & Requires sustained funding and employer buy-in; mixed evidence of effectiveness \\
+\addlinespace
+Income support (UI reform, wage insurance, targeted transfers; UBI pilots) & Stabilizes households during transitions; can reduce political backlash & Fiscal cost; design matters to avoid poverty traps and disincentives \\
+\addlinespace
+Taxation of automation gains (profit taxes, ``robot'' taxes, windfall capture) & Funds adjustment policies; discourages reckless displacement & Hard to define ``AI use''; risks slowing beneficial innovation if poorly designed \\
+\addlinespace
+Industrial policy for job creation (AI in labor-rich sectors; public procurement) & Can create complementary demand; supports new industries & Risk of capture, misallocation, or reinforcing incumbents \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\chapter{Automation and Inequality}
+% ============================================================
+\section{Two inequality channels}
+The distributional effects of AI can be organized around two channels:
+
+\textbf{(1) Skill-biased productivity effects.}
+If AI disproportionately boosts productivity in high-income, high-skill roles (law, finance, software),
+then wage dispersion can rise. Yet some evidence suggests AI can also \emph{compress performance gaps}
+within certain occupations by helping lower-performing workers catch up \cite{lawandpolicy2026}.
+
+\textbf{(2) Capital--labor share shifts.}
+If firms automate tasks and profits rise while wages lag, the labor share of income can fall and wealth
+inequality can increase. This is especially likely in highly concentrated markets where firms have pricing
+power.
+
+\section{Which groups appear more exposed?}
+Cross-national exposure analyses find higher exposure in high-income economies (more knowledge work)
+and meaningful heterogeneity across gender and education groups. Women and mid-educated clerical/service
+workers can be relatively exposed because of occupational sorting \cite{huang2025}.
+
+Early evidence also suggests potential pressure on entry-level roles, which affects younger workers and
+new graduates first \cite{yale2025}. If entry-level hiring falls, inequality can increase through reduced
+career mobility even without large unemployment spikes.
+
+\section{Global inequality and the ``development pathway'' risk}
+A major concern is that AI-enabled reshoring and automation can undercut the export-led development
+pathway that previously supported growth in labor-rich countries. Analyses focused on developing
+economies argue that AI may widen global inequality unless major investments in infrastructure and skills
+occur \cite{cgd2024}. For example, if garments, call centers, and routine back-office services become
+automatable, low-wage exporters may face demand shocks.
+
+\section{Mitigation options}
+Table~\ref{tab:ineq} summarizes vulnerable groups/mechanisms and typical policy responses.
+
+\begin{table}[H]
+\centering
+\caption{Distributional risks and mitigation levers (illustrative).}
+\label{tab:ineq}
+\begin{tabular}{p{3.5cm} p{5.1cm} p{5.1cm}}
+\toprule
+\textbf{Group / mechanism} & \textbf{Risk} & \textbf{Mitigation levers} \\
+\midrule
+Low-wage routine/clerical workers & Task substitution without matching productivity gains; displacement risk & Targeted reskilling + wage insurance; public-sector modernization that creates complementary roles \\
+\addlinespace
+Women in clerical/service roles & Occupational concentration + digital divide (access, training) & Gender-targeted programs; childcare support; broadband and device access \\
+\addlinespace
+Young / entry-level workers & Shrinking junior task bundles; fewer ``learning by doing'' roles & Apprenticeships; internship subsidies; structured early-career pathways \\
+\addlinespace
+Capital owners / incumbents & Capture of AI rents, market power, wealth concentration & Competition policy; profit/wealth taxation; broader ownership models (ESOPs, public funds) \\
+\addlinespace
+Global South economies & Value extraction; threatened export jobs; dependence on foreign platforms & Infrastructure investment; local AI capacity; fair tech transfer and data governance \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\chapter{Geopolitics: AI Colonialism, Power, and Governance}
+% ============================================================
+\section{Defining ``AI colonialism''}
+The term \emph{AI colonialism} is used to describe patterns where advanced-economy firms extract
+\textbf{data}, \textbf{labor}, and \textbf{value} from less-developed regions while imposing technical standards,
+platform dependencies, and governance norms, often without equitable benefit-sharing.
+The concept is closely related to ``digital colonialism'' and ``data colonialism'' in earlier scholarship.
+
+Key mechanisms commonly discussed include:
+\begin{itemize}
+\item \textbf{Data extraction:} local data feeds models whose IP and profits sit elsewhere.
+\item \textbf{Labor extraction:} outsourced labeling/moderation under weak labor protections.
+\item \textbf{Infrastructure dependence:} cloud, payments, and identity controlled by foreign firms.
+\item \textbf{Semantic exclusion:} underrepresentation of local languages and contexts in models.
+\end{itemize}
+
+\section{Case studies and patterns}
+Table~\ref{tab:colonial} summarizes representative examples discussed in policy discourse.
+These examples should be read as mechanisms (how value flows), not as a claim that all AI deployments are
+exploitative.
+
+\begin{table}[H]
+\centering
+\caption{Illustrative examples often discussed under ``AI colonialism'' and related dynamics.}
+\label{tab:colonial}
+\begin{tabular}{p{3.3cm} p{5.2cm} p{5.2cm}}
+\toprule
+\textbf{Context} & \textbf{Mechanism} & \textbf{Typical concern} \\
+\midrule
+Ride-hailing platforms in parts of Africa & Algorithmic pricing/dispatch with limited local accountability & Value capture by platform; weak labor protections; opaque governance \\
+\addlinespace
+Outsourced content moderation / data labeling & Low-wage annotation of harmful content for AI training & Health harms; weak protections; profits accrue abroad \\
+\addlinespace
+Automation threats in export manufacturing & Robotics/vision for quality control and sewing & Job loss risk in labor-intensive export sectors \\
+\addlinespace
+``Free'' limited internet programs & Curated access tied to a platform & Locks ecosystems; weak local innovation \\
+\addlinespace
+Foreign surveillance systems & Exported AI infrastructure & Sovereignty and civil-liberties risks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Value-flow diagram}
+Figure~\ref{fig:valueflow} formalizes the common ``value flow'' narrative: data and labor inputs move from
+the Global South into models owned by firms elsewhere, and profits/IP accumulate abroad unless governance
+mechanisms enforce benefit-sharing.
+
+\begin{figure}[H]
+\centering
+\caption{Stylized data/labor/value flow often cited in ``AI colonialism'' discussions.}
+\label{fig:valueflow}
+\begin{tikzpicture}[
+  node distance=12mm,
+  box/.style={draw,rounded corners,align=center,inner sep=6pt},
+  arrow/.style={-{Latex[length=3mm]},thick}
+]
+\node[box] (gs) {Global South\\Data \& Labor};
+\node[box, right=30mm of gs] (tech) {Foreign /\\North Tech Firms};
+\node[box, right=30mm of tech] (model) {AI Models\\Products/Services};
+
+\node[box, below=14mm of tech] (profit) {Profits \& IP\\Accrual};
+
+\node[box, below=14mm of gs] (dep) {Local Outcomes:\\Limited returns\\Dependency risk};
+
+\draw[arrow] (gs) -- node[above,align=center]{Data, labels,\\usage signals} (tech);
+\draw[arrow] (tech) -- node[above]{Train \& deploy} (model);
+\draw[arrow] (model) |- node[pos=0.75,right,align=center]{Platforms\\services} (gs);
+\draw[arrow] (tech) -- node[left]{Rents} (profit);
+\draw[arrow] (gs) -- node[below]{Externalities} (dep);
+\draw[arrow] (profit) -| node[pos=0.25,below,align=center]{Weak benefit\\sharing} (dep);
+\end{tikzpicture}
+\end{figure}
+
+\section{Policy responses}
+A pragmatic policy package typically includes:
+\begin{itemize}
+\item \textbf{Data governance and sovereignty:} rules for consent, localization where appropriate, and benefit-sharing.
+\item \textbf{Labor standards for AI supply chains:} minimum pay, mental-health protections, and enforceable contracts for labelers/moderators.
+\item \textbf{Local capacity building:} funding for local AI institutes, compute access programs, and language data initiatives.
+\item \textbf{Fair tech transfer:} procurement and partnerships that build domestic capability rather than only importing black-box systems.
+\end{itemize}
+
+Governance must balance sovereignty and innovation: strict localization may raise costs and reduce access to
+cutting-edge tools, while lax rules can entrench extraction and dependency.
+
+% ============================================================
+\chapter{Compute Concentration and Supply-Chain Chokepoints}
+% ============================================================
+\section{Why compute matters}
+Modern frontier AI is gated by compute: high-end GPUs/accelerators, advanced-node fabrication,
+high-bandwidth memory, networking, data-center capacity, and cheap electricity.
+This creates a ``stack'' where concentration at any layer can shape global AI power.
+
+\section{Concentration in cloud and chips}
+Multiple segments are dominated by a small number of firms:
+\begin{itemize}
+\item \textbf{Cloud infrastructure:} the top three providers (AWS, Microsoft Azure, Google Cloud) account for a
+large share of global spend; a Q4 2025 estimate put them around two-thirds combined \cite{crn2026}.
+\item \textbf{AI accelerators:} NVIDIA has held a very large share of high-end AI GPUs/accelerators; regulators have
+scrutinized practices that might reinforce dominance \cite{reuters2024runai}.
+\item \textbf{Advanced manufacturing:} leading-edge chips depend heavily on a small number of foundries and on
+EUV lithography tools, where ASML is uniquely positioned \cite{reuters2026asml}.
+\end{itemize}
+
+\section{Risks}
+\textbf{Geopolitical risk.} Cross-strait conflict, export controls, or sanctions could disrupt the flow of advanced
+chips or EUV tools.
+
+\textbf{Market-power risk.} Concentration can produce vendor lock-in (software ecosystems, proprietary APIs),
+higher prices, and slower diffusion to smaller firms and universities.
+
+\textbf{Resilience risk.} A single shock (fab outage, energy constraint) can ripple across global AI capability.
+
+\section{Selected concentration metrics}
+Table~\ref{tab:compute} consolidates commonly cited metrics (noting that market shares differ by definition:
+revenue vs units, cloud spend vs capacity, etc.).
+
+\begin{table}[H]
+\centering
+\caption{Compute stack concentration (selected metrics; definitions vary across sources).}
+\label{tab:compute}
+\begin{tabular}{p{4.2cm} p{6.0cm} p{3.9cm}}
+\toprule
+\textbf{Segment} & \textbf{Leading actors} & \textbf{Illustrative metric} \\
+\midrule
+Cloud infrastructure services & AWS, Microsoft Azure, Google Cloud & $\sim$2/3 combined share (Q4 2025 estimate) \cite{crn2026} \\
+\addlinespace
+AI accelerator ecosystem & NVIDIA (+CUDA stack), AMD, others & Very high share for NVIDIA in high-end AI; EU scrutiny of bundling \cite{reuters2024runai} \\
+\addlinespace
+EUV lithography (cutting-edge) & ASML & Monopoly in EUV tools; central to leading-edge chips \cite{reuters2026asml} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Policy options}
+A balanced policy posture often mixes:
+\begin{itemize}
+\item \textbf{Competition policy:} scrutiny of mergers and of practices that raise switching costs; support interoperability.
+\item \textbf{Public compute capacity:} national or regional AI compute for research, startups, and public-interest projects.
+\item \textbf{Supply-chain diversification:} incentives for foundries, packaging, and memory; strategic stockpiles.
+\item \textbf{International coordination:} where feasible, shared norms for export controls to avoid destabilizing races.
+\end{itemize}
+
+% ============================================================
+\chapter{Ecological Impacts: Energy, Carbon, Water, and E-Waste}
+% ============================================================
+\section{Life-cycle perspective}
+The environmental footprint of AI includes:
+\begin{enumerate}
+\item chip and server manufacturing (materials, fab energy, chemicals),
+\item training runs (electricity + cooling),
+\item inference at scale (often larger cumulatively than training),
+\item data-center construction, and
+\item end-of-life e-waste and recycling.
+\end{enumerate}
+Life-cycle assessments for specific models are still developing \cite{peng2024}.
+
+\section{Training emissions}
+Estimates for training emissions vary by hardware, optimization, and grid carbon intensity.
+A frequently cited range for GPT-3 training is roughly 30--550 tonnes \coTwoe \cite{icef2024}.
+The wide range reflects location (coal-heavy vs renewable-rich grids) and assumptions about data-center
+overhead.
+
+\section{Inference and data-center growth}
+As models scale, \textbf{inference} can dominate lifecycle energy use because serving millions/billions of
+queries requires continuous GPU utilization and cooling. Research benchmarking inference energy and
+water has highlighted that large-scale deployment can create significant cumulative demand \cite{howhungry2025}.
+
+In parallel, data-center electricity demand is projected to rise substantially by 2030 in multiple regions,
+with AI workloads a major driver \cite{mckinsey2025}.
+
+\section{Illustrative numbers}
+Table~\ref{tab:carbon} provides order-of-magnitude figures that are useful for policy discussion, not precise
+accounting.
+
+\begin{table}[H]
+\centering
+\caption{Illustrative environmental magnitudes for AI (order-of-magnitude; context dependent).}
+\label{tab:carbon}
+\begin{tabular}{p{5.2cm} p{3.0cm} p{5.9cm}}
+\toprule
+\textbf{Item} & \textbf{Magnitude} & \textbf{Notes} \\
+\midrule
+Training BERT-scale model & $<1$ tonne \coTwoe & Smaller models can be far less intensive than frontier LLMs \\
+\addlinespace
+Training GPT-3-scale model & $\sim$30--550 tonnes \coTwoe & Range reflects grid mix and assumptions \cite{icef2024} \\
+\addlinespace
+Inference energy/water benchmarks & Highly variable & Depends on model size, batching, hardware, and cooling \cite{howhungry2025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mitigation levers}
+Mitigation can be organized into four pillars:
+\begin{enumerate}
+\item \textbf{Efficiency:} better hardware (perf/W), mixed precision, sparsity, distillation, caching, batching.
+\item \textbf{Clean power and siting:} locate new capacity on low-carbon grids; renewable PPAs; grid-aware scheduling.
+\item \textbf{Transparency:} mandatory reporting of energy/carbon/water for large training runs and major deployments.
+\item \textbf{Circularity:} extend hardware lifetimes where feasible; responsible e-waste handling; recycling incentives.
+\end{enumerate}
+
+A key challenge is rebound effects (``Jevons paradox''): efficiency can lower costs and thereby increase
+overall compute use unless paired with governance or pricing.
+
+% ============================================================
+\chapter{Frontier Debates: Global Inequality and Regulating Compute}
+% ============================================================
+\section{Will AI narrow or widen inequality?}
+Two conclusions can both be true:
+\begin{itemize}
+\item \textbf{Within some occupations}, AI can reduce performance inequality by helping lower-performing workers.
+\item \textbf{Across the whole economy}, AI can widen inequality if rents and capital gains accrue to owners and
+if entry-level mobility declines.
+\end{itemize}
+The IMF has argued that AI may compress wage inequality in some settings while still raising wealth
+inequality via capital returns \cite{imf2025}. At the global level, many analysts expect widening gaps
+without large investments in capacity and governance \cite{cgd2024}.
+
+\section{Should compute be regulated as a scarce strategic resource?}
+A newer debate treats compute (advanced chips + energy + data-center capacity) as a scarce strategic input.
+Proposals range from carbon-accounting mandates to taxes or quotas on very compute-intensive training.
+
+Arguments for regulation emphasize:
+\begin{itemize}
+\item environmental externalities and grid constraints,
+\item preventing monopolization of scarce GPUs by incumbents, and
+\item national security considerations.
+\end{itemize}
+
+Arguments against emphasize:
+\begin{itemize}
+\item innovation slowdown and competitive harm to smaller labs,
+\item measurement and enforcement difficulty (especially with on-prem clusters),
+\item coordination problems (compute moves to permissive jurisdictions).
+\end{itemize}
+
+A realistic near-term pathway is \emph{targeted regulation} (disclosure, efficiency standards, grid-aware
+pricing) rather than blanket bans.
+
+% ============================================================
+\chapter{Policy Roadmap and Monitoring}
+% ============================================================
+\section{Cross-cutting recommendations}
+A coherent strategy for ``AI at scale'' should aim to:
+\begin{enumerate}
+\item \textbf{Maximize broad-based productivity gains} (diffusion and complementary investment),
+\item \textbf{Protect mobility and dignity} (career ladders, transitions, safety nets),
+\item \textbf{Reduce dependency and concentration} (competition, public compute, open standards),
+\item \textbf{Internalize environmental costs} (reporting, clean energy, efficiency, circularity),
+\item \textbf{Support global inclusion} (capacity building, equitable partnerships).
+\end{enumerate}
+
+\section{What to monitor}
+Table~\ref{tab:monitor} proposes measurable indicators for continuous monitoring.
+
+\begin{table}[H]
+\centering
+\caption{Suggested monitoring indicators for AI at scale.}
+\label{tab:monitor}
+\begin{tabular}{p{3.6cm} p{7.1cm} p{3.3cm}}
+\toprule
+\textbf{Domain} & \textbf{Indicator} & \textbf{Why it matters} \\
+\midrule
+Labor markets & Entry-level hiring rates in high-exposure sectors; task composition surveys & Early warning for ``career ladder'' disruption \\
+\addlinespace
+Productivity & Within-firm productivity changes after AI adoption; diffusion metrics & Separates hype from realized gains \\
+\addlinespace
+Distribution & Wage shares vs profit shares; wealth concentration; gender/youth outcomes & Tracks whether gains are broad-based \\
+\addlinespace
+Compute concentration & Cloud share, accelerator share, switching costs, interoperability & Market power affects diffusion and rents \\
+\addlinespace
+Ecology & Energy/carbon/water per training run and per inference; total data-center load & Ensures climate targets remain feasible \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\chapter{Conclusion}
+% ============================================================
+AI at scale plausibly delivers large productivity and GDP gains, but those gains are not automatically
+shared, and they bring strategic and ecological constraints.
+Early evidence supports a ``reallocation'' story more than immediate mass unemployment, yet pressures on
+entry-level pathways and on global development models are credible concerns.
+Compute concentration and supply-chain chokepoints place a small number of firms and jurisdictions at the
+center of the AI economy, increasing both market-power and geopolitical risks.
+Finally, the ecological footprint of AI is non-trivial; without efficiency, clean power, and transparency,
+data-center growth could materially strain grids and climate goals.
+
+The policy challenge is therefore not only to regulate AI systems for safety and fairness, but to govern the
+\emph{political economy} and \emph{ecology} of the compute stack—so that AI becomes a broadly beneficial
+general-purpose technology rather than a driver of deeper inequality and environmental stress.
+
+% ============================================================
+% References (manual, single-file friendly)
+% ============================================================
+\begin{thebibliography}{99}
+
+\bibitem{eloundou2024science}
+Eloundou, T., Manning, S., Mishkin, P., \& Rock, D. (2024).
+\newblock \emph{GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models}.
+\newblock \emph{Science}. (Also available as preprint: arXiv:2303.10130.)
+
+\bibitem{goldman2023}
+Goldman Sachs Research. (2023).
+\newblock \emph{Generative AI could raise global GDP by 7\%}.
+\newblock April 5, 2023. Available online.
+
+\bibitem{yale2025}
+The Budget Lab at Yale. (2025).
+\newblock \emph{Evaluating the Impact of AI on the Labor Market: Current State of Affairs}.
+\newblock (Updates through 2025; see Budget Lab research pages.)
+
+\bibitem{lawandpolicy2026}
+International Center for Law \& Economics (ICLE). (2026).
+\newblock \emph{AI, Productivity, and Labor Markets: A Review of the Empirical Evidence}.
+\newblock Feb 2026.
+
+\bibitem{imf2025}
+Rockall, J. \emph{et al.} (2025).
+\newblock \emph{AI Adoption and Inequality}.
+\newblock IMF Working Paper. (See IMF publications portal.)
+
+\bibitem{huang2025}
+Huang, X. (2025).
+\newblock Cross-national task exposure analysis (reported in multiple policy summaries).
+\newblock (Exact bibliographic details vary by version.)
+
+\bibitem{cgd2024}
+Center for Global Development. (2024).
+\newblock \emph{Three Reasons Why AI May Widen Global Inequality}.
+\newblock Blog / policy analysis.
+
+\bibitem{crn2026}
+Synergy Research Group (reported by CRN). (2026).
+\newblock \emph{Global Cloud Market Share Q4 2025; Google Grows, AWS' Lead Narrows}.
+\newblock Feb 11, 2026.
+
+\bibitem{reuters2024runai}
+Reuters. (2024).
+\newblock \emph{EU watchdog probes Nvidia hardware bundling as it scrutinises Run:ai deal}.
+\newblock December 4, 2024.
+
+\bibitem{reuters2026asml}
+Reuters. (2026).
+\newblock \emph{ASML rides Nvidia's coattails with lasers and huge chip 'printers'}.
+\newblock January 27, 2026.
+
+\bibitem{icef2024}
+ICEF. (2024).
+\newblock \emph{Greenhouse Gas Emissions from AI}.
+\newblock ICEF Roadmap 2024 report (PDF).
+
+\bibitem{peng2024}
+Peng, \emph{et al.} (2024).
+\newblock Life-cycle framing for LLM-powered systems (see related peer-reviewed publications).
+
+\bibitem{howhungry2025}
+``How Hungry is AI?'' (2025).
+\newblock \emph{Benchmarking Energy, Water, and Carbon Footprint of LLM Inference}.
+\newblock arXiv preprint (updated versions in 2025).
+
+\bibitem{mckinsey2025}
+McKinsey \& Company. (2025).
+\newblock \emph{The cost of compute power: A \$7 trillion race to scale data centers}.
+\newblock (Online report/insight.)
+
+\end{thebibliography}
+
+\end{document}

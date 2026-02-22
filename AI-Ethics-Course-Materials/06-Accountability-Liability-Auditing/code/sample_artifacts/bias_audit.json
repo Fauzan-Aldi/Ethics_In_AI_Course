@@ -1,0 +1,41 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "714f9c01",
+  "timestamp_utc": "2026-02-20T16:16:24.022496Z",
+  "audited_groups": [
+    "A",
+    "B"
+  ],
+  "metrics_by_group": {
+    "A": {
+      "selection_rate": 1.0,
+      "tpr": 0.9999999999999992,
+      "fpr": 0.9999999999999956,
+      "confusion": {
+        "tn": 0,
+        "fp": 226,
+        "fn": 0,
+        "tp": 1163
+      },
+      "n": 1389
+    },
+    "B": {
+      "selection_rate": 1.0,
+      "tpr": 0.9999999999999979,
+      "fpr": 0.9999999999999923,
+      "confusion": {
+        "tn": 0,
+        "fp": 130,
+        "fn": 0,
+        "tp": 481
+      },
+      "n": 611
+    },
+    "disparities": {
+      "disparate_impact_B_over_A": 1.0,
+      "equal_opportunity_diff_TPR_B_minus_A": -1.3322676295501878e-15,
+      "fpr_gap_B_minus_A": -3.219646771412954e-15
+    }
+  }
+}

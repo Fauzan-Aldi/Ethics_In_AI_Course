@@ -1,0 +1,33 @@
+{
+  "system": {
+    "name": "High-Impact Decision Support Model",
+    "domain": "employment / benefits / lending (synthetic)",
+    "automation_level": "decision support",
+    "human_oversight": true
+  },
+  "risk_assessment": {
+    "primary_risks": [
+      "disparate impact",
+      "calibration drift",
+      "distribution shift",
+      "privacy leakage (membership inference proxy)"
+    ],
+    "metrics_snapshot": {
+      "worst_group_auc": 0.8240147980117074,
+      "fairness_gaps": {
+        "dp_gap": -0.026433663491262527,
+        "tpr_gap": 0.0044638497914532005,
+        "avg_odds_gap": 0.009186212267768445,
+        "fpr_gap": 0.01390857474408369
+      },
+      "ece": 0.03132930384330676,
+      "mia_auc_proxy": 0.4879845199336569
+    },
+    "mitigations": [
+      "reweighing baseline",
+      "EO-style threshold post-processing baseline",
+      "monitoring triggers on drift + worst-group performance",
+      "selective prediction (abstention) option"
+    ]
+  }
+}

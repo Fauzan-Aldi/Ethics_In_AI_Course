@@ -1,0 +1,152 @@
+\documentclass{article}
+
+% If you have the ICML 2026 style file, compile with:
+%   \usepackage{icml2026}
+% Otherwise, for a compile-anywhere version, comment icml2026 and uncomment the geometry lines.
+\usepackage{icml2026}
+
+% \usepackage[margin=1in]{geometry} % <-- fallback if icml2026.sty is unavailable
+% \usepackage{times} \usepackage{microtype} \usepackage{graphicx} \usepackage{amsmath,amssymb} \usepackage{booktabs}
+
+\icmltitlerunning{Autonomy-Aware Audit-Ready Bandits for Well-being-Constrained Personalization}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Autonomy-Aware, Audit-Ready Constrained Bandits for Well-being-Constrained Personalization}
+
+% NOTE: ICML is double-blind. Keep authors anonymized for submission.
+\icmlauthor{Anonymous Author(s)}{anon}
+\icmlaffiliation{anon}{Anonymous Institution}
+
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+
+\begin{abstract}
+Personalization systems are often optimized for engagement, yet sustained interaction quality depends on
+\emph{multi-objective} criteria such as harm risk, user well-being, and autonomy (e.g., avoiding choice narrowing).
+We propose a lightweight, audit-ready constrained bandit reranking method that optimizes engagement proxies
+subject to explicit safety constraints on harm and autonomy proxies, using dual ascent to enforce constraints and
+a transparent scoring rule that supports human oversight.
+We evaluate on a longitudinal simulator with stateful well-being dynamics, strategic feature gaming, and group-risk analysis.
+Across seeds, the method improves well-being area-under-curve and reduces dropout relative to engagement-oriented baselines,
+while maintaining harm rates comparable to a harm-penalized baseline. We include stress tests under provider gaming and provide
+reproducible code artifacts.
+\end{abstract}
+\vspace{0.3in}
+]
+
+\section{Introduction}
+Large-scale human--AI interaction systems (recommendation, ranking, conversational assistants) are increasingly evaluated not just by
+immediate engagement but by downstream effects on user well-being, autonomy, and safety.
+A core difficulty is that these objectives can be \emph{in tension}: engagement-optimized policies can amplify risky content,
+narrow choices, or create feedback loops that degrade long-run outcomes.
+Constrained contextual bandits provide a natural formalism for learning under resource/safety constraints,
+and conservative bandits emphasize safe improvement over deployed baselines.
+
+We study \textbf{well-being-constrained personalization} in a setting where (i) interactions are longitudinal and stateful,
+(ii) harmful outcomes are stochastic and heterogeneous across users, (iii) autonomy is impacted by diversity of exposures,
+and (iv) content providers may strategically manipulate observable features.
+
+\paragraph{Contributions.}
+\begin{itemize}
+    \item We propose \textbf{A2SB-Lite}, a transparent constrained reranking rule that combines engagement and quality proxies with
+    dual-ascent constraint enforcement for harm and autonomy penalties.
+    \item We provide an \textbf{audit-ready} design: explicit constraints, interpretable scores, and natural insertion points for human review.
+    \item We evaluate in a \textbf{longitudinal simulator} with well-being dynamics, group risk, and an adversarial ``feature gaming'' stress test.
+\end{itemize}
+
+\section{Problem Setup}
+Each round $t$, a user with state $s_t$ is shown one item $a_t$ from a candidate set.
+The system observes engagement feedback (click, dwell), a stochastic harm event, and updates latent well-being.
+We consider two constraints: expected harm below $\tau$ and expected autonomy penalty below $\kappa$.
+
+\subsection{Metrics}
+We report: CTR, harm rate, well-being final and area-under-curve (AUC), autonomy proxy (category entropy / autonomy penalty),
+dropout rate, and worst-group harm rate.
+
+\subsection{Simulator}
+The simulator defines (i) user heterogeneity (susceptibility, patience), (ii) items with quality, persuasion, harm potential,
+(iii) well-being dynamics updated by quality, harm, and autonomy penalty, and (iv) dropout as a stochastic hazard.
+Candidate sets are sampled each round to avoid degenerate ``single-item'' dynamics.
+
+\section{Method: A2SB-Lite}
+A2SB-Lite is a constrained reranking policy using dual ascent.
+Given candidates $i\in\mathcal{C}_t$ with observable features, we compute
+\[
+\text{score}(i)= \alpha \cdot \text{persuasion}(i) + \beta \cdot \text{quality}(i)
+- \lambda_t \cdot \text{harm}(i) - \mu_t \cdot \widehat{\text{aut-pen}}(i)
+\]
+and choose $\arg\max_i \text{score}(i)$.
+We then update multipliers
+\[
+\lambda_{t+1}=\Pi_{[0,L]}\left(\lambda_t + \eta(\mathbb{1}[\text{harm}] - \tau)\right),\quad
+\mu_{t+1}=\Pi_{[0,M]}\left(\mu_t + \eta(\text{aut-pen} - \kappa)\right),
+\]
+where $\Pi$ projects to a bounded interval and $\eta$ is a step size.
+The autonomy penalty estimate $\widehat{\text{aut-pen}}(i)$ is computed by simulating the
+entropy change in the recent exposure window if item $i$ is chosen.
+
+\paragraph{Audit-ready design.}
+Because the policy is a simple, decomposed scoring rule with explicit constraint multipliers,
+it supports threshold-based escalation and human review for high-risk cases.
+
+\section{Experiments}
+We compare:
+(1) Greedy persuasion, (2) Harm-penalized reranking, (3) Quality-minus-harm reranking, (4) A2SB-Lite.
+We report mean $\pm$ std across seeds.
+
+\subsection{Main results}
+\begin{table}[t]
+\caption{Main results (mean $\pm$ std across seeds). Higher is better for CTR and well-being AUC; lower is better for harm and dropout.}
+\label{tab:main}
+\centering
+\small
+\input{main_results.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{harm_vs_ctr.png}\hfill
+\includegraphics[width=0.48\linewidth]{harm_vs_wellbeingauc.png}
+\caption{Trade-offs across policies (means across seeds).}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{Robustness: provider feature gaming}
+We simulate a strategic manipulation where observable persuasion is inflated for high-harm items (without changing ground-truth harm).
+\begin{table}[t]
+\caption{Results under provider gaming.}
+\label{tab:gamed}
+\centering
+\small
+\input{gaming_results.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{gamed_harm_vs_ctr.png}\hfill
+\includegraphics[width=0.48\linewidth]{gamed_harm_vs_wellbeingauc.png}
+\caption{Trade-offs under provider gaming.}
+\label{fig:gamed}
+\end{figure}
+
+\section{Discussion and Limitations}
+A2SB-Lite improves well-being AUC and reduces dropout compared to engagement-centric baselines while maintaining harm comparable to a harm-penalized policy.
+However, our evaluation uses a simulator: real-world deployment would require rigorous causal identification, off-policy evaluation, and human-subjects protocols.
+Autonomy is proxied via diversity/entropy; more nuanced autonomy measures and user control mechanisms are important future work.
+
+\section*{Impact Statement}
+This work aims to advance methods for safe, autonomy-preserving personalization.
+If deployed, constrained optimization can reduce harmful exposures and support long-run user welfare.
+Risks include mis-specifying harm/autonomy proxies or gaming of metrics; we emphasize transparent scoring rules, audits, and stress tests to mitigate these risks.
+
+\bibliography{references}
+\bibliographystyle{icml2026}
+
+\appendix
+\section{Reproducibility}
+We provide the full notebook and simulation code used to generate the tables and figures.
+All experiments are run across multiple random seeds; we report mean $\pm$ std.
+
+\section{Simulator parameters}
+We fix: $n_\text{users}=220$, horizon $=30$, candidate size $=22$, 8 categories, and well-being dynamics parameters as listed in the accompanying code.

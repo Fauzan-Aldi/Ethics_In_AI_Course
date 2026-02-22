@@ -1,0 +1,95 @@
+{
+  "system_id": "FairHire",
+  "model_version": "v1.0.0",
+  "run_id": "714f9c01",
+  "timestamp_utc": "2026-02-20T16:16:24.022496Z",
+  "purpose_and_scope": {
+    "decision_context": "Employment screening recommendation",
+    "intended_users": [
+      "Recruiters",
+      "HR"
+    ],
+    "affected_parties": [
+      "Job applicants"
+    ],
+    "out_of_scope": [
+      "Fully automated adverse actions"
+    ]
+  },
+  "risks": [
+    {
+      "risk_id": "R1",
+      "category": "Bias/Discrimination",
+      "risk": "Disparate selection rates across groups",
+      "likelihood": 3,
+      "severity": 4,
+      "mitigation": "Threshold review; bias mitigation; oversight; audit cadence",
+      "score": 12
+    },
+    {
+      "risk_id": "R2",
+      "category": "Privacy",
+      "risk": "Personal data misuse or over-collection",
+      "likelihood": 2,
+      "severity": 4,
+      "mitigation": "Minimization; DPIA; retention limits",
+      "score": 8
+    },
+    {
+      "risk_id": "R3",
+      "category": "Security",
+      "risk": "Model inversion/leakage",
+      "likelihood": 2,
+      "severity": 3,
+      "mitigation": "Security testing; least-privilege",
+      "score": 6
+    },
+    {
+      "risk_id": "R4",
+      "category": "Safety/Incorrect decisions",
+      "risk": "False negatives exclude qualified applicants",
+      "likelihood": 3,
+      "severity": 3,
+      "mitigation": "Appeals; periodic review",
+      "score": 9
+    },
+    {
+      "risk_id": "R5",
+      "category": "Drift",
+      "risk": "Performance degrades due to applicant pool shift",
+      "likelihood": 3,
+      "severity": 3,
+      "mitigation": "Drift monitoring; retraining triggers",
+      "score": 9
+    }
+  ],
+  "monitoring_plan": {
+    "metrics": [
+      "AUC",
+      "selection_rate_by_group",
+      "TPR_by_group",
+      "feature_drift_PSI"
+    ],
+    "cadence": {
+      "drift": "weekly",
+      "fairness": "monthly"
+    },
+    "triggers": [
+      {
+        "trigger": "PSI > 0.25",
+        "action": "review + potential retraining"
+      },
+      {
+        "trigger": "DI < 0.8",
+        "action": "bias investigation + mitigation"
+      }
+    ]
+  },
+  "accountability_signoff": {
+    "ai_project_lead": "Alex Kim",
+    "compliance_officer": "Samira Rahimi",
+    "ciso": "Jordan Lee",
+    "board_risk_owner": "Patel (Risk Committee Chair)",
+    "signoff_date_utc": "2026-02-20T16:16:24.022496Z"
+  }
+}

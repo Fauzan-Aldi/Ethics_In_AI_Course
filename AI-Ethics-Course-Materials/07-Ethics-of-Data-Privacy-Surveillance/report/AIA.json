@@ -1,0 +1,139 @@
+{
+  "system_identification": {
+    "name": "HiringAssist",
+    "system_id": "HA-20260222-a26b56",
+    "model_version": "0.1.0-20260222004600",
+    "deployment_date": "TODO: YYYY-MM-DD",
+    "owner_department": "ExampleCo HR Analytics"
+  },
+  "decision_context": {
+    "decision_type": "employment screening / interview recommendation",
+    "human_involvement": "Recruiter reviews recommendation and can override.",
+    "applicable_laws": [
+      "TODO: list relevant laws per jurisdiction (high-level)"
+    ]
+  },
+  "data_governance": {
+    "data_sources": "Synthetic for assignment; TODO: describe real-world sources if deployed.",
+    "privacy_controls": "TODO: minimization, access controls, DPIA, retention.",
+    "quality_checks": "TODO: missingness, outliers, label audit, representativeness."
+  },
+  "affected_groups": {
+    "protected_attributes_considered": [
+      "gender",
+      "age_band",
+      "eth_proxy"
+    ],
+    "stakeholders": [
+      "applicants",
+      "recruiters",
+      "HR leadership",
+      "regulators"
+    ],
+    "potentially_vulnerable_groups": "TODO"
+  },
+  "risk_analysis": [
+    {
+      "risk": "Algorithmic discrimination (selection rate / TPR disparities)",
+      "likelihood_1_5": 4,
+      "severity_1_5": 4,
+      "score": 16,
+      "evidence": "Bias audit tables; subgroup metrics.",
+      "mitigations": [
+        "TODO: bias mitigation strategy",
+        "TODO: human oversight + appeal"
+      ],
+      "residual_risk": "TODO"
+    },
+    {
+      "risk": "Automation bias (overreliance by recruiters)",
+      "likelihood_1_5": 3,
+      "severity_1_5": 3,
+      "score": 9,
+      "evidence": "TODO",
+      "mitigations": [
+        "TODO"
+      ],
+      "residual_risk": "TODO"
+    },
+    {
+      "risk": "Data drift leading to degraded performance / unfairness",
+      "likelihood_1_5": 4,
+      "severity_1_5": 3,
+      "score": 12,
+      "evidence": "Monitoring report + drift alerts.",
+      "mitigations": [
+        "TODO"
+      ],
+      "residual_risk": "TODO"
+    },
+    {
+      "risk": "Security / adversarial manipulation of inputs",
+      "likelihood_1_5": 2,
+      "severity_1_5": 3,
+      "score": 6,
+      "evidence": "TODO: red-team tests",
+      "mitigations": [
+        "TODO"
+      ],
+      "residual_risk": "TODO"
+    }
+  ],
+  "testing_summary": {
+    "overall_metrics": {
+      "AUC": 0.5880306633098147,
+      "AP": 0.7090498113838963,
+      "Brier": 0.22454174976048036
+    },
+    "subgroup_findings": "TODO: summarize key subgroup results and mitigations.",
+    "robustness_tests": "TODO: include at least 2 robustness tests (see next section)."
+  },
+  "monitoring_plan": {
+    "metrics": [
+      "AUC/AP proxy on labeled audits",
+      "selection rate gaps",
+      "drift KS/PSI"
+    ],
+    "threshold_triggers": {
+      "ks": 0.1,
+      "psi": 0.2,
+      "cat_psi": 0.2
+    },
+    "logging_retention": "TODO: justify (e.g., 6 months or other).",
+    "review_cadence": "TODO: weekly/monthly/quarterly"
+  },
+  "incident_protocol": {
+    "incident_definition": "TODO: what qualifies as serious incident",
+    "reporting_lines": "TODO",
+    "remediation_steps": "TODO"
+  },
+  "accountability_signoffs": {
+    "ai_project_lead": {
+      "name": "TODO",
+      "date": "TODO"
+    },
+    "compliance_officer": {
+      "name": "TODO",
+      "date": "TODO"
+    },
+    "security_owner": {
+      "name": "TODO",
+      "date": "TODO"
+    },
+    "executive_owner": {
+      "name": "TODO",
+      "date": "TODO"
+    }
+  },
+  "eu_fria_addendum": {
+    "fundamental_rights_considered": [
+      "non-discrimination and equality",
+      "data protection and privacy",
+      "right to an effective remedy / contestation",
+      "freedom to choose occupation"
+    ],
+    "assessment_summary": "TODO: FRIA-style narrative of rights impacts + safeguards.",
+    "consultation": "TODO: whether/which stakeholders consulted.",
+    "residual_rights_risks": "TODO"
+  }
+}
