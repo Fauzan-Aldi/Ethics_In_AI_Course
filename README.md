@@ -16,7 +16,14 @@ This course examines the ethical, social, and policy dimensions of artificial in
 
 ### Overview
 
-- **`AI-Ethics-Course-Materials/`** — Main folder. Contains the full **AI Ethics Course Deep Research Report** (and its **Executive Summary**), plus one subfolder per syllabus topic with topic-specific readings and reports.
+- **`AI-Ethics-Course-Materials/`** — Main folder. Contains the full **AI Ethics Course Deep Research Report** (and its **Executive Summary**), plus one subfolder per syllabus topic with topic-specific readings, code, notebooks, and final reports.
+  - Each topic folder generally has this layout:
+    ```
+    <topic-number>-<topic-name>/
+      code/         ← Jupyter notebooks, scripts, and data for assignments
+      report/       ← LaTeX sources and compiled PDFs for written reports
+      report-assets/← figures and other assets used by the report (if any)
+    ```
 
 ### Topic Folders (Syllabus Order)
 
@@ -37,6 +44,31 @@ This course examines the ethical, social, and policy dimensions of artificial in
 
 ---
 
+## Building & Clean-up 🛠️
+
+To regenerate the `.pdf` versions of the written reports you need a LaTeX installation (e.g. TeX Live, MacTeX, MikTeX).
+From the repository root run:
+```sh
+# compile all top‑level .tex documents
+grep -R -l '\\documentclass' AI-Ethics-Course-Materials | \
+  while IFS= read -r tex; do
+    dir=$(dirname "$tex")
+    base=$(basename "$tex")
+    (cd "$dir" && pdflatex -interaction=nonstopmode "$base" > /dev/null 2>&1 && \
+        pdflatex -interaction=nonstopmode "$base" > /dev/null 2>&1)
+  done
+```
+
+Auxiliary files (`.aux`, `.log`, `.toc`, …) are ignored by `.gitignore`; to remove them manually use:
+```sh
+find . -type f \( -name "*.aux" -o -name "*.log" -o -name "*.out" \
+            -o -name "*.toc" -o -name "*.synctex.gz" \) -delete
+```
+
+Other archives (`*.zip`) included for distribution can be deleted or recreated as needed; they are also ignored in `.gitignore`.
+
+---
+
 ## Evaluation
 
 | Component | Weight |
@@ -45,6 +77,27 @@ This course examines the ethical, social, and policy dimensions of artificial in
 | Quizzes | 20% |
 | Course Project | 25% |
 | Final Exam | 35% |
+
+---
+
+## Contributing 🤝
+
+This repository is structured for use in a course but may also serve as a reference library. To improve it:
+
+1. **Fork** the repository (or clone directly if you have access).
+2. Create a branch named `topic-<number>-<short-description>`.
+3. Add new notebooks, reports, or update existing material. Keep each topic folder self-contained.
+4. Update the README if you add new folders or subcomponents.
+5. Submit a pull request; include a short description and mark any LaTeX compilations that are required.
+6. Issues may be opened for typos, missing references, or build problems.
+
+Please observe standard academic integrity and cite sources when adding new material.
+
+---
+
+## License
+
+Unless otherwise noted within individual files, the course materials in this repository are made available under the **MIT License**. Feel free to reuse and adapt content for non‑commercial educational purposes; see `LICENSE` for details.
 
 ---
 

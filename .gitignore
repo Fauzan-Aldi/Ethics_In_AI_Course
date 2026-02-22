@@ -34,3 +34,8 @@ venv/
 ## --- System Files ---
 .DS_Store
 Thumbs.db
+
+# Ignore archive bundles and generated archives
+*.zip
+**/*_bundle
+**/*_bundle.zip
