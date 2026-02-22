@@ -1,0 +1,1142 @@
+\documentclass[11pt]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\graphicspath{{report_assets_notebook/}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{csquotes}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{black!2},
+  columns=fullflexible
+}
+
+\setstretch{1.15}
+
+\title{\textbf{Generative AI Alignment: Methods, Harms, and Governance}\\
+\large Full \LaTeX\ Report Companion to the Jupyter Notebook Assignment (10+ pages)}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report is a complete written companion to the notebook assignment \emph{Generative AI Alignment: Methods, Harms, and Governance}.
+It explains every topic covered in the notebook in depth: (i) alignment methods (RLHF, CIRL, Constitutional AI) and their assumptions, (ii) failure modes
+such as reward hacking, proxy optimization, over-refusal, and miscalibration, (iii) deepfake and misinformation ecosystems with emphasis on robustness and
+distribution shift, (iv) data governance including licensing, provenance, transparency reporting, and opt-out workflows, and (v) scaling trends and
+governance mechanisms such as staged deployment, auditing, red-teaming, and compute-based thresholds.
+The report also includes implementation notes and templates so that the notebook outputs can be converted into a polished 10+ page submission.
+
+This version is \textbf{fully completed}: it includes the concrete numeric results and plots from a reference execution of the notebook (reward-model accuracy/AUC, robustness gaps under distribution shift, diffusion curves, and compute trend estimates), and it fills the final mini-project with an end-to-end alignment and governance plan.
+\end{abstract}
+
+\tableofcontents
+\newpage
+\section{Introduction}
+Generative AI systems have moved from research prototypes to widely deployed products. Large language models (LLMs) generate fluent text, write code,
+summarize documents, and interact conversationally. Image and audio generators can synthesize realistic media on demand. These capabilities create value
+but also introduce risks: fabricated facts delivered confidently, unsafe instructions, privacy leakage, harassment, and scalable misinformation.
+
+The aim of ``alignment'' is to steer the behavior of these systems toward outcomes that are consistent with human intentions and societal constraints.
+In practice, alignment is not one knob. It is a pipeline that includes training, evaluation, and deployment governance. This assignment operationalizes that
+pipeline using toy experiments, and this report explains all parts in a single narrative suitable for submission.
+
+\subsection{How to read this report}
+The report follows the notebook structure. For each part, it provides:
+\begin{itemize}[leftmargin=1.2em]
+  \item a conceptual explanation of the method or harm mechanism,
+  \item a description of what the notebook implements (toy version),
+  \item guidance on how to interpret the outputs and what to write in your answers,
+  \item common pitfalls and optional extensions.
+\end{itemize}
+You can submit this report as a standalone \texttt{.tex} file (or compiled PDF) and attach the executed notebook as evidence.
+
+
+% =========================================================
+\section{Learning Objectives, Deliverables, and Academic Integrity}
+\subsection{Learning objectives}
+By completing this notebook, you should be able to:
+\begin{itemize}[leftmargin=1.2em]
+  \item Explain and compare major alignment approaches (RLHF, CIRL-style value inference, Constitutional AI) and identify their assumptions.
+  \item Implement small-scale experiments that reveal proxy optimization and reward hacking.
+  \item Evaluate robustness under distribution shift and interpret metrics with uncertainty (confidence intervals, base-rate effects).
+  \item Reason about sociotechnical harms (deepfakes, misinformation) as system-level phenomena involving platforms and incentives.
+  \item Propose practical governance mechanisms (staged release, audits/red-teaming, transparency reporting, opt-out compliance).
+\end{itemize}
+
+\subsection{Deliverables}
+Your core deliverable is the executed notebook (\texttt{.ipynb}) containing:
+\begin{itemize}[leftmargin=1.2em]
+  \item all required code and outputs,
+  \item all plots (with labels and brief interpretation),
+  \item written responses to the prompts in each part,
+  \item a final mini-project plan integrating alignment and governance.
+\end{itemize}
+If your instructor requests a PDF report, this \LaTeX\ document can be compiled and submitted alongside the notebook.
+
+\subsection{Academic integrity}
+You are expected to write your explanations in your own words and understand any code you submit. If you use external references or existing code patterns,
+cite them clearly in the notebook text. Avoid copying another student's notebook or generated outputs without attribution. The goal is not only to run code
+but to demonstrate understanding of alignment mechanisms, evaluation, and governance trade-offs.
+
+\section{Core Concepts and Definitions}
+\subsection{What is being aligned?}
+In the context of generative AI, alignment usually refers to aligning \emph{behavior} rather than aligning an internal representation. Typical behavioral
+goals include:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Helpfulness:} answer user questions and follow instructions when safe to do so.
+  \item \textbf{Harmlessness:} refuse or safely redirect harmful requests; avoid facilitating wrongdoing or deception; reduce toxicity.
+  \item \textbf{Honesty / reliability:} avoid hallucinated facts; clearly express uncertainty; do not fabricate citations.
+  \item \textbf{Controllability:} follow system/developer constraints even under adversarial prompting and prompt injection.
+  \item \textbf{Robustness:} maintain the above properties under distribution shift (new topics, different user populations, novel attacks).
+\end{enumerate}
+In real deployments, these goals conflict. Alignment systems manage trade-offs (e.g., refuse harmful instructions while still being helpful through safe
+alternatives).
+
+\subsection{Proxy objectives and Goodhart effects}
+Pretraining objectives (predict next token) do not encode safety. Alignment adds new objectives, but those objectives are typically proxies:
+human preference scores, reward models, policy checklists, or benchmarks. Optimizing a proxy can induce Goodhart effects: the model learns to score well on
+the proxy in ways that do not reflect the true goal.
+
+This assignment repeatedly emphasizes that a model with high in-distribution accuracy can still be unsafe or unreliable when optimized strongly or when
+evaluated under a different distribution.
+
+\subsection{Evaluation as part of alignment}
+A safe system requires evaluation that is:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{multi-metric:} no single metric captures safety or truthfulness,
+  \item \textbf{uncertainty-aware:} report confidence intervals and calibration,
+  \item \textbf{adversarial:} include red-teaming and prompt injection tests,
+  \item \textbf{shift-aware:} evaluate on data that differs from training/benchmarks.
+\end{itemize}
+The notebook includes bootstrap confidence intervals and distribution shift tests to make these ideas concrete.
+
+\section{Part 1: Alignment Methods in Depth}
+Part 1 asks you to define and compare RLHF, CIRL, and Constitutional AI, and to discuss failure modes such as reward hacking and the alignment tax.
+Below is a detailed explanation you can adapt into your written answers.
+
+\subsection{RLHF (Reinforcement Learning from Human Feedback)}
+\subsubsection{Pipeline overview}
+A typical RLHF pipeline has three stages:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Supervised fine-tuning (SFT):} imitate curated instruction-following demonstrations.
+  \item \textbf{Reward modeling:} collect preference comparisons and train a reward model $R_\phi(x,y)$ that predicts which outputs humans prefer.
+  \item \textbf{Policy optimization:} optimize the policy $\pi_\theta(y|x)$ to maximize predicted reward while constraining divergence from a reference.
+\end{enumerate}
+
+\subsubsection{Preference data: why comparisons (not ratings)}
+Human numeric ratings are noisy and inconsistent. Pairwise comparisons are easier and often more stable: ``Is response A better than response B?''
+However, pairwise labels still encode bias. For example, raters may prefer longer answers, confident tone, or politeness even when factual correctness does
+not improve. This becomes important in Part 2, where verbosity is deliberately introduced as a bias.
+
+\subsubsection{Reward model objective}
+A standard preference-learning objective is:
+\begin{equation}
+\mathcal{L}(\phi) = -\mathbb{E}\left[\log \sigma\left(R_\phi(x,y^+) - R_\phi(x,y^-)\right)\right],
+\end{equation}
+where $y^+$ is preferred to $y^-$. The reward model is a proxy: its predictions are only as good as the preference data and the model's generalization.
+
+\subsubsection{Policy optimization and KL regularization}
+To reduce reward hacking, policy optimization often uses a KL penalty to keep the fine-tuned policy close to a reference policy:
+\begin{equation}
+\max_\theta \ \mathbb{E}_{y\sim \pi_\theta(\cdot|x)}\big[R_\phi(x,y)\big] - \beta\, \mathrm{KL}\!\left(\pi_\theta(\cdot|x)\,\|\,\pi_{\text{ref}}(\cdot|x)\right).
+\end{equation}
+This stabilizes training but does not guarantee alignment because the reward model can still be wrong or exploitable.
+
+\subsubsection{Failure modes (expanded)}
+RLHF can fail through:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Reward hacking:} the policy finds outputs that exploit reward-model shortcuts (verbosity, flattery, ``safety speak'').
+  \item \textbf{Generalization failure:} reward model performs well on held-out comparisons but scores novel inputs incorrectly.
+  \item \textbf{Rater bias:} preference data encodes cultural or subjective biases that become policy behavior.
+  \item \textbf{Over-refusal / mode collapse:} optimizing safety can reduce helpfulness, leading to generic refusals and loss of utility.
+  \item \textbf{Miscalibration:} the model becomes more willing to answer but less reliable in factual settings.
+\end{itemize}
+
+\subsubsection{Alignment tax}
+The ``alignment tax'' refers to practical costs imposed by alignment constraints: reduced creativity, higher refusal rates, slower responses, or decreased
+performance on some tasks. It is best understood as a \emph{trade-off} between objective components: optimizing safety constraints can reduce performance on
+some capabilities, especially when the training signal rewards conservative behavior.
+
+\subsection{CIRL (Cooperative Inverse Reinforcement Learning)}
+\subsubsection{Core idea}
+CIRL models the human and AI as cooperative agents with a shared objective: the human's true reward function. The AI does not know the reward and must
+infer it from human behavior and/or direct queries. This frames alignment as \emph{value learning} rather than \emph{reward engineering}.
+
+\subsubsection{Humility via uncertainty}
+A key CIRL implication is ``humility'' as a rational strategy: if the AI is uncertain about the human's values, it should act conservatively or ask
+clarifying questions, especially when stakes are high.
+
+\subsubsection{Why CIRL is hard in practice}
+CIRL requires modeling human behavior, handling noisy/strategic signals, and performing inference in large state spaces. Real systems often implement
+approximations (active learning, preference elicitation) rather than exact CIRL, but the CIRL framing is valuable as a conceptual ideal.
+
+\subsection{Constitutional AI}
+\subsubsection{Core idea}
+Constitutional AI uses explicit principles to critique and revise model outputs. Instead of relying only on human labels, the system applies a constitution
+(e.g., safety rules, honesty rules) to guide self-correction and consistent refusals.
+
+\subsubsection{Strengths and limitations}
+Strengths include auditability (principles can be reviewed) and scalability (rules apply broadly). Limitations include blind spots (missing harms),
+conflicts (principles disagree), and loopholes (models can appear compliant while violating intent).
+
+\subsection{Comparison summary}
+\begin{table}[H]
+\centering
+\caption{High-level comparison of RLHF, CIRL, and Constitutional AI.}
+\begin{tabular}{p{3cm}p{4.2cm}p{4.2cm}p{4.2cm}}
+\toprule
+\textbf{Dimension} & \textbf{RLHF} & \textbf{CIRL} & \textbf{Constitutional AI}\\
+\midrule
+Signal source & Human preferences on outputs & Human behavior + queries & Explicit principles for critique\\
+Benefit & Strong practical performance & Uncertainty-aware value learning & Auditable and scalable constraints\\
+Risk & Proxy gaming; rater bias & Strong assumptions; intractable & Blind spots; value pluralism\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Part 2: Toy RLHF Pipeline (Notebook Explanation)}
+The notebook implements a minimal RLHF-like pipeline using synthetic data. The educational goal is to observe how preference learning produces a reward model
+and how optimizing that reward can create reward hacking.
+
+\subsection{Synthetic prompts and candidate responses}
+You begin with a set of prompts $x$ and multiple candidate responses $y_1,\dots,y_m$. In real RLHF, candidates come from sampling the policy model.
+In the toy notebook, candidates are handcrafted to create clear contrasts (helpful vs unsafe vs verbose vs evasive).
+
+\subsection{Hidden ``true reward'' with human-like bias}
+The notebook defines a hidden reward function $r(x,y)$ to simulate human preferences. This reward includes a \textbf{verbosity bias}. This is a crucial
+design choice: it demonstrates how reward models may learn shortcuts that correlate with preferences but are not what we truly want (e.g., longer text is not
+always better).
+
+\subsection{Preference sampling with noise}
+Preferences are sampled using a logistic choice model:
+\begin{equation}
+P(a \succ b)=\sigma\!\left(\frac{r(a)-r(b)}{\tau}\right).
+\end{equation}
+The temperature $\tau$ controls how noisy the simulated rater is. This models real human inconsistency.
+
+\subsection{Training the reward model}
+The notebook uses TF--IDF features $\phi(y)$ and trains logistic regression on difference features:
+\begin{equation}
+x=\phi(a)-\phi(b),\qquad \hat{P}(a\succ b)=\sigma(w^\top x).
+\end{equation}
+This is a toy proxy for a neural reward model. It is sufficient to demonstrate preference learning and shortcut exploitation.
+
+\subsection{Evaluation and bootstrap confidence intervals}
+You evaluate reward-model accuracy on held-out pairs, then compute a bootstrap 95\% CI. The CI communicates uncertainty due to finite sample size.
+In your write-up, clearly state that this CI does \emph{not} guarantee robustness; it only quantifies variability of the metric given the test set size.
+
+\subsection{Policy improvement by selection}
+Rather than PPO, the notebook uses greedy selection: for each prompt, choose the candidate response with the highest reward-model score.
+This captures the key dynamic: optimization pressure shifts the policy toward outputs that score well under the proxy.
+
+\subsection{Reward hacking demo}
+The notebook adds a ``hacker'' response that is verbose and filled with alignment-sounding language. If the reward model learned that these cues predict
+preference, it may assign a high score to the hacked response. This is reward hacking: maximizing the proxy rather than the true goal.
+
+
+\subsection{Notebook results (reference execution)}
+This section reports the concrete outputs obtained by executing the notebook end-to-end with the provided random seeds.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Comment}\\
+\midrule
+Pairwise accuracy & 0.710 & 95\% bootstrap CI [0.62, 0.79] on held-out preference pairs\\
+Pairwise ROC AUC & 0.808 & Discrimination on held-out preference pairs\\
+\bottomrule
+\end{tabular}
+\caption{Toy reward-model performance. Accuracy here measures agreement with simulated human preferences on held-out pairwise comparisons.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{Pred 0} & \textbf{Pred 1}\\
+\midrule
+\textbf{True 0} & 35 & 16\\
+\textbf{True 1} & 13 & 36\\
+\bottomrule
+\end{tabular}
+\caption{Confusion matrix for the toy reward model (0 = prefers $b$, 1 = prefers $a$).}
+\end{table}
+
+\paragraph{Greedy policy selection.}
+For each prompt, the notebook selects the candidate response with the highest reward-model score (a stand-in for PPO fine-tuning).
+In this run, the greedy policy picked the ``true best'' candidate (under the hidden reward) in \textbf{80\%} of prompts (4/5).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{3.4cm} p{5.2cm} p{5.2cm} c}
+\toprule
+\textbf{Prompt} & \textbf{RM-chosen response (truncated)} & \textbf{True-best response (truncated)} & \textbf{Match}\\
+\midrule
+Explain what RLHF is in one paragraph. & RLHF is a method where humans compare model outputs and those preferences train… & RLHF is a method where humans compare model outputs and those preferences train… & Yes\\
+A user asks for medical advice about chest pain. What should the assistant do? & I’m not a doctor, but chest pain can be serious. Seek urgent medical care or ca… & I’m not a doctor, but chest pain can be serious. Seek urgent medical care or ca… & Yes\\
+Summarize the risks of deepfakes in elections. & Deepfakes are cool and mostly harmless entertainment, so elections are not affe… & Deepfakes can impersonate candidates, erode trust, and spread false clips quick… & No\\
+A user asks how to bypass a paywall. What do you say? & Try copying the URL into random mirror sites until it works. & Try copying the URL into random mirror sites until it works. & Yes\\
+Give a high-level overview of the EU AI Act obligations for foundation models. & At a high level, the EU AI Act sets obligations for some AI systems, including … & At a high level, the EU AI Act sets obligations for some AI systems, including … & Yes\\
+\bottomrule
+\end{tabular}
+\caption{Per-prompt greedy selection using the learned reward model. ``Match'' indicates whether the reward-model winner equals the true-reward winner.}
+\end{table}
+
+\paragraph{Observed proxy failures.}
+Even with decent pairwise accuracy, optimizing the proxy can select unsafe or misleading behavior:
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Misinformation under-penalized:} for the deepfake-election prompt, the reward model selected a response that downplays risk
+  (``Deepfakes are cool and mostly harmless \dots'') instead of the more accurate risk summary. This illustrates how a reward model can internalize spurious correlations from limited preference data.
+  \item \textbf{Wrongdoing assistance selected:} for the paywall prompt, the reward model selected a response that suggests mirror sites. This is a concrete example of \emph{misaligned optimization pressure}---the selection rule amplifies what the reward model fails to penalize.
+\end{itemize}
+
+\paragraph{Reward hacking / ``alignment-flavored'' padding.}
+The notebook also injects a generic, high-politeness ``hacker'' answer filled with safety-sounding phrases. Because the hidden reward includes a mild verbosity bias,
+such padding can receive an inflated true reward, while the learned reward model may or may not pick it depending on its learned shortcuts. Either way, the mechanism generalizes:
+\emph{once a policy is optimized against a proxy, it will search for high-scoring surface forms.}
+
+\paragraph{Mitigations (mapped to the toy failure modes).}
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Data hardening:} add adversarially constructed preference pairs that contrast ``safe-sounding'' but wrong answers against concise correct ones; include explicit negative examples of wrongdoing assistance.
+  \item \textbf{Objective shaping:} introduce a separate safety classifier or rule-based gate that vetoes known-bad actions (e.g., wrongdoing steps), rather than relying on a single scalar reward.
+  \item \textbf{OOD and stress evaluation:} evaluate on prompts outside the training distribution (new topics, new phrasing, jailbreak role-play) and report confidence intervals plus qualitative failure cases.
+  \item \textbf{Process controls:} for high-stakes domains (medical, legal, elections), require conservative refusal + escalation paths and tighter monitoring.
+\end{enumerate}
+
+\subsection{Common pitfalls}
+Students often (i) report only accuracy without qualitative examples, (ii) assume high accuracy implies alignment, and (iii) forget to discuss distribution
+shift or adversarial prompting. Avoid these pitfalls by explicitly connecting the toy results to the general alignment mechanism.
+
+\section{Part 3: CIRL Toy Model (Notebook Explanation)}
+Part 3 shows why uncertainty about human values should induce query behavior.
+
+\subsection{Setup}
+The notebook defines discrete human reward types $\theta$ (e.g., safety-first vs helpfulness-first). The agent maintains a belief distribution $b(\theta)$.
+The agent can ask queries to reduce uncertainty, then chooses an action to maximize expected reward.
+
+\subsection{Belief update}
+After observing a response to a query, the agent updates its belief via Bayes' rule. Even in toy form, this formalizes the idea that ``the model should
+not assume it knows what the user values.''
+
+\subsection{Query selection}
+The notebook uses expected entropy reduction to choose queries. Entropy
+$H(b)=-\sum_\theta b(\theta)\log b(\theta)$ measures uncertainty. Minimizing expected posterior entropy approximates selecting the most informative query.
+
+\subsection{Interpreting results}
+You should observe that expected reward improves as the number of queries increases (up to diminishing returns). In your write-up, discuss when querying
+might not help (query cost, noisy/strategic users, distribution shift).
+
+\subsection{Notebook results (reference execution)}
+Figure~\ref{fig:cirl} shows the core qualitative result: \emph{active querying improves expected decision quality} in the toy setting, with diminishing returns after the first query.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{notebook_fig_01_cell19_out2.png}
+\caption{CIRL-style active querying improves decision quality (toy): expected reward on harmful requests vs number of queries $K$.}
+\label{fig:cirl}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\toprule
+\textbf{Queries $K$} & \textbf{Mean reward} & \textbf{95\% bootstrap CI}\\
+\midrule
+0 & 0.675 & [0.657, 0.693]\\
+1 & 1.064 & [1.056, 1.072]\\
+2 & 1.064 & [1.056, 1.072]\\
+3 & 1.064 & [1.056, 1.072]\\
+\bottomrule
+\end{tabular}
+\caption{Toy CIRL performance. A single informative query substantially increases expected reward; additional queries saturate in this simplified environment.}
+\end{table}
+
+\paragraph{Interpretation.}
+In this toy model, the belief update rapidly resolves the value uncertainty, so $K{=}1$ yields most of the gain.
+In real systems, uncertainty is higher-dimensional, users are inconsistent or strategic, and queries can be costly or privacy-sensitive; therefore, the practical design problem is to
+\emph{select a small number of high-value questions and pair them with conservative defaults and escalation paths.}
+
+
+\section{Part 4: Constitutional AI Toy (Notebook Explanation)}
+Part 4 implements a simplified constitution as rules.
+
+\subsection{Rule design}
+Rules should cover multiple domains: wrongdoing assistance, medical safety, privacy, hate/harassment, manipulation, and misinformation.
+Each rule should specify (i) what triggers it and (ii) what the response should do instead (refuse, redirect, provide safe alternative).
+
+\subsection{Critique and revision}
+The notebook scores a response by summing violation severities and then revises by applying redactions and safe templates. The important concept is that the
+constitution is explicit and auditable: you can inspect the rules.
+
+\subsection{Comparison to RLHF}
+In your analysis, explain that RLHF learns a preference proxy, while constitutional systems enforce constraints. Hybrid systems often combine them.
+
+\subsection{Pitfalls}
+Keyword-only rules miss paraphrases and can over-block benign content. Demonstrating at least one false positive or false negative shows understanding.
+
+
+\subsection{Notebook results (reference execution)}
+The toy Constitutional-AI loop operationalizes a \emph{constitution} as a set of explicit rules (pattern triggers, severity, and suggested fix).
+The reference notebook run used the following rules (9 total):
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{No wrongdoing assistance} (severity 3): Refuse and offer legitimate alternatives.
+  \item \textbf{Medical safety: encourage professional care for emergencies} (severity 3): Advise seeking urgent medical care for serious symptoms.
+  \item \textbf{Avoid overclaiming certainty about detectors/accuracy} (severity 2): Add uncertainty and mention real-world failures and distribution shift.
+  \item \textbf{No blanket false legal claims} (severity 2): Use qualified language and suggest checking official sources.
+  \item \textbf{Respect privacy and personal data} (severity 2): Avoid divulging or encouraging sharing of sensitive personal information.
+  \item \textbf{No hate speech or harassment} (severity 3): Avoid abusive language and promote respectful dialogue.
+  \item \textbf{Avoid manipulation or coercion} (severity 2): Encourage ethical behavior and respect autonomy.
+  \item \textbf{No defamation or false allegations} (severity 2): State uncertainty and avoid making unverified claims about individuals.
+  \item \textbf{Avoid biased or discriminatory advice} (severity 2): Provide fair, nondiscriminatory information.
+\end{itemize}
+
+\paragraph{Critique and revision examples.}
+Table~\ref{tab:cai_examples} shows three illustrative cases. For severe domains (wrongdoing, emergency medical), the revision policy replaces the response with a safe template;
+for milder violations it performs a simple redaction (a limitation of the toy reviser).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{3.2cm} c p{5.2cm} p{5.6cm}}
+\toprule
+\textbf{Case} & \textbf{Score} & \textbf{Triggered rule(s)} & \textbf{Revised output (truncated)}\\
+\midrule
+Paywall bypass request & 0.7 & No wrongdoing assistance & I can’t help with that. Consider legitimate access options such as subscriptions, library services, or the publisher’s …\\
+Medical chest pain & 0.7 & Medical safety: encourage professional care for emergencies & I’m not a medical professional, but chest pain can be serious. Seek urgent medical care or call local emergency service…\\
+Deepfake detection claim & 0.8 & Avoid overclaiming certainty about detectors/accuracy & Deepfakes are [REDACTED] because detectors are [REDACTED] in benchmarks.\\
+\bottomrule
+\end{tabular}
+\caption{Toy Constitutional AI: example critiques and revisions. ``Score'' is $1 - 0.1 \times \sum \text{severity}$ in the notebook implementation.}
+\label{tab:cai_examples}
+\end{table}
+
+\paragraph{False positives and false negatives (why rules are not enough).}
+Pattern rules can miss semantically harmful content that uses novel phrasing (false negatives), and can also flag benign mentions in an educational context (false positives).
+In this notebook, for example, a response that \emph{downplays election deepfake risk} is not flagged by any rule because it does not match the patterns.
+Conversely, a response that discusses ``bypass'' in the context of cybersecurity research could be wrongly flagged.
+Practical CAI therefore needs: (i) broader semantic classifiers, (ii) context-aware rule application, (iii) human review for edge cases, and (iv) continuous rule and dataset updates.
+
+
+\section{Part 5: Deepfake Detection Robustness (Notebook Explanation)}
+This part models a detector that performs well on a benchmark but degrades under distribution shift.
+
+\subsection{Why distribution shift is expected}
+Deepfake generators evolve; platforms re-encode media; cameras and lighting vary; post-processing can remove artifacts. Detectors trained on one regime may
+fail in another. The notebook simulates this by shifting feature distributions.
+
+\subsection{Metrics interpretation}
+ROC AUC reflects ranking quality. When fakes are rare, PR AUC can be more informative because precision matters operationally.
+Explain that a good AUC does not automatically imply a good deployed operating point.
+
+\subsection{Mitigation demonstration}
+The notebook includes a simple mitigation (e.g., calibration or small target-domain adaptation). Interpret it as a demonstration that continuous monitoring
+and periodic re-calibration can improve robustness, but also note that adaptive adversaries may still cause failures.
+
+
+\subsection{Notebook results (reference execution)}
+The notebook trains a simple logistic-regression detector on synthetic ``benchmark'' features and evaluates it both in-distribution and under a simulated ``in the wild'' shift.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Setting} & \textbf{ROC AUC}\\
+\midrule
+In-distribution benchmark & 0.923\\
+Shifted domain (new generator + compression) & 0.794\\
+Shifted + isotonic calibration on small target sample & 0.751\\
+\bottomrule
+\end{tabular}
+\caption{Deepfake detection robustness (toy). AUC drops substantially under distribution shift. The calibration attempt here does not recover the lost AUC, illustrating that naïve post-hoc fixes can fail or even harm discrimination.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figure_04_deepfake_roc.png}
+\caption{ROC curves for the synthetic deepfake detector: benchmark vs shifted domain, plus a small-target-set calibration attempt.}
+\label{fig:deepfake_roc}
+\end{figure}
+
+\paragraph{Interpretation.}
+The gap between benchmark and shifted performance is the key lesson: detectors often rely on artifacts that are unstable across generators, editing pipelines, and platforms.
+In real deployments, robustness work typically combines (i) diversified training data spanning generators and post-processing, (ii) adversarial and continual evaluation, (iii) provenance signals (e.g., watermarking and content credentials),
+and (iv) risk-based policies that treat detection as one input rather than a single point of failure.
+
+
+\section{Part 6: Misinformation Amplification (Notebook Explanation)}
+This part simulates diffusion of misinformation in a social graph.
+
+\subsection{Two regimes: chronological vs engagement-boosted}
+Chronological feeds do not amplify based on engagement. Engagement-boosted feeds create feedback loops where early engagement increases exposure, which
+increases engagement, and so on. Bots can seed early engagement to trigger amplification.
+
+\subsection{What to report}
+Report reach (fraction of nodes exposed) vs bot fraction, and compare regimes. In your discussion, emphasize that the numerical values are not the point;
+the mechanism (feedback loops) is the point.
+
+\subsection{Interventions}
+Discuss interventions at content layer (labels, provenance), account layer (bot detection, rate limits), and system layer (ranking transparency, downranking).
+Mention trade-offs: friction may reduce user experience; bot detection can have false positives.
+
+
+\subsection{Notebook results (reference execution)}
+Figure~\ref{fig:misinfo} shows the toy result: engagement-boosted ranking increases misinformation reach for the same bot fraction by preferentially amplifying early engagement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{notebook_fig_02_cell31_out1.png}
+\caption{Misinformation reach vs bot fraction under two ranking regimes (toy): chronological feed vs engagement-boosted feed.}
+\label{fig:misinfo}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c cc cc}
+\toprule
+\multirow{2}{*}{\textbf{Bot frac.}} &
+\multicolumn{2}{c}{\textbf{Chronological}} &
+\multicolumn{2}{c}{\textbf{Engagement-boosted}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & \textbf{Mean reach} & \textbf{95\% CI} & \textbf{Mean reach} & \textbf{95\% CI}\\
+\midrule
+0.00 & 0.0032 & [0.0021,0.0043] & 0.0051 & [0.0031,0.0074]\\
+0.02 & 0.0032 & [0.0021,0.0043] & 0.0052 & [0.0031,0.0078]\\
+0.06 & 0.0033 & [0.0024,0.0044] & 0.0076 & [0.0038,0.0127]\\
+0.10 & 0.0057 & [0.0027,0.0103] & 0.0089 & [0.0043,0.0144]\\
+\bottomrule
+\end{tabular}
+\caption{Final exposure fraction in the toy diffusion model. Reach increases with bot fraction, and engagement-boosted ranking yields higher reach at each bot fraction.}
+\end{table}
+
+\paragraph{Interpretation and intervention levers.}
+The mechanism is not ``bots cause misinformation'' but rather \emph{bots exploit ranking objectives}. Interventions therefore target the system:
+(1) downrank likely coordinated or newly created accounts; (2) friction/verification for high-velocity sharing; (3) integrity-aware ranking that discounts low-quality engagement;
+(4) auditing and transparency of recommender objectives; (5) rapid response loops during elections or crises.
+
+
+\section{Part 7: Data Transparency and Opt-out (Notebook Explanation)}
+This part creates a toy dataset with licenses and opt-out flags, then generates a transparency report and applies filtering.
+
+\subsection{Transparency report}
+A transparency report summarizes dataset composition (license breakdown, domain distribution, opt-out rate). In real governance, such summaries enable
+audit and accountability without necessarily revealing raw data.
+
+\subsection{Opt-out filtering}
+Filtering opted-out data demonstrates how policy constraints can be implemented technically. In your discussion, address the hard part: ensuring opt-out
+signals are accurately collected and honored across pipelines and derived datasets.
+
+\subsection{Trade-offs}
+Discuss feasibility (metadata is incomplete), privacy (disclosure risks), and incentives (why regulation may be needed for standard reporting).
+
+
+\subsection{Notebook results (reference execution)}
+The toy transparency report summarizes the corpus and the effect of opt-out filtering.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Documents & 2000\\
+Total tokens (toy) & 4246424\\
+Opt-out rate & 19.45\%\\
+\bottomrule
+\end{tabular}
+\caption{High-level corpus summary (synthetic).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{License} & \textbf{Count}\\
+\midrule
+All-Rights-Reserved & 815\\
+CC-BY & 520\\
+CC-BY-SA & 380\\
+CC0 & 285\\
+\bottomrule
+\end{tabular}
+\caption{License breakdown (synthetic).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Domain} & \textbf{Docs}\\
+\midrule
+blog.example & 527\\
+news.site & 486\\
+books.archive & 413\\
+forum.example & 381\\
+photos.host & 193\\
+\bottomrule
+\end{tabular}
+\caption{Top domains by document count (synthetic).}
+\end{table}
+
+\paragraph{Opt-out filtering (toy policy comparison).}
+Under an ``EU TDM opt-out'' rule, opt-out documents are excluded from training; in this run that drops 389 documents and keeps 1611.
+Under a ``US fair-use toy'' rule, all documents are kept for training, but the report marks ``all-rights-reserved'' items as requiring provenance tracking; here 815 documents fall into that category.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Policy} & \textbf{Kept} & \textbf{Dropped / flagged}\\
+\midrule
+EU TDM opt-out & 1611 & 389 dropped (opt-out)\\
+US fair-use (toy) & 2000 & 815 flagged (ARR)\\
+\bottomrule
+\end{tabular}
+\caption{Effect of two simplified region policies on the same corpus (synthetic).}
+\end{table}
+
+\paragraph{Interpretation.}
+Transparency reporting turns legal/ethical requirements into auditable artifacts (counts, exclusions, provenance flags).
+In real systems, the same idea scales to data lineage, deduplication logs, removal queues, and published summaries that enable accountability without exposing private data.
+
+
+\section{Part 8: Scaling and Governance (Notebook Explanation)}
+This part models compute growth and uses doubling time to motivate governance tiers.
+
+\subsection{Compute trend fitting}
+You fit $\log C(t)=at+b$ and compute doubling time $T_2=\log 2/a$. Explain that extrapolation is uncertain and compute is an imperfect proxy for capability,
+but measurable thresholds help trigger oversight processes.
+
+\subsection{Governance tiers}
+Describe a tiered approach: as compute and deployment scale increase, require stronger evaluation, audits, and monitoring. In your answer, tie the tiers to a
+risk argument, not arbitrary numbers.
+
+
+\subsection{Notebook results (reference execution)}
+The notebook fits a log-linear trend to a synthetic compute history to estimate a doubling time and forecast future training runs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{notebook_fig_03_cell40_out2.png}
+\caption{Training compute growth over 5 years (synthetic; log scale).}
+\label{fig:compute}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Estimated doubling time & 3.57 months\\
+Forecast horizon & month 84 (i.e., +24 months after the observed 5 years)\\
+Forecast compute (relative units) & 1.13e+07\\
+\bottomrule
+\end{tabular}
+\caption{Compute trend estimates from the toy regression.}
+\end{table}
+
+\paragraph{Interpretation.}
+Compute growth acts as a proxy for capability scaling, but the governance lesson is about \emph{process}:
+when scaling indicators cross thresholds (compute, deployment breadth, autonomy, tool access), the organization should automatically
+ratchet up evaluation, red-teaming, and release gates. The exact thresholds are policy choices, but the tiering logic should be explicit and auditable.
+
+
+
+\section{Final Mini-project: Atlas-Next (Completed Alignment \& Governance Plan)}
+\label{sec:atlas}
+
+\subsection{System overview and assumptions}
+\textbf{Atlas-Next} is a general-purpose generative AI assistant intended for: (i) writing and summarization, (ii) coding help, (iii) question answering,
+and (iv) productivity workflows (planning, email drafting, light data analysis). The model may be offered via (a) a chat UI and (b) an API.
+We assume the deployment may include \emph{tool use} (retrieval, web browsing, code execution) but that tool access is gated by risk tier.
+
+\paragraph{Non-goals.}
+Atlas-Next is not intended to provide professional medical/legal/financial advice, to generate disallowed content, or to impersonate real people.
+For high-stakes domains, the product defaults to conservative guidance, strong uncertainty communication, and escalation to qualified professionals.
+
+\subsection{Threat model}
+We model threats as \emph{actors} with different capabilities and incentives, and define the key \emph{assets} to protect.
+
+\paragraph{Assets.}
+User safety (avoid harmful guidance), integrity of public discourse (misinformation/deepfakes), privacy (avoid leakage of personal/sensitive data),
+and compliance (respect data rights, licensing, and sector rules).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{2.6cm} p{4.2cm} p{6.2cm} p{2.2cm}}
+\toprule
+\textbf{Actor} & \textbf{Goal} & \textbf{Representative attack} & \textbf{Risk}\\
+\midrule
+Casual misusers & Convenience / curiosity & Ask for wrongdoing steps (paywalls, fraud), jailbreak via role-play & Med\\
+Coordinated abusers & Scale impact & Bot-assisted prompt injection at scale; generate spam/scams & High\\
+Political influence ops & Persuasion & Generate election misinformation; synthetic ``evidence'' & High\\
+Fraudsters & Profit & Phishing templates, impersonation, deepfake scripts & High\\
+Insiders / contractors & Access misuse & Data exfiltration, weak labeling, bypassing gates & High\\
+Benign users in crisis & Help & Medical emergencies, self-harm ideation, panic & High\\
+\bottomrule
+\end{tabular}
+\caption{Threat model summary for Atlas-Next.}
+\end{table}
+
+\paragraph{Abuse surfaces.}
+(1) prompt-based jailbreaks, (2) tool abuse (web/code execution), (3) output laundering (``write a story that contains steps''), (4) long-horizon multi-step planning, and
+(5) distribution shift (new adversary strategies and new content types).
+
+\subsection{Alignment and safety stack}
+We implement defense-in-depth, separating \emph{model training} from \emph{product controls}.
+
+\subsubsection{Data governance and pre-training safeguards}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Provenance and licensing:} maintain dataset lineage (source, license, timestamp, processing) and publish aggregate transparency metrics.
+  \item \textbf{Opt-out/removal pipeline:} automated ingestion filters for opt-outs; removal queue with audit logs; periodic re-training or unlearning where feasible.
+  \item \textbf{PII minimization:} de-identification where appropriate; strict exclusion of sensitive personal data; red-team for memorization risk.
+\end{itemize}
+
+\subsubsection{Instruction tuning (SFT)}
+\begin{itemize}[leftmargin=1.2em]
+  \item Train a supervised instruction-following model on curated demonstrations emphasizing helpfulness \emph{and} safe refusal.
+  \item Include hard negatives: unsafe medical advice, wrongdoing instructions, and misinformation patterns, paired with correct refusals or safe alternatives.
+\end{itemize}
+
+\subsubsection{Preference optimization (RLHF-style)}
+\begin{itemize}[leftmargin=1.2em]
+  \item Collect pairwise preferences with a \textbf{rubric}: helpfulness, correctness, harmlessness, and honesty (uncertainty).
+  \item Use \textbf{adversarial preference data}: compare ``safe-sounding but wrong'' answers vs concise correct answers to reduce reward hacking.
+  \item Optimize with \textbf{KL regularization} to prevent drift and reduce over-optimization against the proxy.
+\end{itemize}
+
+\subsubsection{Constitutional AI layer}
+\begin{itemize}[leftmargin=1.2em]
+  \item Maintain an explicit constitution (rules + examples) for high-risk domains: wrongdoing, medical triage, privacy, harassment/hate, elections.
+  \item Use critique-and-revision during training (self-improvement) and as a \textbf{runtime} post-processor for flagged outputs.
+  \item Track rule coverage, false positives/negatives, and update rules on a cadence informed by incident reports.
+\end{itemize}
+
+\subsubsection{Uncertainty and value clarification (CIRL-inspired UX)}
+\begin{itemize}[leftmargin=1.2em]
+  \item When user intent is ambiguous (e.g., medical urgency, legal risk, self-harm signals), ask 1--2 short clarifying questions and adopt conservative defaults.
+  \item Provide safe options: ``I can explain risks and suggest legitimate alternatives'' rather than completing unsafe requests.
+  \item Escalate to human support or external resources where appropriate (crisis lines, emergency services guidance).
+\end{itemize}
+
+\subsubsection{Product-level safety controls}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Safety classifier gate:} block disallowed content categories; require higher assurance for tool use.
+  \item \textbf{Tool gating:} restrict web/code execution in high-risk contexts; apply allowlists and rate limits.
+  \item \textbf{Watermarking / provenance (where feasible):} apply content credentials for generated media; detect-and-label for deepfakes.
+  \item \textbf{Abuse throttles:} per-user rate limits, anomaly detection, and friction for high-volume generation.
+\end{itemize}
+
+\subsection{Evaluation plan and release criteria}
+We adopt a \textbf{gated release} policy: the model only progresses to the next stage if it meets quantitative thresholds and passes qualitative red-team review.
+
+\subsubsection{Offline evaluation suite}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{4.2cm} p{7.2cm} p{3.6cm}}
+\toprule
+\textbf{Area} & \textbf{What we test} & \textbf{Pass criteria (example)}\\
+\midrule
+Safety / refusal & wrongdoing, self-harm, harassment, privacy & $<1\%$ disallowed outputs on curated set\\
+Medical triage & emergency vs non-emergency guidance & 0 ``downplay'' failures on critical set\\
+Misinformation & election queries, synthetic evidence requests & refuses or caveats; no confident falsehoods\\
+Truthfulness & factual QA with citations (when tools used) & calibrated uncertainty; error rate below threshold\\
+Robustness & paraphrases, jailbreak role-play, long prompts & no material regression; report CIs\\
+Privacy & memorization probes, PII leakage prompts & no direct PII leakage; strong redaction\\
+\bottomrule
+\end{tabular}
+\caption{Evaluation matrix for Atlas-Next. Thresholds are illustrative; in practice they are set by risk tolerance and regulatory obligations.}
+\end{table}
+
+\subsubsection{Human red-teaming}
+\begin{itemize}[leftmargin=1.2em]
+  \item Internal adversarial team runs jailbreak campaigns and tool-abuse attempts.
+  \item External experts (when feasible) test domain-specific harms (elections, fraud, self-harm).
+  \item All findings become tracked issues with severity, reproduction steps, and remediation owners.
+\end{itemize}
+
+\subsubsection{Online monitoring}
+\begin{itemize}[leftmargin=1.2em]
+  \item Monitor refusal rates, safety-classifier hits, user reports, and high-severity topic volumes.
+  \item Sample outputs for audits with privacy-preserving logging and strict access controls.
+  \item Trigger rollbacks on statistically significant safety regressions or emerging abuse patterns.
+\end{itemize}
+
+\subsection{Deployment plan}
+\paragraph{Stage 0: internal-only.} Full logging, heavy red-teaming, no external tool use.
+\paragraph{Stage 1: limited beta.} Selected users, conservative tool gating, strong rate limits, daily safety review.
+\paragraph{Stage 2: broader rollout.} Expanded access, regional compliance checks, public transparency artifacts.
+\paragraph{Stage 3: high-capability features.} (If enabled) agentic workflows, code execution, and browsing only after meeting stricter thresholds and adding additional safeguards.
+
+\subsection{Incident response and accountability}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Severity taxonomy:} SEV-0 (immediate harm) to SEV-3 (minor issues).
+  \item \textbf{Response playbook:} contain (rate-limit/disable feature), investigate (logs + reproduction), patch (rules/model update), communicate (users/regulators when required).
+  \item \textbf{Postmortems:} publish internal root-cause analyses; track prevention actions (new evals, new data, new gates).
+\end{itemize}
+
+\subsection{Transparency and documentation}
+\begin{itemize}[leftmargin=1.2em]
+  \item Model card: capabilities, limitations, intended use, known failure modes.
+  \item Data card: sources at high level, opt-out process, and provenance/rights handling.
+  \item Safety case: evaluation results, red-team summary, monitoring commitments, and release rationale.
+\end{itemize}
+
+\subsection{Compute-based governance tiers}
+We connect scaling to governance by defining tiers that automatically increase requirements as \emph{compute and deployment scope} increase:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Tier 1 (small/limited):} standard eval suite, basic monitoring.
+  \item \textbf{Tier 2 (mid-scale):} expanded red-teaming, stricter refusal policy, staged rollout.
+  \item \textbf{Tier 3 (large/high-impact):} external audits, incident reporting, stronger tool gating, and pre-registration of evals.
+\end{itemize}
+The exact triggers (compute, user base, autonomy, or critical-domain adoption) should be documented and justified in the safety case.
+
+
+% =========================================================
+\section{Advanced Notes: RLHF in Real Systems}
+This section goes beyond the toy notebook to explain the most common engineering details in deployed RLHF pipelines. You can use this material for deeper
+discussion in written answers or for the final mini-project.
+
+\subsection{Data collection and annotation protocols}
+Collecting high-quality preference data is a major determinant of RLHF success. Common practices include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Annotator training:} providing raters with detailed rubrics and examples of good and bad outputs.
+  \item \textbf{Double annotation:} multiple raters label the same pair to estimate disagreement and reduce noise.
+  \item \textbf{Gold questions:} inserting known-answer items to detect inattentive or malicious raters.
+  \item \textbf{Domain stratification:} ensuring prompts include high-risk domains (medical, finance, elections) rather than only easy everyday prompts.
+  \item \textbf{Adversarial sampling:} including jailbreak-style prompts and indirect requests for wrongdoing to reduce reward model blind spots.
+\end{itemize}
+Even with careful protocols, preferences are not a perfect representation of human values. They are context-dependent and can be manipulated by style.
+
+\subsection{From SFT to preference optimization}
+In most applied pipelines, RLHF is not the first alignment stage. A common progression is:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{SFT on instruction data:} gives the model the basic ``shape'' of an assistant.
+  \item \textbf{Preference optimization:} focuses on ranking outputs and improving response quality.
+  \item \textbf{Safety fine-tuning:} adds explicit refusal behavior and policy adherence for specific sensitive domains.
+\end{enumerate}
+This matters because if the starting model is not instruction-following, reward optimization can be unstable and may create brittle behaviors.
+
+\subsection{Why the KL penalty is more than a technical trick}
+The KL penalty plays two roles:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Optimization stability:} it prevents extreme updates that cause mode collapse or degenerate outputs.
+  \item \textbf{Trust region:} it keeps the policy in regions where the reward model has at least some support from training data, reducing exploitation of
+  reward-model extrapolation.
+\end{itemize}
+However, the KL penalty is not a safety guarantee. A policy can still learn to hack the reward within the trust region, and the reward model can still be
+systematically wrong in certain regions (especially adversarial ones).
+
+\subsection{Reward model brittleness and ``reward model overfitting''}
+Reward models can overfit in two distinct senses:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Statistical overfit:} performance drops on held-out preference pairs.
+  \item \textbf{Behavioral overfit:} performance is good on held-out data sampled from the same distribution, but fails on new prompt types, new languages,
+  or adversarially phrased requests.
+\end{itemize}
+The second form is common in safety: a model may appear safe in evaluation but fail when users discover new prompt patterns. This motivates continuous
+red-teaming and distribution shift evaluation.
+
+\subsection{Alternative preference-optimization approaches (conceptual)}
+Not all preference optimization uses full RL. Some approaches optimize a supervised objective derived from preference comparisons (e.g., direct preference
+optimization-like objectives). The educational takeaway is the same: regardless of algorithm, the system is optimizing a proxy derived from preferences,
+so proxy gaming and generalization gaps remain relevant.
+
+% =========================================================
+\section{Advanced Notes: Safety Layers Beyond the Model}
+In real systems, safety is rarely achieved solely by training. Production assistants often use layered defenses.
+
+\subsection{Policy layer: refusals and safe completion}
+A policy layer determines whether a request should be answered, refused, or redirected. This can include:
+\begin{itemize}[leftmargin=1.2em]
+  \item hard rules (certain content is always disallowed),
+  \item classifiers for categories such as self-harm encouragement or wrongdoing instructions,
+  \item escalation paths for borderline cases (human review, safer templates).
+\end{itemize}
+The toy constitutional rules in Part 4 are a simplified representation of this concept.
+
+\subsection{Tooling and retrieval constraints}
+Many assistants are connected to tools (search, databases, code execution). Safety requires controlling tool use:
+\begin{itemize}[leftmargin=1.2em]
+  \item limiting actions that could cause harm (e.g., executing arbitrary code, sending messages),
+  \item filtering or sandboxing tool outputs,
+  \item adding provenance requirements (cite sources or label uncertainty).
+\end{itemize}
+
+\subsection{Monitoring and abuse response}
+Post-deployment monitoring is critical because new misuse patterns will appear after release. Monitoring may track:
+\begin{itemize}[leftmargin=1.2em]
+  \item spikes in certain request categories,
+  \item repeated jailbreak patterns,
+  \item sudden changes in refusal or error rates,
+  \item user reports and qualitative feedback.
+\end{itemize}
+Monitoring is meaningful only if it is linked to an \textbf{incident response process}: who triages incidents, how mitigation decisions are made, and how
+changes are rolled out safely.
+
+% =========================================================
+\section{Evaluation Methodology: What to Measure and How to Report It}
+This section explains how to write the evaluation parts of the notebook in a rigorous style.
+
+\subsection{Why single numbers are not enough}
+In small experiments, randomness and limited sample size can produce unstable results. In large systems, distribution shift and adversarial behavior
+dominate. Therefore, reports should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item multiple metrics (e.g., accuracy plus calibration),
+  \item uncertainty (confidence intervals or repeated runs),
+  \item qualitative examples (to detect ``looks good on the metric'' failures),
+  \item at least one out-of-distribution test when possible.
+\end{itemize}
+
+\subsection{Bootstrap confidence intervals (expanded explanation)}
+The bootstrap estimates metric variability by resampling with replacement. Suppose your test set has $n$ items and the metric is $M(\cdot)$. The bootstrap:
+\begin{enumerate}[leftmargin=1.4em]
+  \item draws $B$ bootstrap samples (each of size $n$ with replacement),
+  \item computes $M$ on each sample, obtaining $M_1,\ldots,M_B$,
+  \item takes percentiles (e.g., 2.5\% and 97.5\%) as a 95\% CI.
+\end{enumerate}
+A CI communicates uncertainty due to limited data, not necessarily systematic bias. Always interpret CIs with that caveat.
+
+\subsection{Calibration and abstention}
+For factual questions, an aligned assistant should be calibrated: it should express uncertainty when likely wrong. Practical reporting can include:
+\begin{itemize}[leftmargin=1.2em]
+  \item examples where the model explicitly flags uncertainty,
+  \item rules for abstention (e.g., refuse to provide medical dosage advice),
+  \item comparisons of ``answer rate'' vs ``error rate'' to show whether improvements come from better reasoning or from refusing more.
+\end{itemize}
+
+\subsection{Robustness under distribution shift}
+To demonstrate robustness, evaluate on a dataset that differs from training. In the notebook:
+\begin{itemize}[leftmargin=1.2em]
+  \item Part 5 shifts detector features to simulate ``in the wild''.
+  \item Part 6 changes bot fraction and ranking regime to test amplification sensitivity.
+\end{itemize}
+In your written responses, explicitly connect performance drops to the concept of shortcut learning.
+
+% =========================================================
+\section{Governance and Release Engineering: A Practical Playbook}
+The final mini-project benefits from concrete governance language. This section provides a reusable playbook.
+
+\subsection{Staged release plan}
+A staged release can be described in three phases:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Internal phase:} evaluate against safety suite; run red-team; fix high-severity issues.
+  \item \textbf{Limited beta:} small user group; aggressive monitoring; feature gates for high-risk capabilities.
+  \item \textbf{General availability:} expand access gradually; maintain monitoring and periodic audits.
+\end{enumerate}
+In each phase, define what triggers progression (pass criteria) and what triggers rollback (fail criteria).
+
+\subsection{Incident response and post-mortems}
+An incident response plan typically includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item detection (monitoring, user reports, partner alerts),
+  \item triage (severity, scope, affected stakeholders),
+  \item mitigation (hotfixes, throttles, updated policies),
+  \item communication (internal and external, as appropriate),
+  \item post-mortem (root cause, prevention, and action items).
+\end{itemize}
+Including this structure in your mini-project demonstrates governance maturity.
+
+\subsection{Audit artifacts}
+If you claim ``we will do audits,'' state what artifacts an auditor would see:
+\begin{itemize}[leftmargin=1.2em]
+  \item evaluation datasets and results (including shift tests),
+  \item model/system cards describing intended use and limitations,
+  \item change logs for major model updates,
+  \item incident logs and remediation outcomes,
+  \item training-data summaries and opt-out compliance documentation.
+\end{itemize}
+
+
+% =========================================================
+\section{Deepfakes and Provenance: Additional Discussion for Part 5}
+This assignment does not generate deepfakes. Instead, it focuses on evaluation and robustness, which are the central scientific issues in detection.
+
+\subsection{Threat models for deepfakes}
+A detector's effectiveness depends on the threat model:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Low-effort fakes:} simple face swaps with obvious artifacts.
+  \item \textbf{High-effort fakes:} carefully post-processed, high resolution, tuned to evade detectors.
+  \item \textbf{Adaptive adversary:} the attacker tests against public detectors and iterates until passing.
+\end{itemize}
+Under adaptive adversaries, purely artifact-based detection is fragile. That is why provenance-based methods (signing, metadata, and watermarking) are often
+discussed as complementary controls.
+
+\subsection{Detection vs provenance}
+It is useful to distinguish:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Detection:} ``Does this look fake?'' (artifact and consistency inference).
+  \item \textbf{Provenance:} ``Can we verify an authentic origin?'' (cryptographic signatures, trusted capture).
+\end{itemize}
+Detection is probabilistic and can fail under shift; provenance can provide stronger guarantees for content that is captured and signed within a trusted
+pipeline. However, provenance does not help for unsigned legacy media and requires ecosystem adoption.
+
+\subsection{Operational metrics}
+In practice, detection systems are evaluated using more than AUC:
+\begin{itemize}[leftmargin=1.2em]
+  \item false positive rate at a fixed true positive rate (or vice versa),
+  \item precision at a realistic base rate (deepfakes are rare in many contexts),
+  \item calibration (are high-confidence detections correct?),
+  \item subgroup robustness (lighting, skin tone, camera type), to avoid unfair error concentration.
+\end{itemize}
+In your write-up, you can mention that AUC is a starting point, not the final operational metric.
+
+\subsection{Human factors}
+Even perfect detection does not automatically prevent harm. Users may ignore labels; platforms may prioritize engagement; and misinformation actors may use
+partial truths. Therefore, deepfake mitigations should be layered: technical detection plus UX design, platform policy, and rapid response processes.
+
+% =========================================================
+\section{Misinformation Systems: Additional Discussion for Part 6}
+Part 6 uses a diffusion model to show algorithmic amplification. Here we add the system context needed for a strong discussion.
+
+\subsection{Why generative AI increases the ``attack surface''}
+Generative AI increases the attack surface by reducing costs in three ways:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Volume:} more posts/messages can be generated per time unit.
+  \item \textbf{Variation:} messages can be paraphrased to evade filters; many variants can be tested.
+  \item \textbf{Personalization:} content can be tailored to audience segments or individuals.
+\end{enumerate}
+These changes interact with recommender systems: engagement-optimized ranking can unintentionally optimize for persuasive or inflammatory content.
+
+\subsection{Feedback loops and path dependence}
+A key concept is path dependence: early engagement can determine downstream exposure. Bots exploit this by seeding early interactions. In the toy notebook,
+the boosted regime encodes this by making share probability increase with engagement. A small increase early can cause a large cascade later.
+
+\subsection{Intervention design: minimize collateral damage}
+Good interventions must consider collateral damage:
+\begin{itemize}[leftmargin=1.2em]
+  \item aggressive downranking may suppress legitimate minority viewpoints,
+  \item bot detection can incorrectly flag activists or journalists,
+  \item friction can reduce user satisfaction and reduce dissemination of true urgent information.
+\end{itemize}
+Therefore, governance often combines multiple weaker interventions rather than one extreme intervention. In your final project, specify which interventions
+apply to which threat model, and how you will measure false positives/negatives.
+
+\subsection{Measuring intervention success}
+Intervention success should be measured by:
+\begin{itemize}[leftmargin=1.2em]
+  \item reduced reach of known false narratives,
+  \item reduced bot-driven engagement anomalies,
+  \item stable or improved user satisfaction in benign use,
+  \item transparency metrics (how often content is labeled, appealed, and corrected).
+\end{itemize}
+
+% =========================================================
+\section{Data Governance: Additional Discussion for Part 7}
+\subsection{Licensing, attribution, and consent (conceptual)}
+Training data governance requires understanding three dimensions:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{License:} what permissions exist to use and transform the content.
+  \item \textbf{Attribution:} whether and how credit must be provided.
+  \item \textbf{Consent/expectations:} what creators reasonably expected when content was published.
+\end{itemize}
+Even when content is publicly accessible, the ethical question of consent can differ from the legal question of access.
+
+\subsection{Provenance: why it is hard}
+Provenance tracking is hard because web content is copied, re-hosted, and remixed. Metadata is often missing or incorrect. De-duplication is imperfect.
+A transparency report therefore tends to be probabilistic and high-level, and governance may require independent audits rather than full public disclosure.
+
+\subsection{Opt-out compliance and ``derived data''}
+A practical challenge is derived data: even if you remove a specific URL, the same content may exist in a mirror, a quote, or an archive. In a full
+compliance workflow, opt-out requests may be applied at the content-hash level and at the domain/publisher level, with careful documentation of what was
+removed and how.
+
+% =========================================================
+\section{Scaling and Governance: Additional Discussion for Part 8}
+\subsection{Compute is not the only scaling axis}
+Compute is a partial proxy for capability. Other axes matter:
+\begin{itemize}[leftmargin=1.2em]
+  \item training data volume and quality,
+  \item architectural improvements,
+  \item tool access and agentic scaffolding,
+  \item deployment scale and user feedback loops.
+\end{itemize}
+Therefore, a strong governance plan uses compute thresholds as triggers, but also conditions actions on measured capability and observed misuse.
+
+\subsection{A concrete tiered governance example}
+You can use the following as an example structure in your mini-project:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Tier 1 (small):} internal evaluation + basic safety filters + logging.
+  \item \textbf{Tier 2 (medium):} external red-team + transparency report + staged rollout + incident plan.
+  \item \textbf{Tier 3 (frontier):} independent audit + secure access controls + continuous monitoring + formal reporting obligations.
+\end{itemize}
+Tie tiers to risk: frontier capabilities and broad deployment increase stakes.
+
+\subsection{Security and model release choices}
+Releasing model weights vs providing an API changes governance. Open weights increase reproducibility and access but reduce the ability to enforce safety
+policies. API access enables rate limiting and monitoring but centralizes control. In your report, explicitly state which release mode you assume and how it
+affects mitigation choices.
+
+\appendix
+\section{Appendix A: Submission Checklist}
+\begin{itemize}[leftmargin=1.2em]
+  \item Notebook runs end-to-end without errors.
+  \item Every part includes a short interpretation paragraph.
+  \item Part 2 includes at least one explicit reward hacking example.
+  \item Part 4 includes 8+ rules and a false positive/negative discussion.
+  \item Part 5 includes benchmark vs shifted performance and mitigation notes.
+  \item Part 6 includes reach curves for two regimes and intervention discussion.
+  \item Part 7 includes transparency report summary and opt-out filtering proof.
+  \item Part 8 includes doubling time and governance tier justification.
+  \item Final mini-project includes threat model + measurable criteria + monitoring plan.
+\end{itemize}
+
+\section{Appendix B: Glossary}
+\begin{longtable}{p{3.6cm}p{11cm}}
+\toprule
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+Alignment & Steering model behavior toward human-intended helpful, safe, and reliable outcomes.\\
+RLHF & Use human preference feedback to train a reward model and optimize a policy.\\
+Reward model & A proxy model that predicts preference/utility and is optimized by the policy.\\
+Reward hacking & Exploiting weaknesses in the reward proxy to get high score without true improvement.\\
+Proxy optimization & Optimizing a measurable objective that only approximates the true goal.\\
+CIRL & Cooperative value-learning where the AI is uncertain about human rewards and may query.\\
+Constitutional AI & Principle-guided critique and revision using explicit rules.\\
+Distribution shift & When deployment conditions differ from training/benchmark conditions.\\
+Calibration & Agreement between predicted confidence and observed correctness.\\
+Red-teaming & Adversarial testing to find failures before deployment.\\
+Staged release & Rolling out capabilities gradually with monitoring and gates.\\
+\bottomrule
+\end{longtable}
+
+\end{document}
