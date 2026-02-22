@@ -1,6 +1,5 @@
 # AI Ethics
 
-**Instructor:** Hossein Sameti  
 
 This repository contains course materials for **AI Ethics**: readings, deep research reports, and summaries organized by syllabus topic.
 
@@ -69,16 +68,6 @@ Other archives (`*.zip`) included for distribution can be deleted or recreated a
 
 ---
 
-## Evaluation
-
-| Component | Weight |
-|-----------|--------|
-| Homeworks (written and programming) | 20% |
-| Quizzes | 20% |
-| Course Project | 25% |
-| Final Exam | 35% |
-
----
 
 ## Contributing 🤝
 
