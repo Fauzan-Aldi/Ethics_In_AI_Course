@@ -1,0 +1,886 @@
+
+\documentclass[11pt,a4paper]{article}
+
+% =======================
+% Packages
+% =======================
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\setstretch{1.18}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Accountability Frameworks for AI Systems}
+\rhead{\thepage}
+
+\title{\textbf{Accountability Frameworks for AI Systems}\\
+\vspace{0.2cm}
+\large A Compliance-by-Design Report and Implementation Guide\\
+\vspace{0.1cm}
+\normalsize (Fully completed assignment-style report with evidence artifacts)}
+\author{Prepared for: Course Assignment / Jupyter Implementation}
+\date{February 22, 2026}
+
+% Convenience macros
+\newcommand{\system}{\textsc{HiringAssist}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{0.6cm}
+\begin{abstract}
+Accountability in AI is not only a legal requirement; it is an engineering discipline.
+This report converts major accountability obligations (risk-based AI regulation, anti-discrimination enforcement,
+data protection duties, and product liability exposure) into a concrete, end-to-end \emph{accountability pipeline}
+that can be implemented in real ML systems.
+We ground the discussion in a high-impact employment screening case study (\system), and provide
+completed deliverables: risk classification, dataset datasheet, reproducibility and versioning plan,
+evaluation and calibration, subgroup fairness audit, mitigation plan, model card, logging schema,
+monitoring and drift detection, incident reporting, and an Algorithmic Impact Assessment (AIA) template.
+The goal is a practical blueprint: for each obligation, specify the control and the evidence artifact that proves it.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+% =========================================================
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+AI accountability is increasingly enforced through a combination of (i) \textbf{ex ante} lifecycle controls
+(risk management, documentation, logging, monitoring, human oversight) and (ii) \textbf{ex post} remedies
+(liability, audits, discovery, and enforcement actions). The EU Artificial Intelligence Act (AI Act) establishes
+a tiered, risk-based regime for AI systems—and treats employment-related systems as high-risk—requiring
+risk management, data governance, technical documentation, logging, and post-market monitoring.\footnote{See Regulation (EU) 2024/1689 (Artificial Intelligence Act) and Directive (EU) 2024/2853 in the references.}
+In the U.S., accountability is often enforced via sectoral and state/local rules, such as New York City Local Law 144
+for Automated Employment Decision Tools (AEDTs), and emerging comprehensive state-level regimes such as
+Colorado's AI law (SB 24-205), whose effective date was extended to June 30, 2026.\footnote{See the official Colorado General Assembly summary for SB25B-004.}
+
+This report operationalizes those regimes as an \emph{accountability pipeline} with six evidence-producing stages:
+
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{Scope and classify risk} (what the system is, where it is used, and why it triggers obligations).
+  \item \textbf{Govern data} (provenance, quality, privacy, retention, and bias-aware documentation).
+  \item \textbf{Build reproducibly} (versioning, model registry, secure supply chain, change control).
+  \item \textbf{Evaluate and audit} (overall performance, calibration, subgroup analysis, and fairness gaps).
+  \item \textbf{Operate with traceability} (logging, lineage, explanations, human oversight, and evidence packs).
+  \item \textbf{Monitor and respond} (drift detection, incident response, and continuous improvement).
+\end{enumerate}
+
+We demonstrate the pipeline on \system, an AI-assisted ranking tool for interview selection. Using a synthetic dataset
+(12,000 applicants), we train a baseline model and report results at an operational threshold chosen to select roughly
+20\% of applicants for interview (chosen on the validation set). We show subgroup selection-rate gaps and residual risks,
+evaluate a simple mitigation (reweighting), and specify governance controls and artifacts that would satisfy common
+audit and ``reasonable care'' expectations. The report ends with templates and checklists that can be reused for other systems.
+
+\newpage
+
+% =========================================================
+\section{Introduction: Why AI Accountability Must Be Engineered}
+
+Accountability is often discussed as an ethical ideal—``be fair'', ``be transparent'', ``avoid harm''—but real-world
+accountability is decided by \emph{evidence}. Regulators, auditors, courts, and affected individuals typically ask:
+\emph{What did you do to prevent foreseeable harm? How did you test it? What records exist? Who was responsible?
+What happened after deployment?}
+
+This produces an engineering agenda:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Traceability}: the ability to reconstruct decisions, data, and model states after the fact.
+  \item \textbf{Demonstrable reasonable care}: documented risk management, testing, and governance.
+  \item \textbf{Actionable transparency}: notices and explanations that support contestability and oversight.
+  \item \textbf{Lifecycle control}: monitoring, incident response, and change management (not ``set and forget'').
+\end{itemize}
+
+In practice, the key deliverable is a set of artifacts that make accountability legible:
+datasheets, model cards, audit reports, evaluation summaries, logs, incident reports, and governance records.
+
+% =========================================================
+\section{System Under Study: \system\ (High-Impact Employment Screening)}
+
+\subsection{System description and decision flow}
+\system is an AI-assisted tool used to rank applicants for interview selection.
+It outputs a score and a recommended decision (advance vs.\ not advance), but a human recruiter can override.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.1cm, every node/.style={font=\small}]
+\node[draw, rounded corners, align=center, minimum width=3.3cm, minimum height=0.9cm] (input) {Applicant data\\(CV, tests, portfolio)};
+\node[draw, rounded corners, align=center, right=1.6cm of input, minimum width=3.3cm, minimum height=0.9cm] (model) {ML model\\(score)};
+\node[draw, rounded corners, align=center, right=1.6cm of model, minimum width=3.3cm, minimum height=0.9cm] (aedt) {Recommendation\\(advance / reject)};
+\node[draw, rounded corners, align=center, below=1.1cm of aedt, minimum width=3.3cm, minimum height=0.9cm] (human) {Human decision\\(override allowed)};
+\node[draw, rounded corners, align=center, left=1.6cm of human, minimum width=3.3cm, minimum height=0.9cm] (log) {Logging \& evidence\\(request ID, model ver.)};
+
+\draw[-{Stealth}] (input) -- (model);
+\draw[-{Stealth}] (model) -- (aedt);
+\draw[-{Stealth}] (aedt) -- (human);
+\draw[-{Stealth}] (human) -- (log);
+\draw[-{Stealth}] (model) |- (log);
+\end{tikzpicture}
+\caption{\system decision flow emphasizing human oversight and traceability.}
+\label{fig:decision_flow}
+\end{figure}
+
+\subsection{Stakeholders and harms}
+\textbf{Affected individuals} are applicants whose opportunities can be materially impacted.
+\textbf{Primary harms} include discriminatory denial of opportunity, opaque decision-making, inability to contest,
+and downstream reputational or economic harm. \textbf{Secondary harms} include organizational liability,
+loss of trust, and operational failures (drift, silent degradation, or security incidents).
+
+\subsection{Assumptions and limitations of this case study}
+To keep the assignment reproducible, we use a synthetic dataset that includes \emph{simulated historical bias} in labels.
+Therefore:
+\begin{itemize}[leftmargin=1.2em]
+  \item performance numbers are illustrative (not a benchmark of real hiring models);
+  \item fairness gaps reflect the synthetic bias injection and modeling choices;
+  \item the governance artifacts are the primary output, not predictive accuracy.
+\end{itemize}
+
+% =========================================================
+\section{Legal and Standards Foundations: Turning Rules into Engineering Requirements}
+
+This section summarizes what is operationally actionable from major regimes and standards.
+
+\subsection{European Union: risk-based regulation and lifecycle duties}
+The EU AI Act is a comprehensive AI-specific regulation with staged applicability and a risk-based structure.
+Employment-related AI systems are commonly treated as high-risk (e.g., recruitment and selection), which
+triggers obligations including risk management, data governance, technical documentation, record-keeping/logging,
+human oversight, accuracy/robustness/cybersecurity, and post-market monitoring \cite{EUAIAct}.
+The European Commission announced the AI Act entered into force on 1 August 2024 and that provisions
+enter into application in stages \cite{ECAIActEntersForce}.
+
+\subsection{EU liability exposure: Product Liability Directive (digital-era defects)}
+Even with strong ex ante controls, organizations face \emph{ex post} liability.
+Directive (EU) 2024/2853 modernizes product liability and can cover software, updates, and AI-enabled behavior
+as part of the ``product'' concept in digital contexts \cite{EUPLD}. Practically, it increases the value of maintaining
+logs, design records, test evidence, and post-deployment monitoring, because these become central in defending
+(or proving) defect and causation claims.
+
+\subsection{United States: sectoral enforcement and state/local process duties}
+The U.S.\ does not have a single federal AI statute comparable to the EU AI Act. Accountability is enforced via:
+consumer protection, civil rights, employment law, and state/local AI rules.
+For employment screening in New York City, Local Law 144 requires a recent bias audit, public summary, and notices
+before using an AEDT \cite{NYCAEDT}. Colorado's SB 24-205 (as amended) introduces ``reasonable care'' duties for high-risk
+AI and a compliance safe-harbor logic; its effective date was extended to June 30, 2026 \cite{COSB25B004}.
+
+\subsection{United Kingdom: data protection and automated decision safeguards}
+UK GDPR Article 22 limits solely automated decisions with significant effects and emphasizes safeguards
+such as human intervention and contestability \cite{UKICOArt22}. Operationally, this pushes organizations to
+avoid ``solely automated'' determinations in high-impact contexts, and to document meaningful human review.
+
+\subsection{Voluntary governance standards: ISO/IEC 42001 and NIST AI RMF}
+Organizations often use standards to demonstrate due diligence and structure governance.
+ISO/IEC 42001 is an AI management system standard that specifies requirements for establishing and continually improving an AIMS \cite{ISO42001}.
+The NIST AI Risk Management Framework (AI RMF 1.0) provides a voluntary structure for mapping, measuring, and managing
+trustworthiness risks across the AI lifecycle \cite{NISTAIRMF}. In practice, these standards supply auditable controls and common vocabulary.
+
+% =========================================================
+\section{Comparative Summary: Jurisdictional ``Hooks'' and Pipeline Implications}
+
+Across regimes, the same pattern repeats:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Pre-deployment}: classify risk, document design, assess impacts, and test for discrimination.
+  \item \textbf{Deployment}: provide notices, ensure human oversight, and maintain records (logs).
+  \item \textbf{Post-deployment}: monitor drift, handle incidents, update documentation, and retain evidence.
+\end{itemize}
+
+This is why compliance-by-design should be treated as a pipeline rather than a checklist: evidence must be generated
+at the moment activities occur (data collection, training, evaluation, deployment), not reconstructed later.
+
+% =========================================================
+\section{From Legal Duties to Engineering Controls: The Accountability Pipeline}
+
+Figure \ref{fig:pipeline} shows a concrete lifecycle pipeline that produces audit-ready evidence.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm,
+  box/.style={draw, rounded corners, align=center, minimum width=13.2cm, minimum height=0.9cm, fill=gray!6},
+]
+\node[box] (s1) {\textbf{1. Risk classification}\\
+Scope, intended use, jurisdictions, high-risk triggers, AIA/FRIA decision};
+\node[box, below=0.6cm of s1] (s2) {\textbf{2. Data governance}\\
+Datasheet, provenance, privacy, retention, quality checks, bias analysis};
+\node[box, below=0.6cm of s2] (s3) {\textbf{3. Reproducible development}\\
+Versioning, model registry, training logs, secure dependencies, change control};
+\node[box, below=0.6cm of s3] (s4) {\textbf{4. Evaluation \& fairness audit}\\
+Performance, calibration, subgroup metrics, stress tests, mitigation};
+\node[box, below=0.6cm of s4] (s5) {\textbf{5. Traceability in operation}\\
+Inference logging, explanation artifacts, oversight workflow, evidence pack};
+\node[box, below=0.6cm of s5] (s6) {\textbf{6. Monitoring \& incident response}\\
+Drift detection, alert thresholds, incident reporting, continuous improvement};
+\end{tikzpicture}
+\caption{A practical accountability pipeline: each stage produces evidence artifacts.}
+\label{fig:pipeline}
+\end{figure}
+
+\noindent The remainder of the report fills in each stage (Parts A–K), matching typical assignment deliverables.
+
+% =========================================================
+\section{Part A — Risk Classification \& Legal Hook Identification}
+
+\subsection{Risk classification (employment screening)}
+\system supports a consequential employment decision (who advances to interview). Under the EU AI Act's risk taxonomy,
+employment screening systems are commonly treated as \emph{high-risk} due to impacts on fundamental rights and equal treatment
+\cite{EUAIAct}. Under NYC Local Law 144, the system qualifies as an AEDT if it uses ML to substantially assist or replace
+discretion in employment decisions; this triggers annual bias audit and notice requirements \cite{NYCAEDT}.
+
+\subsection{Operational ``hooks'' (what auditors will ask for)}
+For this system, the most actionable hooks are:
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Non-discrimination}: show subgroup analyses, validation, and mitigation; document job-relatedness.
+  \item \textbf{Transparency and notice}: provide candidate notice and a public audit summary (NYC).
+  \item \textbf{Human oversight}: ensure decisions are not solely automated and that review is meaningful (UK/EU).
+  \item \textbf{Traceability}: maintain logs linking each output to model version, inputs (hashed), and operator actions.
+  \item \textbf{Post-market monitoring}: detect drift and document actions when metrics degrade (EU-style expectations).
+\end{itemize}
+
+\subsection{Risk register (initial)}
+We maintain a risk register with likelihood/severity scoring and mitigations. For brevity, Table \ref{tab:risk_register}
+shows a compact excerpt.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{4.2cm}p{3.0cm}p{3.0cm}p{3.0cm}}
+\toprule
+\textbf{Risk} & \textbf{Primary harm} & \textbf{Control} & \textbf{Evidence} \\
+\midrule
+Historical label bias & Disparate impact & Subgroup audit + mitigation & Bias audit report + reweighting rationale \\
+Feature drift (tests change) & Unreliable ranking & KS/PSI monitoring + alert playbook & Monitoring report + incident log \\
+Opacity to applicants & Contestability loss & Notices + explanation policy & Candidate notice + explanation template \\
+Data misuse & Privacy breach & DPIA-style controls + retention rules & Datasheet + retention policy + access logs \\
+\bottomrule
+\end{tabular}
+\caption{Risk register excerpt: obligation $\rightarrow$ control $\rightarrow$ evidence.}
+\label{tab:risk_register}
+\end{table}
+
+% =========================================================
+\section{Part B — Data Governance \& Dataset Datasheet}
+
+\subsection{Dataset overview}
+We use a synthetic dataset of $n=12{,}000$ applicants with the following schema:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Protected attributes (for audit)}: gender (female/male/nonbinary), age band, ethnicity proxy (A–D).
+  \item \textbf{Non-protected features}: years of experience, test score, portfolio score, education, job family, employment gap.
+  \item \textbf{Label}: \texttt{label\_advance} (synthetic ``historical advancement''), generated from a merit signal plus injected structural bias.
+\end{itemize}
+
+\subsection{Bias-aware data generation (synthetic)}
+The synthetic labels include an explicit bias term that reduces advancement probability for some groups (e.g., group\_C,
+55+, and a mild penalty for female applicants, including an interaction in engineering). This lets us test whether our
+audit pipeline can \emph{detect} and \emph{document} bias patterns.
+
+\subsection{Datasheet (completed)}
+Below is a completed datasheet-style summary. In real deployments, the same structure would be filled using provenance
+records from the data pipeline and legal/privacy review.
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Motivation}: Provide a controlled dataset for evaluating a hiring-screening ML pipeline and associated governance artifacts.
+  \item \textbf{Composition}: 12,000 rows; 9 input features; 1 binary label; protected attributes are included \emph{only} for auditing and monitoring disparate impact.
+  \item \textbf{Collection process}: Synthetic generation with fixed random seed; distributions chosen to mimic plausible applicant pools. Label is a logistic model of merit plus injected group bias.
+  \item \textbf{Preprocessing}: Categorical one-hot encoding; numeric standardization; train/val/test split with fixed seed; pipelines stored with the model object.
+  \item \textbf{Intended use}: Demonstration and education; internal tooling prototypes; fairness audit practice.
+  \item \textbf{Out of scope}: Real hiring decisions; production deployment without re-validation on real data; use in jurisdictions with stricter sectoral rules without legal review.
+  \item \textbf{Biases and limitations}:
+    (1) synthetic data cannot capture real-world measurement error,
+    (2) label is an imperfect proxy for ``true merit'',
+    (3) injected bias is simplistic and may not reflect intersectional harms,
+    (4) protected attributes are proxies and not legally precise categories,
+    (5) selection and measurement processes are not modeled (e.g., who applies).
+  \item \textbf{Privacy and security}: Although synthetic, a real system would minimize data, encrypt at rest/in transit, apply access control, and avoid logging raw sensitive attributes. Inference logging should hash inputs and store only necessary metadata.
+  \item \textbf{Retention}: Training data retained for reproducibility and audit for a defined period (e.g., 2–5 years depending on jurisdiction and litigation risk), with deletion schedules and legal hold procedures.
+\end{itemize}
+
+% =========================================================
+\section{Part C — Model Development, Reproducibility, and Versioning}
+
+\subsection{Model choice and pipeline}
+We use a baseline Logistic Regression classifier with a preprocessing pipeline:
+\begin{itemize}[leftmargin=1.2em]
+  \item Categorical features: one-hot encoding.
+  \item Numeric features: standardization.
+  \item Classifier: Logistic Regression with fixed random state.
+\end{itemize}
+
+\subsection{Reproducibility controls}
+Reproducibility is a core accountability control because it enables:
+(1) post-hoc reconstruction of outputs in incidents, and (2) defensible claims about testing.
+
+We implement:
+\begin{itemize}[leftmargin=1.2em]
+  \item fixed random seed for data generation and splits;
+  \item model versioning (semantic version + timestamp);
+  \item dataset hashing for lineage (hash of rows/columns);
+  \item serialized pipeline artifact (\texttt{.joblib}) stored with metadata;
+  \item model registry entry (JSON) capturing training parameters and data hashes.
+\end{itemize}
+
+\subsection{Change control}
+Any change to (i) features, (ii) label definition, (iii) training data distribution, or (iv) threshold policy is treated as a
+\textbf{material change} that triggers:
+new evaluation, fairness audit, documentation updates, and (where relevant) notice updates.
+
+% =========================================================
+\section{Part D — Evaluation, Subgroup Analysis, and Calibration}
+
+\subsection{Why evaluation is an accountability artifact}
+In high-impact contexts, evaluation is not only ``how accurate is the model'' but ``what is the error distribution and who bears it.''
+We therefore report:
+\begin{itemize}[leftmargin=1.2em]
+  \item discrimination metrics (AUC, Average Precision);
+  \item calibration proxy (Brier score + calibration curve);
+  \item operating-point metrics at a chosen threshold (TPR/FPR, confusion matrix);
+  \item subgroup metrics by protected attribute.
+\end{itemize}
+
+\subsection{Threshold justification (completed)}
+A realistic hiring workflow advances only a fraction of applicants to interview.
+Therefore we set the operating threshold to target approximately 20\% selection rate on the validation set. This aligns
+the model with a plausible resource constraint and makes subgroup selection-rate gaps meaningful. In practice, threshold
+selection should also consider:
+\begin{itemize}[leftmargin=1.2em]
+  \item legal and policy constraints (e.g., avoid disparate impact);
+  \item safety margins (avoid brittle thresholds near steep score regions);
+  \item human workflow capacity and override process;
+  \item calibration and stability under drift.
+\end{itemize}
+
+\subsection{Overall metrics}
+Table \ref{tab:overall_metrics} summarizes overall performance and operating metrics at the selected threshold.
+Figure \ref{fig:rocpr} provides ROC/PR curves, and Figure \ref{fig:cal} shows a calibration curve.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llllllll}
+\toprule
+Model & Threshold & SelectionRate & AUC & AP & Brier & TPR & FPR \\
+\midrule
+Baseline & 0.701 & 0.191 & 0.588 & 0.709 & 0.225 & 0.211 & 0.156 \\
+Mitigated (reweight) & 0.704 & 0.189 & 0.584 & 0.707 & 0.225 & 0.207 & 0.156 \\
+\bottomrule
+\end{tabular}
+
+\caption{Overall performance and operating-point metrics at an interview-selection threshold targeting roughly 20\% selection rate (chosen on validation).}
+\label{tab:overall_metrics}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figs/roc_curve.png}
+\includegraphics[width=0.49\linewidth]{figs/pr_curve.png}
+\caption{ROC and Precision–Recall curves for the baseline model on the test split.}
+\label{fig:rocpr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\linewidth]{figs/calibration.png}
+\caption{Calibration curve (quantile bins) for baseline predicted probabilities on the test split.}
+\label{fig:cal}
+\end{figure}
+
+\subsection{Subgroup metrics}
+We compute subgroup metrics by gender, age band, and ethnicity proxy.
+Tables \ref{tab:gender_subgroup}–\ref{tab:age_subgroup} summarize selection rate (predicted positive rate),
+TPR, and FPR for baseline vs.\ a simple mitigation (reweighting).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllllllll}
+\toprule
+group & n & y\_base & sel\_base & tpr\_base & fpr\_base & sel\_mit & tpr\_mit & fpr\_mit \\
+\midrule
+female & 834 & 0.632 & 0.180 & 0.203 & 0.140 & 0.198 & 0.226 & 0.150 \\
+male & 918 & 0.649 & 0.208 & 0.227 & 0.174 & 0.187 & 0.200 & 0.165 \\
+nonbinary & 48 & 0.708 & 0.062 & 0.059 & 0.071 & 0.062 & 0.059 & 0.071 \\
+\bottomrule
+\end{tabular}
+
+\caption{Subgroup operating metrics by gender at the selected threshold (baseline vs. reweighted mitigation).}
+\label{tab:gender_subgroup}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllllllll}
+\toprule
+group & n & y\_base & sel\_base & tpr\_base & fpr\_base & sel\_mit & tpr\_mit & fpr\_mit \\
+\midrule
+group\_A & 827 & 0.665 & 0.245 & 0.262 & 0.213 & 0.239 & 0.247 & 0.224 \\
+group\_B & 450 & 0.638 & 0.178 & 0.213 & 0.117 & 0.178 & 0.220 & 0.104 \\
+group\_C & 360 & 0.583 & 0.053 & 0.057 & 0.047 & 0.061 & 0.062 & 0.060 \\
+group\_D & 163 & 0.675 & 0.258 & 0.245 & 0.283 & 0.245 & 0.255 & 0.226 \\
+\bottomrule
+\end{tabular}
+
+\caption{Subgroup operating metrics by ethnicity proxy at the selected threshold (baseline vs. reweighted mitigation).}
+\label{tab:eth_subgroup}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lllllllll}
+\toprule
+group & n & y\_base & sel\_base & tpr\_base & fpr\_base & sel\_mit & tpr\_mit & fpr\_mit \\
+\midrule
+18-24 & 271 & 0.642 & 0.336 & 0.374 & 0.268 & 0.354 & 0.379 & 0.309 \\
+25-34 & 628 & 0.677 & 0.175 & 0.209 & 0.103 & 0.180 & 0.214 & 0.108 \\
+35-44 & 456 & 0.627 & 0.173 & 0.189 & 0.147 & 0.147 & 0.150 & 0.141 \\
+45-54 & 272 & 0.651 & 0.195 & 0.175 & 0.232 & 0.191 & 0.192 & 0.189 \\
+55+ & 173 & 0.549 & 0.064 & 0.053 & 0.077 & 0.069 & 0.063 & 0.077 \\
+\bottomrule
+\end{tabular}
+
+\caption{Subgroup operating metrics by age band at the selected threshold (baseline vs. reweighted mitigation).}
+\label{tab:age_subgroup}
+\end{table}
+
+\noindent For interpretability, we also visualize selection rates (Figures \ref{fig:sel_gender}–\ref{fig:sel_age}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figs/sel_gender_baseline.png}
+\includegraphics[width=0.49\linewidth]{figs/sel_gender_mitigated.png}
+\caption{Selection rate by gender at the operational threshold (baseline vs.\ mitigated).}
+\label{fig:sel_gender}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figs/sel_eth_baseline.png}
+\includegraphics[width=0.49\linewidth]{figs/sel_eth_mitigated.png}
+\caption{Selection rate by ethnicity proxy at the operational threshold (baseline vs.\ mitigated).}
+\label{fig:sel_eth}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figs/sel_age_baseline.png}
+\includegraphics[width=0.49\linewidth]{figs/sel_age_mitigated.png}
+\caption{Selection rate by age band at the operational threshold (baseline vs.\ mitigated).}
+\label{fig:sel_age}
+\end{figure}
+
+% =========================================================
+\section{Part E — Bias Audit \& Mitigation Plan}
+
+\subsection{Bias audit summary (pre-mitigation)}
+At the operational threshold, we observe meaningful subgroup differences in selection rates.
+Notably:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Gender}: nonbinary applicants have substantially lower selection rate than male applicants (Table \ref{tab:gender_subgroup}).
+  \item \textbf{Ethnicity proxy}: group\_C has far lower selection rate than group\_A (Table \ref{tab:eth_subgroup}), consistent with injected historical bias.
+  \item \textbf{Age band}: 18–24 has markedly higher selection rate than 25–34; 55+ is materially lower (Table \ref{tab:age_subgroup}).
+\end{itemize}
+These differences can translate to disparate impact and should trigger investigation:
+are they justified by job-related factors, or artifacts of biased labels and proxy features?
+
+\subsection{Mitigation approach (completed)}
+We implement a simple mitigation using \textbf{reweighting} during training: increase the weight of historically disadvantaged
+groups to reduce learned bias from labels. This is a lightweight demonstration of mitigation \emph{mechanics}; in production, a mitigation plan
+must be justified as:
+\begin{itemize}[leftmargin=1.2em]
+  \item consistent with the job-relatedness of features (avoid using protected attributes at inference);
+  \item legally reviewed (some jurisdictions restrict disparate treatment even as mitigation);
+  \item accompanied by documentation of trade-offs (accuracy vs.\ equity).
+\end{itemize}
+
+\subsection{Post-mitigation results and residual risks}
+Reweighting slightly changes selection patterns (e.g., female selection rate increases relative to male in this run),
+but does not eliminate the low selection rate for nonbinary applicants and does not address deeper structural label bias.
+Residual risks remain:
+\begin{itemize}[leftmargin=1.2em]
+  \item intersectional harms (e.g., nonbinary $\cap$ group\_C) not fully tested;
+  \item proxy features (education, test scores) may encode socioeconomic bias;
+  \item calibration drift can amplify subgroup error under distribution shift.
+\end{itemize}
+Recommended next steps include: (i) alternative thresholding policies with fairness constraints,
+(ii) richer mitigation (e.g., constrained optimization or post-processing), and (iii) human review policies that
+prioritize contestability for borderline cases.
+
+\subsection{Deployment decision (completed)}
+\textbf{Decision}: Do \emph{not} deploy in real hiring without re-validation and legal review.
+For the assignment pipeline, the mitigated model is preferred as a demonstration artifact because it illustrates how to document
+a mitigation plan and measure residual gaps; however, governance maturity must include regular audits and strong human oversight.
+
+% =========================================================
+\section{Part F — Model Card (completed)}
+
+A model card is a standardized transparency artifact that supports internal governance and external accountability.
+Below is a concise completed model card summary for \system.
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Model}: Logistic Regression with preprocessing pipeline (one-hot + scaling).
+  \item \textbf{Version}: 0.1.0 (timestamped build artifact stored in model registry).
+  \item \textbf{Intended use}: Assist recruiters by ranking applicants for interview selection; not for fully automated rejection.
+  \item \textbf{Users}: HR recruiters and analysts trained on tool limitations and override policies.
+  \item \textbf{Out-of-scope uses}: any fully automated hiring decision; use without bias audit; use outside documented jurisdictions.
+  \item \textbf{Performance}: see Table \ref{tab:overall_metrics} and Figures \ref{fig:rocpr}–\ref{fig:cal}.
+  \item \textbf{Fairness}: subgroup metrics reported; mitigation documented; residual gaps remain.
+  \item \textbf{Safety}: drift monitoring and incident response playbook required; avoid silent updates.
+  \item \textbf{Explainability}: provide score-based explanations and feature contribution summaries for internal review; provide applicant-facing notice and contestability channel.
+\end{itemize}
+
+% =========================================================
+\section{Part G — Traceability by Design: Logging \& Evidence Trail}
+
+\subsection{Why logging is legally and operationally central}
+Many regimes require record-keeping directly or indirectly. Even where not explicit, logging is essential to:
+reconstruct decisions, investigate complaints, validate audits, and defend against liability claims.
+
+\subsection{Minimum logging fields (recommended)}
+Inference logs should contain (at minimum): request ID, timestamp, model version, decision, score, operator role,
+and hashes of inputs (not raw PII). Protected attributes should be excluded from inference logs unless a specific,
+lawful need exists and privacy safeguards are in place.
+
+\subsection{Evidence pack concept}
+For each deployed model version, maintain an \textbf{evidence pack}: a bundle of artifacts (datasheet, model card,
+evaluation report, bias audit, logging schema, monitoring thresholds, and governance approvals) that can be produced quickly
+for auditors or incident response. Appendix \ref{app:evidence} provides a recommended inventory.
+
+% =========================================================
+\section{Part H — Monitoring \& Drift Detection}
+
+\subsection{Monitoring design}
+Monitoring is an accountability control because it detects when assumptions used in evaluation no longer hold.
+We monitor:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Data drift}: distribution changes in key features (KS statistic, PSI).
+  \item \textbf{Outcome drift}: base rate changes (if labels become available over time).
+  \item \textbf{Fairness drift}: subgroup selection rates and error rates over rolling windows.
+\end{itemize}
+
+\subsection{Drift thresholds (justification)}
+We use common heuristic thresholds:
+KS $>0.10$ or PSI $>0.20$ indicates notable drift needing review.
+Thresholds should be tuned to historical variation and risk tolerance; in high-impact decisions, lower thresholds may be appropriate.
+
+\subsection{Drift results (simulated post-deployment batch)}
+Tables \ref{tab:drift_numeric} and \ref{tab:drift_categorical} show drift metrics in a simulated post-deployment batch.
+Two numeric features exceed thresholds (test score and employment gap), generating alerts.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Feature & ks & psi \\
+\midrule
+gap\_months & 0.212 & 0.311 \\
+test\_score & 0.198 & 0.238 \\
+portfolio\_score & 0.022 & 0.007 \\
+years\_exp & 0.022 & 0.004 \\
+\bottomrule
+\end{tabular}
+
+\caption{Drift metrics (KS statistic and PSI) for numeric features in a simulated post-deployment batch versus the training baseline.}
+\label{tab:drift_numeric}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+Feature & psi\_like \\
+\midrule
+job\_family & 0.055 \\
+education & 0.005 \\
+eth\_proxy & 0.002 \\
+gender & 0.002 \\
+age\_band & 0.001 \\
+\bottomrule
+\end{tabular}
+
+\caption{PSI-like drift metric for categorical features in a simulated post-deployment batch versus the training baseline.}
+\label{tab:drift_categorical}
+\end{table}
+
+\subsection{Response playbook (completed)}
+When an alert triggers:
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{Triage}: confirm data pipeline integrity (no ETL bug), check sample size, and verify logging completeness.
+  \item \textbf{Impact check}: recompute key performance proxies and subgroup selection rates on recent data.
+  \item \textbf{Mitigation}: if severe, pause automated recommendations, increase human review, or revert to prior model.
+  \item \textbf{Documentation}: record decisions, update AIA risk register, and (if required) notify stakeholders/regulators.
+  \item \textbf{Remediation}: retrain or recalibrate with new data; re-run full evaluation and bias audit before redeploying.
+\end{enumerate}
+
+% =========================================================
+\section{Part I — Incident Reporting \& Root-Cause Analysis}
+
+\subsection{Scenario: serious incident}
+A plausible incident in hiring AI is a discrimination complaint triggered by drift and unreviewed updates.
+Example incident:
+\begin{quote}
+A vendor updates the online assessment used for \system's \texttt{test\_score} feature. After the update, the distribution shifts downward,
+triggering drift alerts. The alerts are ignored for two weeks. Applicants in an ethnicity-proxy subgroup (group\_C) experience a sharp drop
+in selection rate. A candidate files a complaint; internal investigation reveals the drift plus an overly rigid threshold policy amplified the effect.
+\end{quote}
+
+\subsection{Root cause and corrective actions (completed)}
+\textbf{Root cause}: failure to act on drift alerts and inadequate change management with third-party assessment updates.\\
+\textbf{Corrective actions}:
+(1) enforce a ``no silent data changes'' contract clause with assessment vendors,
+(2) integrate drift alerts into an on-call workflow with escalation,
+(3) require interim human review when drift thresholds are exceeded,
+(4) retrain and recalibrate after the assessment update, and
+(5) publish updated audit summaries where required (e.g., NYC AEDT).
+
+% =========================================================
+\section{Part J — Algorithmic Impact Assessment (AIA) \& EU-Style FRIA Addendum}
+
+An AIA makes the governance story explicit: what the system does, impacts, mitigations, and monitoring.
+For high-impact employment systems, an AIA should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item system purpose, affected populations, and decision context;
+  \item risk classification and legal hooks (EU high-risk, NYC AEDT, etc.);
+  \item testing results (performance + fairness) and mitigation choices;
+  \item transparency measures (notices, contestability);
+  \item monitoring/incident response and accountability roles.
+\end{itemize}
+Appendix \ref{app:aia} provides a reusable AIA outline.
+
+% =========================================================
+\section{Part K — Robustness and Red-Teaming: Testing Beyond the Happy Path}
+
+\subsection{Robustness tests (completed)}
+We perform a basic numeric perturbation test: add noise to numeric inputs and re-evaluate AUC.
+Baseline test AUC is approximately 0.588; under perturbation the AUC is 0.584, indicating modest degradation.
+Robustness testing should be expanded to:
+missing values, adversarial manipulation of features, and stress tests on subgroup edges.
+
+\subsection{Red-teaming checklist}
+A minimal red-team plan for \system includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Evasion}: applicants gaming assessments or keyword stuffing.
+  \item \textbf{Poisoning}: contaminated training data from feedback loops.
+  \item \textbf{Proxy leakage}: protected traits inferred from non-protected features.
+  \item \textbf{Security}: unauthorized access to model or logs; inference data leakage.
+\end{itemize}
+
+% =========================================================
+\section{Governance, Audits, and Certification}
+
+\subsection{Governance structure (RACI)}
+A defensible program assigns owners to each artifact and stage.
+Table \ref{tab:raci} shows a suggested RACI matrix for the pipeline.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{4.7cm}p{2.9cm}p{2.9cm}p{2.9cm}}
+\toprule
+\textbf{Activity} & \textbf{Responsible} & \textbf{Accountable} & \textbf{Consulted / Informed} \\
+\midrule
+Risk classification \& AIA approval & AI Project Lead & Executive Owner & Legal, Compliance, HR leadership \\
+Datasheet \& data retention policy & Data Steward & DPO/Privacy Lead & Security, HR Ops \\
+Model training \& versioning & ML Engineer & AI Project Lead & Security, QA \\
+Evaluation \& calibration & ML Engineer & AI Project Lead & HR Analytics \\
+Bias audit (NYC AEDT) & HR Analytics + External Auditor & Compliance Officer & Legal, HR leadership, applicants (notice) \\
+Deployment approval \& change control & Release Manager & Executive Owner & Compliance, Security \\
+Monitoring \& drift on-call & MLOps Engineer & AI Project Lead & HR Ops, Security \\
+Incident response \& reporting & Incident Commander & Executive Owner & Legal, Compliance, regulators as required \\
+\bottomrule
+\end{tabular}
+\caption{Suggested RACI for \system governance.}
+\label{tab:raci}
+\end{table}
+
+\subsection{Audit readiness and ISO/IEC 42001 alignment}
+ISO/IEC 42001 provides a management system structure for policies, roles, continuous improvement, and auditability \cite{ISO42001}.
+An organization can align \system's governance artifacts to ISO/IEC 42001 ``Plan-Do-Check-Act'':
+plan risk controls, implement them, check through audits/monitoring, and act through corrective actions.
+
+% =========================================================
+\section{Compliance Mapping: Obligation $\rightarrow$ Control $\rightarrow$ Evidence}
+
+A practical way to manage multi-jurisdiction compliance is a mapping table linking legal obligations to concrete controls
+and specific evidence artifacts (files). Table \ref{tab:compliance_map} illustrates a compact mapping.
+
+\begin{longtable}{p{2.2cm}p{4.2cm}p{4.5cm}p{3.8cm}}
+\caption{Compliance mapping for \system: obligations to controls and evidence artifacts.}
+\label{tab:compliance_map}\\
+\toprule
+\textbf{Regime} & \textbf{Obligation / Hook} & \textbf{Control in pipeline} & \textbf{Evidence artifact}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Regime} & \textbf{Obligation / Hook} & \textbf{Control in pipeline} & \textbf{Evidence artifact}\\
+\midrule
+\endhead
+EU AI Act & High-risk lifecycle controls (risk mgmt, documentation, logging, monitoring) & Accountability pipeline stages 1--6; QMS-style change control & AIA; model card; evaluation + audit; monitoring report; logs \\
+NYC LL 144 & Bias audit within prior 12 months + notice + public summary & Annual audit schedule; publish summary; candidate notice workflow & Bias audit report; posted summary; notice template \\
+Colorado SB 24-205 (as amended) & ``Reasonable care'' to prevent algorithmic discrimination (effective June 30, 2026) & Risk register; testing evidence; incident response; disclosures & Risk register; fairness metrics; monitoring alerts; governance approvals \\
+UK GDPR Art.\ 22 & Avoid solely automated significant decisions; provide safeguards & Human override + contestability; explanation policy & Human oversight SOP; appeal/contest logs; transparency notice \\
+NIST AI RMF & Voluntary risk management across lifecycle & Map/Measure/Manage/Govern functions integrated into pipeline & Risk register; evaluation suite; incident response playbook \\
+ISO/IEC 42001 & AI management system requirements; continual improvement & Governance/RACI, audits, corrective actions & Governance charter; internal audit reports; CAPA log \\
+\bottomrule
+\end{longtable}
+
+% =========================================================
+\section{Liability and Policy Trade-Offs}
+
+Accountability controls reduce risk but introduce trade-offs:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Transparency vs.\ security}: more explanations can increase gaming risk; mitigate with layered disclosure.
+  \item \textbf{Fairness vs.\ utility}: constraints can reduce predictive performance; must document proportionality.
+  \item \textbf{Automation vs.\ human workload}: meaningful oversight requires time and training; otherwise it becomes ``rubber-stamping.''
+  \item \textbf{Documentation vs.\ speed}: governance adds friction; treat it as part of delivery, not overhead.
+\end{itemize}
+
+A liability-oriented perspective strengthens the case for evidence: under modern product liability and consumer protection logics,
+organizations should assume that they will eventually need to reconstruct and justify decisions after harm occurs \cite{EUPLD}.
+
+% =========================================================
+\section{Conclusion}
+
+Accountability is best achieved when it is engineered as a lifecycle pipeline that continuously produces evidence.
+For high-impact AI systems like \system, the core strategy is:
+\begin{enumerate}[leftmargin=1.3em]
+  \item classify risk and obligations early,
+  \item document data and model choices in auditable artifacts,
+  \item evaluate beyond averages (subgroup analysis and calibration),
+  \item deploy with traceability and meaningful human oversight,
+  \item monitor drift and respond to incidents with documented governance.
+\end{enumerate}
+
+The appendices provide reusable templates (AIA outline, logging schema, evidence inventory) that can be adapted to other AI systems.
+
+% =========================================================
+\appendix
+
+\section{Appendix A: Suggested AIA (Enforceable Template Outline)}\label{app:aia}
+
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{System identification}: name, version, owner, jurisdictions, decision type, intended users.
+  \item \textbf{Purpose and context}: what decision is supported; where used; who is affected.
+  \item \textbf{Risk classification}: why high-impact/high-risk; applicable laws and policies.
+  \item \textbf{Data governance}: sources, consent/legal basis, quality checks, retention, privacy safeguards.
+  \item \textbf{Model details}: architecture, features, training procedure, explainability approach.
+  \item \textbf{Evaluation}: metrics, calibration, subgroup analysis, uncertainty, limitations.
+  \item \textbf{Fairness and mitigation}: identified gaps, mitigation choices, residual risks.
+  \item \textbf{Human oversight}: who reviews, how overrides work, escalation policy.
+  \item \textbf{Transparency}: notices, public summaries, contestability/appeals process.
+  \item \textbf{Monitoring}: drift metrics, thresholds, retraining triggers, audit cadence.
+  \item \textbf{Incident response}: reporting thresholds, roles, external notifications.
+  \item \textbf{Approvals}: sign-off table and versioned change log.
+\end{enumerate}
+
+\section{Appendix B: Logging Schema (Illustrative)}\label{app:logging}
+
+\begin{itemize}[leftmargin=1.2em]
+  \item timestamp\_utc, request\_id, system\_id, model\_version
+  \item operator\_role, score, threshold, decision, override\_flag
+  \item input\_hash (hash of normalized input row)
+  \item explanation\_artifact\_id (pointer to stored explanation, if generated)
+  \item notes (free text for reviewer justification; do \emph{not} store sensitive data here)
+\end{itemize}
+
+\section{Appendix C: Evidence Pack Inventory (Recommended)}\label{app:evidence}
+
+For each model version, store (at minimum):
+\begin{enumerate}[leftmargin=1.3em]
+  \item Dataset datasheet and data lineage hashes
+  \item Training configuration and dependency lockfile
+  \item Serialized model + preprocessing pipeline artifact
+  \item Model card (intended use, limitations, evaluation summary)
+  \item Evaluation report (overall + subgroup + calibration)
+  \item Bias audit report (pre/post mitigation, decision rationale)
+  \item Logging schema and sample inference log extracts
+  \item Monitoring plan and drift thresholds
+  \item Incident response plan and prior incident reports (if any)
+  \item Governance approvals (RACI, sign-offs, change-control record)
+\end{enumerate}
+
+% =========================================================
+\begin{thebibliography}{99}
+
+\bibitem{EUAIAct}
+European Union.
+\emph{Regulation (EU) 2024/1689 (Artificial Intelligence Act)}.
+Official Journal of the European Union, 12 July 2024.
+Available via EUR-Lex: \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng}.
+
+\bibitem{ECAIActEntersForce}
+European Commission.
+\emph{AI Act enters into force}.
+News article, 1 August 2024.
+\url{https://commission.europa.eu/news-and-media/news/ai-act-enters-force-2024-08-01_en}.
+
+\bibitem{EUAIActPolicy}
+European Commission (DG CONNECT).
+\emph{AI Act: Shaping Europe's digital future} (policy page; updated 27 January 2026).
+\url{https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai}.
+
+\bibitem{EUPLD}
+European Union.
+\emph{Directive (EU) 2024/2853 on liability for defective products}.
+23 October 2024.
+Available via EUR-Lex: \url{https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng}.
+
+\bibitem{NYCAEDT}
+NYC Department of Consumer and Worker Protection (DCWP).
+\emph{Automated Employment Decision Tools (AEDT) / Local Law 144}.
+(Enforcement begins July 5, 2023.)
+\url{https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page}.
+
+\bibitem{COSB25B004}
+Colorado General Assembly.
+\emph{SB25B-004: Increase Transparency for Algorithmic Systems}.
+(Extends effective date of SB24-205 to June 30, 2026; approved Aug 28, 2025.)
+\url{https://leg.colorado.gov/bills/sb25b-004}.
+
+\bibitem{ISO42001}
+International Organization for Standardization (ISO).
+\emph{ISO/IEC 42001:2023 — Artificial intelligence management system}.
+\url{https://www.iso.org/standard/42001}.
+
+\bibitem{NISTAIRMF}
+NIST.
+\emph{Artificial Intelligence Risk Management Framework (AI RMF 1.0)}.
+NIST AI 100-1, January 2023.
+\url{https://doi.org/10.6028/NIST.AI.100-1}.
+
+\bibitem{UKICOArt22}
+UK Information Commissioner's Office (ICO).
+\emph{What does the UK GDPR say about automated decision-making and profiling?}
+(Article 22 guidance.)
+\url{https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making-and-profiling/what-does-the-uk-gdpr-say-about-automated-decision-making-and-profiling/}.
+
+\end{thebibliography}
+
+\end{document}
