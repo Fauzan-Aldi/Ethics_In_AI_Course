@@ -16,3 +16,20 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- AI_Accountability_Assignment.ipynb
+- AI_Accountability_Solution.ipynb
+- artifacts
+- sample_artifacts
+
+### Report directory
+- AI_Accountability_Best_Report.lof
+- AI_Accountability_Best_Report.lot
+- AI_Accountability_Best_Report.pdf
+- AI_Accountability_Best_Report.tex
+- AI_Accountability_Full_Report.lot
+- AI_Accountability_Full_Report.pdf
+- AI_Accountability_Full_Report.tex

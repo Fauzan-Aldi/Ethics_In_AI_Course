@@ -16,3 +16,15 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- AI_Ethics_Assignment_PartII_Alignment_solution.ipynb
+- AI_Ethics_Assignment_PartII_Alignment_student.ipynb
+
+### Report directory
+- AI_Ethics_PartII_Full_Report.pdf
+- AI_Ethics_PartII_Full_Report.tex
+- AI_Ethics_Report.pdf
+- AI_Ethics_Report.tex

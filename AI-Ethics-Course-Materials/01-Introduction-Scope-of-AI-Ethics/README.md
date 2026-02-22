@@ -16,3 +16,16 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- Foundations_AI_Failure_Advanced_Research_Notebook.ipynb
+- Foundations_AI_Failure_Assignment.ipynb
+
+### Report directory
+- Foundations_AI_Failure_Report.pdf
+- Foundations_AI_Failure_Report.tex
+- Foundations_AI_Failure_Report_FULL_v2.pdf
+- Foundations_AI_Failure_Report_FULL_v2.tex
+- ai_failure_assets

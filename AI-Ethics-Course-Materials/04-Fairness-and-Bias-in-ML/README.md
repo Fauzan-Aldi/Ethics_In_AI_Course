@@ -16,3 +16,14 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- fairness_advanced_research_notebook.ipynb
+- fairness_advanced_research_notebook_LONGPLUS.ipynb
+- fairness_bias_structural_inequality_assignment.ipynb
+
+### Report directory
+- fairness_full_report.pdf
+- fairness_full_report.tex

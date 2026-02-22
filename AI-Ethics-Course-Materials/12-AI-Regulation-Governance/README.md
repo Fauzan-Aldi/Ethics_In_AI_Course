@@ -16,3 +16,17 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- adversarial_robustness_safety_autonomous_systems_assignment.ipynb
+- alignment_shift_aware_paper_ready.ipynb
+- alignment_shift_aware_paper_ready.py
+
+### Report directory
+- adversarial_report_package
+- report.pdf
+- report.tex
+- report_template_autonomous_safety.pdf
+- report_template_autonomous_safety.tex

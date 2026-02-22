@@ -16,3 +16,14 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- AI_at_Scale_Assignment.ipynb
+- data
+- outputs
+
+### Report directory
+- AI_at_Scale_Report.pdf
+- AI_at_Scale_Report.tex

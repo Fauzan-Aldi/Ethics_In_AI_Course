@@ -16,3 +16,13 @@ Run notebooks interactively from `code/` and compile/update reports in `report/`
 ## Notes
 
 See the repository root README for general course information, build commands, and contribution guidelines.
+
+## Contents
+
+### Code directory
+- AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb
+- AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb
+
+### Report directory
+- AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb
+- AI_Ethics_PartII_advanced_figs
