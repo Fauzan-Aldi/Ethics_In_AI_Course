@@ -4,7 +4,35 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-python3 code/pipeline_regulation_governance.py \
+pick_python() {
+  local candidates=()
+  if [[ -n "${PYTHON_BIN:-}" ]]; then
+    candidates+=("${PYTHON_BIN}")
+  fi
+  candidates+=("python3" "/Library/Frameworks/Python.framework/Versions/3.10/bin/python3")
+
+  for py in "${candidates[@]}"; do
+    if ! command -v "$py" >/dev/null 2>&1 && [[ ! -x "$py" ]]; then
+      continue
+    fi
+    if "$py" - <<'PY' >/dev/null 2>&1
+import numpy  # noqa: F401
+import pandas  # noqa: F401
+import matplotlib  # noqa: F401
+PY
+    then
+      echo "$py"
+      return 0
+    fi
+  done
+
+  echo "Error: no Python interpreter with numpy/pandas/matplotlib found." >&2
+  return 1
+}
+
+PYTHON_EXEC="$(pick_python)"
+
+"$PYTHON_EXEC" code/pipeline_regulation_governance.py \
   --framework-data code/data/regulatory_frameworks_master.csv \
   --enforcement-data code/data/enforcement_actions_sample.csv \
   --fig-out code/outputs/figures \
