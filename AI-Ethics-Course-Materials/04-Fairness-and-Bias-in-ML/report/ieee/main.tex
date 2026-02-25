@@ -139,7 +139,7 @@ Overall model performance for this illustrative run:
 \item Brier score $\approx 0.228$.
 \end{itemize}
 
-\subsection{Group metrics at threshold $t=0.5$}
+\subsection{Group metrics at threshold t = 0.5}
 
 \begin{table*}[t]
 \centering
@@ -215,6 +215,7 @@ Bias is not only a modeling artifact. Suresh and Guttag provide a lifecycle fram
 \centering
 \caption{Stress test: measurement bias vs performance and fairness gaps (illustrative runs).}
 \label{tab:measstress}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{rrrrrr}
 \toprule
 Meas. bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
@@ -225,7 +226,7 @@ Meas. bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
 0.300 & 0.694 & 0.656 & -0.005 & 0.038 & -0.017 \\
 0.400 & 0.694 & 0.654 & -0.001 & 0.038 & -0.019 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Stress test: label bias}
@@ -234,6 +235,7 @@ Meas. bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
 \centering
 \caption{Stress test: label bias vs performance and fairness gaps (illustrative runs).}
 \label{tab:labelstress}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{rrrrrr}
 \toprule
 Label bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
@@ -244,7 +246,7 @@ Label bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
 0.150 & 0.702 & 0.619 & -0.090 & 0.033 & 0.018 \\
 0.200 & 0.702 & 0.596 & -0.106 & 0.049 & 0.025 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Label bias drives larger degradations and widening gaps, underscoring that if $Y$ is institutionally distorted, tuning the model cannot fully solve the underlying injustice \cite{maysonBiasInBiasOut}.
@@ -328,10 +330,12 @@ Gaps:
 \begin{verbatim}
 For t0 in grid:
   For t1 in grid:
-     yhat = 1[R>=t0] for A=0, and 1[R>=t1] for A=1
-     compute TPR0,FPR0,TPR1,FPR1
+     yhat = 1[R>=t0] for A=0
+     yhat = 1[R>=t1] for A=1
+     compute TPR0, FPR0, TPR1, FPR1
      check fairness tolerances
-     keep best feasible pair (lowest error)
+     keep best feasible pair
+     (lowest error)
 \end{verbatim}
 
 \section{Example Model Card (filled for the notebook's baseline model)}
