@@ -22,8 +22,11 @@
 - `governance_raci.csv`: Role ownership model for accountability tasks.
 - `audit_plan.md`: Audit cadence, board reporting, and retention controls.
 - `model_registry.json`: Reproducibility and model registration metadata.
+- `manifest.json`: Machine-readable integrity manifest for evidence files.
+- `manifest.sha256`: SHA-256 checksums for manifest verification.
 
 ## Reproducibility Notes
 
 - Synthetic data only. Do not treat outputs as production-ready hiring logic.
 - Threshold used in the baseline artifact is intentionally conservative for recall and requires calibration before any real deployment.
+- Refresh integrity files with: `bash scripts/generate_evidence_manifest.sh`.
