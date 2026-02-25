@@ -1,31 +1,71 @@
-# 10-Ethics-Generative-AI-LLMs-Alignment
+# AI at Scale: Ethics, Alignment, and Governance
 
-**Topic description:** Constitutional AI, misalignment, deepfakes, RLHF, CIRL, outer/inner alignment
+This repository contains a complete, reproducible mini-project for analyzing the macroeconomic, labor, geopolitical, and ecological impacts of AI adoption. It includes a runnable notebook pipeline, generated figures, and an IEEE-format report.
 
-## Structure
+## Project goals
 
-This folder contains topic-specific material organized as follows:
+- Build a transparent analytics workflow for AI-at-scale claims.
+- Produce reproducible figures from data and simulation logic.
+- Deliver a clean IEEE-style technical report linked to notebook outputs.
+- Keep folder structure explicit and maintainable.
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+## Clean repository structure
 
-## Usage
+```text
+.
+|-- README.md
+|-- Makefile
+|-- .gitignore
+|-- code/
+|   |-- README.md
+|   |-- AI_at_Scale_Assignment.ipynb
+|   |-- requirements.txt
+|   |-- data/
+|   |   `-- panel_country_year.csv
+|   `-- outputs/
+|       `-- figures/
+|-- report/
+|   |-- README.md
+|   |-- AI_at_Scale_Report.tex
+|   |-- AI_at_Scale_Report.pdf
+|   `-- archive/
+|       `-- generative_ai_alignment_methods_harms_governance.pdf
+`-- scripts/
+    |-- build_report.sh
+    `-- check_repo.sh
+```
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+## Quick start
+
+1. Install dependencies:
+
+```bash
+make setup
+```
+
+2. Run the notebook in `code/` to regenerate data/figures if needed.
+
+3. Build the IEEE report:
+
+```bash
+make report
+```
+
+4. Run project checks:
+
+```bash
+make check
+```
+
+## Reproducibility workflow
+
+1. Generate or refresh analysis outputs in `code/outputs/figures/`.
+2. Build report from `report/AI_at_Scale_Report.tex`.
+3. Verify that all expected figures exist and are referenced.
+4. Keep archived report variants in `report/archive/` only.
 
 ## Notes
 
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- AI_at_Scale_Assignment.ipynb
-- data
-- outputs
-
-### Report directory
-- AI_at_Scale_Report.pdf
-- AI_at_Scale_Report.tex
-- Generative AI Alignment_ Methods, Harms, and Governance.pdf
+- The report source is configured for IEEE (`IEEEtran`) format.
+- Figure inclusion uses `../code/outputs/figures/` through `\\graphicspath` in LaTeX.
+- `scripts/check_repo.sh` enforces minimal completeness and structure consistency.
