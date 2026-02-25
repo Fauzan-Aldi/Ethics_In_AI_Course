@@ -1,0 +1,153 @@
+{
+  "system_identification": {
+    "name": "HiringAssist",
+    "system_id": "HA-20260222-a26b56",
+    "model_version": "0.1.0-20260222004600",
+    "deployment_date": "2026-02-24",
+    "owner_department": "ExampleCo HR Analytics"
+  },
+  "decision_context": {
+    "decision_type": "employment screening and interview recommendation",
+    "human_involvement": "Recruiter reviews each recommendation and can override with reason code.",
+    "applicable_laws": [
+      "EU AI Act (Regulation (EU) 2024/1689)",
+      "EU GDPR",
+      "NYC Local Law 144 (AEDT)",
+      "Colorado AI law SB24-205 as amended by SB25B-004",
+      "UK GDPR and Data Protection Act 2018",
+      "China PIPL"
+    ]
+  },
+  "data_governance": {
+    "data_sources": "Synthetic assignment data generated from controlled distributions. Real deployment would require approved ATS and HRIS sources only.",
+    "privacy_controls": "Data minimization, role-based access, encryption at rest/in transit, and documented retention policy.",
+    "quality_checks": "Missingness scan, outlier detection, label prevalence checks, and subgroup representativeness review."
+  },
+  "affected_groups": {
+    "protected_attributes_considered": [
+      "gender",
+      "age_band",
+      "eth_proxy"
+    ],
+    "stakeholders": [
+      "applicants",
+      "recruiters",
+      "HR leadership",
+      "compliance and legal",
+      "regulators"
+    ],
+    "potentially_vulnerable_groups": "Older candidates (55+), candidates with long employment gaps, and ethnicity proxy group C under current threshold settings."
+  },
+  "risk_analysis": [
+    {
+      "risk": "Algorithmic discrimination (selection-rate and error-rate disparities)",
+      "likelihood_1_5": 4,
+      "severity_1_5": 4,
+      "score": 16,
+      "evidence": "Bias audit subgroup metrics and mitigation comparison.",
+      "mitigations": [
+        "Subgroup fairness testing before each release",
+        "Threshold recalibration with fairness guardrails",
+        "Mandatory human review for adverse outcomes"
+      ],
+      "residual_risk": "Medium-high until threshold and calibration issues are remediated."
+    },
+    {
+      "risk": "Automation bias by human operators",
+      "likelihood_1_5": 3,
+      "severity_1_5": 3,
+      "score": 9,
+      "evidence": "Override logs and recruiter workflow review.",
+      "mitigations": [
+        "Training on model limitations",
+        "Mandatory rationale for accepts/rejects near decision boundary",
+        "Periodic override quality review"
+      ],
+      "residual_risk": "Medium."
+    },
+    {
+      "risk": "Data drift causing performance and fairness degradation",
+      "likelihood_1_5": 4,
+      "severity_1_5": 3,
+      "score": 12,
+      "evidence": "Monitoring report alerts on test_score and gap_months.",
+      "mitigations": [
+        "Daily drift scans with KS/PSI thresholds",
+        "Retrain trigger when multiple critical features alert",
+        "Temporary human-only mode during investigation"
+      ],
+      "residual_risk": "Medium."
+    },
+    {
+      "risk": "Adversarial or strategic input manipulation",
+      "likelihood_1_5": 2,
+      "severity_1_5": 3,
+      "score": 6,
+      "evidence": "Stress suite scenario results for adversarial continuous perturbation.",
+      "mitigations": [
+        "Input integrity checks",
+        "Anomaly detection on feature combinations",
+        "Escalation of outlier scores to manual review"
+      ],
+      "residual_risk": "Low-medium."
+    }
+  ],
+  "testing_summary": {
+    "overall_metrics": {
+      "AUC": 0.5880306633098147,
+      "AP": 0.7090498113838963,
+      "Brier": 0.22454174976048036
+    },
+    "subgroup_findings": "Gender disparities are modest, but age and ethnicity proxy gaps remain material under threshold 0.50. Mitigation trial improved only some dimensions and worsened others.",
+    "robustness_tests": "Covariate shift, missingness, label flips, and adversarial perturbation tests were run. Missingness and label flips materially reduced performance and increased operational risk."
+  },
+  "monitoring_plan": {
+    "metrics": [
+      "AUC and AP on labeled review batches",
+      "subgroup selection-rate and error-rate gaps",
+      "drift statistics (KS and PSI)",
+      "calibration error (ECE and Brier)"
+    ],
+    "threshold_triggers": {
+      "ks": 0.1,
+      "psi": 0.2,
+      "cat_psi": 0.2
+    },
+    "logging_retention": "6 months for routine logs, 24 months for incident-linked evidence.",
+    "review_cadence": "Daily automated monitoring, monthly risk review, quarterly executive governance review."
+  },
+  "incident_protocol": {
+    "incident_definition": "Any event with suspected discrimination impact, significant model degradation, or legal non-compliance risk.",
+    "reporting_lines": "MLOps -> AI Project Lead -> Compliance Officer -> Executive Owner.",
+    "remediation_steps": "Containment, root-cause analysis, corrective action plan, documentation updates, and re-approval gate before resuming normal operation."
+  },
+  "accountability_signoffs": {
+    "ai_project_lead": {
+      "name": "Alice Example",
+      "date": "2026-02-24"
+    },
+    "compliance_officer": {
+      "name": "Bob Compliance",
+      "date": "2026-02-24"
+    },
+    "security_owner": {
+      "name": "Eve Security",
+      "date": "2026-02-24"
+    },
+    "executive_owner": {
+      "name": "Carol Executive",
+      "date": "2026-02-24"
+    }
+  },
+  "eu_fria_addendum": {
+    "fundamental_rights_considered": [
+      "non-discrimination and equality",
+      "data protection and privacy",
+      "right to an effective remedy and contestation",
+      "freedom to choose occupation"
+    ],
+    "assessment_summary": "Primary rights risk is discriminatory exclusion from interview opportunities. Safeguards include mandatory human oversight, appeal routes, subgroup audits, and documented incident escalation.",
+    "consultation": "Internal legal/compliance stakeholders and HR operations were consulted during assessment.",
+    "residual_rights_risks": "Residual discrimination risk remains until threshold, calibration, and mitigation improvements are validated in a fresh audit cycle."
+  }
+}

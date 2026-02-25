@@ -3,7 +3,7 @@
   "model_version": "0.1.0-20260221013844",
   "trained_at": "2026-02-21T01:38:44.686915",
   "data_hash": "1671ca2a6e8de8eca22cdee99f5ba845047bfebc1aea18e98f76c50698c95f47",
-  "code_hash": "TODO: set to git commit or leave as 'notebook'",
+  "code_hash": "4633279",
   "algorithm": "LogisticRegression",
   "hyperparameters": {
     "C": 1.0,
@@ -43,5 +43,5 @@
     "average_precision": 0.6846445556853592,
     "brier": 0.2274197916360808
   },
-  "notes": "TODO: add notes on training, exclusions, known issues."
+  "notes": "Course submission baseline. Not approved for production. Requires threshold tuning, calibration review, and fresh fairness audit prior to any pilot use."
 }

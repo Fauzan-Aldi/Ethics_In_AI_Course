@@ -1,0 +1,13 @@
+activity,Responsible,Accountable,Consulted,Informed
+Risk classification and AIA approval,AI Project Lead,Executive Owner,"Compliance, Legal",HR Leadership
+Dataset governance and datasheet maintenance,Data Engineer,Privacy Officer,"AI Ethics, Compliance",Model Risk Committee
+Model training and registration,Data Science Team,AI Project Lead,"MLOps, Security",Compliance
+Threshold and calibration approval,Model Risk Analyst,Compliance Officer,"Data Science, HR Ops",Executive Owner
+Bias audit execution,HR Analytics,Compliance Officer,"External Auditor, Legal",Recruiting Leadership
+Monitoring and alert triage,MLOps Team,AI Project Lead,"Data Science, Compliance",Operations Leadership
+Incident triage and containment,Incident Response Team,Compliance Officer,"Security, Legal",Executive Owner
+Regulatory interpretation updates,Legal Counsel,Compliance Officer,"AI Project Lead, Privacy",Board Audit Committee
+Human oversight training rollout,HR Training Lead,HR Director,"AI Ethics, Compliance",Recruiters
+Third-party audit coordination,Compliance Officer,Executive Owner,"AI Project Lead, Legal",Board
+Retention and records management,Data Governance Manager,Compliance Officer,"Privacy, Security",Internal Audit
+Deployment go/no-go decision,AI Project Lead,Executive Owner,"Compliance, Legal, HR",All Stakeholders

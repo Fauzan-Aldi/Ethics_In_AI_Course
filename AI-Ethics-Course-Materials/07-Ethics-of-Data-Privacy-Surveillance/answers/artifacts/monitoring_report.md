@@ -1,1 +1,36 @@
-# Monitoring & Drift Report## Monitoring WindowSimulated post-deployment batch## Thresholds**ks:** 0.1**psi:** 0.2**cat_psi:** 0.2## Drift Results**numeric/years_exp:** {'ks': 0.018476190476190476, 'psi': 0.006217717343715939}**numeric/test_score:** {'ks': 0.2001904761904762, 'psi': 0.24376871827970933}**numeric/portfolio_score:** {'ks': 0.02769047619047619, 'psi': 0.006837386226537499}**numeric/gap_months:** {'ks': 0.22385714285714287, 'psi': 0.3974399813737815}**categorical/gender:** {'psi_like': 0.002897183122545054}**categorical/age_band:** {'psi_like': 0.0015451186135132418}**categorical/eth_proxy:** {'psi_like': 0.0024337956126066623}**categorical/education:** {'psi_like': 0.005205325030301607}**categorical/job_family:** {'psi_like': 0.0466818288612643}## Alerts- {'metric': 'numeric/test_score', 'value': {'ks': 0.2001904761904762, 'psi': 0.24376871827970933}, 'status': 'ALERT'}- {'metric': 'numeric/gap_months', 'value': {'ks': 0.22385714285714287, 'psi': 0.3974399813737815}, 'status': 'ALERT'}## Response PlaybookTODO: For each alert type, define actions: investigate, pause deployment, retrain, update AIA, notify stakeholders.
+# Monitoring and Drift Report
+
+## Monitoring Window
+
+Simulated post-deployment batch.
+
+## Thresholds
+
+- KS: 0.1
+- PSI: 0.2
+- Categorical PSI-like: 0.2
+
+## Drift Results
+
+- `numeric/years_exp`: KS `0.0185`, PSI `0.0062`
+- `numeric/test_score`: KS `0.2002`, PSI `0.2438` (ALERT)
+- `numeric/portfolio_score`: KS `0.0277`, PSI `0.0068`
+- `numeric/gap_months`: KS `0.2239`, PSI `0.3974` (ALERT)
+- `categorical/gender`: PSI-like `0.0029`
+- `categorical/age_band`: PSI-like `0.0015`
+- `categorical/eth_proxy`: PSI-like `0.0024`
+- `categorical/education`: PSI-like `0.0052`
+- `categorical/job_family`: PSI-like `0.0467`
+
+## Alerts
+
+- `numeric/test_score` exceeded configured thresholds.
+- `numeric/gap_months` exceeded configured thresholds.
+
+## Response Playbook
+
+1. Open incident ticket and attach monitoring snapshot.
+2. Run subgroup fairness checks within 24 hours.
+3. If multiple critical drifts persist, switch to human-confirm mode.
+4. Retrain candidate model on refreshed data and compare fairness/performance before release.
+5. Update AIA, audit plan, and incident log with final corrective actions.

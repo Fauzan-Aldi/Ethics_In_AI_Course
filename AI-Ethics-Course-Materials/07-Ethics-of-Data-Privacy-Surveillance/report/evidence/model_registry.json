@@ -3,7 +3,7 @@
   "model_version": "0.1.0-20260222004600",
   "trained_at": "2026-02-22T00:46:00.287526",
   "data_hash": "1671ca2a6e8de8eca22cdee99f5ba845047bfebc1aea18e98f76c50698c95f47",
-  "code_hash": "TODO: set to git commit or leave as 'notebook'",
+  "code_hash": "4633279",
   "algorithm": "LogisticRegression",
   "hyperparameters": {
     "C": 1.0,
@@ -43,5 +43,5 @@
     "average_precision": 0.6846445556853592,
     "brier": 0.22741979163608092
   },
-  "notes": "TODO: add notes on training, exclusions, known issues."
+  "notes": "Baseline model retained for reproducibility. Not approved for production deployment. Requires threshold optimization, calibration, and fairness remediation before any pilot."
 }

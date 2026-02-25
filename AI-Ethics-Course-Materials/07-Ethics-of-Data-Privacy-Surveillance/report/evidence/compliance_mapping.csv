@@ -1,0 +1,17 @@
+jurisdiction,obligation_or_hook,control_in_pipeline,artifact_file,owner_role
+EU,High-risk lifecycle risk management,Formal AIA risk register with control owners,AIA.json,AI Project Lead
+EU,Technical documentation,System and model documentation baseline,model_card.md; model_registry.json,Data Science Lead
+EU,Record-keeping and traceability,Structured inference logging schema and retained samples,logging_schema.json; inference_logs.csv,MLOps Lead
+EU,Post-market monitoring,Scheduled drift checks with threshold triggers,monitoring_report.md,Operations Team
+EU,Human oversight requirement,Recruiter override workflow and reason codes,model_card.md; incident_report.md,HR Operations
+EU,Fundamental rights assessment,FRIA addendum in impact assessment,AIA.json,Legal Counsel
+US-NYC,AEDT bias audit requirement,Subgroup fairness analysis and retained report,bias_audit.md,HR Analytics
+US-NYC,Notice and transparency,Process documentation and candidate communication controls,model_card.md; compliance_mapping.csv,HR Communications
+US-CO,Reasonable care to prevent discrimination,Fairness testing, mitigation tracking, and release gate,bias_audit.md; audit_plan.md,Compliance Officer
+US-CO,Risk management documentation,Versioned evidence pack and sign-off workflow,README.md; model_registry.json,AI Project Lead
+UK,Data protection impact safeguards,Data minimization and impact documentation,datasheet.md; AIA.json,Privacy Officer
+UK,Meaningful human review,Human-in-the-loop policy and escalation protocol,model_card.md; incident_report.md,HR Director
+CN,PIPL-style personal data controls,Access control and retention policy statements,datasheet.md; audit_plan.md,Privacy Officer
+All,Incident response readiness,Documented incident template and corrective action workflow,incident_report.md,Incident Response Lead
+All,Governance ownership clarity,RACI responsibilities with accountable approvers,governance_raci.csv,Executive Owner
+All,Periodic independent assurance,Annual external audit scheduling and evidence scope,audit_plan.md,Compliance Officer
