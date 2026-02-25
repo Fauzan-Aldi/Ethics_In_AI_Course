@@ -9,8 +9,12 @@ Expected filenames (place the generated images here):
 - subgroup_heatmap.png     # Heatmap comparing local explanations across subgroups
 - causal_vs_observational.png  # Observational vs interventional SCM curves
 - kernelshap_scaffold.png  # KernelSHAP attributions for the adversarial scaffold
+- lime_bar_chart.png       # LIME surrogate coefficients bar chart
+- lime_perturb_scatter.png # LIME perturbation neighborhood scatter plot
+- lime_ood_hist.png        # LIME perturbations vs real-data OOD histogram
 - ood_histogram.png        # OOD detector histogram
 - token_importance.png     # Attention vs gradient importance visualization
+- patch_effect.png         # Mechanistic patching effect on model output
 - trust_theater_accuracy.png # Trust / accuracy bar chart from the simulation
 
 How to generate:
