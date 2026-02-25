@@ -1,0 +1,9 @@
+jurisdiction,instrument_name,conformity_assessment_mode,max_fine_unit,primary_enforcer,source_url
+European Union,AI Act,Third-party conformity assessment for selected high-risk systems with CE marking,EUR_MILLION_OR_7PCT_TURNOVER,National market surveillance authorities and notified bodies,https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+United States,Blueprint for an AI Bill of Rights,No formal conformity assessment requirement,NON_MONETARY,White House OSTP,https://www.whitehouse.gov/ostp/ai-bill-of-rights/
+United States,Executive Order 14110 on Safe Secure and Trustworthy AI,Agency-led compliance directives and reporting obligations,NON_MONETARY,Federal agencies coordinated by the White House,https://www.whitehouse.gov/briefing-room/presidential-actions/2023/10/30/executive-order-on-the-safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence/
+United States - Colorado,Colorado AI Act SB24-205,State enforcement model with documented compliance program expectations,USD_THOUSAND_PER_VIOLATION,Colorado Attorney General,https://leg.colorado.gov/bills/sb24-205
+China,Provisions on Algorithmic Recommendation for Internet Information Services,Regulator filing and supervision model including service registration,ADMINISTRATIVE_SANCTIONS,Cyberspace Administration of China,https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm
+China,Interim Measures for Generative AI Services,Pre-deployment filing and ongoing regulator supervision,ADMINISTRATIVE_SANCTIONS,Cyberspace Administration of China,https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
+OECD Members,OECD AI Principles,No formal conformity assessment requirement,NON_MONETARY,OECD and adhering governments,https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449
+UNESCO Member States,UNESCO Recommendation on the Ethics of AI,No formal conformity assessment requirement,NON_MONETARY,UNESCO and member state institutions,https://unesdoc.unesco.org/ark:/48223/pf0000381137

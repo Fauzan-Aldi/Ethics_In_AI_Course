@@ -1,0 +1,35 @@
+{
+  "run_date_utc": "2026-02-25T21:17:22.916439+00:00",
+  "seed": 42,
+  "input_row_counts": {
+    "regulatory_frameworks_master": 8,
+    "enforcement_actions_sample": 10
+  },
+  "generated_figures": [
+    "fig_regime_bindingness.png",
+    "fig_obligation_coverage_heatmap.png",
+    "fig_penalty_ceiling_comparison.png",
+    "fig_enforcement_actions_by_year.png",
+    "fig_enforcement_actions_by_sector.png",
+    "fig_certification_pathway_map.png",
+    "fig_compliance_timeline.png",
+    "fig_policy_gap_matrix.png"
+  ],
+  "generated_tables": [
+    "tab_framework_comparison",
+    "tab_enforcement_summary",
+    "tab_certification_mapping",
+    "tab_timeline",
+    "tab_recommendations"
+  ],
+  "key_metrics": {
+    "framework_count": 8,
+    "binding_framework_count": 4,
+    "voluntary_framework_count": 3,
+    "frameworks_with_risk_tier_model": 4,
+    "enforcement_action_count": 10,
+    "enforcement_total_penalty_usd_millions": 1386.265,
+    "max_observed_penalty_usd_millions": 1296.0
+  },
+  "source_cutoff_date": "2026-02-25"
+}
