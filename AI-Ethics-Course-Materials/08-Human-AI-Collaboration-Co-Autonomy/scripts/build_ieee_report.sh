@@ -14,13 +14,15 @@ fi
 
 mkdir -p "$BUILD_DIR" "$OUTPUT_DIR"
 
+pushd "$REPORT_DIR" >/dev/null
 latexmk \
   -pdf \
   -interaction=nonstopmode \
   -halt-on-error \
   -file-line-error \
   -output-directory="$BUILD_DIR" \
-  "$REPORT_DIR/main.tex"
+  main.tex
+popd >/dev/null
 
 cp "$BUILD_DIR/main.pdf" "$OUTPUT_PDF"
 
