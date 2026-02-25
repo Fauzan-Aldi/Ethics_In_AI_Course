@@ -1,79 +1,35 @@
 # 08-Human-AI-Collaboration-Co-Autonomy
 
-**Topic description:** Human-in-the-loop, trust calibration, manipulation, addiction by design, participatory AI
+This repository is organized for reproducible notebook execution and report generation while preserving legacy artifacts in structured archives.
 
-## Structure
+## Layout
 
-This folder contains topic-specific material organized as follows:
+- `code/notebooks/human_ai/` active notebooks (canonical + supplemental)
+- `code/artifacts/human_ai/canonical/` canonical notebook outputs
+- `code/requirements/` dependency files
+- `code/archive/` archived duplicates and legacy bundles with manifest
+- `report/canonical/ieee_human_ai/` canonical IEEE report source/build/output
+- `report/active/` active long-form, ICML-style, and generative report tracks
+- `report/archive/` archived duplicates and legacy bundles with manifest
+- `scripts/` build and validation scripts
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+## One-command pipeline
 
-## Usage
+Run everything:
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+```bash
+make all
+```
 
-## Notes
+Pipeline order:
 
-See the repository root README for general course information, build commands, and contribution guidelines.
+1. `make notebook` executes the canonical notebook and synchronizes canonical artifacts.
+2. `make report` builds the canonical IEEE PDF.
+3. `make check` validates structure, duplicate policy, manifests, and PDF rendering.
 
+## Key outputs
 
-## Contents
-
-### Code directory
-- Human_AI_Interaction_Advanced_ConferenceGrade_v3_VeryLong.ipynb
-- Human_AI_Interaction_Advanced_Notebook_Bundle
-- Human_AI_Interaction_Assignment.ipynb
-- Human_AI_Interaction_PaperReady_v4 (1).ipynb
-- Human_AI_Interaction_PaperReady_v4.ipynb
-- Human_AI_Interaction_PaperReady_v4_Bundle
-- README.txt
-- dropout_vs_ctr.png
-- gamed_harm_vs_ctr.png
-- gamed_harm_vs_wellbeingauc.png
-- gaming_results.tex
-- harm_vs_ctr.png
-- harm_vs_wellbeingauc.png
-- icml_paper_artifacts
-- main.tex
-- main_results.tex
-- references.bib
-- requirements_hai_advanced.txt
-
-### Report directory
-- Cognitive, Behavioral, and Societal Dynamics of Human–AI Interaction.pdf
-- Data Governance, Privacy-Preserving AI, and Surveillance_ Balancing Utility, Privacy, and Democracy.pdf
-- Generative_AI_Alignment_Full_Report_Complete 2.pdf
-- Generative_AI_Alignment_Full_Report_Complete 2.tex
-- Generative_AI_Alignment_Full_Report_Complete.pdf
-- Generative_AI_Alignment_Full_Report_Complete.tex
-- Human_AI_Interaction_Full_Report.pdf
-- Human_AI_Interaction_Full_Report.tex
-- Human_AI_Interaction_PaperReady_v4.ipynb
-- Human_AI_Interaction_PaperReady_v4_Bundle
-- Human_AI_Interaction_Report_Bundle
-- ICML_Paper_A2SB_Lite_Bundle
-- README.txt
-- dropout_vs_ctr.png
-- gamed_harm_vs_ctr.png
-- gamed_harm_vs_wellbeingauc.png
-- gaming_results.tex
-- generative_ai_alignment_report (1).pdf
-- generative_ai_alignment_report (1).tex
-- generative_ai_alignment_report.pdf
-- generative_ai_alignment_report.tex
-- generative_ai_alignment_report_COMPLETE.pdf
-- generative_ai_alignment_report_COMPLETE.tex
-- generative_ai_alignment_report_COMPLETE_bundle_2
-- hai_fig1_hitl_modes.png
-- hai_fig2_survival_scroll.png
-- hai_fig3_ui_autonomy_regret.png
-- hai_fig4_cognitive_retention.png
-- hai_fig5_algo_tradeoff.png
-- harm_vs_ctr.png
-- harm_vs_wellbeingauc.png
-- icml_paper_artifacts
-- main.tex
-- main_results.tex
-- references.bib
-- report_assets
+- Executed notebook:
+  `code/artifacts/human_ai/canonical/run/human_ai_interaction_paperready_v4.executed.ipynb`
+- Canonical IEEE PDF:
+  `report/canonical/ieee_human_ai/output/human_ai_interaction_ieee.pdf`
