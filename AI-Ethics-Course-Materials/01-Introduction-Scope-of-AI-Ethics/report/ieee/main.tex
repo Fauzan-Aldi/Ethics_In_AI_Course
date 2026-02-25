@@ -1,0 +1,56 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+
+\graphicspath{{figures/}}
+
+\title{Foundations of Intelligence, Computation, and AI: Failure as a Socio-Technical System}
+
+\author{
+\IEEEauthorblockN{Author Name(s) Placeholder}
+\IEEEauthorblockA{Affiliation Placeholder\\
+City, Country\\
+email@domain}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report presents a comprehensive exposition of foundational ideas in intelligence, computation, and AI failure, framed as a socio-technical system. We connect definitions of intelligence to boundary conditions for AI, explain computation versus information and symbol grounding, and analyze failures in fairness, reliability, and generalization using a COMPAS-style case study with formal metrics. We show calibration and selective prediction trade-offs, illustrate underspecification and distribution shift, demonstrate specification gaming with a toy environment, and conclude with a NIST-inspired lifecycle risk assessment template. The report is paired with a reproducible notebook workflow and synthetic data outputs.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI ethics, socio-technical systems, fairness, calibration, underspecification, specification gaming, risk management
+\end{IEEEkeywords}
+
+\input{sections/01_part1_sociotechnical}
+\input{sections/02_part2_intelligence}
+\input{sections/03_part3_computation}
+\input{sections/04_part4_fairness}
+\input{sections/05_part5_reliability}
+\input{sections/06_part6_generalization}
+\input{sections/07_part7_spec_gaming}
+\input{sections/08_part8_risk_assessment}
+\input{sections/09_bonus_adversarial}
+\input{sections/10_conclusion}
+
+\appendices
+\input{sections/11_appendix_reproducibility}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
