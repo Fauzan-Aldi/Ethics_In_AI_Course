@@ -23,6 +23,12 @@ From repository root:
 make report-ieee
 ```
 
+Generate/refresh evidence integrity manifests:
+
+```bash
+make manifest
+```
+
 Or directly:
 
 ```bash
