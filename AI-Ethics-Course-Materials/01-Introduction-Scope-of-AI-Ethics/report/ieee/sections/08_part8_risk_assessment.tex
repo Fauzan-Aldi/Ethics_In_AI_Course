@@ -1,0 +1,63 @@
+\section{Part 8 --- Mini AI Risk Assessment (NIST-style)}
+% ============================================================
+
+We provide a concrete risk assessment for a \textbf{pretrial recidivism risk scoring tool} (aligned with the Part 4 case study) using a NIST AI RMF-style lifecycle framing \cite{nist_rmf}.
+
+\subsection{Filled risk assessment template}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{System purpose \& context of use:} Provide a risk score estimating probability of rearrest within 2 years to inform (not determine) pretrial release conditions. Used by judges in time-constrained hearings.
+\item \textbf{Stakeholders (direct + indirect):} defendants, judges, public defenders, prosecutors, victims, families, detention facilities, taxpayers, communities, oversight bodies.
+\item \textbf{Primary benefits:} consistency across cases; faster triage; potential reduction of unnecessary detention \emph{if} tuned for low false positives and used with safeguards.
+\item \textbf{Primary harms / hazards (at least 5):} 
+  (i) disparate detention due to higher FPR in some groups; 
+  (ii) false negatives leading to avoidable harm; 
+  (iii) feedback loops increasing future risk labels; 
+  (iv) loss of due process if score treated as authoritative; 
+  (v) privacy harms from data collection; 
+  (vi) vendor opacity preventing auditing.
+\item \textbf{Failure modes mapping:}
+  bias/measurement error (labels reflect policing); 
+  distribution shift (policy changes, policing patterns); 
+  miscalibration (over/underconfidence); 
+  gaming (strategic behavior by institutions); 
+  security (data integrity attacks); 
+  organizational misuse (automation bias).
+\item \textbf{Controls (technical) (at least 5):}
+  (1) subgroup performance + calibration reporting; 
+  (2) selective prediction / abstention for low-confidence cases; 
+  (3) data quality checks and missingness handling; 
+  (4) stress tests for shift and underspecification; 
+  (5) threshold policy justified by documented harm trade-offs; 
+  (6) logging of inputs, outputs, abstentions, and overrides.
+\item \textbf{Controls (organizational) (at least 5):}
+  (1) human training + clear policy that scores are advisory; 
+  (2) appeals/recourse process; 
+  (3) independent audits and public reporting; 
+  (4) governance committee with authority to pause deployment; 
+  (5) procurement rules requiring transparency and documentation; 
+  (6) incident reporting and remediation workflow.
+\item \textbf{Monitoring plan:} monthly drift checks on score distributions/base rates; quarterly disparity review (FPR/TPR/PPV by group); triggers: calibration ECE rise above threshold; disparity increase; unusual abstention spikes; security anomalies.
+\item \textbf{Accountability:} model owner (technical performance), judiciary admin (policy + training), oversight board (audits), vendor (documentation + bug fixes), external regulator (compliance).
+\item \textbf{Residual risk:} structural bias in labels cannot be fully removed; high-stakes harms remain possible even with controls; therefore maintain conservative use, transparency, and a strong appeals process.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Crosswalk: risk controls to NIST AI RMF functions.}
+\label{tab:nist_crosswalk}
+\begin{tabular}{p{2.3cm}p{10.8cm}}
+\toprule
+\textbf{RMF Function} & \textbf{Example controls from this assessment} \\
+\midrule
+GOVERN & governance committee; accountability roles; procurement requirements \\
+MAP & define context of use; stakeholders; harm model; intended decision authority \\
+MEASURE & subgroup metrics; calibration; drift and stress tests; audits \\
+MANAGE & threshold policy; abstention routing; rollback triggers; incident response \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
+
+% ============================================================

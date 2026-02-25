@@ -1,0 +1,22 @@
+\section{Part 3 --- Computation, information, and ``real cognition''}
+% ============================================================
+
+\subsection{Task 3.1: Computation vs.\ information}
+\textbf{Computation} is rule-governed symbol manipulation: given an input and a formal procedure (algorithm), produce an output. 
+\textbf{Information} has multiple senses:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Shannon information} quantifies uncertainty reduction in a message source (entropy) without reference to meaning \cite{shannon1948}.
+\item \textbf{Algorithmic information} (Kolmogorov complexity) measures the shortest description length of an object; again, not inherently semantic.
+\item \textbf{Semantic information} concerns what symbols are \emph{about} (reference, truth conditions, grounding).
+\end{itemize}
+
+A neural network can compress and transmit a large amount of Shannon-style information about patterns in data, yet still fail to ``understand'' in the human sense because its internal states may not be \emph{grounded} in the world in a way that supports counterfactual, causal, or goal-directed reasoning.
+
+\subsection{Task 3.2: Chinese Room + Symbol grounding}
+Searle's Chinese Room argues that purely syntactic manipulation of symbols (following rules) does not entail semantic understanding \cite{searle1980}. 
+Even if a system produces correct answers in Chinese, it may do so by symbol shuffling without any grasp of meaning.
+
+Harnad's symbol grounding problem makes the point constructive: for symbols to be meaningful, they must ultimately be grounded in sensorimotor experience or otherwise connected to the world, not only to other symbols \cite{harnad1990}. 
+Modern LLMs learn from vast text corpora and thus acquire powerful distributional regularities, but distributional semantics can still fall short on grounding and causal understanding, which is why hallucinations, confident errors, and brittle reasoning under shift are persistent governance concerns.
+
+% ============================================================

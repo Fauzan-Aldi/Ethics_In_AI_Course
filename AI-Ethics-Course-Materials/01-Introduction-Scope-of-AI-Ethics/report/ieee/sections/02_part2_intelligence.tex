@@ -1,0 +1,45 @@
+\section{Part 2 --- Definitions of intelligence and the boundary of AI}
+% ============================================================
+
+\subsection{Task 2.1: Compare paradigms of intelligence}
+There is no single operational definition of ``intelligence.'' Different paradigms emphasize different capacities:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Symbolic / classical AI:} intelligence as manipulation of structured symbols via rules, search, and planning. Strength: explicit compositional reasoning; weakness: brittleness and knowledge engineering burden.
+\item \textbf{Connectionism / neural:} intelligence as pattern learning in distributed representations (deep networks). Strength: perception and generalization from data; weakness: opacity, underspecification, and out-of-distribution fragility \cite{damour2020}.
+\item \textbf{Embodied / situated cognition:} intelligence as adaptive control in an environment, grounded in sensorimotor interaction. Emphasizes that cognition is shaped by bodily constraints and action loops.
+\item \textbf{Predictive processing:} intelligence as hierarchical prediction-error minimization; the brain as a generative model. This reframes perception/action as inference.
+\item \textbf{Rational agent view:} intelligence as expected utility maximization under uncertainty (the ``rational agent'' in AI textbooks). This connects directly to RL and highlights specification problems (reward design).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Paradigms of intelligence: what they take as central.}
+\label{tab:paradigms}
+\begin{tabular}{p{3.2cm}p{5.3cm}p{6.2cm}}
+\toprule
+\textbf{Paradigm} & \textbf{Core idea} & \textbf{Typical failures} \\
+\midrule
+Symbolic & Explicit rules, search, logic & Brittle outside rules; poor perception \\
+Neural & Learned representations from data & Distribution shift; spurious correlations; opacity \\
+Embodied & Action/perception loop in environment & Reward hacking; sim-to-real gaps \\
+Predictive processing & Minimizing prediction error & Mis-specified priors; hallucination-like inference under bad data \\
+Rational agent & Maximize utility / reward & Specification gaming; unsafe exploration \cite{amodei2016} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Task 2.2: Boundary conditions (what counts as AI?)}
+Operational demarcations include:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Turing Test (behavioral):} if interaction is indistinguishable from a human, attribute intelligence \cite{turing1950}. Limitation: can be passed by deception or shallow mimicry; does not guarantee understanding.
+\item \textbf{Rational agent benchmark:} system is intelligent if it selects actions maximizing expected performance in an environment (but then intelligence depends on the objective function).
+\item \textbf{Universal intelligence:} Legg \& Hutter formalize intelligence as performance averaged over environments with complexity-weighting \cite{legg2007}. Limitation: not directly practical; depends on choice of environment distribution.
+\item \textbf{Capability vs.\ autonomy:} modern systems may be capable (high predictive accuracy) without being autonomous agents. Many risks emerge when we mistakenly treat a tool-like predictor as an agentic authority.
+\end{itemize}
+
+A defensible boundary condition for ``AI'' in governance is therefore \emph{pragmatic}: a system is ``AI'' when it (i) learns from data or adapts behavior, (ii) makes decisions or recommendations that materially affect outcomes, and (iii) is sufficiently complex that errors are non-obvious and require structured oversight (documentation, monitoring, audits).
+
+% ============================================================

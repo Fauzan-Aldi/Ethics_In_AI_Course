@@ -1,0 +1,64 @@
+\section{Part 5 --- Epistemic reliability and selective prediction}
+% ============================================================
+
+\subsection{Why epistemic reliability is governance-relevant}
+Even when accuracy is acceptable on average, systems can be epistemically unreliable:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Overconfidence:} probabilities too extreme; users interpret them as certainties.
+\item \textbf{Miscalibration by subgroup:} one group receives systematically over- or under-confident scores.
+\item \textbf{Unknown unknowns:} out-of-distribution inputs where model confidence is not trustworthy.
+\end{itemize}
+
+In governance terms, unreliability raises duty-of-care questions: when should the system \emph{abstain} and defer to a human process?
+
+\subsection{Selective prediction (abstention) as a mitigation}
+Selective prediction policies output either a prediction or ``I don't know.'' A simple policy retains only high-confidence cases:
+\[
+\text{keep}(x) = \mathbb{1}[\hat p(x)\ge c \ \vee\ \hat p(x)\le 1-c],
+\]
+where $c\in[0.5,1)$ is a confidence threshold. Define:
+\[
+\Coverage(c)=\Pr(\text{keep}(X)=1),\quad
+\Risk(c)=1-\Pr(\hat y=Y \mid \text{keep}(X)=1).
+\]
+As $c$ increases, coverage decreases but risk typically decreases.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Selective prediction results (synthetic test set). Higher confidence means lower risk but lower coverage.}
+\label{tab:selective}
+\begin{tabular}{rrrr}
+\toprule
+conf & coverage & risk & n_kept \\
+\midrule
+0.500 & 1.000 & 0.274 & 2100 \\
+0.700 & 0.550 & 0.173 & 1154 \\
+0.800 & 0.317 & 0.108 & 666 \\
+0.900 & 0.102 & 0.042 & 214 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{risk_coverage.png}
+\caption{Risk--coverage curve for a simple confidence-based abstention policy.}
+\label{fig:rc}
+\end{figure}
+
+\subsection{Task 5.3: Policy and governance write-up}
+A practical selective prediction policy must be specified as an \emph{organizational control}, not just a code trick:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Abstention protocol:} what happens when the model abstains? (e.g., mandatory human review; request additional evidence; do not default to the harsher action.)
+\item \textbf{Human training:} users must understand that model confidence is not certainty; show calibrated probability bands and uncertainty disclaimers.
+\item \textbf{Auditability:} log abstentions, reasons (e.g., out-of-range inputs), and downstream human decisions.
+\item \textbf{Fairness of abstention:} ensure abstention rates are not concentrated in one group (otherwise abstention becomes a denial of service).
+\item \textbf{Appeals and recourse:} provide a path for individuals to challenge and correct data.
+\end{enumerate}
+
+Selective prediction is especially appropriate when the cost of a wrong decision is high and the system can route uncertain cases to a safer process.
+
+% ============================================================

@@ -1,0 +1,48 @@
+\section{Part 1 --- AI as a socio-technical system}
+% ============================================================
+
+\subsection{Task 1.1: Conceptual explanation (short)}
+Artificial intelligence is simultaneously:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{A family of engineering methods} (e.g., search, logic, statistical learning, deep learning, reinforcement learning) that transform inputs into predictions or actions.
+  \item \textbf{A set of philosophical and scientific claims} about what it means to ``think,'' ``understand,'' or ``reason'' (e.g., whether cognition reduces to computation; whether semantics can arise from syntax alone).
+  \item \textbf{A socio-technical system}: in practice, AI systems are embedded in institutions and workflows. Their behavior is co-produced by datasets, labeling norms, evaluation metrics, governance, user interfaces, economic incentives, and power structures \cite{selbst2019}.
+\end{enumerate}
+
+A crucial implication is that \emph{AI failure is often emergent}. A model can score well on a benchmark and still fail ethically or operationally when deployed, because real-world outcomes depend on: (i) how data are generated and labeled, (ii) what the organization optimizes for, (iii) how decisions are enforced, and (iv) how the system changes the environment via feedback loops (e.g., policing allocation changes recorded crime) \cite{barocas2016,selbst2019}.
+
+\subsection{Task 1.2: Socio-technical decomposition}
+To make ``failure as a system'' concrete, consider a \textbf{recidivism risk scoring tool} used for pretrial decisions (COMPAS-like). 
+A decomposition can be structured as a pipeline with \emph{technical} and \emph{institutional} components:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Problem framing:} What is the target? ``rearrest in 2 years'' vs.\ ``reconviction'' vs.\ ``violent recidivism'' are \emph{not} equivalent. Each encodes a normative theory of risk and responsibility.
+  \item \textbf{Data generation:} Arrests and convictions are outcomes of human institutions (policing, prosecutorial discretion). They are not pure measurements of latent ``criminality.'' Measurement error and structural bias enter here \cite{barocas2016}.
+  \item \textbf{Feature design:} ``Priors'' or neighborhood proxies can act as \emph{high-leverage correlates} of structural disadvantage, turning the model into a mechanism that amplifies historical inequities.
+  \item \textbf{Model + threshold policy:} A calibrated probability is not yet a decision. Choosing a threshold sets a trade-off among false positives, false negatives, detention rates, and group disparities.
+  \item \textbf{Human-in-the-loop:} Judges may over-trust scores (automation bias) or treat them as authoritative even when uncertainty is high \cite{amodei2016}.
+  \item \textbf{Feedback loops:} Detention decisions change subsequent outcomes (lost jobs, missed court, increased rearrest). The system partially creates the label it predicts.
+  \item \textbf{Governance + accountability:} Who can audit? Is there an appeals process? Are there logs, monitoring, and incident reporting?
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Socio-technical decomposition of a pretrial risk scoring system (failure-oriented).}
+\label{tab:sociotech}
+\begin{tabular}{p{3.2cm}p{6.6cm}p{4.8cm}}
+\toprule
+\textbf{Stage} & \textbf{Typical design choice} & \textbf{Common failure modes} \\
+\midrule
+Framing \& target & Choose outcome window and label (rearrest, reconviction) & Target encodes institutional bias; label is not ``ground truth'' \\
+Data \& labeling & Use administrative records; exclude missingness & Measurement error; selective labels; representativeness gaps \\
+Features & Include priors, age, proxies & Proxy discrimination; leakage of protected traits \\
+Modeling & Optimize AUC/accuracy & Metric gaming; poor calibration; subgroup harms \\
+Threshold policy & Single threshold vs.\ group thresholds & Disparate error rates; detention disparities \\
+Deployment & UI + explanation + training & Over-trust; misinterpretation of probability as certainty \\
+Governance & Audits, appeals, monitoring & Lack of accountability; drift unnoticed; no remedy \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

@@ -1,0 +1,76 @@
+\section{Part 6 --- Generalization failure and underspecification}
+% ============================================================
+
+\subsection{6A: Distribution shift}
+A model generalizes when the relationship between inputs and outputs is stable across environments. In deployment, this is frequently false due to:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Covariate shift:} $P(X)$ changes (feature distribution drift).
+\item \textbf{Label shift:} $P(Y)$ changes (base rates drift).
+\item \textbf{Concept shift:} $P(Y\mid X)$ changes (the meaning of features changes).
+\end{itemize}
+
+Using the baseline model from Part 4, we evaluate it on a \emph{shifted} synthetic dataset with different feature distributions and base rates. Table~\ref{tab:shift} shows accuracy degradation and a large FPR increase, which can translate into higher rates of harmful false positives.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Distribution shift evaluation (overall).}
+\label{tab:shift}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+dataset & n & base_rate & auc & accuracy & tpr & fpr & brier & ece10 \\
+\midrule
+Source test & 2100 & 0.331 & 0.760 & 0.726 & 0.378 & 0.101 & 0.180 & 0.017 \\
+Shifted & 4000 & 0.411 & 0.753 & 0.698 & 0.583 & 0.222 & 0.197 & 0.018 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{proxy_shift.png}
+\caption{Example covariate shift: distribution of the \texttt{proxy} feature changes substantially.}
+\label{fig:shift}
+\end{figure}
+
+\subsection{6B: Underspecification / model multiplicity}
+Underspecification means that many models can achieve similar performance on the training/validation distribution yet behave very differently under stress tests or subgroup slices \cite{damour2020}. 
+This occurs because the objective (e.g., accuracy) does not uniquely determine the ``right'' solution, especially when features are correlated.
+
+We demonstrate this with two sparse logistic models trained on a dataset where two features are highly correlated. 
+On the IID test set, they achieve nearly identical accuracy; but under a stress test that breaks the correlation, one model collapses to near-chance.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Underspecification demonstration: two models with similar IID performance but divergent stress-test behavior.}
+\label{tab:underspec}
+\begin{tabular}{lrrrr}
+\toprule
+model & iid_accuracy & stress_accuracy & coef_x1 & coef_x2 \\
+\midrule
+Model 1 (scaled L1, selects x1) & 0.664 & 0.663 & 0.964 & 0.000 \\
+Model 2 (unscaled L1, selects x2) & 0.666 & 0.509 & 0.000 & 0.019 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{underspec_coeffs.png}
+\caption{The two ``equally good'' IID models rely on different features. Under stress, reliance on the spurious proxy fails.}
+\label{fig:underspec}
+\end{figure}
+
+\subsection{Task 6: Interpretation (required)}
+Ethically, underspecification means ``good validation accuracy'' is not sufficient evidence of safety. A governance-ready evaluation should add:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Stress tests:} simulate plausible shifts; test subgroup slices; evaluate worst-case behavior.
+\item \textbf{Model cards / documentation:} specify intended use, known failure modes, and performance across conditions.
+\item \textbf{Multiple model comparison:} require that candidate models agree on critical cases or that disagreements trigger review.
+\item \textbf{Post-deployment monitoring:} track drift and revalidate regularly.
+\end{itemize}
+
+% ============================================================

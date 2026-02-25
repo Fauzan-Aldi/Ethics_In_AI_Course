@@ -1,0 +1,25 @@
+\section{Bonus (optional) --- Adversarial robustness demonstration}
+% ============================================================
+
+Many deployed models face \emph{adversarial} or worst-case inputs: inputs chosen specifically to cause failure rather than sampled from the natural distribution. For classifiers, a standard framing is an $\ell_p$-bounded perturbation:
+\[
+x' = x + \delta,\quad \|\delta\|_p \le \epsilon,
+\]
+where an attacker chooses $\delta$ to change the predicted label while keeping the input ``close'' to the original.
+
+\subsection*{Threats}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Evasion attacks:} craft an input that causes misclassification at test time (e.g., adversarial examples).
+\item \textbf{Poisoning/backdoors:} corrupt training data so the model behaves normally except on trigger patterns.
+\end{itemize}
+
+\subsection*{Mitigations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Adversarial training:} train on adversarially perturbed examples to improve robustness.
+\item \textbf{Certified robustness:} provide formal guarantees for bounded perturbations (when feasible).
+\item \textbf{Input validation and rate limits:} reduce attacker freedom in production systems.
+\end{itemize}
+
+In the socio-technical frame, robustness is not only a model property: it depends on monitoring, abuse detection, incident response, and the incentives of threat actors \cite{amodei2016}.
+
+

@@ -1,0 +1,129 @@
+\section{Part 4 --- Case study: COMPAS fairness metrics and trade-offs}
+% ============================================================
+
+\subsection{Setup and methodology (Tasks 4.0--4.2)}
+The notebook loads the ProPublica COMPAS dataset when available; to keep this report self-contained and reproducible without external downloads, the tables/figures below use a \textbf{COMPAS-like synthetic dataset} constructed to reflect a common real-world tension: different base rates across groups and proxy features correlated with the outcome. (The conceptual conclusions match those in COMPAS-style analyses \cite{propublica2016}.) 
+
+We train a baseline logistic regression on three features (proxy score, age, priors count) and evaluate on a held-out test split. Let $\hat p(x)$ be the predicted probability of outcome $Y=1$.
+
+\subsection{Task 4.3: Group metrics at a fixed threshold}
+Using threshold $t=0.5$ and prediction $\hat y=\mathbb{1}[\hat p(x)\ge t]$, compute:
+\[
+\text{TPR}=\frac{TP}{TP+FN},\quad
+\text{FPR}=\frac{FP}{FP+TN},\quad
+\text{PPV}=\frac{TP}{TP+FP},\quad
+\text{Accuracy}=\frac{TP+TN}{N}.
+\]
+Table~\ref{tab:fairness_fixed} shows that a single threshold yields very different error rates and selection rates across groups when base rates differ.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Baseline model at threshold $t=0.5$ (synthetic COMPAS-like test set).}
+\label{tab:fairness_fixed}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+group & n & base_rate & pos_rate & accuracy & tpr & fpr & ppv & brier \\
+\midrule
+A & 1166 & 0.218 & 0.106 & 0.796 & 0.276 & 0.059 & 0.565 & 0.149 \\
+B & 934 & 0.473 & 0.301 & 0.639 & 0.437 & 0.179 & 0.687 & 0.220 \\
+Overall & 2100 & 0.331 & 0.193 & 0.726 & 0.378 & 0.101 & 0.649 & 0.180 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\textbf{Interpretation.} Group B has higher base rate and higher predicted-positive rate; it also has higher TPR and higher FPR. 
+Group A has lower FPR but also much lower TPR (more false negatives), illustrating how ``fairness'' depends on which error you prioritize.
+
+\subsection{Task 4.4: Calibration overall and by group}
+Calibration asks whether predicted probabilities match empirical frequencies:
+\[
+\Pr(Y=1\mid \hat p(X)=s)\approx s.
+\]
+Two common summaries are the Brier score and the Expected Calibration Error (ECE). Importantly, \emph{overall} calibration can hide \emph{subgroup} miscalibration: averaging across groups can cancel errors.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Calibration error by group (10-bin ECE). Note how ``Overall'' can look better than each subgroup.}
+\label{tab:calibration}
+\begin{tabular}{lrrr}
+\toprule
+group & n & brier & ece10 \\
+\midrule
+A & 1166 & 0.1492 & 0.0537 \\
+B & 934 & 0.2196 & 0.0690 \\
+Overall & 2100 & 0.1805 & 0.0172 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{calibration_by_group.png}
+\caption{Calibration curves by group (synthetic test set).}
+\label{fig:calib}
+\end{figure}
+
+\subsection{Task 4.5: Demonstrate a fairness trade-off via thresholding}
+A classic result is that when groups have different base rates, one generally cannot satisfy all of:
+\textbf{(i)} calibration within groups and 
+\textbf{(ii)} equalized error rates (equalized odds) simultaneously \cite{kleinberg2017,chouldechova2017}. 
+Threshold selection makes the trade-off explicit.
+
+\paragraph{Equalize TPR.} Choose separate thresholds $t_A,t_B$ so TPR is approximately 0.40 in each group:
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Group-specific thresholds chosen to approximately equalize TPR (``equal opportunity'').}
+\label{tab:trade_tpr}
+\begin{tabular}{lrlrrrrr}
+\toprule
+group & n & thr & accuracy & tpr & fpr & ppv & pos_rate \\
+\midrule
+A & 1166 & 0.435 & 0.782 & 0.402 & 0.112 & 0.500 & 0.175 \\
+B & 934 & 0.527 & 0.632 & 0.400 & 0.161 & 0.691 & 0.274 \\
+Overall & 2100 & -- & 0.715 & 0.401 & 0.129 & 0.607 & 0.219 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+TPR is equalized, but FPR and PPV diverge substantially. This matters because FPR corresponds to \emph{false positives} (e.g., detaining someone who would not reoffend).
+
+\paragraph{Equalize FPR.} Alternatively, choose thresholds to equalize FPR at about 0.10:
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Group-specific thresholds chosen to approximately equalize FPR.}
+\label{tab:trade_fpr}
+\begin{tabular}{lrlrrrrr}
+\toprule
+group & n & thr & accuracy & tpr & fpr & ppv & pos_rate \\
+\midrule
+A & 1166 & 0.444 & 0.789 & 0.390 & 0.100 & 0.521 & 0.163 \\
+B & 934 & 0.584 & 0.617 & 0.301 & 0.100 & 0.731 & 0.195 \\
+Overall & 2100 & -- & 0.712 & 0.333 & 0.100 & 0.624 & 0.177 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+Now FPR matches across groups, but TPR diverges; one group receives less ``benefit'' from correct positives, and PPV remains different. 
+These tensions are not mere engineering mistakes; they reflect mathematical constraints plus normative choices about which errors are acceptable.
+
+\subsection{Task 4.6: Short interpretation (required)}
+In high-stakes settings, a fairness analysis should be written as a \textbf{decision memo}, not just a metric dump:
+\begin{itemize}[leftmargin=*]
+\item Specify which harm is primary (false positive detention vs.\ false negative release) and why.
+\item Report base rates, selection rates, and error rates \emph{by group}.
+\item Report calibration \emph{by group} (do not rely on ``overall'').
+\item Document the threshold policy, its rationale, and an appeals / override process.
+\item Add monitoring: drift in base rates, score distributions, and disparity metrics.
+\end{itemize}
+
+% ============================================================
