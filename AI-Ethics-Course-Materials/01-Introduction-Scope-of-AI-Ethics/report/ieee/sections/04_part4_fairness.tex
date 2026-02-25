@@ -9,10 +9,12 @@ We train a baseline logistic regression on three features (proxy score, age, pri
 \subsection{Task 4.3: Group metrics at a fixed threshold}
 Using threshold $t=0.5$ and prediction $\hat y=\mathbb{1}[\hat p(x)\ge t]$, compute:
 \[
-\text{TPR}=\frac{TP}{TP+FN},\quad
-\text{FPR}=\frac{FP}{FP+TN},\quad
-\text{PPV}=\frac{TP}{TP+FP},\quad
-\text{Accuracy}=\frac{TP+TN}{N}.
+\begin{aligned}
+\text{TPR} &= \frac{TP}{TP+FN}, \\
+\text{FPR} &= \frac{FP}{FP+TN}, \\
+\text{PPV} &= \frac{TP}{TP+FP}, \\
+\text{Accuracy} &= \frac{TP+TN}{N}.
+\end{aligned}
 \]
 Table~\ref{tab:fairness_fixed} shows that a single threshold yields very different error rates and selection rates across groups when base rates differ.
 
