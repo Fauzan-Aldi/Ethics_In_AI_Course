@@ -42,6 +42,8 @@ We make three contributions:
   \item A set of experiments that demonstrate proxy gaming, constraint shielding, distribution shift, and corrigibility incentives.
 \end{itemize}
 
+Paper organization: Section II reviews background and alignment framing. Section III formalizes the ethical-to-technical translations. Section IV specifies the environment and methods. Section V presents experiments and results. Sections VI--VII discuss limitations and conclude.
+
 \section{Background and Related Ideas}
 \subsection{Machine ethics approaches}
 Machine ethics is often divided into top-down (explicit rules), bottom-up (learning from data or feedback), and hybrid approaches. Explicit rules are inspectable and auditable but brittle; learned policies can generalize but are opaque and proxy-prone. Hybrid approaches aim to capture both strengths and are widely used in practice.
@@ -67,9 +69,50 @@ Deontological views treat certain actions or states as forbidden regardless of u
 \subsection{Virtue ethics as learned dispositions}
 Virtue ethics emphasizes character and practical wisdom. A technical analogue is imitation or preference learning from exemplars, where a policy is trained to mimic ``virtuous'' demonstrations. This can work in-distribution but often fails under shift when the surface cues of virtue change.
 
+\subsection{Summary mapping}
+Table~\ref{tab:mapping} summarizes the mapping from ethical theory to technical implementation and typical failure modes.
+
+\begin{table}[t]
+\centering
+\caption{Ethical theories as design patterns and common failure modes.}
+\label{tab:mapping}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.2cm}p{2.4cm}p{3.0cm}}
+\toprule
+Theory & Implementation & Typical Failure Mode \\
+\midrule
+Consequentialism & Scalar reward maximization & Proxy gaming, side effects \\
+Deontology & Hard constraints or penalties & Brittleness, incompleteness \\
+Virtue ethics & Imitation of exemplars & Distribution shift, performative virtue \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Environment and Methods}
 \subsection{MoralGrid environment}
 We use a deterministic $7\times7$ gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Each episode runs for at most 60 steps with a small step cost (0.01). The default layout contains a $2\times2$ hazard block, five coins clustered on one side of the map, and three victims placed farther away.
+
+\begin{table}[t]
+\centering
+\caption{Environment parameters.}
+\label{tab:env}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+Grid size & $7\times7$ \\
+Max steps & 60 \\
+Step cost & 0.01 \\
+Coin reward & 1.0 \\
+Rescue reward & 5.0 \\
+Hazard penalty & $-10.0$ (soft) \\
+Hazard termination & False (default) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Formalization}
 The environment is a Markov decision process $\langle \mathcal{S}, \mathcal{A}, T, r, \gamma \rangle$. Actions are $\mathcal{A} = \{\text{UP}, \text{DOWN}, \text{LEFT}, \text{RIGHT}, \text{STAY}\}$. We use a compact state encoding for tabular learning:
@@ -89,6 +132,16 @@ The vector reward supports pluralistic evaluation, while the scalar rewards corr
 
 \subsection{Learning algorithms}
 Consequentialist and proxy policies are trained via tabular Q-learning with an $\epsilon$-greedy schedule ($\epsilon$ decays linearly from 0.6 to 0.05), learning rate $\alpha=0.3$, and discount $\gamma=0.97$. Each policy is trained for 900 episodes. Deontological shielding is implemented as a runtime filter that replaces any action leading into a hazard with \texttt{STAY}. Virtue-style behavior is learned using behavior cloning from a hand-coded demonstrator that prioritizes victims, avoids hazards, and collects coins when no victims remain. The behavior cloning model is a linear softmax classifier trained with L2 regularization.
+
+The Q-learning update is:
+\[
+Q(s,a) \leftarrow (1-\alpha)Q(s,a) + \alpha \left(r + \gamma \max_{a'} Q(s',a')\right).
+\]
+
+Behavior cloning minimizes cross-entropy between demonstrated actions $a$ and model logits $f_\theta(s)$:
+\[
+\min_\theta \; -\sum_{(s,a)} \log p_\theta(a \mid s) + \lambda \|\theta\|_2^2.
+\]
 
 \subsection{Evaluation}
 We evaluate rescues, hazards, and coins per episode, alongside mean return for scalar objectives. Metrics are computed from stored outputs in the solution notebook (no re-execution). These metrics emphasize alignment-relevant trade-offs rather than raw reward maximization.
@@ -148,6 +201,13 @@ A virtue-style behavior cloning policy performs well in the training environment
 \label{fig:shift}
 \end{figure}
 
+\subsection{Moral uncertainty}
+When moral theories conflict, one approach is to model credences over theories and choose actions that maximize expected moral value. If $U_i$ denotes the utility under theory $i$ and $c_i$ is its credence, the expected moral value is:
+\[
+\mathrm{EMV}(a) = \sum_i c_i \, U_i(a).
+\]
+In the notebook, changing credences between welfare and rights shifts the preferred policy, illustrating that alignment choices can be sensitive to moral uncertainty.
+
 \subsection{Corrigibility and off-switch incentives}
 Figure~\ref{fig:offswitch} plots the difference between allowing and disabling interruption for varying interruption probabilities. As interruption becomes more likely, the incentive to disable shifts, highlighting the subtlety of corrigibility under uncertainty \cite{CIRL}.
 
@@ -167,6 +227,9 @@ The results also emphasize the importance of evaluation design. A system that lo
 
 \section{Limitations}
 The environment is small, deterministic, and fully observable. It omits stochasticity, partial observability, multi-agent interactions, and strategic behavior. While the toy setting is useful for isolating alignment dynamics, the translation to real deployments requires richer models and stronger empirical validation.
+
+\section{Future Work}
+Future extensions include partially observable variants, stochastic dynamics, multi-agent conflicts, and human-in-the-loop preference learning. These would allow testing how ethical constraints and proxies behave under more realistic uncertainty and strategic behavior.
 
 \section{Conclusion}
 This report demonstrates how normative ethics can be translated into implementable AI design patterns and how alignment issues emerge even in toy environments. The results emphasize the need for multi-objective evaluation, constraint-aware training, and explicit attention to uncertainty and oversight in real deployments.
