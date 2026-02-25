@@ -85,8 +85,8 @@ if [[ -d report/repory ]]; then
   exit 1
 fi
 
-if ! rg -nF "\\documentclass[conference]{IEEEtran}" report/AI_at_Scale_Report.tex >/dev/null; then
-  echo "Canonical report is not in IEEE conference format."
+if ! rg -n "^\\\\documentclass\\[[^]]*conference[^]]*\\]\\{IEEEtran\\}" report/AI_at_Scale_Report.tex >/dev/null; then
+  echo "Canonical report is not in IEEE conference class format."
   exit 1
 fi
 
