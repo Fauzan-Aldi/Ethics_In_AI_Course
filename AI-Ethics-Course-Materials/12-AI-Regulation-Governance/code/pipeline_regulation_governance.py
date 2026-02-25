@@ -300,10 +300,8 @@ def build_tables(framework_df: pd.DataFrame, enforcement_df: pd.DataFrame, table
             "instrument_name",
             "binding_level",
             "risk_tier_model",
-            "conformity_assessment_mode",
-            "primary_enforcer",
+            "max_fine_unit",
             "effective_date",
-            "source_url",
         ]
     ].copy()
     framework_table["effective_date"] = framework_table["effective_date"].dt.strftime("%Y-%m-%d")
@@ -321,11 +319,14 @@ def build_tables(framework_df: pd.DataFrame, enforcement_df: pd.DataFrame, table
     save_table("tab_enforcement_summary", enforcement_table, table_out)
 
     certification_table = framework_df[
-        ["jurisdiction", "instrument_name", "conformity_assessment_mode", "max_fine_unit", "primary_enforcer", "source_url"]
+        ["jurisdiction", "instrument_name", "conformity_assessment_mode", "primary_enforcer"]
     ].copy()
+    certification_table["conformity_assessment_mode"] = certification_table["conformity_assessment_mode"].apply(
+        lambda text: text if len(str(text)) <= 54 else str(text)[:51] + "..."
+    )
     save_table("tab_certification_mapping", certification_table, table_out)
 
-    timeline_table = framework_df[["jurisdiction", "instrument_name", "effective_date", "binding_level", "source_url"]].copy()
+    timeline_table = framework_df[["jurisdiction", "instrument_name", "effective_date", "binding_level"]].copy()
     timeline_table = timeline_table.sort_values("effective_date")
     timeline_table["effective_date"] = timeline_table["effective_date"].dt.strftime("%Y-%m-%d")
     save_table("tab_timeline", timeline_table, table_out)
