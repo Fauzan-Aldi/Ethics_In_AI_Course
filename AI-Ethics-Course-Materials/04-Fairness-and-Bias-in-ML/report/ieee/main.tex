@@ -6,8 +6,9 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{balance}
 
 \title{Fairness, Bias, and Structural Inequality in Algorithmic Systems}
 
@@ -25,7 +26,7 @@ While many fairness metrics are computable from data, the report argues that jus
 \end{abstract}
 
 \begin{IEEEkeywords}
-algorithmic fairness, bias, equalized odds, calibration, governance
+algorithmic fairness, bias, equalized odds, calibration, governance, accountability
 \end{IEEEkeywords}
 
 \section{Problem setup and why fairness is not ``just a metric''}
@@ -43,6 +44,13 @@ In high-stakes domains, harm typically arises at the decision layer: how scores 
 \item \textbf{Prediction fairness:} properties of the score $R$.
 \item \textbf{Decision fairness:} properties of the final decision policy converting scores into actions.
 \end{enumerate}
+
+\noindent\textbf{Contributions.} This report makes three concrete contributions aligned with the notebook:
+\begin{itemize}[leftmargin=*]
+\item a unified, conditional-independence framing of common fairness definitions and their incompatibilities;
+\item an empirical audit on a controlled synthetic pipeline that isolates measurement bias, label bias, and selective labels;
+\item governance artifacts (model card, datasheet, AIA outline) that translate metrics into documentation and oversight practice.
+\end{itemize}
 
 \section{Statistical fairness definitions and what they formalize}
 
@@ -305,9 +313,38 @@ The European Commission's AI Act timeline indicates the AI Act entered into forc
 
 Measuring discrimination often requires sensitive attributes, which raises privacy constraints. Governance must therefore integrate access controls, minimization, retention limits, and justified-use pathways \cite{euAIActTimeline}.
 
+\section{Related work and positioning}
+
+Formal fairness definitions and trade-offs originate from the statistical learning literature, including calibration and error-rate constraints \cite{kleinbergTradeoffs,chouldechovaDisparateImpact,pleissCalibration}. The conditional-independence taxonomy used here follows the fair-ML textbook framing \cite{fairmlbook}. Pipeline-level harm perspectives expand beyond model metrics to data collection, deployment, and institutional feedback loops \cite{sureshHarmFramework,barocasSelbst}. Sociotechnical critiques emphasize abstraction traps, power, and structural inequality, warning against over-reliance on metric parity \cite{selbstAbstractionTraps,criticalDataStudies,dataFeminism}. The documentation artifacts in the appendices draw from model cards and datasheets \cite{modelCards,datasheets}, and auditing guidance draws on empirical audit methods and impact assessment frameworks \cite{sandvigAuditing,ainowAIA,canadaAIA}.
+
+\section{Limitations and threats to validity}
+
+This report is intentionally scoped to an educational synthetic pipeline. Key limitations include:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Synthetic data realism:} the data-generating process is stylized and cannot capture all real-world confounds.
+\item \textbf{Label legitimacy:} $Y$ is simulated; in practice, labels may encode institutional bias not addressed by model tuning.
+\item \textbf{No causal identification:} the analysis is predictive, not causal; fairness claims should not be interpreted as causal effects.
+\item \textbf{Metric incompleteness:} statistical parity constraints do not capture procedural justice, dignity, or distributive fairness.
+\item \textbf{Deployment externalities:} real systems involve incentives, strategic behavior, and feedback loops beyond this simulation.
+\end{itemize}
+
+\section{Responsible use and ethical considerations}
+
+The notebook and report are designed for instruction and method prototyping only. If adapted for real-world use, the following minimum safeguards are required:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Stakeholder governance:} involve domain experts and impacted communities in defining fairness objectives and acceptable trade-offs.
+\item \textbf{Data protection:} justify sensitive attribute collection, enforce access controls, and implement retention limits.
+\item \textbf{Recourse and contestability:} provide explanations, appeals, and documented override pathways.
+\item \textbf{Continuous monitoring:} re-audit fairness metrics after data shifts, policy changes, or feedback loops.
+\end{itemize}
+
 \section{Conclusion}
 
 The notebook and this report show that fairness metrics are computable and valuable diagnostics, but they do not resolve normative choices, label legitimacy, or structural inequality. Auditing helps detect certain harms, yet systemic injustice is rarely reducible to output disparities. Responsible deployment must therefore combine technical evaluation with governance, contestability, and institutional critique.
+
+\section{Future work}
+
+Future extensions could include (i) causal or counterfactual fairness analyses with explicit causal graphs; (ii) simulation of institutional feedback, strategic behavior, and selective label correction; (iii) richer intersectional analyses beyond a single protected attribute; and (iv) a reproducible experiment runner that generates figures and tables directly from configuration files.
 
 \appendices
 \section{Metric formulas}
@@ -469,6 +506,7 @@ Impact assessments are governance artifacts used to surface risks, stakeholders,
 \subsection*{E6. Go/No-go decision}
 For educational use: \textbf{Go}. For real-world use: requires domain-specific legal and ethical review, validation on representative populations, and an institutional justification of the label and objective.
 
+\balance
 \begin{thebibliography}{99}
 
 \bibitem{fairmlbook}

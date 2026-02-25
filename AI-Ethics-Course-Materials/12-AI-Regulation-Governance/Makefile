@@ -7,9 +7,7 @@ setup:
 	PY_EXEC=""; \
 	for py in "$(PYTHON)" python3 /Library/Frameworks/Python.framework/Versions/3.10/bin/python3; do \
 	  if command -v $$py >/dev/null 2>&1 || [ -x "$$py" ]; then \
-	    if $$py - <<'PY' >/dev/null 2>&1; then \
-import numpy, pandas, matplotlib, seaborn  # noqa: F401 \
-PY \
+	    if $$py -c "import numpy,pandas,matplotlib,seaborn" >/dev/null 2>&1; then \
 	      PY_EXEC=$$py; \
 	      break; \
 	    fi; \
