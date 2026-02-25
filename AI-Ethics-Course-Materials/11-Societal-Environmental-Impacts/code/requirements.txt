@@ -1,8 +1,11 @@
-numpy
-pandas
-matplotlib
-scikit-learn
-scipy
-jupyter
-seaborn
-# add any additional packages used by notebooks in this folder
+# No mandatory third-party dependencies are required for
+# code/generate_artifacts.py in this repository.
+#
+# Optional packages for notebook exploration:
+# numpy
+# pandas
+# matplotlib
+# seaborn
+# scipy
+# scikit-learn
+# jupyter

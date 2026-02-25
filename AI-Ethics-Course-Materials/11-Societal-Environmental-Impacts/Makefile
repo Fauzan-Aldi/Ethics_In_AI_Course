@@ -6,7 +6,6 @@ VENV_PY := $(VENV_DIR)/bin/python3
 
 setup:
 	$(PYTHON) -m venv $(VENV_DIR)
-	$(VENV_PY) -m pip install --upgrade pip
 	$(VENV_PY) -m pip install -r code/requirements.txt
 
 artifacts:
