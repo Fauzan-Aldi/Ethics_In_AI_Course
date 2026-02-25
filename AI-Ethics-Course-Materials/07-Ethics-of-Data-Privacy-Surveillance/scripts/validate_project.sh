@@ -26,7 +26,7 @@ done < <(find report/evidence answers/artifacts -maxdepth 1 -type f -name "*.jso
 
 echo "[check] Placeholder scan (non-notebook docs/artifacts)"
 if rg -n "TODO|TBD|FIXME" \
-  README.md report/README.md report/evidence report/ieee/README.md code/README.md answers/README.md answers/artifacts docs scripts \
+  README.md report/README.md report/evidence report/ieee/README.md code/README.md answers/README.md answers/artifacts docs \
   --glob '!*.ipynb' --glob '!*.pdf' --glob '!*.png' --glob '!*.joblib' ; then
   fail "Unresolved placeholders detected"
 fi
