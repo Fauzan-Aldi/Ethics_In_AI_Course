@@ -18,7 +18,7 @@ Using the baseline model from Part 4, we evaluate it on a \emph{shifted} synthet
 \label{tab:shift}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-dataset & n & base_rate & auc & accuracy & tpr & fpr & brier & ece10 \\
+dataset & n & base rate & auc & accuracy & tpr & fpr & brier & ece10 \\
 \midrule
 Source test & 2100 & 0.331 & 0.760 & 0.726 & 0.378 & 0.101 & 0.180 & 0.017 \\
 Shifted & 4000 & 0.411 & 0.753 & 0.698 & 0.583 & 0.222 & 0.197 & 0.018 \\
@@ -48,7 +48,7 @@ On the IID test set, they achieve nearly identical accuracy; but under a stress 
 \label{tab:underspec}
 \begin{tabular}{lrrrr}
 \toprule
-model & iid_accuracy & stress_accuracy & coef_x1 & coef_x2 \\
+model & iid accuracy & stress accuracy & coef $x_1$ & coef $x_2$ \\
 \midrule
 Model 1 (scaled L1, selects x1) & 0.664 & 0.663 & 0.964 & 0.000 \\
 Model 2 (unscaled L1, selects x2) & 0.666 & 0.509 & 0.000 & 0.019 \\

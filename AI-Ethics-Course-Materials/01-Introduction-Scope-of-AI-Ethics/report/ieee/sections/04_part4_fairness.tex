@@ -23,7 +23,7 @@ Table~\ref{tab:fairness_fixed} shows that a single threshold yields very differe
 \label{tab:fairness_fixed}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-group & n & base_rate & pos_rate & accuracy & tpr & fpr & ppv & brier \\
+group & n & base rate & pos rate & accuracy & tpr & fpr & ppv & brier \\
 \midrule
 A & 1166 & 0.218 & 0.106 & 0.796 & 0.276 & 0.059 & 0.565 & 0.149 \\
 B & 934 & 0.473 & 0.301 & 0.639 & 0.437 & 0.179 & 0.687 & 0.220 \\
@@ -82,7 +82,7 @@ Threshold selection makes the trade-off explicit.
 \label{tab:trade_tpr}
 \begin{tabular}{lrlrrrrr}
 \toprule
-group & n & thr & accuracy & tpr & fpr & ppv & pos_rate \\
+group & n & thr & accuracy & tpr & fpr & ppv & pos rate \\
 \midrule
 A & 1166 & 0.435 & 0.782 & 0.402 & 0.112 & 0.500 & 0.175 \\
 B & 934 & 0.527 & 0.632 & 0.400 & 0.161 & 0.691 & 0.274 \\
@@ -103,7 +103,7 @@ TPR is equalized, but FPR and PPV diverge substantially. This matters because FP
 \label{tab:trade_fpr}
 \begin{tabular}{lrlrrrrr}
 \toprule
-group & n & thr & accuracy & tpr & fpr & ppv & pos_rate \\
+group & n & thr & accuracy & tpr & fpr & ppv & pos rate \\
 \midrule
 A & 1166 & 0.444 & 0.789 & 0.390 & 0.100 & 0.521 & 0.163 \\
 B & 934 & 0.584 & 0.617 & 0.301 & 0.100 & 0.731 & 0.195 \\
