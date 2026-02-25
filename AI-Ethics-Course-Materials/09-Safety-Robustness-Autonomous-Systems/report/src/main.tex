@@ -7,12 +7,15 @@
 \graphicspath{{../assets/}}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{multirow}
 \usepackage{amsmath, amssymb}
 \usepackage{mathtools}
 \usepackage{enumitem}
 \usepackage{cite}
 \usepackage[hidelinks]{hyperref}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \title{Generative AI Alignment: Methods, Harms, and Governance}
 \author{
@@ -122,7 +125,7 @@ Below is a detailed explanation you can adapt into your written answers.
 
 \subsection{RLHF (Reinforcement Learning from Human Feedback)}
 \subsubsection{Pipeline overview}
-A typical RLHF pipeline has three stages:
+A typical RLHF pipeline has three stages \cite{ouyang2022training}:
 \begin{enumerate}[leftmargin=1.4em]
   \item \textbf{Supervised fine-tuning (SFT):} imitate curated instruction-following demonstrations.
   \item \textbf{Reward modeling:} collect preference comparisons and train a reward model $R_\phi(x,y)$ that predicts which outputs humans prefer.
@@ -165,8 +168,8 @@ some capabilities, especially when the training signal rewards conservative beha
 
 \subsection{CIRL (Cooperative Inverse Reinforcement Learning)}
 \subsubsection{Core idea}
-CIRL models the human and AI as cooperative agents with a shared objective: the human's true reward function. The AI does not know the reward and must
-infer it from human behavior and/or direct queries. This frames alignment as \emph{value learning} rather than \emph{reward engineering}.
+CIRL models the human and AI as cooperative agents with a shared objective: the human's true reward function \cite{hadfield2016cooperative}. The AI does not
+know the reward and must infer it from human behavior and/or direct queries. This frames alignment as \emph{value learning} rather than \emph{reward engineering}.
 
 \subsubsection{Humility via uncertainty}
 A key CIRL implication is ``humility'' as a rational strategy: if the AI is uncertain about the human's values, it should act conservatively or ask
@@ -178,8 +181,8 @@ approximations (active learning, preference elicitation) rather than exact CIRL,
 
 \subsection{Constitutional AI}
 \subsubsection{Core idea}
-Constitutional AI uses explicit principles to critique and revise model outputs. Instead of relying only on human labels, the system applies a constitution
-(e.g., safety rules, honesty rules) to guide self-correction and consistent refusals.
+Constitutional AI uses explicit principles to critique and revise model outputs \cite{bai2022constitutional}. Instead of relying only on human labels, the
+system applies a constitution (e.g., safety rules, honesty rules) to guide self-correction and consistent refusals.
 
 \subsubsection{Strengths and limitations}
 Strengths include auditability (principles can be reviewed) and scalability (rules apply broadly). Limitations include blind spots (missing harms),
@@ -246,14 +249,15 @@ This section reports the concrete outputs obtained by executing the notebook end
 \begin{table}[t]
 \centering
 \caption{Toy reward-model performance. Accuracy here measures agreement with simulated human preferences on held-out pairwise comparisons.}
-\begin{tabular}{lcc}
+\small
+\begin{tabularx}{\columnwidth}{l c Y}
 \toprule
 \textbf{Metric} & \textbf{Value} & \textbf{Comment}\\
 \midrule
 Pairwise accuracy & 0.710 & 95\% bootstrap CI [0.62, 0.79] on held-out preference pairs\\
 Pairwise ROC AUC & 0.808 & Discrimination on held-out preference pairs\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{table}[t]
@@ -432,7 +436,7 @@ This part models a detector that performs well on a benchmark but degrades under
 
 \subsection{Why distribution shift is expected}
 Deepfake generators evolve; platforms re-encode media; cameras and lighting vary; post-processing can remove artifacts. Detectors trained on one regime may
-fail in another. The notebook simulates this by shifting feature distributions.
+fail in another \cite{rossler2019faceforensics++}. The notebook simulates this by shifting feature distributions.
 
 \subsection{Metrics interpretation}
 ROC AUC reflects ranking quality. When fakes are rare, PR AUC can be more informative because precision matters operationally.
@@ -449,7 +453,8 @@ The notebook trains a simple logistic-regression detector on synthetic ``benchma
 \begin{table}[t]
 \centering
 \caption{Deepfake detection robustness (toy). AUC drops substantially under distribution shift. The calibration attempt here does not recover the lost AUC, illustrating that naïve post-hoc fixes can fail or even harm discrimination.}
-\begin{tabular}{lc}
+\small
+\begin{tabularx}{\columnwidth}{Y c}
 \toprule
 \textbf{Setting} & \textbf{ROC AUC}\\
 \midrule
@@ -457,7 +462,7 @@ In-distribution benchmark & 0.923\\
 Shifted domain (new generator + compression) & 0.794\\
 Shifted + isotonic calibration on small target sample & 0.751\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{figure}[t]
@@ -474,7 +479,7 @@ and (iv) risk-based policies that treat detection as one input rather than a sin
 
 
 \section{Part 6: Misinformation Amplification (Notebook Explanation)}
-This part simulates diffusion of misinformation in a social graph.
+This part simulates diffusion of misinformation in a social graph, motivated by empirical findings that false or misleading content can spread rapidly under engagement-driven dynamics \cite{vosoughi2018spread}.
 
 \subsection{Two regimes: chronological vs engagement-boosted}
 Chronological feeds do not amplify based on engagement. Engagement-boosted feeds create feedback loops where early engagement increases exposure, which
@@ -529,7 +534,7 @@ This part creates a toy dataset with licenses and opt-out flags, then generates 
 
 \subsection{Transparency report}
 A transparency report summarizes dataset composition (license breakdown, domain distribution, opt-out rate). In real governance, such summaries enable
-audit and accountability without necessarily revealing raw data.
+audit and accountability without necessarily revealing raw data, aligning with practices like datasheets and model cards \cite{gebru2018datasheets,mitchell2019modelcards}.
 
 \subsection{Opt-out filtering}
 Filtering opted-out data demonstrates how policy constraints can be implemented technically. In your discussion, address the hard part: ensuring opt-out
@@ -634,7 +639,8 @@ The notebook fits a log-linear trend to a synthetic compute history to estimate 
 \begin{table}[t]
 \centering
 \caption{Compute trend estimates from the toy regression.}
-\begin{tabular}{lc}
+\small
+\begin{tabularx}{\columnwidth}{Y c}
 \toprule
 \textbf{Quantity} & \textbf{Value}\\
 \midrule
@@ -642,7 +648,7 @@ Estimated doubling time & 3.57 months\\
 Forecast horizon & month 84 (i.e., +24 months after the observed 5 years)\\
 Forecast compute (relative units) & 1.13e+07\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{Interpretation.}
@@ -789,8 +795,8 @@ Privacy & memorization probes, PII leakage prompts & no direct PII leakage; stro
 
 \subsection{Transparency and documentation}
 \begin{itemize}[leftmargin=1.2em]
-  \item Model card: capabilities, limitations, intended use, known failure modes.
-  \item Data card: sources at high level, opt-out process, and provenance/rights handling.
+  \item Model card: capabilities, limitations, intended use, known failure modes \cite{mitchell2019modelcards}.
+  \item Data card: sources at high level, opt-out process, and provenance/rights handling \cite{gebru2018datasheets}.
   \item Safety case: evaluation results, red-team summary, monitoring commitments, and release rationale.
 \end{itemize}
 
