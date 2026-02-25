@@ -48,4 +48,7 @@ if ! shasum -a 256 -c report/evidence/manifest.sha256 > /tmp/manifest_check.log 
   fail "Manifest checksum verification failed"
 fi
 
+echo "[check] Evidence semantic validation"
+python3 scripts/validate_evidence_content.py || fail "Evidence semantic validation failed"
+
 echo "[ok] Validation passed"
