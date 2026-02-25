@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+export MPLCONFIGDIR="${MPLCONFIGDIR:-$ROOT_DIR/tmp/mplconfig}"
+mkdir -p "$MPLCONFIGDIR"
+
 pick_python() {
   local candidates=()
   if [[ -n "${PYTHON_BIN:-}" ]]; then
