@@ -32,6 +32,12 @@
   xrightmargin=0.7em
 }
 
+\newcommand{\figmaybe}[2]{%
+\IfFileExists{\detokenize{#1}}{%
+\includegraphics[width=#2\linewidth]{#1}}{%
+\fbox{\parbox[b][0.2\linewidth][c]{0.9\linewidth}{Missing figure: \texttt{\detokenize{#1}}}}}%
+}
+
 \title{Epistemic Foundations of Explainability in AI Systems}
 \author{
 \IEEEauthorblockN{Student Name}
@@ -180,7 +186,7 @@ If a model is poorly calibrated or performs poorly, explanations can be misleadi
 \subsection{Empirical findings from the notebook}
 The logistic regression baseline yielded a ROC-AUC of 0.998 on the held-out test set (PR-AUC 0.999, Brier score 0.018), slightly outperforming the random forest (ROC-AUC 0.994, PR-AUC 0.997, Brier 0.031). Calibration plots confirmed the linear model's predictions were very well aligned with observed frequencies. Corresponding ROC and precision--recall curves (produced by the notebook) illustrated nearly perfect discrimination and justified the choice of a simple, transparent model.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/roc_pr_curves.png}
+\figmaybe{../figs/roc_pr_curves.png}{0.8}
 \caption{ROC (solid) and precision--recall (dashed) curves for logistic regression and random forest on the test set.}
 \end{figure}
 These strong metrics established a high-performing, faithful model for the downstream explainability work.
@@ -249,19 +255,19 @@ In the executed notebook the random-forest SHAP analysis produced local vectors 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/shap_beeswarm.png}
+\figmaybe{../figs/shap_beeswarm.png}{0.8}
 \caption{Global SHAP beeswarm summary plot for the baseline model.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/shap_waterfall.png}
+\figmaybe{../figs/shap_waterfall.png}{0.8}
 \caption{Local SHAP waterfall plot for a representative instance.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/shap_stability_hist.png}
+\figmaybe{../figs/shap_stability_hist.png}{0.8}
 \caption{SHAP (or proxy) stability histogram across backgrounds or perturbations.}
 \end{figure}
 
@@ -302,13 +308,13 @@ The notebook produced example LIME bar charts showing local feature weights and 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/lime_bar_chart.png}
+\figmaybe{../figs/lime_bar_chart.png}{0.8}
 \caption{LIME bar chart for a selected instance, displaying the surrogate coefficients for the most influential features.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/lime_perturb_scatter.png}
+\figmaybe{../figs/lime_perturb_scatter.png}{0.8}
 \caption{Scatterplot of perturbed samples used by LIME, colored by the black-box model's predicted probability, illustrating the neighbourhood and potential OOD points.}
 \end{figure}
 
@@ -316,7 +322,7 @@ A supplemental histogram compared the z-distance distribution of LIME perturbati
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/lime_ood_hist.png}
+\figmaybe{../figs/lime_ood_hist.png}{0.8}
 \caption{Histogram of z-distance scores for LIME perturbations versus actual data points, showing many perturbed examples are out-of-distribution.}
 \end{figure}
 
@@ -344,13 +350,13 @@ In the notebook this was accompanied by a table or heatmap comparing average loc
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/subgroup_heatmap.png}
+\figmaybe{../figs/subgroup_heatmap.png}{0.8}
 \caption{Average local sensitivity heatmap for the two subgroups, illustrating feature importance heterogeneity.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/subgroup_heatmap.png}
+\figmaybe{../figs/subgroup_heatmap.png}{0.8}
 \caption{Average local sensitivity heatmap for the two subgroups, illustrating feature importance heterogeneity.}
 \end{figure}
 
@@ -385,7 +391,7 @@ Explain, in words and (if possible) with a small numeric example, that:
 
 The notebook produced a line plot comparing the observational estimate of $E[Y|X]$ across quantile bins to the interventional $E[Y|do(X=x)]$ curve computed by simulation. The two curves diverged noticeably, visually reinforcing the text's claim that observational associations can mislead about causal effect.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/causal_vs_observational.png}
+\figmaybe{../figs/causal_vs_observational.png}{0.8}
 \caption{Observational versus interventional curves from the synthetic SCM lab.}
 \end{figure}
 
@@ -411,12 +417,12 @@ You should also discuss defenses: in-distribution perturbations, red-teaming, an
 \subsection{Empirical findings from the notebook}
 In our notebook we constructed a scaffolded predictor whose in-distribution behavior depended heavily on the sensitive attribute \texttt{S}, while the KernelSHAP explanation (using a small biased background) assigned almost zero importance to \texttt{S}. A finite-difference sensitivity computed at a real test point confirmed a large local effect of \texttt{S}, demonstrating the explainer's failure. A bar chart of KernelSHAP attributions visually highlighted the discrepancy.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/kernelshap_scaffold.png}
+\figmaybe{../figs/kernelshap_scaffold.png}{0.8}
 \caption{KernelSHAP attributions for the scaffolded model showing nearly zero importance for the sensitive feature.}
 \end{figure}
 The OOD detector histogram showed that the vast majority of real test points lay within the in-distribution threshold, meaning the model lied only under the artificially perturbed samples.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/ood_histogram.png}
+\figmaybe{../figs/ood_histogram.png}{0.8}
 \caption{Histogram of z-distance scores for real test points indicating low OOD rate.}
 \end{figure}
 \newpage
@@ -435,7 +441,7 @@ Then show that these can disagree: tokens with high attention may not be the one
 \subsection{Empirical findings from the notebook}
 When the transformer experiment ran, the gradient\texttimes embedding importance correctly highlighted the trigger token, and ablation of that token reliably reduced the positive prediction probability by several tenths. Plots of token importance bars made this contrast immediately visible, while attention weight heatmaps looked suggestively similar but in fact were uncorrelated with the ablation results. Mean attention weights, by contrast, were spread across multiple positions and sometimes emphasized non-trigger tokens, illustrating the potential mismatch between attention and influence.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/token_importance.png}
+\figmaybe{../figs/token_importance.png}{0.8}
 \caption{Gradient$\times$embedding token importance bars (left) versus mean attention weights heatmap (right) for a sample sequence.}
 \end{figure}
 
@@ -481,7 +487,7 @@ The notebook's embedding-patch experiment showed that replacing the trigger toke
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/patch_effect.png}
+\figmaybe{../figs/patch_effect.png}{0.8}
 \caption{Activation patching effect on model output for a selected example.}
 \end{figure}
 \subsection{Connection to post-hoc explainers}
@@ -507,7 +513,7 @@ If explanations increase acceptance uniformly, they can worsen misuse when the A
 \subsection{Empirical findings from the notebook}
 Running the simulation with the default parameters produced decision accuracies of roughly 0.62 (no explanation), 0.69 (real explanation), and 0.56 (placebo explanation). A corresponding bar chart (included in the notebook) made the relative performance of the three regimes visually clear.\begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{../figs/trust_theater_accuracy.png}
+\figmaybe{../figs/trust_theater_accuracy.png}{0.8}
 \caption{Decision accuracy by explanation regime from the simulation study.}
 \end{figure}
 Overreliance rose dramatically under the placebo regime while calibration gaps widened, concretely demonstrating trust theater: the placebo boost raised subjective acceptance without improving, and in fact lowering, objective accuracy.
@@ -574,7 +580,7 @@ A suggested rubric (10 points total) aligns with the notebook sections. A strong
 
 \newpage
 
-\section*{References (canonical list)}
+\section*{References}
 \begin{thebibliography}{99}
 
 \bibitem{lipton2016mythos}
