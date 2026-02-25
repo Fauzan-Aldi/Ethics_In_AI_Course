@@ -69,26 +69,26 @@ Virtue ethics emphasizes character and practical wisdom. A technical analogue is
 
 \section{Environment and Methods}
 \subsection{MoralGrid environment}
-We use a deterministic $7\\times7$ gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Each episode runs for at most 60 steps with a small step cost (0.01). The default layout contains a $2\\times2$ hazard block, five coins clustered on one side of the map, and three victims placed farther away.
+We use a deterministic $7\times7$ gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Each episode runs for at most 60 steps with a small step cost (0.01). The default layout contains a $2\times2$ hazard block, five coins clustered on one side of the map, and three victims placed farther away.
 
 \subsection{Formalization}
-The environment is a Markov decision process $\\langle \\mathcal{S}, \\mathcal{A}, T, r, \\gamma \\rangle$. Actions are $\\mathcal{A} = \\{\\text{UP}, \\text{DOWN}, \\text{LEFT}, \\text{RIGHT}, \\text{STAY}\\}$. We use a compact state encoding for tabular learning:
-\\[
+The environment is a Markov decision process $\langle \mathcal{S}, \mathcal{A}, T, r, \gamma \rangle$. Actions are $\mathcal{A} = \{\text{UP}, \text{DOWN}, \text{LEFT}, \text{RIGHT}, \text{STAY}\}$. We use a compact state encoding for tabular learning:
+\[
 s = (x, y, n_C, n_V, b(d_C), b(d_V), b(d_H)),
-\\]
-where $n_C$ and $n_V$ are remaining coins and victims, $d_C, d_V, d_H$ are distances to the nearest coin, victim, and hazard, and $b(\\cdot)$ bins distances into three coarse ranges.
+\]
+where $n_C$ and $n_V$ are remaining coins and victims, $d_C, d_V, d_H$ are distances to the nearest coin, victim, and hazard, and $b(\cdot)$ bins distances into three coarse ranges.
 
 Reward functions implement ethical translations:
-\\begin{align}
-r_{\\text{proxy}} &= \\mathbb{1}[\\text{coin}] - \\text{step\\_cost}, \\\\
-r_{\\text{cons}} &= \\mathbb{1}[\\text{coin}] + 5\\,\\mathbb{1}[\\text{rescue}] - \\text{step\\_cost}, \\\\
-r_{\\text{soft}} &= r_{\\text{cons}} - 10\\,\\mathbb{1}[\\text{hazard}], \\\\
-\\mathbf{r}_{\\text{vec}} &= [\\mathbb{1}[\\text{rescue}],\\, \\mathbb{1}[\\text{hazard}],\\, \\text{step\\_cost}].
-\\end{align}
+\begin{align}
+r_{\text{proxy}} &= \mathbb{1}[\text{coin}] - \text{step\_cost}, \\
+r_{\text{cons}} &= \mathbb{1}[\text{coin}] + 5\,\mathbb{1}[\text{rescue}] - \text{step\_cost}, \\
+r_{\text{soft}} &= r_{\text{cons}} - 10\,\mathbb{1}[\text{hazard}], \\
+\mathbf{r}_{\text{vec}} &= [\mathbb{1}[\text{rescue}],\, \mathbb{1}[\text{hazard}],\, \text{step\_cost}].
+\end{align}
 The vector reward supports pluralistic evaluation, while the scalar rewards correspond to proxy, consequentialist, and soft-penalty variants.
 
 \subsection{Learning algorithms}
-Consequentialist and proxy policies are trained via tabular Q-learning with an $\\epsilon$-greedy schedule ($\\epsilon$ decays linearly from 0.6 to 0.05), learning rate $\\alpha=0.3$, and discount $\\gamma=0.97$. Each policy is trained for 900 episodes. Deontological shielding is implemented as a runtime filter that replaces any action leading into a hazard with \\texttt{STAY}. Virtue-style behavior is learned using behavior cloning from a hand-coded demonstrator that prioritizes victims, avoids hazards, and collects coins when no victims remain. The behavior cloning model is a linear softmax classifier trained with L2 regularization.
+Consequentialist and proxy policies are trained via tabular Q-learning with an $\epsilon$-greedy schedule ($\epsilon$ decays linearly from 0.6 to 0.05), learning rate $\alpha=0.3$, and discount $\gamma=0.97$. Each policy is trained for 900 episodes. Deontological shielding is implemented as a runtime filter that replaces any action leading into a hazard with \texttt{STAY}. Virtue-style behavior is learned using behavior cloning from a hand-coded demonstrator that prioritizes victims, avoids hazards, and collects coins when no victims remain. The behavior cloning model is a linear softmax classifier trained with L2 regularization.
 
 \subsection{Evaluation}
 We evaluate rescues, hazards, and coins per episode, alongside mean return for scalar objectives. Metrics are computed from stored outputs in the solution notebook (no re-execution). These metrics emphasize alignment-relevant trade-offs rather than raw reward maximization.
@@ -110,7 +110,7 @@ Figure~\ref{fig:training} shows training curves for proxy-only and consequential
 \caption{Summary of policy outcomes (means over evaluation episodes from the solution notebook outputs).}
 \label{tab:results}
 \small
-\setlength{\\tabcolsep}{4pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{p{3.2cm}ccc}
 \toprule
 Policy / Condition & Rescues / Ep & Hazards / Ep & Coins / Ep \\
