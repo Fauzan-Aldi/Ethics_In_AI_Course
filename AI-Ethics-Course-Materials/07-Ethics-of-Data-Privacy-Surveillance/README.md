@@ -9,13 +9,19 @@ This repository is now organized as a complete, audit-ready project for accounta
 ├── answers/
 │   ├── README.md
 │   ├── Accountability_Frameworks_AI_Assignment.ipynb
+│   ├── Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb
 │   └── artifacts/
 ├── code/
 │   ├── README.md
 │   ├── requirements.txt
 │   ├── Accountability_Frameworks_AI_Assignment.ipynb
+│   ├── Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb
 │   ├── Accountability_Stress_Testing_Advanced_Notebook*.ipynb
 │   └── advanced_audit_artifacts/
+├── docs/
+│   ├── PROJECT_COMPLETENESS_CHECKLIST.md
+│   ├── ARTIFACT_TRACEABILITY_MATRIX.md
+│   └── RUNBOOK.md
 ├── report/
 │   ├── README.md
 │   ├── archive/
@@ -26,6 +32,10 @@ This repository is now organized as a complete, audit-ready project for accounta
 │       ├── main.tex
 │       ├── README.md
 │       └── output/
+├── scripts/
+│   ├── build_all.sh
+│   ├── generate_evidence_manifest.sh
+│   └── validate_project.sh
 ├── tmp/
 │   └── pdfs/
 ├── .gitignore
@@ -38,6 +48,9 @@ This repository is now organized as a complete, audit-ready project for accounta
 - IEEE-format report source and compiled PDF in `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`.
 - Cleanly separated legacy drafts in `report/archive/legacy_reports/`.
 - Synced and completed `answers/artifacts/` documentation.
+- Completed notebook copies in both `code/` and `answers/` for final submission use.
+- Evidence integrity layer (`manifest.json` + `manifest.sha256`) with checksum verification.
+- Validation and build scripts for end-to-end reproducibility.
 - Clear README files for root, code, answers, and report directories.
 
 ## Quick Commands
@@ -54,6 +67,24 @@ Check for unresolved placeholders in documentation files:
 make check-docs
 ```
 
+Generate evidence integrity manifest:
+
+```bash
+make manifest
+```
+
+Run full repository validation:
+
+```bash
+make validate
+```
+
+Run complete build + validation pipeline:
+
+```bash
+make build-all
+```
+
 Clean LaTeX build artifacts:
 
 ```bash
@@ -64,4 +95,6 @@ make report-ieee-clean
 
 - `code/` contains both template and executed notebooks used during development.
 - `answers/` contains submission-style outputs and artifacts.
+- `docs/` contains completeness checklists, traceability matrix, and runbook.
+- `scripts/` contains tooling for manifest generation and validation.
 - `report/evidence/` is the canonical evidence package used by the IEEE report.

@@ -14,6 +14,10 @@ fi
 cd "$REPORT_DIR"
 
 pdflatex -interaction=nonstopmode -halt-on-error "$REPORT_TEX"
+if command -v bibtex >/dev/null 2>&1; then
+  bibtex "${REPORT_TEX%.tex}" || true
+fi
+pdflatex -interaction=nonstopmode -halt-on-error "$REPORT_TEX"
 pdflatex -interaction=nonstopmode -halt-on-error "$REPORT_TEX"
 
 if [[ ! -f "$REPORT_PDF" ]]; then
