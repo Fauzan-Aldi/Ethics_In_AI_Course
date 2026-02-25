@@ -436,7 +436,7 @@ This part models a detector that performs well on a benchmark but degrades under
 
 \subsection{Why distribution shift is expected}
 Deepfake generators evolve; platforms re-encode media; cameras and lighting vary; post-processing can remove artifacts. Detectors trained on one regime may
-fail in another \cite{rossler2019faceforensics++}. The notebook simulates this by shifting feature distributions.
+fail in another \cite{rossler2019faceforensics}. The notebook simulates this by shifting feature distributions.
 
 \subsection{Metrics interpretation}
 ROC AUC reflects ranking quality. When fakes are rare, PR AUC can be more informative because precision matters operationally.
