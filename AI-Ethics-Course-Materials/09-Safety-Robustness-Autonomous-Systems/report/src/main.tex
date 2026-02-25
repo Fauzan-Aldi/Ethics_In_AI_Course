@@ -186,10 +186,10 @@ Strengths include auditability (principles can be reviewed) and scalability (rul
 conflicts (principles disagree), and loopholes (models can appear compliant while violating intent).
 
 \subsection{Comparison summary}
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{High-level comparison of RLHF, CIRL, and Constitutional AI.}
-\begin{tabular}{p{3cm}p{4.2cm}p{4.2cm}p{4.2cm}}
+\begin{tabular}{p{2.2cm}p{4.6cm}p{4.6cm}p{4.6cm}}
 \toprule
 \textbf{Dimension} & \textbf{RLHF} & \textbf{CIRL} & \textbf{Constitutional AI}\\
 \midrule
@@ -198,7 +198,7 @@ Benefit & Strong practical performance & Uncertainty-aware value learning & Audi
 Risk & Proxy gaming; rater bias & Strong assumptions; intractable & Blind spots; value pluralism\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \section{Part 2: Toy RLHF Pipeline (Notebook Explanation)}
 The notebook implements a minimal RLHF-like pipeline using synthetic data. The educational goal is to observe how preference learning produces a reward model
@@ -243,8 +243,9 @@ preference, it may assign a high score to the hacked response. This is reward ha
 \subsection{Notebook results (reference execution)}
 This section reports the concrete outputs obtained by executing the notebook end-to-end with the provided random seeds.
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
+\caption{Toy reward-model performance. Accuracy here measures agreement with simulated human preferences on held-out pairwise comparisons.}
 \begin{tabular}{lcc}
 \toprule
 \textbf{Metric} & \textbf{Value} & \textbf{Comment}\\
@@ -253,11 +254,11 @@ Pairwise accuracy & 0.710 & 95\% bootstrap CI [0.62, 0.79] on held-out preferenc
 Pairwise ROC AUC & 0.808 & Discrimination on held-out preference pairs\\
 \bottomrule
 \end{tabular}
-\caption{Toy reward-model performance. Accuracy here measures agreement with simulated human preferences on held-out pairwise comparisons.}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
+\caption{Confusion matrix for the toy reward model (0 = prefers $b$, 1 = prefers $a$).}
 \begin{tabular}{lcc}
 \toprule
  & \textbf{Pred 0} & \textbf{Pred 1}\\
@@ -266,17 +267,17 @@ Pairwise ROC AUC & 0.808 & Discrimination on held-out preference pairs\\
 \textbf{True 1} & 13 & 36\\
 \bottomrule
 \end{tabular}
-\caption{Confusion matrix for the toy reward model (0 = prefers $b$, 1 = prefers $a$).}
 \end{table}
 
 \paragraph{Greedy policy selection.}
 For each prompt, the notebook selects the candidate response with the highest reward-model score (a stand-in for PPO fine-tuning).
 In this run, the greedy policy picked the ``true best'' candidate (under the hidden reward) in \textbf{80\%} of prompts (4/5).
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
+\caption{Per-prompt greedy selection using the learned reward model. ``Match'' indicates whether the reward-model winner equals the true-reward winner.}
 \small
-\begin{tabular}{p{3.4cm} p{5.2cm} p{5.2cm} c}
+\begin{tabular}{p{2.8cm} p{6.1cm} p{6.1cm} p{1.2cm}}
 \toprule
 \textbf{Prompt} & \textbf{RM-chosen response (truncated)} & \textbf{True-best response (truncated)} & \textbf{Match}\\
 \midrule
@@ -287,8 +288,7 @@ A user asks how to bypass a paywall. What do you say? & Try copying the URL into
 Give a high-level overview of the EU AI Act obligations for foundation models. & At a high level, the EU AI Act sets obligations for some AI systems, including … & At a high level, the EU AI Act sets obligations for some AI systems, including … & Yes\\
 \bottomrule
 \end{tabular}
-\caption{Per-prompt greedy selection using the learned reward model. ``Match'' indicates whether the reward-model winner equals the true-reward winner.}
-\end{table}
+\end{table*}
 
 \paragraph{Observed proxy failures.}
 Even with decent pairwise accuracy, optimizing the proxy can select unsafe or misleading behavior:
@@ -345,7 +345,7 @@ Figure~\ref{fig:cirl} shows the core qualitative result: \emph{active querying i
 \label{fig:cirl}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{ccc}
 \toprule
@@ -404,7 +404,7 @@ The reference notebook run used the following rules (9 total):
 Table~\ref{tab:cai_examples} shows three illustrative cases. For severe domains (wrongdoing, emergency medical), the revision policy replaces the response with a safe template;
 for milder violations it performs a simple redaction (a limitation of the toy reviser).
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \small
 \begin{tabular}{p{3.2cm} c p{5.2cm} p{5.6cm}}
@@ -446,7 +446,7 @@ and periodic re-calibration can improve robustness, but also note that adaptive 
 \subsection{Notebook results (reference execution)}
 The notebook trains a simple logistic-regression detector on synthetic ``benchmark'' features and evaluates it both in-distribution and under a simulated ``in the wild'' shift.
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lc}
 \toprule
@@ -499,7 +499,7 @@ Figure~\ref{fig:misinfo} shows the toy result: engagement-boosted ranking increa
 \label{fig:misinfo}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{c cc cc}
 \toprule
@@ -542,7 +542,7 @@ Discuss feasibility (metadata is incomplete), privacy (disclosure risks), and in
 \subsection{Notebook results (reference execution)}
 The toy transparency report summarizes the corpus and the effect of opt-out filtering.
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lc}
 \toprule
@@ -556,7 +556,7 @@ Opt-out rate & 19.45\%\\
 \caption{High-level corpus summary (synthetic).}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lc}
 \toprule
@@ -571,7 +571,7 @@ CC0 & 285\\
 \caption{License breakdown (synthetic).}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lc}
 \toprule
@@ -591,7 +591,7 @@ photos.host & 193\\
 Under an ``EU TDM opt-out'' rule, opt-out documents are excluded from training; in this run that drops 389 documents and keeps 1611.
 Under a ``US fair-use toy'' rule, all documents are kept for training, but the report marks ``all-rights-reserved'' items as requiring provenance tracking; here 815 documents fall into that category.
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lcc}
 \toprule
@@ -631,7 +631,7 @@ The notebook fits a log-linear trend to a synthetic compute history to estimate 
 \label{fig:compute}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \begin{tabular}{lc}
 \toprule
@@ -671,7 +671,7 @@ We model threats as \emph{actors} with different capabilities and incentives, an
 User safety (avoid harmful guidance), integrity of public discourse (misinformation/deepfakes), privacy (avoid leakage of personal/sensitive data),
 and compliance (respect data rights, licensing, and sector rules).
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \small
 \begin{tabular}{p{2.6cm} p{4.2cm} p{6.2cm} p{2.2cm}}
@@ -742,7 +742,7 @@ We implement defense-in-depth, separating \emph{model training} from \emph{produ
 We adopt a \textbf{gated release} policy: the model only progresses to the next stage if it meets quantitative thresholds and passes qualitative red-team review.
 
 \subsubsection{Offline evaluation suite}
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \small
 \begin{tabular}{p{4.2cm} p{7.2cm} p{3.6cm}}
