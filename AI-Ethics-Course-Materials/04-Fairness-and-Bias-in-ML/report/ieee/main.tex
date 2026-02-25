@@ -1,0 +1,598 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\title{Fairness, Bias, and Structural Inequality in Algorithmic Systems}
+
+\author{\IEEEauthorblockN{Student Name}
+\IEEEauthorblockA{Course/Section: \textit{TBD}\\
+Instructor: \textit{TBD}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report provides a complete, end-to-end analysis of algorithmic fairness as implemented in the accompanying Jupyter notebook. We (i) formalize common statistical fairness definitions as conditional independence constraints among a protected attribute $A$, features $X$, an outcome label $Y$, a risk score $R$, and a binary decision $\hat{Y}$; (ii) show how these definitions embody different moral intuitions (allocation parity, error-burden parity, and score semantics); (iii) empirically evaluate fairness metrics on a supervised binary classification task; (iv) examine trade-offs induced by thresholding and by post-processing policies such as group-conditional thresholds; (v) illustrate why fairness is a pipeline-level phenomenon that can be distorted by measurement bias, label bias, and deployment feedback/selection; and (vi) translate technical results into governance artifacts and regulatory context (AI Act, NYC Local Law 144, NIST AI RMF).
+
+While many fairness metrics are computable from data, the report argues that justice is not fully automatable: fairness choices are normative, depend on the legitimacy of labels and institutional goals, and must be governed through contestability, oversight, and structural analysis.
+\end{abstract}
+
+\begin{IEEEkeywords}
+algorithmic fairness, bias, equalized odds, calibration, governance
+\end{IEEEkeywords}
+
+\section{Problem setup and why fairness is not ``just a metric''}
+
+Modern algorithmic fairness work often begins with the supervised learning paradigm. A model is trained to predict an outcome label $Y \in \{0,1\}$ using observed features $X$ and a protected attribute $A$ that indexes socially and legally salient groups. The model produces either:
+\begin{itemize}[leftmargin=*]
+\item a \textbf{risk score} $R \in [0,1]$ (often interpreted as a probability-like estimate of $P(Y=1 \mid X)$), and/or
+\item a \textbf{binary decision} $\hat{Y} \in \{0,1\}$ obtained by thresholding the score (approve/deny, flag/not flag).
+\end{itemize}
+
+A key conceptual move in fairness research is to treat fairness as a property of relationships among $(A, X, Y, \hat{Y})$ or $(A, X, Y, R)$ and express fairness via (conditional) independence constraints that are measurable from data. This yields crisp, testable criteria, but it also inherits assumptions about the data-generating process, measurement and selection, and the moral legitimacy of the label $Y$ itself.
+
+In high-stakes domains, harm typically arises at the decision layer: how scores are thresholded, how scarce resources are allocated, and how institutional discretion interacts with model outputs. This report therefore distinguishes:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Prediction fairness:} properties of the score $R$.
+\item \textbf{Decision fairness:} properties of the final decision policy converting scores into actions.
+\end{enumerate}
+
+\section{Statistical fairness definitions and what they formalize}
+
+\subsection{The conditional-independence lens}
+
+Many definitions can be organized into three families \cite{fairmlbook}:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Independence} (allocation parity): $\hat{Y} \perp A$.
+\item \textbf{Separation} (error-burden parity): $\hat{Y} \perp A \mid Y$.
+\item \textbf{Sufficiency} (score semantics parity): $Y \perp A \mid R$.
+\end{itemize}
+
+These families frequently conflict unless special conditions hold (e.g., equal base rates, perfect prediction). Those impossibility results encode real normative tensions: different fairness criteria imply different distributions of benefits and harms.
+
+\subsection{Independence: demographic parity}
+
+\textbf{Demographic parity} (statistical parity) requires equal selection rates:
+\begin{equation}
+P(\hat{Y}=1 \mid A=a) = P(\hat{Y}=1 \mid A=b) \ \ \forall a,b.
+\end{equation}
+Practical summaries include:
+\begin{align}
+\Delta_{DP} &= P(\hat{Y}=1 \mid A=1) - P(\hat{Y}=1 \mid A=0),\\
+\rho_{DP} &= \frac{P(\hat{Y}=1 \mid A=1)}{P(\hat{Y}=1 \mid A=0)}.
+\end{align}
+
+\subsection{Separation: equal opportunity and equalized odds}
+
+\paragraph{Equalized odds.} $\hat{Y} \perp A \mid Y$ implies parity of both TPR and FPR across groups.
+\paragraph{Equal opportunity.} A relaxation that requires only TPR parity.
+
+These definitions focus on distributing error harms conditional on $Y$. But they presume $Y$ is a morally legitimate benchmark and is measured comparably across groups; if $Y$ encodes injustice, separation may optimize fairness against a problematic target \cite{maysonBiasInBiasOut}.
+
+\subsection{Sufficiency: calibration by group}
+
+Sufficiency is $Y \perp A \mid R$; calibration-by-group is an operational form. Calibration matters when $R$ is treated as probability-like, but calibration is a group frequency property and does not guarantee individualized probability promises \cite{pleissCalibration}.
+
+\subsection{Base rates and structural inequality}
+
+Differences in $P(Y=1\mid A)$ often drive impossibility results \cite{kleinbergTradeoffs,chouldechovaDisparateImpact}. Sociopolitically, however, base rates can reflect structural inequality, not a natural given.
+
+\section{Methods implemented in the notebook}
+
+\subsection{Synthetic data-generating process}
+
+The notebook's default synthetic data includes:
+\begin{itemize}[leftmargin=*]
+\item a protected attribute $A \in \{0,1\}$,
+\item a latent construct $Z$ (unobserved),
+\item observed features $X=(X_1,X_2,X_3)$ derived from $Z$ plus noise,
+\item measurement bias (degrading $X_2$ for $A=1$),
+\item label bias (group-dependent label flips).
+\end{itemize}
+
+This isolates how structural inequality (base-rate gaps), measurement bias, and label bias affect both performance and fairness diagnostics.
+
+\subsection{Model and metrics}
+
+The baseline model is logistic regression trained on standardized $X$. The notebook reports:
+\begin{itemize}[leftmargin=*]
+\item performance: ROC AUC, PR AUC (overall and by group),
+\item confusion-based rates by group (selection rate, TPR, FPR, PPV, etc.),
+\item demographic parity difference/ratio,
+\item equal opportunity and equalized odds gaps,
+\item calibration diagnostics (Brier score, ECE).
+\end{itemize}
+
+\section{Exploratory analysis: base rates}
+
+Table~\ref{tab:baserates} reports group sizes and base rates for the illustrative run used in this report.
+
+\begin{table}[t]
+\centering
+\caption{Group sizes and base rates in the default synthetic dataset (illustrative run).}
+\label{tab:baserates}
+\begin{tabular}{rrrr}
+\toprule
+Group $A$ & n & positives & prevalence \\
+\midrule
+0 & 15019 & 7070 & 0.471 \\
+1 & 14981 & 7776 & 0.519 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here, prevalence differs across groups (about 0.471 vs 0.519), placing us in the common regime where multiple fairness desiderata cannot generally be satisfied simultaneously unless prediction is perfect \cite{kleinbergTradeoffs,chouldechovaDisparateImpact}.
+
+\section{Baseline model results}
+
+Overall model performance for this illustrative run:
+\begin{itemize}[leftmargin=*]
+\item ROC AUC $\approx 0.669$,
+\item PR AUC $\approx 0.652$,
+\item Brier score $\approx 0.228$.
+\end{itemize}
+
+\subsection{Group metrics at threshold $t=0.5$}
+
+\begin{table*}[t]
+\centering
+\caption{Group metrics at threshold $t=0.5$ (illustrative run).}
+\label{tab:groupmetrics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+Group $A$ & $n$ & Prev. & Sel. rate & TPR & FPR & FNR & PPV & NPV & Brier & ECE \\
+\midrule
+0 & 4506 & 0.477 & 0.488 & 0.637 & 0.352 & 0.363 & 0.623 & 0.662 & 0.221 & 0.023 \\
+1 & 4494 & 0.524 & 0.496 & 0.591 & 0.391 & 0.409 & 0.625 & 0.575 & 0.236 & 0.028 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Key observations:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Allocation parity:} selection rates are close but not identical.
+\item \textbf{Error parity:} TPR and FPR differ by group, so separation is not satisfied.
+\item \textbf{Score semantics:} Brier and ECE differ by group, indicating different calibration quality.
+\end{itemize}
+
+\section{Threshold trade-offs and the decision layer}
+
+A score becomes consequential only through a decision rule (thresholds, ranking cutoffs, budgets). Varying the threshold changes both utility and fairness gaps; the notebook therefore sweeps thresholds and plots accuracy and fairness metrics as functions of $t$.
+
+Because group ROC curves can differ, the same threshold can impose different error burdens across groups. In the fair-ML textbook, the feasible region of achievable $(\text{TPR},\text{FPR})$ pairs differs by group; meeting a parity target may require group-conditional thresholds or randomization \cite{fairmlbook}.
+
+\section{Post-processing: equal opportunity and equalized odds}
+
+The notebook implements a simple post-processing policy with group thresholds $(t_0,t_1)$ and searches for the best accuracy subject to fairness tolerances.
+
+\begin{table*}[t]
+\centering
+\caption{Decision policies and fairness/utility trade-offs (illustrative run).}
+\label{tab:postprocess}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Policy & Accuracy & DP diff & TPR gap & FPR gap & EOD max & PPV gap \\
+\midrule
+Single threshold $t=0.50$ & 0.621 & 0.007 & -0.047 & 0.038 & 0.047 & 0.002 \\
+Group thresholds $(t_0,t_1)=(0.525,0.500)$ & 0.623 & 0.076 & 0.021 & 0.109 & 0.109 & -0.024 \\
+Group thresholds $(t_0,t_1)=(0.325,0.350)$ & 0.572 & -0.006 & -0.030 & 0.004 & 0.030 & 0.037 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Reading Table~\ref{tab:postprocess}:
+\begin{itemize}[leftmargin=*]
+\item Achieving small TPR gaps (equal opportunity) can still leave large FPR gaps.
+\item Achieving small TPR and FPR gaps (equalized odds) typically reduces accuracy.
+\end{itemize}
+
+\section{Impossibility and incompatibility: predictive parity vs error parity}
+
+Kleinberg et al. show that calibration-like conditions and error-balance conditions cannot generally be satisfied simultaneously unless base rates are equal or prediction is nearly perfect \cite{kleinbergTradeoffs}. Chouldechova shows that when base rates differ, predictive parity (PPV parity) conflicts with equal error rates \cite{chouldechovaDisparateImpact}. Pleiss et al. analyze calibration and fairness constraints and discuss the role of post-processing \cite{pleissCalibration}.
+
+Empirically, Table~\ref{tab:postprocess} illustrates the qualitative pattern: the equalized-odds policy produces small error-rate gaps but a larger PPV gap than the baseline policy, reflecting how fairness trade-offs shift disparities rather than eliminating all of them at once.
+
+\begin{quote}
+\emph{The key question is not ``which metric is correct?'' but ``which incompatibility are you willing to accept, and who bears its costs?''}
+\end{quote}
+
+\section{Bias as a pipeline-level phenomenon}
+
+Bias is not only a modeling artifact. Suresh and Guttag provide a lifecycle framework for sources of harm across the ML pipeline \cite{sureshHarmFramework}. The notebook's stress tests connect directly to this perspective.
+
+\subsection{Stress test: measurement bias}
+
+\begin{table}[t]
+\centering
+\caption{Stress test: measurement bias vs performance and fairness gaps (illustrative runs).}
+\label{tab:measstress}
+\begin{tabular}{rrrrrr}
+\toprule
+Meas. bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
+\midrule
+0.000 & 0.695 & 0.656 & -0.017 & 0.035 & -0.021 \\
+0.100 & 0.694 & 0.656 & -0.014 & 0.037 & -0.022 \\
+0.200 & 0.694 & 0.656 & -0.012 & 0.037 & -0.020 \\
+0.300 & 0.694 & 0.656 & -0.005 & 0.038 & -0.017 \\
+0.400 & 0.694 & 0.654 & -0.001 & 0.038 & -0.019 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stress test: label bias}
+
+\begin{table}[t]
+\centering
+\caption{Stress test: label bias vs performance and fairness gaps (illustrative runs).}
+\label{tab:labelstress}
+\begin{tabular}{rrrrrr}
+\toprule
+Label bias & AUC (A=0) & AUC (A=1) & TPR gap & FPR gap & ECE gap \\
+\midrule
+0.000 & 0.702 & 0.675 & -0.052 & -0.009 & -0.003 \\
+0.050 & 0.702 & 0.661 & -0.059 & -0.002 & 0.001 \\
+0.100 & 0.702 & 0.641 & -0.075 & 0.014 & 0.008 \\
+0.150 & 0.702 & 0.619 & -0.090 & 0.033 & 0.018 \\
+0.200 & 0.702 & 0.596 & -0.106 & 0.049 & 0.025 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Label bias drives larger degradations and widening gaps, underscoring that if $Y$ is institutionally distorted, tuning the model cannot fully solve the underlying injustice \cite{maysonBiasInBiasOut}.
+
+\subsection{Deployment bias: selective labels}
+
+Selective labels occur when outcomes are observed only for acted-upon individuals (e.g., default only for approved loans). The notebook simulates this by observing $Y$ only for individuals with $\hat{Y}=1$. Naive audits on the observed subset can collapse into meaningless statistics.
+
+\begin{table*}[t]
+\centering
+\caption{Selective labels: metrics on observed labels only (top) vs true labels (bottom).}
+\label{tab:selective}
+\textbf{Observed labels only (naive audit).}\par\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+Group $A$ & N & Prevalence & Selection Rate & Tpr & Fpr & Fnr & Ppv & Npv & Brier & Ece \\
+\midrule
+0 & 2154 & 0.619 & 1.000 & 1.000 & 1.000 & 0.000 & 0.619 & NaN & 0.229 & 0.007 \\
+1 & 2208 & 0.620 & 1.000 & 1.000 & 1.000 & 0.000 & 0.620 & NaN & 0.232 & 0.016 \\
+\bottomrule
+\end{tabular}}
+
+\par\vspace{6pt}
+\textbf{True labels (counterfactual audit, available only in simulation).}\par\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+Group $A$ & N & Prevalence & Selection Rate & Tpr & Fpr & Fnr & Ppv & Npv & Brier & Ece \\
+\midrule
+0 & 4506 & 0.467 & 0.478 & 0.634 & 0.342 & 0.366 & 0.619 & 0.672 & 0.222 & 0.026 \\
+1 & 4494 & 0.530 & 0.491 & 0.613 & 0.355 & 0.387 & 0.660 & 0.597 & 0.225 & 0.036 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Structural inequality and the limits of metric-centered fairness}
+
+Formal parity constraints can miss substantive inequality. Big data systems can generate disparate impact via hard-to-detect mechanisms \cite{barocasSelbst}. Critical data studies rejects the neutrality myth of data \cite{criticalDataStudies}, and data feminism emphasizes power, context, and pluralism in measurement \cite{dataFeminism}. Selbst et al. warn that abstraction to metrics can produce abstraction traps \cite{selbstAbstractionTraps}.
+
+Empirical accounts document recurring structural harms in welfare, policing, and information systems \cite{eubanks,oneil,noble,benjamin}.
+
+\section{Governance and regulation}
+
+Transparency alone is often insufficient for accountability \cite{anannyCrawfordTransparency}. Governance therefore includes documentation, audits, and impact assessments.
+
+\subsection{Documentation and auditing}
+
+Model cards \cite{modelCards} and datasheets \cite{datasheets} provide structured documentation. Sandvig et al. propose audit study methods for discrimination detection \cite{sandvigAuditing}. AI Now and Canada provide impact assessment frameworks \cite{ainowAIA,canadaAIA}.
+
+\subsection{Regulatory context}
+
+The European Commission's AI Act timeline indicates the AI Act entered into force on 1 August 2024 and is scheduled to become fully applicable on 2 August 2026, with staged earlier obligations \cite{euAIActTimeline}. NYC DCWP describes Local Law 144 requirements for AEDTs, including independent bias audits and notices \cite{nycDCWPAEDT}, and the NY State Comptroller discusses enforcement challenges \cite{nysComptrollerLL144}. NIST's AI RMF and Playbook provide a lifecycle risk-management structure (Govern, Map, Measure, Manage) \cite{nistAIRMFCover,nistAIPlaybook}.
+
+\subsection{Fairness vs privacy}
+
+Measuring discrimination often requires sensitive attributes, which raises privacy constraints. Governance must therefore integrate access controls, minimization, retention limits, and justified-use pathways \cite{euAIActTimeline}.
+
+\section{Conclusion}
+
+The notebook and this report show that fairness metrics are computable and valuable diagnostics, but they do not resolve normative choices, label legitimacy, or structural inequality. Auditing helps detect certain harms, yet systemic injustice is rarely reducible to output disparities. Responsible deployment must therefore combine technical evaluation with governance, contestability, and institutional critique.
+
+\appendices
+\section{Metric formulas}
+
+Let $g$ index groups. For a thresholded decision $\hat{Y}$:
+\begin{align}
+\text{SelectionRate}_g &= P(\hat{Y}=1\mid A=g),\\
+\text{TPR}_g &= P(\hat{Y}=1\mid Y=1,A=g),\\
+\text{FPR}_g &= P(\hat{Y}=1\mid Y=0,A=g),\\
+\text{PPV}_g &= P(Y=1\mid \hat{Y}=1,A=g).
+\end{align}
+Gaps:
+\begin{align}
+\Delta_{DP} &= \text{SelectionRate}_1-\text{SelectionRate}_0,\\
+\Delta_{EO} &= \text{TPR}_1-\text{TPR}_0,\\
+\Delta_{EOD} &= \max\{|\text{TPR}_1-\text{TPR}_0|,|\text{FPR}_1-\text{FPR}_0|\}.
+\end{align}
+
+\section{Post-processing threshold search (pseudo-code)}
+\begin{verbatim}
+For t0 in grid:
+  For t1 in grid:
+     yhat = 1[R>=t0] for A=0, and 1[R>=t1] for A=1
+     compute TPR0,FPR0,TPR1,FPR1
+     check fairness tolerances
+     keep best feasible pair (lowest error)
+\end{verbatim}
+
+\section{Example Model Card (filled for the notebook's baseline model)}
+
+This appendix provides an example model card in the style of Mitchell et al. \cite{modelCards}, completed for the illustrative baseline model used in this report. In real deployments, model cards should be reviewed with domain experts, legal/compliance, and impacted stakeholders.
+
+\subsection*{C1. Model details}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Model type:} Logistic regression (binary classifier) producing a risk score $R \in [0,1]$.
+\item \textbf{Inputs:} Standardized features $(X_1,X_2,X_3)$.
+\item \textbf{Protected attribute:} $A \in \{0,1\}$ is \emph{not} used as an input feature in the baseline model.
+\item \textbf{Output:} Risk score $R$ and thresholded decision $\hat{Y}$.
+\item \textbf{Version:} v1.0 (notebook baseline).
+\end{itemize}
+
+\subsection*{C2. Intended use}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Primary intended use:} Educational demonstration of fairness metrics, trade-offs, and bias mechanisms.
+\item \textbf{Users:} Students, researchers, and instructors.
+\item \textbf{Decision support:} \emph{Not} intended for real-world decision-making in lending/hiring/justice.
+\end{itemize}
+
+\subsection*{C3. Out-of-scope use}
+\begin{itemize}[leftmargin=*]
+\item Any operational deployment affecting individuals' rights, opportunities, or access to resources.
+\item Any use where the synthetic label $Y$ would be treated as a morally legitimate target for punishment or deprivation.
+\end{itemize}
+
+\subsection*{C4. Data}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Dataset:} Synthetic data generated by the notebook DGP (see Section~III).
+\item \textbf{Key simulated biases:} base-rate gap, measurement bias, label bias.
+\item \textbf{Train/test:} Random split stratified by group $A$.
+\end{itemize}
+
+\subsection*{C5. Evaluation}
+\textbf{Overall metrics (illustrative run):}
+ROC AUC $\approx 0.669$, PR AUC $\approx 0.652$.
+
+\medskip
+\textbf{Group metrics at threshold $t=0.5$:} see Table~\ref{tab:groupmetrics}.
+\textbf{Post-processing policies:} see Table~\ref{tab:postprocess}.
+
+\subsection*{C6. Ethical considerations and limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Label legitimacy:} The notebook explicitly simulates label bias to demonstrate why $Y$ may not be ground truth \cite{maysonBiasInBiasOut}.
+\item \textbf{Trade-offs:} Multiple fairness definitions conflict when base rates differ \cite{kleinbergTradeoffs,chouldechovaDisparateImpact}.
+\item \textbf{Selection/feedback:} Selective labels can invalidate naive audits (Table~\ref{tab:selective}).
+\item \textbf{No causal claims:} The model is purely predictive; fairness conclusions require causal and institutional analysis.
+\end{itemize}
+
+\section{Example Datasheet for the Synthetic Dataset}
+
+Following Gebru et al. \cite{datasheets}, a datasheet records what the dataset is, how it was created, and when it should (not) be used.
+
+\subsection*{D1. Motivation}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Why created:} To teach fairness metrics and sociotechnical harms without using sensitive real-person data.
+\item \textbf{Tasks supported:} Binary classification, fairness audits, threshold trade-off studies.
+\end{itemize}
+
+\subsection*{D2. Composition}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Instances:} Individuals with attributes $(A,X_1,X_2,X_3,Y_{\text{true}},Y)$.
+\item \textbf{Groups:} Two groups $A \in \{0,1\}$ (balanced by design).
+\item \textbf{Labels:} $Y_{\text{true}}$ is the latent true outcome; $Y$ is the observed label after bias injection.
+\end{itemize}
+
+\subsection*{D3. Data generation process}
+\begin{itemize}[leftmargin=*]
+\item A latent variable $Z$ generates correlated features.
+\item A group-dependent intercept induces different prevalences.
+\item Measurement bias degrades $X_2$ for $A=1$.
+\item Label bias flips $Y$ more often for $A=1$.
+\end{itemize}
+
+\subsection*{D4. Preprocessing/cleaning}
+\begin{itemize}[leftmargin=*]
+\item No missing values by default; noise is Gaussian.
+\item Standardization is applied in the modeling pipeline (not baked into the dataset).
+\end{itemize}
+
+\subsection*{D5. Uses and recommended restrictions}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Recommended:} Education, method prototyping, unit tests for fairness metric code.
+\item \textbf{Not recommended:} Any real-world policy inference or deployment; the DGP is stylized.
+\end{itemize}
+
+\section{Example Algorithmic Impact Assessment (AIA-style outline)}
+
+Impact assessments are governance artifacts used to surface risks, stakeholders, and mitigations before deployment \cite{ainowAIA,canadaAIA}. Below is an example outline aligned with the notebook.
+
+\subsection*{E1. System description}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Purpose:} Allocate a binary decision based on predicted risk/need.
+\item \textbf{Decision:} $\hat{Y}$ derived from a score $R$ by a threshold policy (possibly group-conditional).
+\item \textbf{Domain:} Educational simulation (non-operational).
+\end{itemize}
+
+\subsection*{E2. Stakeholders and affected parties}
+\begin{itemize}[leftmargin=*]
+\item Individuals subject to the decision, especially members of protected groups.
+\item Decision-makers (caseworkers, managers), auditors, regulators.
+\item Downstream communities impacted by resource allocation or surveillance.
+\end{itemize}
+
+\subsection*{E3. Risk identification}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Disparate impact:} unequal selection rates (demographic parity).
+\item \textbf{Disparate mistreatment:} unequal TPR/FPR (equalized odds).
+\item \textbf{Miscalibration:} group differences in score meaning (sufficiency).
+\item \textbf{Data/label harms:} measurement bias, label bias, selective labels \cite{sureshHarmFramework}.
+\item \textbf{Opacity/contestability:} inability to understand or challenge outcomes \cite{anannyCrawfordTransparency}.
+\end{itemize}
+
+\subsection*{E4. Mitigations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Documentation:} model card + datasheet (Appendices C and D).
+\item \textbf{Testing:} pre-deployment fairness audit across thresholds; stress tests for bias mechanisms.
+\item \textbf{Decision policy:} explicitly choose a fairness constraint consistent with domain norms and law; document trade-offs.
+\item \textbf{Human process:} appeals, override guidance, recourse pathways; periodic review with stakeholders.
+\end{itemize}
+
+\subsection*{E5. Monitoring}
+\begin{itemize}[leftmargin=*]
+\item Monitor group base rates, calibration drift, and fairness gaps over time.
+\item Track incidents/complaints and perform periodic re-audits (especially after data shifts).
+\item If selective labels exist, invest in evaluation designs that address selection (e.g., randomized trials, counterfactual estimation).
+\end{itemize}
+
+\subsection*{E6. Go/No-go decision}
+For educational use: \textbf{Go}. For real-world use: requires domain-specific legal and ethical review, validation on representative populations, and an institutional justification of the label and objective.
+
+\begin{thebibliography}{99}
+
+\bibitem{fairmlbook}
+Solon Barocas, Moritz Hardt, and Arvind Narayanan.
+\newblock \emph{Fairness and Machine Learning}.
+\newblock Online book (accessed 2026). \url{https://fairmlbook.org/}
+
+\bibitem{kleinbergTradeoffs}
+Jon Kleinberg, Sendhil Mullainathan, and Manish Raghavan.
+\newblock Inherent trade-offs in the fair determination of risk scores.
+\newblock \emph{ITCS 2017}. \url{https://arxiv.org/abs/1609.05807}
+
+\bibitem{chouldechovaDisparateImpact}
+Alexandra Chouldechova.
+\newblock Fair prediction with disparate impact: A study of bias in recidivism prediction instruments.
+\newblock \emph{Big Data} (2017). \url{https://arxiv.org/abs/1703.00056}
+
+\bibitem{pleissCalibration}
+Geoff Pleiss, Manish Raghavan, Felix Wu, Jon Kleinberg, and Kilian Q. Weinberger.
+\newblock On fairness and calibration.
+\newblock \emph{NeurIPS 2017}. \url{https://arxiv.org/abs/1709.02012}
+
+\bibitem{maysonBiasInBiasOut}
+Sandra G. Mayson.
+\newblock Bias in, bias out.
+\newblock \emph{Yale Law Journal} (2019). \url{https://yalelawjournal.org/pdf/Mayson_p5g2tz2m.pdf}
+
+\bibitem{sureshHarmFramework}
+Harini Suresh and John V. Guttag.
+\newblock A framework for understanding sources of harm throughout the machine learning life cycle.
+\newblock \url{https://arxiv.org/abs/1901.10002}
+
+\bibitem{barocasSelbst}
+Solon Barocas and Andrew D. Selbst.
+\newblock Big data's disparate impact.
+\newblock \emph{California Law Review} (2016).
+\newblock \url{https://www.cs.yale.edu/homes/jf/BarocasSelbst.pdf}
+
+\bibitem{criticalDataStudies}
+Craig Dalton, Linnet Taylor, and Jim Thatcher (eds.).
+\newblock \emph{Critical Data Studies: An Introduction}.
+\newblock Representative overview PDF (accessed 2026). \url{https://pure.uva.nl/ws/files/38753712/Critical_data_studies.pdf}
+
+\bibitem{dataFeminism}
+Catherine D'Ignazio and Lauren F. Klein.
+\newblock \emph{Data Feminism}.
+\newblock MIT Press (2020). \url{https://data-feminism.mitpress.mit.edu/}
+
+\bibitem{selbstAbstractionTraps}
+Andrew D. Selbst, Danah Boyd, Sorelle A. Friedler, Suresh Venkatasubramanian, and Janet Vertesi.
+\newblock Fairness and abstraction in sociotechnical systems.
+\newblock \emph{FAT* 2019}. \url{https://collaborate.princeton.edu/en/publications/fairness-and-abstraction-in-sociotechnical-systems/}
+
+\bibitem{eubanks}
+Virginia Eubanks.
+\newblock \emph{Automating Inequality}.
+\newblock (2018). \url{https://virginia-eubanks.com/automating-inequality/}
+
+\bibitem{oneil}
+Cathy O'Neil.
+\newblock \emph{Weapons of Math Destruction}.
+\newblock (2016). \url{https://dl.acm.org/doi/10.5555/3002861}
+
+\bibitem{noble}
+Safiya Umoja Noble.
+\newblock \emph{Algorithms of Oppression}.
+\newblock (2018). \url{https://www.jstor.org/stable/j.ctt1pwt9w5}
+
+\bibitem{benjamin}
+Ruha Benjamin.
+\newblock \emph{Race After Technology}.
+\newblock (2019). \url{https://aas.princeton.edu/publications/research/race-after-technology-abolitionist-tools-new-jim-code}
+
+\bibitem{anannyCrawfordTransparency}
+Mike Ananny and Kate Crawford.
+\newblock Seeing without knowing: Limitations of the transparency ideal and its application to algorithmic accountability.
+\newblock \emph{New Media \& Society} (2018). \url{https://journals.sagepub.com/doi/10.1177/1461444816676645}
+
+\bibitem{modelCards}
+Margaret Mitchell et al.
+\newblock Model cards for model reporting.
+\newblock \url{https://arxiv.org/abs/1810.03993}
+
+\bibitem{datasheets}
+Timnit Gebru et al.
+\newblock Datasheets for datasets.
+\newblock \url{https://arxiv.org/abs/1803.09010}
+
+\bibitem{sandvigAuditing}
+Christian Sandvig et al.
+\newblock Auditing algorithms: Research methods for detecting discrimination on Internet platforms.
+\newblock (2014). \url{https://websites.umich.edu/~csandvig/research/Auditing%20Algorithms%20--%20Sandvig%20--%20ICA%202014%20Data%20and%20Discrimination%20Preconference.pdf}
+
+\bibitem{ainowAIA}
+AI Now Institute.
+\newblock Algorithmic impact assessments.
+\newblock \url{https://ainowinstitute.org/publications/algorithmic-impact-assessments-report-2}
+
+\bibitem{canadaAIA}
+Government of Canada.
+\newblock Algorithmic impact assessment tool.
+\newblock \url{https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/responsible-use-ai/algorithmic-impact-assessment.html}
+
+\bibitem{euAIActTimeline}
+European Commission.
+\newblock AI Act --- Shaping Europe's digital future (timeline).
+\newblock Accessed Feb. 2026. \url{https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai}
+
+\bibitem{nycDCWPAEDT}
+NYC Department of Consumer and Worker Protection.
+\newblock Automated employment decision tools (AEDT).
+\newblock \url{https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page}
+
+\bibitem{nysComptrollerLL144}
+New York State Comptroller.
+\newblock Enforcement of Local Law 144 --- Automated employment decision tools.
+\newblock (Dec. 2, 2025). \url{https://www.osc.ny.gov/state-agencies/audits/2025/12/02/enforcement-local-law-144-automated-employment-decision-tools}
+
+\bibitem{nistAIRMFCover}
+NIST.
+\newblock AI risk management framework.
+\newblock \url{https://www.nist.gov/itl/ai-risk-management-framework}
+
+\bibitem{nistAIPlaybook}
+NIST.
+\newblock NIST AI RMF playbook.
+\newblock \url{https://airc.nist.gov/airmf-resources/playbook/}
+
+\end{thebibliography}
+
+\end{document}
