@@ -1,0 +1,25 @@
+.DS_Store
+report/build/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Notebook outputs
+code/outputs/
+.ipynb_checkpoints/
+code/.ipynb_checkpoints/
+
+# Python
+__pycache__/
