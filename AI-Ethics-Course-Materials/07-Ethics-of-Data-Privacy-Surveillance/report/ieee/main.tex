@@ -1,0 +1,149 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{hidelinks}
+
+\title{Compliance-by-Design for High-Impact Hiring AI: \\
+An IEEE-Style Accountability and Evidence Blueprint}
+
+\author{\IEEEauthorblockN{AI Ethics Course Project} \\
+\IEEEauthorblockA{Data Privacy and Surveillance Module \\
+\texttt{HA-20260222-a26b56}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents a complete accountability workflow for a high-impact employment screening model (HiringAssist). We translate legal and governance obligations into engineering controls and evidence artifacts: impact assessment, data governance, fairness auditing, model registry, logging schema, drift monitoring, and incident response. The baseline model shows moderate ranking performance (AUC 0.588) but poor operational behavior at threshold 0.50 due to very high false positive rates and unresolved subgroup disparities. Stress testing identifies failure sensitivity under missingness, label noise, and adversarial perturbations. We conclude with a deployment gate policy and an auditable operating model aligned with contemporary high-impact AI compliance expectations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI accountability, algorithmic governance, fairness audit, model risk management, drift monitoring, employment AI
+\end{IEEEkeywords}
+
+\section{Introduction}
+High-impact AI systems are increasingly regulated through lifecycle obligations rather than one-time checklists. In employment contexts, organizations must demonstrate traceability, human oversight, discrimination risk controls, and post-deployment monitoring. Accountability therefore depends on artifact quality: what was tested, when, by whom, and with what remediation path.
+
+This project converts accountability requirements into a concrete pipeline and evidence pack. The contribution is practical: each control is mapped to a document, owner, and review cadence that can be audited.
+
+\section{Regulatory Hooks and Engineering Controls}
+Table~\ref{tab:regmap} summarizes the control translation used in this project.
+
+\begin{table}[htbp]
+\caption{Regulatory Hooks to Controls}
+\label{tab:regmap}
+\centering
+\begin{tabular}{p{1.3cm}p{2.5cm}p{3.3cm}}
+\toprule
+\textbf{Scope} & \textbf{Hook} & \textbf{Implemented Control} \\
+\midrule
+EU & High-risk lifecycle duties & AIA, model registry, logging, monitoring, incident protocol \\
+US-NYC & AEDT bias audit process & Subgroup audit report and mitigation documentation \\
+US-CO & Reasonable care standard & Thresholded monitoring, retained evidence, governance sign-off \\
+UK & Meaningful human review & Human-in-the-loop policy and contestability path \\
+All & Traceability and oversight & RACI ownership, audit plan, retention policy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System and Evidence Pack}
+The system under study is HiringAssist (`system\_id`: HA-20260222-a26b56), a recruiter decision-support model for interview recommendations. The evidence pack includes:
+
+\begin{itemize}
+\item Algorithmic Impact Assessment with FRIA addendum.
+\item Dataset datasheet and model card.
+\item Evaluation and fairness reports.
+\item Logging schema and sample inference logs.
+\item Monitoring and incident response documentation.
+\item Compliance mapping and governance RACI matrix.
+\end{itemize}
+
+These artifacts are organized in \texttt{report/evidence/} with reproducibility metadata (data hash and code hash).
+
+\section{Model Evaluation and Fairness Findings}
+Baseline test metrics are shown in Table~\ref{tab:metrics}. The model ranks examples moderately but produces poor operational behavior at threshold 0.50.
+
+\begin{table}[htbp]
+\caption{Baseline Test Metrics}
+\label{tab:metrics}
+\centering
+\begin{tabular}{lr}
+\toprule
+Metric & Value \\
+\midrule
+AUC & 0.5880 \\
+Average Precision & 0.7090 \\
+Brier Score & 0.2245 \\
+Predicted Positive Rate & 0.9833 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Confusion matrix at threshold 0.50: TN=14, FP=629, FN=16, TP=1141. This threshold profile is unsuitable for production screening and requires recalibration.
+
+Fairness audit outcomes are summarized in Table~\ref{tab:gaps}. Reweighting improves one dimension (gender gap) but worsens age and ethnicity proxy gaps.
+
+\begin{table}[htbp]
+\caption{Selection-Rate Gap Comparison}
+\label{tab:gaps}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Axis & Pre-mitigation & Post-mitigation \\
+\midrule
+Gender & 0.026 & 0.020 \\
+Age band & 0.056 & 0.070 \\
+Ethnicity proxy & 0.056 & 0.076 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{report/figures/roc_curve.png}
+\caption{ROC curve for baseline model evaluation.}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{report/figures/calibration.png}
+\caption{Calibration behavior indicating probability quality limitations.}
+\label{fig:calib}
+\end{figure}
+
+\section{Robustness, Monitoring, and Incident Handling}
+Stress tests reveal that missingness and label corruption materially degrade quality. Monitoring alerts were triggered for \texttt{test\_score} and \texttt{gap\_months}, both exceeding configured KS/PSI thresholds. The incident plan enforces three escalation levels: ticket creation, model freeze with human-confirm mode, and compliance/legal escalation if harm indicators persist.
+
+The operational recommendation is controlled mode only: no autonomous deployment until threshold optimization, calibration, and re-audit complete.
+
+\section{Governance Model}
+Governance is implemented with clear ownership:
+
+\begin{itemize}
+\item Responsible teams: data science, MLOps, HR analytics, incident response.
+\item Accountable roles: AI project lead, compliance officer, executive owner.
+\item Cadence: daily monitoring, monthly risk review, quarterly executive checkpoint, annual external audit.
+\end{itemize}
+
+This structure turns accountability from static documentation into a maintained control system.
+
+\section{Conclusion}
+A complete AI accountability repository requires more than model performance figures. It requires auditable process design across data, model, operations, and governance layers. The HiringAssist evidence package demonstrates this end-to-end approach and makes current deployment limits explicit. The baseline system remains unsuitable for production hiring decisions without additional mitigation, recalibration, and independent review.
+
+\begin{thebibliography}{00}
+\bibitem{eu_ai_act} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024.
+\bibitem{nyc_aedt} New York City Department of Consumer and Worker Protection, ``Automated Employment Decision Tools (AEDT) Rule,'' Local Law 144 compliance materials.
+\bibitem{colorado_ai} Colorado General Assembly, ``SB24-205 (as amended by SB25B-004): Concerning Consumer Protections in Interactions with Artificial Intelligence Systems,'' 2025.
+\bibitem{nist_airmf} NIST, ``AI Risk Management Framework (AI RMF 1.0),'' 2023.
+\bibitem{iso42001} ISO/IEC 42001, ``Artificial intelligence management system,'' 2023.
+\end{thebibliography}
+
+\end{document}
