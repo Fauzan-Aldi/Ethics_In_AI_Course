@@ -6,6 +6,7 @@ cd "$ROOT_DIR"
 
 export MPLCONFIGDIR="${MPLCONFIGDIR:-$ROOT_DIR/tmp/mplconfig}"
 mkdir -p "$MPLCONFIGDIR"
+export MPLBACKEND="${MPLBACKEND:-Agg}"
 
 pick_python() {
   local candidates=()
