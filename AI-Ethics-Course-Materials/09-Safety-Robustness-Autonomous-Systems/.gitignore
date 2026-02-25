@@ -18,6 +18,7 @@ report/build/
 
 # Notebook outputs
 code/outputs/
+!code/outputs/.gitkeep
 .ipynb_checkpoints/
 code/.ipynb_checkpoints/
 
