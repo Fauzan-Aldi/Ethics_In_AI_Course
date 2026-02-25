@@ -6,12 +6,17 @@
 
 This folder contains topic-specific material organized as follows:
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+- `code/` – notebooks and helper scripts for assignments and experiments
+- `report/` – IEEE report sources, figures, build outputs, and archived legacy reports
 
 ## Usage
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+Run notebooks interactively from `code/`. To build the IEEE report:
+
+1. Extract figures from the solution notebook (no execution):
+   - `python3 code/scripts/extract_notebook_outputs.py`
+2. Compile the IEEE report (run twice):
+   - `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=report/build report/src/AI_Ethics_PartII_IEEE.tex`
 
 ## Notes
 
@@ -21,12 +26,13 @@ See the repository root README for general course information, build commands, a
 ## Contents
 
 ### Code directory
-- AI_Ethics_Assignment_PartII_Alignment_solution.ipynb
-- AI_Ethics_Assignment_PartII_Alignment_student.ipynb
+- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_solution.ipynb`
+- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_student.ipynb`
+- `code/scripts/extract_notebook_outputs.py`
+- `code/requirements.txt`
 
 ### Report directory
-- AI_Ethics_PartII_Full_Report.pdf
-- AI_Ethics_PartII_Full_Report.tex
-- AI_Ethics_Report.pdf
-- AI_Ethics_Report.tex
-- Part II — Normative Ethics and the Alignment Problem.pdf
+- `report/src/AI_Ethics_PartII_IEEE.tex`
+- `report/figures/` (generated plots)
+- `report/build/AI_Ethics_PartII_IEEE.pdf`
+- `report/archive/` (legacy PDFs and LaTeX sources)
