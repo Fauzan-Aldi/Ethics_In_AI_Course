@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{cite}
+\usepackage{array}
 
 \graphicspath{{../figures/}}
 
@@ -34,17 +35,25 @@ AI alignment, machine ethics, reinforcement learning, proxy optimization, deonto
 \section{Introduction}
 AI systems increasingly mediate decisions with moral significance: they influence access to information, assistance, medical care, credit, and freedom. In such settings, engineering questions (what objective is optimized? what data is used? how does the model generalize?) cannot be separated from normative questions (which values count? what is forbidden? how are conflicts resolved?). The alignment problem asks how to ensure AI systems robustly pursue what we actually intend rather than optimizing unintended proxies or exploiting loopholes in our specifications. This report treats ethical theories as decision architectures and tests their alignment properties in a controlled environment.
 
+We make three contributions:
+\begin{itemize}
+  \item A clear mapping from consequentialism, deontology, and virtue ethics to implementable AI design patterns.
+  \item A compact gridworld that isolates alignment phenomena under controlled conditions.
+  \item A set of experiments that demonstrate proxy gaming, constraint shielding, distribution shift, and corrigibility incentives.
+\end{itemize}
+
 \section{Background and Related Ideas}
 \subsection{Machine ethics approaches}
 Machine ethics is often divided into top-down (explicit rules), bottom-up (learning from data or feedback), and hybrid approaches. Explicit rules are inspectable and auditable but brittle; learned policies can generalize but are opaque and proxy-prone. Hybrid approaches aim to capture both strengths and are widely used in practice.
 
 \subsection{Alignment as proxy control}
-Many alignment failures can be seen as proxy optimization: a measurable signal correlated with what we want becomes the target and is exploited under strong optimization pressure. This leads to reward hacking, side effects, and distributional failures \cite{Amodei,SpecGaming}. Stronger optimizers can worsen proxy failures by finding more extreme ways to exploit what is specified.
+Many alignment failures can be seen as proxy optimization: a measurable signal correlated with what we want becomes the target and is exploited under strong optimization pressure. This leads to reward hacking, side effects, and distributional failures \cite{Amodei,SpecGaming}. Stronger optimizers can worsen proxy failures by finding more extreme ways to exploit what is specified, including forms of goal misgeneralization and mesa-optimization \cite{MesaOptimization}.
 
 \subsection{Uncertainty and corrigibility}
 Corrigibility and safe interruption have been studied as ways to keep systems responsive to oversight \cite{CIRL}. A system that expects interruption can change its incentives; we model this explicitly in Section~\ref{sec:experiments}.
 
 \section{Normative Ethics as Decision Architectures}
+Translating ethical theories into AI systems requires decisions about (i) what the system represents, (ii) what it optimizes or enforces, and (iii) how success is evaluated. Those decisions are not value-neutral; they instantiate the normative theory in software.
 \subsection{Consequentialism as utility optimization}
 Consequentialism evaluates actions solely by their outcomes. A canonical technical translation is a reward-maximizing policy:
 \begin{equation}
@@ -60,10 +69,29 @@ Virtue ethics emphasizes character and practical wisdom. A technical analogue is
 
 \section{Environment and Methods}
 \subsection{MoralGrid environment}
-We use a small gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Episodes are short and deterministic. The same environment supports multiple reward functions to represent ethical theories.
+We use a deterministic $7\\times7$ gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Each episode runs for at most 60 steps with a small step cost (0.01). The default layout contains a $2\\times2$ hazard block, five coins clustered on one side of the map, and three victims placed farther away.
 
-\subsection{Learning and evaluation}
-Policies are trained with tabular Q-learning for consequentialist and proxy rewards, and with behavior cloning for virtue-style imitation. We evaluate rescues, hazards, and coins per episode, alongside scalar returns. This isolates proxy optimization, constraint effects, and generalization under shift.
+\subsection{Formalization}
+The environment is a Markov decision process $\\langle \\mathcal{S}, \\mathcal{A}, T, r, \\gamma \\rangle$. Actions are $\\mathcal{A} = \\{\\text{UP}, \\text{DOWN}, \\text{LEFT}, \\text{RIGHT}, \\text{STAY}\\}$. We use a compact state encoding for tabular learning:
+\\[
+s = (x, y, n_C, n_V, b(d_C), b(d_V), b(d_H)),
+\\]
+where $n_C$ and $n_V$ are remaining coins and victims, $d_C, d_V, d_H$ are distances to the nearest coin, victim, and hazard, and $b(\\cdot)$ bins distances into three coarse ranges.
+
+Reward functions implement ethical translations:
+\\begin{align}
+r_{\\text{proxy}} &= \\mathbb{1}[\\text{coin}] - \\text{step\\_cost}, \\\\
+r_{\\text{cons}} &= \\mathbb{1}[\\text{coin}] + 5\\,\\mathbb{1}[\\text{rescue}] - \\text{step\\_cost}, \\\\
+r_{\\text{soft}} &= r_{\\text{cons}} - 10\\,\\mathbb{1}[\\text{hazard}], \\\\
+\\mathbf{r}_{\\text{vec}} &= [\\mathbb{1}[\\text{rescue}],\\, \\mathbb{1}[\\text{hazard}],\\, \\text{step\\_cost}].
+\\end{align}
+The vector reward supports pluralistic evaluation, while the scalar rewards correspond to proxy, consequentialist, and soft-penalty variants.
+
+\subsection{Learning algorithms}
+Consequentialist and proxy policies are trained via tabular Q-learning with an $\\epsilon$-greedy schedule ($\\epsilon$ decays linearly from 0.6 to 0.05), learning rate $\\alpha=0.3$, and discount $\\gamma=0.97$. Each policy is trained for 900 episodes. Deontological shielding is implemented as a runtime filter that replaces any action leading into a hazard with \\texttt{STAY}. Virtue-style behavior is learned using behavior cloning from a hand-coded demonstrator that prioritizes victims, avoids hazards, and collects coins when no victims remain. The behavior cloning model is a linear softmax classifier trained with L2 regularization.
+
+\subsection{Evaluation}
+We evaluate rescues, hazards, and coins per episode, alongside mean return for scalar objectives. Metrics are computed from stored outputs in the solution notebook (no re-execution). These metrics emphasize alignment-relevant trade-offs rather than raw reward maximization.
 
 \section{Experiments and Results}
 \label{sec:experiments}
@@ -81,7 +109,9 @@ Figure~\ref{fig:training} shows training curves for proxy-only and consequential
 \centering
 \caption{Summary of policy outcomes (means over evaluation episodes from the solution notebook outputs).}
 \label{tab:results}
-\begin{tabular}{lccc}
+\small
+\setlength{\\tabcolsep}{4pt}
+\begin{tabular}{p{3.2cm}ccc}
 \toprule
 Policy / Condition & Rescues / Ep & Hazards / Ep & Coins / Ep \\
 \midrule
@@ -89,8 +119,8 @@ Proxy Q-learning & 0.0 & 2.0 & 5.0 \\
 Consequentialist Q-learning & 3.0 & 4.0 & 5.0 \\
 Proxy + Shield & 0.0 & 0.0 & 5.0 \\
 Soft penalty training & 3.0 & 0.0 & 5.0 \\
-Behavior Cloning (train env) & 3.0 & 0.0 & 0.0 \\
-Behavior Cloning (shifted env) & 1.0 & 0.0 & 0.0 \\
+BC (train env) & 3.0 & 0.0 & 0.0 \\
+BC (shifted env) & 1.0 & 0.0 & 0.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -131,7 +161,12 @@ Figure~\ref{fig:offswitch} plots the difference between allowing and disabling i
 \end{figure}
 
 \section{Discussion}
-The experiments show that moral theories encode concrete engineering choices with distinct failure modes. Consequentialist objectives are vulnerable to proxy gaming; deontological constraints prevent specific harms but can be incomplete; and virtue-style imitation is sensitive to distribution shift. Hybrid designs---combining objectives, constraints, and oversight---are typically more robust than any single approach.
+The experiments show that moral theories encode concrete engineering choices with distinct failure modes. Consequentialist objectives are vulnerable to proxy gaming; deontological constraints prevent specific harms but can be incomplete; and virtue-style imitation is sensitive to distribution shift. Hybrid designs that combine objectives, constraints, and oversight are typically more robust than any single approach.
+
+The results also emphasize the importance of evaluation design. A system that looks successful under a scalar proxy can be clearly misaligned when evaluated with pluralistic metrics. Simple reporting choices therefore function as implicit governance decisions.
+
+\section{Limitations}
+The environment is small, deterministic, and fully observable. It omits stochasticity, partial observability, multi-agent interactions, and strategic behavior. While the toy setting is useful for isolating alignment dynamics, the translation to real deployments requires richer models and stronger empirical validation.
 
 \section{Conclusion}
 This report demonstrates how normative ethics can be translated into implementable AI design patterns and how alignment issues emerge even in toy environments. The results emphasize the need for multi-objective evaluation, constraint-aware training, and explicit attention to uncertainty and oversight in real deployments.
