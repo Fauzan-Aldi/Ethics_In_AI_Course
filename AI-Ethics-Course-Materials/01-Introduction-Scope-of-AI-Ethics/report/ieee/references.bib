@@ -4,8 +4,6 @@
   booktitle = {Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19)},
   year      = {2019},
   pages     = {59--68},
-  publisher = {Association for Computing Machinery},
-  address   = {New York, NY, USA},
   doi       = {10.1145/3287560.3287598},
   url       = {https://doi.org/10.1145/3287560.3287598}
 }
@@ -23,14 +21,16 @@
 }
 
 @article{amodei2016,
-  author  = {Dario Amodei and Chris Olah and Jacob Steinhardt and Paul Christiano and John Schulman and Dan Man{\'e}},
-  title   = {Concrete Problems in {AI} Safety},
-  journal = {arXiv preprint arXiv:1606.06565},
-  year    = {2016},
-  url     = {https://arxiv.org/abs/1606.06565}
+  author        = {Dario Amodei and Chris Olah and Jacob Steinhardt and Paul Christiano and John Schulman and Dan Man{\'e}},
+  title         = {Concrete Problems in {AI} Safety},
+  journal       = {arXiv preprint arXiv:1606.06565},
+  year          = {2016},
+  eprint        = {1606.06565},
+  archiveprefix = {arXiv},
+  url           = {https://arxiv.org/abs/1606.06565}
 }
 
-@article{damour2020,
+@article{damour2022,
   author  = {Alexander D'Amour and Katherine Heller and Dan Moldovan and Ben Adlam and Babak Alipanahi and Alex Beutel and Christina Chen and Jonathan Deaton and Jacob Eisenstein and Matthew D. Hoffman and Farhad Hormozdiari and Neil Houlsby and Shaobo Hou and Ghassen Jerfel and Alan Karthikesalingam and Mario Lucic and Yian Ma and Cory McLean and Diana Mincu and Akinori Mitani and Andrea Montanari and Zachary Nado and Vivek Natarajan and Christopher Nielson and Thomas F. Osborne and Rajiv Raman and Kim Ramasamy and Rory Sayres and Jessica Schrouff and Martin Seneviratne and Shannon Sequeira and Harini Suresh and Victor Veitch and Max Vladymyrov and Xuezhi Wang and Kellie Webster and Steve Yadlowsky and Taedong Yun and Xiaohua Zhai and D. Sculley},
   title   = {Underspecification Presents Challenges for Credibility in Modern Machine Learning},
   journal = {Journal of Machine Learning Research},
@@ -46,31 +46,11 @@
   title   = {Computing Machinery and Intelligence},
   journal = {Mind},
   year    = {1950},
-  volume  = {LIX},
+  volume  = {59},
   number  = {236},
   pages   = {433--460},
   doi     = {10.1093/mind/LIX.236.433},
   url     = {https://doi.org/10.1093/mind/LIX.236.433}
-}
-
-@article{legg2007,
-  author  = {Shane Legg and Marcus Hutter},
-  title   = {Universal Intelligence: A Definition of Machine Intelligence},
-  journal = {Minds and Machines},
-  year    = {2007},
-  volume  = {17},
-  pages   = {391--444},
-  doi     = {10.1007/s11023-007-9079-x},
-  url     = {https://doi.org/10.1007/s11023-007-9079-x}
-}
-
-@article{shannon1948,
-  author  = {Claude E. Shannon},
-  title   = {A Mathematical Theory of Communication},
-  journal = {Bell System Technical Journal},
-  year    = {1948},
-  volume  = {27},
-  pages   = {379--423, 623--656}
 }
 
 @article{searle1980,
@@ -97,11 +77,21 @@
   url     = {https://doi.org/10.1016/0167-2789(90)90087-6}
 }
 
+@article{shannon1948,
+  author  = {Claude E. Shannon},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  year    = {1948},
+  volume  = {27},
+  pages   = {379--423, 623--656}
+}
+
 @misc{propublica2016,
   author = {Julia Angwin and Jeff Larson and Surya Mattu and Lauren Kirchner},
   title  = {Machine Bias},
   year   = {2016},
   month  = {May},
+  day    = {23},
   url    = {https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing},
   note   = {ProPublica, May 23, 2016}
 }
@@ -110,10 +100,13 @@
   author    = {Jon M. Kleinberg and Sendhil Mullainathan and Manish Raghavan},
   title     = {Inherent Trade-Offs in the Fair Determination of Risk Scores},
   booktitle = {Proceedings of the 8th Innovations in Theoretical Computer Science Conference (ITCS 2017)},
-  year      = {2017},
+  series    = {LIPIcs},
+  volume    = {67},
   pages     = {43:1--43:23},
-  doi       = {10.4230/LIPICS.ITCS.2017.43},
-  url       = {https://doi.org/10.4230/LIPICS.ITCS.2017.43}
+  year      = {2017},
+  publisher = {Schloss Dagstuhl -- Leibniz-Zentrum fuer Informatik},
+  doi       = {10.4230/LIPIcs.ITCS.2017.43},
+  url       = {https://doi.org/10.4230/LIPIcs.ITCS.2017.43}
 }
 
 @article{chouldechova2017,
@@ -133,6 +126,7 @@
   title  = {Specification Gaming: The Flip Side of {AI} Ingenuity},
   year   = {2020},
   month  = {April},
+  day    = {21},
   url    = {https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/},
   note   = {Google DeepMind blog, April 21, 2020}
 }
@@ -145,4 +139,16 @@
   number      = {NIST AI 100-1},
   doi         = {10.6028/NIST.AI.100-1},
   url         = {https://doi.org/10.6028/NIST.AI.100-1}
+}
+
+@article{legg2007,
+  author  = {Shane Legg and Marcus Hutter},
+  title   = {Universal Intelligence: A Definition of Machine Intelligence},
+  journal = {Minds and Machines},
+  year    = {2007},
+  volume  = {17},
+  number  = {4},
+  pages   = {391--444},
+  doi     = {10.1007/s11023-007-9079-x},
+  url     = {https://doi.org/10.1007/s11023-007-9079-x}
 }
