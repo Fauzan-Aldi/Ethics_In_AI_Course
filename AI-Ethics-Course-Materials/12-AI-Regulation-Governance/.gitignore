@@ -1,0 +1,9 @@
+# Local temp and rendered previews
+tmp/pdfs/*
+
+# Notebook runtime artifacts
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Local system files
+.DS_Store

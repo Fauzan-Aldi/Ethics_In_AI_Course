@@ -1,34 +1,97 @@
 # 12-AI-Regulation-Governance
 
-**Topic description:** EU AI Act, U.S. AI Bill of Rights, China, OECD, liability, certification
+This topic folder is a complete, reproducible mini-project for comparative AI regulation and governance analysis.
 
-## Structure
+## Scope
 
-This folder contains topic-specific material organized as follows:
+This project is aligned to Topic 12 (EU AI Act, U.S. approaches, China framework, OECD/UNESCO principles, enforcement, and certification). It provides:
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+- A deterministic code pipeline that generates report artifacts.
+- A canonical IEEE-format technical report.
+- Archived legacy safety/alignment materials retained for traceability.
 
-## Usage
+Source cutoff date used in generated metrics: **February 25, 2026**.
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+## Clean Repository Structure
 
-## Notes
+```text
+.
+|-- README.md
+|-- Makefile
+|-- .gitignore
+|-- code/
+|   |-- README.md
+|   |-- requirements.txt
+|   |-- pipeline_regulation_governance.py
+|   |-- AI_Regulation_Governance_Assignment.ipynb
+|   |-- data/
+|   |   |-- regulatory_frameworks_master.csv
+|   |   `-- enforcement_actions_sample.csv
+|   |-- outputs/
+|   |   |-- figures/
+|   |   |-- tables/
+|   |   `-- metrics/
+|   `-- archive/
+|       `-- legacy_safety_alignment/
+|-- report/
+|   |-- README.md
+|   |-- AI_Regulation_Governance_Report.tex
+|   |-- AI_Regulation_Governance_Report.pdf
+|   |-- references.bib
+|   `-- archive/
+|       |-- legacy_safety_alignment/
+|       |-- templates/
+|       `-- source_docs/
+|-- scripts/
+|   |-- run_pipeline.sh
+|   |-- build_report.sh
+|   `-- check_repo.sh
+`-- tmp/
+    `-- pdfs/
+```
 
-See the repository root README for general course information, build commands, and contribution guidelines.
+## Quick Start
 
+1. Install dependencies:
 
-## Contents
+```bash
+make setup
+```
 
-### Code directory
-- adversarial_robustness_safety_autonomous_systems_assignment.ipynb
-- alignment_shift_aware_paper_ready.ipynb
-- alignment_shift_aware_paper_ready.py
+2. Generate all pipeline artifacts:
 
-### Report directory
-- Comparative Analysis of AI Regulatory Frameworks and Enforcement.pdf
-- adversarial_report_package
-- report.pdf
-- report.tex
-- report_template_autonomous_safety.pdf
-- report_template_autonomous_safety.tex
+```bash
+make pipeline
+```
+
+3. Build the IEEE report:
+
+```bash
+make report
+```
+
+4. Validate structure and outputs:
+
+```bash
+make check
+```
+
+## Reproducibility Workflow
+
+1. Update `code/data/*.csv` if policy/enforcement data needs refresh.
+2. Re-run `make pipeline`.
+3. Rebuild the report with `make report`.
+4. Re-run `make check`.
+
+The pipeline writes deterministic artifact names under `code/outputs/` and updates `code/outputs/metrics/results_summary.json`.
+
+## Archived Legacy Assets
+
+Legacy materials were kept (not deleted) and moved to archive paths:
+
+- Off-topic legacy code moved to: `code/archive/legacy_safety_alignment/`
+- Legacy safety report package moved to: `report/archive/legacy_safety_alignment/`
+- Legacy report templates moved to: `report/archive/templates/`
+- Source reference PDF moved to: `report/archive/source_docs/`
+
+These files remain available for audit/history but are not part of the canonical Topic-12 build.
