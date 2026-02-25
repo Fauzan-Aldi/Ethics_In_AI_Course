@@ -1,12 +1,16 @@
 PYTHON ?= python3
+VENV_DIR ?= .venv
+VENV_PY := $(VENV_DIR)/bin/python3
 
 .PHONY: setup artifacts report check all clean
 
 setup:
-	$(PYTHON) -m pip install -r code/requirements.txt
+	$(PYTHON) -m venv $(VENV_DIR)
+	$(VENV_PY) -m pip install --upgrade pip
+	$(VENV_PY) -m pip install -r code/requirements.txt
 
 artifacts:
-	$(PYTHON) code/generate_artifacts.py
+	$(VENV_PY) code/generate_artifacts.py
 
 report:
 	bash scripts/build_report.sh

@@ -6,12 +6,12 @@
 
 This folder contains topic-specific material organized as follows:
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+- `code/` – Jupyter notebooks and dependencies for assignments and research
+- `report/` – IEEE report sources, figures, builds, and archived legacy PDFs
 
 ## Usage
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+Run notebooks interactively from `code/` and compile/update reports in `report/` using `report/README.md`.
 
 ## Notes
 
@@ -24,14 +24,14 @@ See the repository root README for general course information, build commands, a
 - xai_epistemic_foundations_advanced_research_notebook.ipynb
 - xai_epistemic_foundations_assignment.ipynb
 - xai_epistemic_foundations_ultra_advanced_notebook_v2.ipynb
+- README.md
+- requirements.txt
+- requirements.lock.txt
 
 ### Report directory
-- Epistemic Foundations of Explainability in AI Systems(ex).pdf
-- Epistemic Foundations of Explainability in AI Systems.pdf
-- figs
-- xai_epistemic_foundations_best_report.lof
-- xai_epistemic_foundations_best_report.lot
-- xai_epistemic_foundations_best_report.pdf
-- xai_epistemic_foundations_best_report.tex
-- xai_epistemic_foundations_full_report.pdf
-- xai_epistemic_foundations_full_report.tex
+- src/main.tex
+- xai_epistemic_foundations_ieee.pdf
+- figs/
+- build/
+- archive/
+- README.md

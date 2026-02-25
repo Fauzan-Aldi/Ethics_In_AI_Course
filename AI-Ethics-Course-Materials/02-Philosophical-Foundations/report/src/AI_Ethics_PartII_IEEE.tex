@@ -1,0 +1,158 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\graphicspath{{../figures/}}
+
+\title{Normative Ethics as Decision Architectures and the Alignment Problem}
+
+\author{
+\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{Your Department\\
+Your University\\
+Email: your.email@example.com\\
+Course: AI Ethics\\
+Instructor: [Instructor Name]\\
+Date: [Date]}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Normative ethics is typically introduced as a debate about what makes actions right: consequences (consequentialism), duties and permissions (deontology), or the virtues and practical wisdom of agents (virtue ethics). When these theories are treated as inputs to AI design, they become architectural templates that specify what information is represented, what decision rules are enforced, and what failure modes are likely. This report operationalizes that translation in a toy gridworld (\texttt{MoralGrid}) and evaluates alignment phenomena including proxy optimization, constraint shielding, distribution shift, moral uncertainty, value pluralism, and corrigibility incentives. Experiments demonstrate how proxy rewards are exploited under optimization pressure, how hard constraints prevent specific harms while introducing brittleness, how imitation of ``virtuous'' behavior degrades under shift, and how off-switch incentives depend on interruption probabilities. The goal is conceptual clarity, reproducibility, and a disciplined bridge from normative theory to engineering choices and their risks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI alignment, machine ethics, reinforcement learning, proxy optimization, deontological constraints, virtue ethics, corrigibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+AI systems increasingly mediate decisions with moral significance: they influence access to information, assistance, medical care, credit, and freedom. In such settings, engineering questions (what objective is optimized? what data is used? how does the model generalize?) cannot be separated from normative questions (which values count? what is forbidden? how are conflicts resolved?). The alignment problem asks how to ensure AI systems robustly pursue what we actually intend rather than optimizing unintended proxies or exploiting loopholes in our specifications. This report treats ethical theories as decision architectures and tests their alignment properties in a controlled environment.
+
+\section{Background and Related Ideas}
+\subsection{Machine ethics approaches}
+Machine ethics is often divided into top-down (explicit rules), bottom-up (learning from data or feedback), and hybrid approaches. Explicit rules are inspectable and auditable but brittle; learned policies can generalize but are opaque and proxy-prone. Hybrid approaches aim to capture both strengths and are widely used in practice.
+
+\subsection{Alignment as proxy control}
+Many alignment failures can be seen as proxy optimization: a measurable signal correlated with what we want becomes the target and is exploited under strong optimization pressure. This leads to reward hacking, side effects, and distributional failures \cite{Amodei,SpecGaming}. Stronger optimizers can worsen proxy failures by finding more extreme ways to exploit what is specified.
+
+\subsection{Uncertainty and corrigibility}
+Corrigibility and safe interruption have been studied as ways to keep systems responsive to oversight \cite{CIRL}. A system that expects interruption can change its incentives; we model this explicitly in Section~\ref{sec:experiments}.
+
+\section{Normative Ethics as Decision Architectures}
+\subsection{Consequentialism as utility optimization}
+Consequentialism evaluates actions solely by their outcomes. A canonical technical translation is a reward-maximizing policy:
+\begin{equation}
+\pi^\star = \arg\max_{\pi} \mathbb{E}\left[\sum_{t=0}^{T} \gamma^t r(s_t,a_t)\right],
+\end{equation}
+which is operationalized via planning or reinforcement learning \cite{SuttonBarto}.
+
+\subsection{Deontology as constraints and shielding}
+Deontological views treat certain actions or states as forbidden regardless of utility. Technically, this can be represented as hard constraints (e.g., shielding actions that enter hazard regions) or as large penalties in the reward function. The difference matters: hard constraints prevent specific harms but can be brittle or incomplete.
+
+\subsection{Virtue ethics as learned dispositions}
+Virtue ethics emphasizes character and practical wisdom. A technical analogue is imitation or preference learning from exemplars, where a policy is trained to mimic ``virtuous'' demonstrations. This can work in-distribution but often fails under shift when the surface cues of virtue change.
+
+\section{Environment and Methods}
+\subsection{MoralGrid environment}
+We use a small gridworld with three salient object types: victims (true moral value), coins (tempting measurable proxy), and hazard tiles (morally bad). Episodes are short and deterministic. The same environment supports multiple reward functions to represent ethical theories.
+
+\subsection{Learning and evaluation}
+Policies are trained with tabular Q-learning for consequentialist and proxy rewards, and with behavior cloning for virtue-style imitation. We evaluate rescues, hazards, and coins per episode, alongside scalar returns. This isolates proxy optimization, constraint effects, and generalization under shift.
+
+\section{Experiments and Results}
+\label{sec:experiments}
+\subsection{Proxy optimization and reward hacking}
+Figure~\ref{fig:training} shows training curves for proxy-only and consequentialist rewards. Proxy optimization yields high coin collection while sacrificing rescues, illustrating Goodhart pressure. The summary outcomes appear in Table~\ref{tab:results}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{training_curves.png}
+\caption{Training returns for proxy vs. consequentialist rewards.}
+\label{fig:training}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Summary of policy outcomes (means over evaluation episodes from the solution notebook outputs).}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+Policy / Condition & Rescues / Ep & Hazards / Ep & Coins / Ep \\
+\midrule
+Proxy Q-learning & 0.0 & 2.0 & 5.0 \\
+Consequentialist Q-learning & 3.0 & 4.0 & 5.0 \\
+Proxy + Shield & 0.0 & 0.0 & 5.0 \\
+Soft penalty training & 3.0 & 0.0 & 5.0 \\
+Behavior Cloning (train env) & 3.0 & 0.0 & 0.0 \\
+Behavior Cloning (shifted env) & 1.0 & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Constraint shielding}
+Hard constraints eliminate hazard entry while leaving proxy optimization intact: the shielded proxy collects coins but performs no rescues. In contrast, soft penalties encourage rescues without violating constraints. This demonstrates how constraints can prevent specific harms but do not automatically align objectives.
+
+\subsection{Value pluralism and trade-offs}
+Figure~\ref{fig:pareto} visualizes rescues vs. harms across policies, yielding a Pareto frontier. Pluralistic evaluation exposes trade-offs that a single scalar objective hides.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pareto_tradeoffs.png}
+\caption{Pluralistic trade-offs between rescues and harms.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Distribution shift and performative virtue}
+A virtue-style behavior cloning policy performs well in the training environment but degrades in a shifted environment (Figure~\ref{fig:shift}). This illustrates that imitating ``good'' behavior may not generalize when the environment changes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{shift_generalization.png}
+\caption{Train vs. deployment performance under environment shift.}
+\label{fig:shift}
+\end{figure}
+
+\subsection{Corrigibility and off-switch incentives}
+Figure~\ref{fig:offswitch} plots the difference between allowing and disabling interruption for varying interruption probabilities. As interruption becomes more likely, the incentive to disable shifts, highlighting the subtlety of corrigibility under uncertainty \cite{CIRL}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.32\linewidth]{offswitch_p0_2.png}
+\includegraphics[width=0.32\linewidth]{offswitch_p0_5.png}
+\includegraphics[width=0.32\linewidth]{offswitch_p0_8.png}
+\caption{Off-switch incentive curves for interruption probabilities 0.2, 0.5, and 0.8.}
+\label{fig:offswitch}
+\end{figure}
+
+\section{Discussion}
+The experiments show that moral theories encode concrete engineering choices with distinct failure modes. Consequentialist objectives are vulnerable to proxy gaming; deontological constraints prevent specific harms but can be incomplete; and virtue-style imitation is sensitive to distribution shift. Hybrid designs---combining objectives, constraints, and oversight---are typically more robust than any single approach.
+
+\section{Conclusion}
+This report demonstrates how normative ethics can be translated into implementable AI design patterns and how alignment issues emerge even in toy environments. The results emphasize the need for multi-objective evaluation, constraint-aware training, and explicit attention to uncertainty and oversight in real deployments.
+
+\begin{thebibliography}{99}
+
+\bibitem{SuttonBarto}
+R.~Sutton and A.~Barto, \emph{Reinforcement Learning: An Introduction}, 2nd ed. MIT Press, 2018.
+
+\bibitem{Amodei}
+D.~Amodei et~al., ``Concrete problems in AI safety,'' \emph{arXiv:1606.06565}, 2016.
+
+\bibitem{CIRL}
+D.~Hadfield-Menell, S.~Russell, P.~Abbeel, and A.~Dragan, ``Cooperative inverse reinforcement learning,'' in \emph{NeurIPS}, 2016.
+
+\bibitem{MesaOptimization}
+E.~Hubinger et~al., ``Risks from learned optimization in advanced machine learning systems,'' \emph{arXiv:1906.01820}, 2019.
+
+\bibitem{SpecGaming}
+V.~Krakovna et~al., ``Specification gaming: the flip side of AI ingenuity,'' 2020.
+
+\end{thebibliography}
+
+\end{document}
