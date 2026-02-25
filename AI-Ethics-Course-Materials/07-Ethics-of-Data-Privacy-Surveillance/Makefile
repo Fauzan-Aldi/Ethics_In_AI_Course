@@ -1,4 +1,4 @@
-.PHONY: report-ieee report-ieee-clean check-docs manifest validate build-all
+.PHONY: report-ieee report-ieee-clean check-docs manifest validate validate-content build-all
 
 report-ieee:
 	pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
@@ -16,6 +16,9 @@ manifest:
 
 validate:
 	bash scripts/validate_project.sh
+
+validate-content:
+	python3 scripts/validate_evidence_content.py
 
 build-all:
 	bash scripts/build_all.sh

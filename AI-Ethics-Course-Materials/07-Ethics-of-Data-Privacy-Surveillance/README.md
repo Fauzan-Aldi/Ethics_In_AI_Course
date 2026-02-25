@@ -6,6 +6,10 @@ This repository is now organized as a complete, audit-ready project for accounta
 
 ```text
 07-Ethics-of-Data-Privacy-Surveillance/
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CHANGELOG.md
 ├── answers/
 │   ├── README.md
 │   ├── Accountability_Frameworks_AI_Assignment.ipynb
@@ -50,6 +54,7 @@ This repository is now organized as a complete, audit-ready project for accounta
 - Synced and completed `answers/artifacts/` documentation.
 - Completed notebook copies in both `code/` and `answers/` for final submission use.
 - Evidence integrity layer (`manifest.json` + `manifest.sha256`) with checksum verification.
+- Semantic evidence validation gate (`scripts/validate_evidence_content.py`).
 - Validation and build scripts for end-to-end reproducibility.
 - Clear README files for root, code, answers, and report directories.
 
@@ -79,6 +84,12 @@ Run full repository validation:
 make validate
 ```
 
+Run semantic-only evidence checks:
+
+```bash
+make validate-content
+```
+
 Run complete build + validation pipeline:
 
 ```bash
@@ -96,5 +107,7 @@ make report-ieee-clean
 - `code/` contains both template and executed notebooks used during development.
 - `answers/` contains submission-style outputs and artifacts.
 - `docs/` contains completeness checklists, traceability matrix, and runbook.
+- `docs/QUALITY_GATES.md` defines pass/fail requirements.
+- `docs/DELIVERABLE_INDEX.md` lists final submission artifacts.
 - `scripts/` contains tooling for manifest generation and validation.
 - `report/evidence/` is the canonical evidence package used by the IEEE report.
