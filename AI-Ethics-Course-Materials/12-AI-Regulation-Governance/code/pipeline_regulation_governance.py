@@ -172,12 +172,12 @@ def figure_regime_bindingness(framework_df: pd.DataFrame, fig_out: Path) -> None
 def figure_obligation_heatmap(framework_df: pd.DataFrame, fig_out: Path) -> None:
     matrix = pd.DataFrame(
         {
-            "ProhibitedPractices": framework_df["has_prohibited_practices"].astype(int),
-            "HighRiskObligations": framework_df["has_high_risk_obligations"].astype(int),
-            "TransparencyObligations": framework_df["has_transparency_obligations"].astype(int),
-            "RiskTierModel": (framework_df["risk_tier_model"] == "yes").astype(int),
+            "ProhibitedPractices": framework_df["has_prohibited_practices"].astype(int).to_numpy(),
+            "HighRiskObligations": framework_df["has_high_risk_obligations"].astype(int).to_numpy(),
+            "TransparencyObligations": framework_df["has_transparency_obligations"].astype(int).to_numpy(),
+            "RiskTierModel": (framework_df["risk_tier_model"] == "yes").astype(int).to_numpy(),
         },
-        index=framework_df["jurisdiction"],
+        index=framework_df["jurisdiction"].to_numpy(),
     )
 
     plt.figure(figsize=(9.2, 4.8))
@@ -275,10 +275,11 @@ def figure_timeline(framework_df: pd.DataFrame, fig_out: Path) -> None:
 
 
 def figure_policy_gap(framework_df: pd.DataFrame, fig_out: Path) -> None:
-    gap = pd.DataFrame(index=framework_df["jurisdiction"])
-    gap["EnforceabilityGap"] = 2 - framework_df["binding_score"]
-    gap["CertificationGap"] = 1 - framework_df["has_conformity_mode"].astype(int)
-    gap["TransparencyGap"] = 1 - framework_df["has_transparency_obligations"].astype(int)
+    gap = pd.DataFrame(index=framework_df["jurisdiction"].to_numpy())
+    gap["EnforceabilityGap"] = (2 - framework_df["binding_score"]).to_numpy()
+    gap["CertificationGap"] = (1 - framework_df["has_conformity_mode"].astype(int)).to_numpy()
+    gap["TransparencyGap"] = (1 - framework_df["has_transparency_obligations"].astype(int)).to_numpy()
+    gap = gap.fillna(0).astype(int)
 
     plt.figure(figsize=(9.2, 4.8))
     plt.imshow(gap.values, aspect="auto", cmap="OrRd", vmin=0, vmax=2)

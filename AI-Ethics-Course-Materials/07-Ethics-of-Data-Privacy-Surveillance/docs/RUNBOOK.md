@@ -1,0 +1,38 @@
+# Runbook
+
+## 1. Install Dependencies
+
+```bash
+pip install -r code/requirements.txt
+```
+
+## 2. Build IEEE Report
+
+```bash
+make report-ieee
+```
+
+## 3. Generate Evidence Integrity Manifest
+
+```bash
+make manifest
+```
+
+## 4. Validate Repository
+
+```bash
+make validate
+```
+
+## 5. Full End-to-End Build
+
+```bash
+make build-all
+```
+
+## 6. Expected Final Outputs
+
+- `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
+- `report/evidence/manifest.json`
+- `report/evidence/manifest.sha256`
+- Zero unresolved placeholders in docs/artifacts.
