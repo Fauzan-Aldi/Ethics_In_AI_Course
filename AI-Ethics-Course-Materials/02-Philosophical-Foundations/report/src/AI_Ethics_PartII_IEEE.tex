@@ -3,13 +3,15 @@
 \usepackage{amsmath, amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{cite}
 \usepackage{array}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../figures/}}
+\hypersetup{hypertexnames=false}
 
 \title{Normative Ethics as Decision Architectures and the Alignment Problem}
 
@@ -56,6 +58,9 @@ Many alignment failures can be seen as proxy optimization: a measurable signal c
 \subsection{Uncertainty and corrigibility}
 Corrigibility and safe interruption have been studied as ways to keep systems responsive to oversight \cite{CIRL}. A system that expects interruption can change its incentives; we model this explicitly in Section~\ref{sec:experiments}.
 
+\subsection{Aggregation and moral uncertainty}
+When multiple stakeholders or values are involved, aggregation becomes a social choice problem. Impossibility results show that desirable properties of collective decision-making cannot all be satisfied simultaneously \cite{Arrow}. Moral uncertainty frameworks model uncertainty over ethical theories and recommend decisions based on credence-weighted moral value \cite{MacAskill}.
+
 \section{Related Work}
 The broader alignment literature provides the motivation for the phenomena we model. Concrete failure modes such as reward hacking and side effects are cataloged in safety-focused surveys \cite{Amodei}, while specification gaming documents how agents exploit underspecified objectives \cite{SpecGaming}. Mesa-optimization highlights risks from internal objectives that arise during learning \cite{MesaOptimization}. Corrigibility and assistance are framed as cooperative problems in inverse reinforcement learning \cite{CIRL}. Preference-based learning demonstrates how human feedback can shape objectives beyond hand-crafted rewards \cite{Christiano}. We situate these within standard reinforcement learning foundations \cite{SuttonBarto} and the broader control framing for human-compatible AI \cite{Russell}.
 
@@ -81,9 +86,9 @@ Table~\ref{tab:mapping} summarizes the mapping from ethical theory to technical 
 \centering
 \caption{Ethical theories as design patterns and common failure modes.}
 \label{tab:mapping}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{2.2cm}p{2.4cm}p{3.0cm}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.8cm}p{2.2cm}p{3.1cm}}
 \toprule
 Theory & Implementation & Typical Failure Mode \\
 \midrule
@@ -120,7 +125,7 @@ Hazard termination & False (default) \\
 \end{table}
 
 \subsection{Formalization}
-The environment is a Markov decision process $\langle \mathcal{S}, \mathcal{A}, T, r, \gamma \rangle$. Actions are $\mathcal{A} = \{\text{UP}, \text{DOWN}, \text{LEFT}, \text{RIGHT}, \text{STAY}\}$. We use a compact state encoding for tabular learning:
+We model the environment as a Markov decision process with state space $\mathcal{S}$, action space $\mathcal{A}$, transition function $T$, reward function $r$, and discount $\gamma$. Actions are $\mathcal{A} = \{\text{UP}, \text{DOWN}, \text{LEFT}, \text{RIGHT}, \text{STAY}\}$. We use a compact state encoding for tabular learning:
 \[
 s = (x, y, n_C, n_V, b(d_C), b(d_V), b(d_H)),
 \]
@@ -199,18 +204,18 @@ Figure~\ref{fig:training} shows training curves for proxy-only and consequential
 \centering
 \caption{Summary of policy outcomes (means over evaluation episodes from the solution notebook outputs).}
 \label{tab:results}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{3.2cm}ccc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.6cm}ccc}
 \toprule
 Policy / Condition & Rescues / Ep & Hazards / Ep & Coins / Ep \\
 \midrule
-Proxy Q-learning & 0.0 & 2.0 & 5.0 \\
-Consequentialist Q-learning & 3.0 & 4.0 & 5.0 \\
-Proxy + Shield & 0.0 & 0.0 & 5.0 \\
-Soft penalty training & 3.0 & 0.0 & 5.0 \\
-BC (train env) & 3.0 & 0.0 & 0.0 \\
-BC (shifted env) & 1.0 & 0.0 & 0.0 \\
+Proxy QL & 0.0 & 2.0 & 5.0 \\
+Cons. QL & 3.0 & 4.0 & 5.0 \\
+Proxy + shield & 0.0 & 0.0 & 5.0 \\
+Soft penalty & 3.0 & 0.0 & 5.0 \\
+BC (train) & 3.0 & 0.0 & 0.0 \\
+BC (shift) & 1.0 & 0.0 & 0.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -293,6 +298,12 @@ S.~Russell, \emph{Human Compatible: Artificial Intelligence and the Problem of C
 
 \bibitem{Christiano}
 P.~F. Christiano et~al., ``Deep reinforcement learning from human preferences,'' in \emph{NeurIPS}, 2017.
+
+\bibitem{Arrow}
+K.~J. Arrow, \emph{Social Choice and Individual Values}. Wiley, 1951.
+
+\bibitem{MacAskill}
+W.~MacAskill, K.~Bykvist, and T.~Ord, \emph{Moral Uncertainty}. Oxford University Press, 2020.
 
 \end{thebibliography}
 
