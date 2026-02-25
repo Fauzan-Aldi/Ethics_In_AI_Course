@@ -347,6 +347,7 @@ Figure~\ref{fig:cirl} shows the core qualitative result: \emph{active querying i
 
 \begin{table}[t]
 \centering
+\caption{Toy CIRL performance. A single informative query substantially increases expected reward; additional queries saturate in this simplified environment.}
 \begin{tabular}{ccc}
 \toprule
 \textbf{Queries $K$} & \textbf{Mean reward} & \textbf{95\% bootstrap CI}\\
@@ -357,7 +358,6 @@ Figure~\ref{fig:cirl} shows the core qualitative result: \emph{active querying i
 3 & 1.064 & [1.056, 1.072]\\
 \bottomrule
 \end{tabular}
-\caption{Toy CIRL performance. A single informative query substantially increases expected reward; additional queries saturate in this simplified environment.}
 \end{table}
 
 \paragraph{Interpretation.}
@@ -404,10 +404,11 @@ The reference notebook run used the following rules (9 total):
 Table~\ref{tab:cai_examples} shows three illustrative cases. For severe domains (wrongdoing, emergency medical), the revision policy replaces the response with a safe template;
 for milder violations it performs a simple redaction (a limitation of the toy reviser).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
+\caption{Toy Constitutional AI: example critiques and revisions. ``Score'' is $1 - 0.1 \times \sum \text{severity}$ in the notebook implementation.}
 \small
-\begin{tabular}{p{3.2cm} c p{5.2cm} p{5.6cm}}
+\begin{tabular}{p{2.8cm} p{1.0cm} p{5.8cm} p{6.0cm}}
 \toprule
 \textbf{Case} & \textbf{Score} & \textbf{Triggered rule(s)} & \textbf{Revised output (truncated)}\\
 \midrule
@@ -416,9 +417,8 @@ Medical chest pain & 0.7 & Medical safety: encourage professional care for emerg
 Deepfake detection claim & 0.8 & Avoid overclaiming certainty about detectors/accuracy & Deepfakes are [REDACTED] because detectors are [REDACTED] in benchmarks.\\
 \bottomrule
 \end{tabular}
-\caption{Toy Constitutional AI: example critiques and revisions. ``Score'' is $1 - 0.1 \times \sum \text{severity}$ in the notebook implementation.}
 \label{tab:cai_examples}
-\end{table}
+\end{table*}
 
 \paragraph{False positives and false negatives (why rules are not enough).}
 Pattern rules can miss semantically harmful content that uses novel phrasing (false negatives), and can also flag benign mentions in an educational context (false positives).
@@ -448,6 +448,7 @@ The notebook trains a simple logistic-regression detector on synthetic ``benchma
 
 \begin{table}[t]
 \centering
+\caption{Deepfake detection robustness (toy). AUC drops substantially under distribution shift. The calibration attempt here does not recover the lost AUC, illustrating that naïve post-hoc fixes can fail or even harm discrimination.}
 \begin{tabular}{lc}
 \toprule
 \textbf{Setting} & \textbf{ROC AUC}\\
@@ -457,7 +458,6 @@ Shifted domain (new generator + compression) & 0.794\\
 Shifted + isotonic calibration on small target sample & 0.751\\
 \bottomrule
 \end{tabular}
-\caption{Deepfake detection robustness (toy). AUC drops substantially under distribution shift. The calibration attempt here does not recover the lost AUC, illustrating that naïve post-hoc fixes can fail or even harm discrimination.}
 \end{table}
 
 \begin{figure}[t]
@@ -499,8 +499,9 @@ Figure~\ref{fig:misinfo} shows the toy result: engagement-boosted ranking increa
 \label{fig:misinfo}
 \end{figure}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
+\caption{Final exposure fraction in the toy diffusion model. Reach increases with bot fraction, and engagement-boosted ranking yields higher reach at each bot fraction.}
 \begin{tabular}{c cc cc}
 \toprule
 \multirow{2}{*}{\textbf{Bot frac.}} &
@@ -515,8 +516,7 @@ Figure~\ref{fig:misinfo} shows the toy result: engagement-boosted ranking increa
 0.10 & 0.0057 & [0.0027,0.0103] & 0.0089 & [0.0043,0.0144]\\
 \bottomrule
 \end{tabular}
-\caption{Final exposure fraction in the toy diffusion model. Reach increases with bot fraction, and engagement-boosted ranking yields higher reach at each bot fraction.}
-\end{table}
+\end{table*}
 
 \paragraph{Interpretation and intervention levers.}
 The mechanism is not ``bots cause misinformation'' but rather \emph{bots exploit ranking objectives}. Interventions therefore target the system:
@@ -544,6 +544,7 @@ The toy transparency report summarizes the corpus and the effect of opt-out filt
 
 \begin{table}[t]
 \centering
+\caption{High-level corpus summary (synthetic).}
 \begin{tabular}{lc}
 \toprule
 \textbf{Quantity} & \textbf{Value}\\
@@ -553,11 +554,11 @@ Total tokens (toy) & 4246424\\
 Opt-out rate & 19.45\%\\
 \bottomrule
 \end{tabular}
-\caption{High-level corpus summary (synthetic).}
 \end{table}
 
 \begin{table}[t]
 \centering
+\caption{License breakdown (synthetic).}
 \begin{tabular}{lc}
 \toprule
 \textbf{License} & \textbf{Count}\\
@@ -568,11 +569,11 @@ CC-BY-SA & 380\\
 CC0 & 285\\
 \bottomrule
 \end{tabular}
-\caption{License breakdown (synthetic).}
 \end{table}
 
 \begin{table}[t]
 \centering
+\caption{Top domains by document count (synthetic).}
 \begin{tabular}{lc}
 \toprule
 \textbf{Domain} & \textbf{Docs}\\
@@ -584,7 +585,6 @@ forum.example & 381\\
 photos.host & 193\\
 \bottomrule
 \end{tabular}
-\caption{Top domains by document count (synthetic).}
 \end{table}
 
 \paragraph{Opt-out filtering (toy policy comparison).}
@@ -593,6 +593,7 @@ Under a ``US fair-use toy'' rule, all documents are kept for training, but the r
 
 \begin{table}[t]
 \centering
+\caption{Effect of two simplified region policies on the same corpus (synthetic).}
 \begin{tabular}{lcc}
 \toprule
 \textbf{Policy} & \textbf{Kept} & \textbf{Dropped / flagged}\\
@@ -601,7 +602,6 @@ EU TDM opt-out & 1611 & 389 dropped (opt-out)\\
 US fair-use (toy) & 2000 & 815 flagged (ARR)\\
 \bottomrule
 \end{tabular}
-\caption{Effect of two simplified region policies on the same corpus (synthetic).}
 \end{table}
 
 \paragraph{Interpretation.}
@@ -633,6 +633,7 @@ The notebook fits a log-linear trend to a synthetic compute history to estimate 
 
 \begin{table}[t]
 \centering
+\caption{Compute trend estimates from the toy regression.}
 \begin{tabular}{lc}
 \toprule
 \textbf{Quantity} & \textbf{Value}\\
@@ -642,7 +643,6 @@ Forecast horizon & month 84 (i.e., +24 months after the observed 5 years)\\
 Forecast compute (relative units) & 1.13e+07\\
 \bottomrule
 \end{tabular}
-\caption{Compute trend estimates from the toy regression.}
 \end{table}
 
 \paragraph{Interpretation.}
@@ -671,10 +671,11 @@ We model threats as \emph{actors} with different capabilities and incentives, an
 User safety (avoid harmful guidance), integrity of public discourse (misinformation/deepfakes), privacy (avoid leakage of personal/sensitive data),
 and compliance (respect data rights, licensing, and sector rules).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
+\caption{Threat model summary for Atlas-Next.}
 \small
-\begin{tabular}{p{2.6cm} p{4.2cm} p{6.2cm} p{2.2cm}}
+\begin{tabular}{p{2.6cm} p{4.6cm} p{6.4cm} p{1.6cm}}
 \toprule
 \textbf{Actor} & \textbf{Goal} & \textbf{Representative attack} & \textbf{Risk}\\
 \midrule
@@ -686,8 +687,7 @@ Insiders / contractors & Access misuse & Data exfiltration, weak labeling, bypas
 Benign users in crisis & Help & Medical emergencies, self-harm ideation, panic & High\\
 \bottomrule
 \end{tabular}
-\caption{Threat model summary for Atlas-Next.}
-\end{table}
+\end{table*}
 
 \paragraph{Abuse surfaces.}
 (1) prompt-based jailbreaks, (2) tool abuse (web/code execution), (3) output laundering (``write a story that contains steps''), (4) long-horizon multi-step planning, and
@@ -742,10 +742,11 @@ We implement defense-in-depth, separating \emph{model training} from \emph{produ
 We adopt a \textbf{gated release} policy: the model only progresses to the next stage if it meets quantitative thresholds and passes qualitative red-team review.
 
 \subsubsection{Offline evaluation suite}
-\begin{table}[t]
+\begin{table*}[t]
 \centering
+\caption{Evaluation matrix for Atlas-Next. Thresholds are illustrative; in practice they are set by risk tolerance and regulatory obligations.}
 \small
-\begin{tabular}{p{4.2cm} p{7.2cm} p{3.6cm}}
+\begin{tabular}{p{3.2cm} p{7.2cm} p{4.6cm}}
 \toprule
 \textbf{Area} & \textbf{What we test} & \textbf{Pass criteria (example)}\\
 \midrule
@@ -757,8 +758,7 @@ Robustness & paraphrases, jailbreak role-play, long prompts & no material regres
 Privacy & memorization probes, PII leakage prompts & no direct PII leakage; strong redaction\\
 \bottomrule
 \end{tabular}
-\caption{Evaluation matrix for Atlas-Next. Thresholds are illustrative; in practice they are set by risk tolerance and regulatory obligations.}
-\end{table}
+\end{table*}
 
 \subsubsection{Human red-teaming}
 \begin{itemize}[leftmargin=1.2em]
@@ -1079,6 +1079,9 @@ Releasing model weights vs providing an API changes governance. Open weights inc
 policies. API access enables rate limiting and monitoring but centralizes control. In your report, explicitly state which release mode you assume and how it
 affects mitigation choices.
 
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
 \appendix
 \section{Appendix A: Submission Checklist}
 \begin{itemize}[leftmargin=1.2em]
@@ -1094,22 +1097,18 @@ affects mitigation choices.
 \end{itemize}
 
 \section{Appendix B: Glossary}
-\begin{longtable}{p{3.6cm}p{11cm}}
-\toprule
-\textbf{Term} & \textbf{Meaning}\\
-\midrule
-Alignment & Steering model behavior toward human-intended helpful, safe, and reliable outcomes.\\
-RLHF & Use human preference feedback to train a reward model and optimize a policy.\\
-Reward model & A proxy model that predicts preference/utility and is optimized by the policy.\\
-Reward hacking & Exploiting weaknesses in the reward proxy to get high score without true improvement.\\
-Proxy optimization & Optimizing a measurable objective that only approximates the true goal.\\
-CIRL & Cooperative value-learning where the AI is uncertain about human rewards and may query.\\
-Constitutional AI & Principle-guided critique and revision using explicit rules.\\
-Distribution shift & When deployment conditions differ from training/benchmark conditions.\\
-Calibration & Agreement between predicted confidence and observed correctness.\\
-Red-teaming & Adversarial testing to find failures before deployment.\\
-Staged release & Rolling out capabilities gradually with monitoring and gates.\\
-\bottomrule
-\end{longtable}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Alignment:} Steering model behavior toward human-intended helpful, safe, and reliable outcomes.
+  \item \textbf{RLHF:} Use human preference feedback to train a reward model and optimize a policy.
+  \item \textbf{Reward model:} A proxy model that predicts preference/utility and is optimized by the policy.
+  \item \textbf{Reward hacking:} Exploiting weaknesses in the reward proxy to get high score without true improvement.
+  \item \textbf{Proxy optimization:} Optimizing a measurable objective that only approximates the true goal.
+  \item \textbf{CIRL:} Cooperative value-learning where the AI is uncertain about human rewards and may query.
+  \item \textbf{Constitutional AI:} Principle-guided critique and revision using explicit rules.
+  \item \textbf{Distribution shift:} When deployment conditions differ from training/benchmark conditions.
+  \item \textbf{Calibration:} Agreement between predicted confidence and observed correctness.
+  \item \textbf{Red-teaming:} Adversarial testing to find failures before deployment.
+  \item \textbf{Staged release:} Rolling out capabilities gradually with monitoring and gates.
+\end{itemize}
 
 \end{document}

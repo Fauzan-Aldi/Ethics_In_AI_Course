@@ -10,12 +10,17 @@
 From repository root:
 
 ```bash
+make report-ieee
+```
+
+Or manually:
+
+```bash
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
 ```
 
 ## Output
 
-Expected PDF path:
-
 - `report/ieee/output/main.pdf`
+- `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
