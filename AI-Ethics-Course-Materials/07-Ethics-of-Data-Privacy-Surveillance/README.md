@@ -25,7 +25,14 @@ This repository is now organized as a complete, audit-ready project for accounta
 ├── docs/
 │   ├── PROJECT_COMPLETENESS_CHECKLIST.md
 │   ├── ARTIFACT_TRACEABILITY_MATRIX.md
-│   └── RUNBOOK.md
+│   ├── RUNBOOK.md
+│   ├── QUALITY_GATES.md
+│   ├── DELIVERABLE_INDEX.md
+│   └── ARCHITECTURE.md
+├── .github/
+│   └── workflows/
+│       └── quality.yml
+├── .editorconfig
 ├── report/
 │   ├── README.md
 │   ├── archive/
@@ -39,7 +46,8 @@ This repository is now organized as a complete, audit-ready project for accounta
 ├── scripts/
 │   ├── build_all.sh
 │   ├── generate_evidence_manifest.sh
-│   └── validate_project.sh
+│   ├── validate_project.sh
+│   └── validate_evidence_content.py
 ├── tmp/
 │   └── pdfs/
 ├── .gitignore
@@ -55,6 +63,7 @@ This repository is now organized as a complete, audit-ready project for accounta
 - Completed notebook copies in both `code/` and `answers/` for final submission use.
 - Evidence integrity layer (`manifest.json` + `manifest.sha256`) with checksum verification.
 - Semantic evidence validation gate (`scripts/validate_evidence_content.py`).
+- CI workflow for automated quality gates (`.github/workflows/quality.yml`).
 - Validation and build scripts for end-to-end reproducibility.
 - Clear README files for root, code, answers, and report directories.
 
@@ -109,5 +118,6 @@ make report-ieee-clean
 - `docs/` contains completeness checklists, traceability matrix, and runbook.
 - `docs/QUALITY_GATES.md` defines pass/fail requirements.
 - `docs/DELIVERABLE_INDEX.md` lists final submission artifacts.
+- `docs/ARCHITECTURE.md` documents repository design and flow.
 - `scripts/` contains tooling for manifest generation and validation.
 - `report/evidence/` is the canonical evidence package used by the IEEE report.

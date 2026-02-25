@@ -42,6 +42,7 @@ This checklist defines what "complete" means for this repository.
 - [x] JSON schema-level syntax checks pass (`jq empty`)
 - [x] Placeholder scan passes for docs and artifacts
 - [x] Full validation script provided (`scripts/validate_project.sh`)
+- [x] Semantic evidence validation script provided (`scripts/validate_evidence_content.py`)
 
 ## 5. Notebook Completeness
 

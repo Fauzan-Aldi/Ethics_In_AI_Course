@@ -24,6 +24,12 @@ make manifest
 make validate
 ```
 
+## 4.1 Validate Evidence Semantics Only
+
+```bash
+make validate-content
+```
+
 ## 5. Full End-to-End Build
 
 ```bash
@@ -36,3 +42,4 @@ make build-all
 - `report/evidence/manifest.json`
 - `report/evidence/manifest.sha256`
 - Zero unresolved placeholders in docs/artifacts.
+- Semantic evidence checks pass.
