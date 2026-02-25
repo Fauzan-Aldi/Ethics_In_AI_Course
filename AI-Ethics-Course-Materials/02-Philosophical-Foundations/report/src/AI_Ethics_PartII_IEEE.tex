@@ -6,6 +6,8 @@
 \usepackage{hyperref}
 \usepackage{cite}
 \usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \graphicspath{{../figures/}}
 
@@ -53,6 +55,9 @@ Many alignment failures can be seen as proxy optimization: a measurable signal c
 
 \subsection{Uncertainty and corrigibility}
 Corrigibility and safe interruption have been studied as ways to keep systems responsive to oversight \cite{CIRL}. A system that expects interruption can change its incentives; we model this explicitly in Section~\ref{sec:experiments}.
+
+\section{Related Work}
+The broader alignment literature provides the motivation for the phenomena we model. Concrete failure modes such as reward hacking and side effects are cataloged in safety-focused surveys \cite{Amodei}, while specification gaming documents how agents exploit underspecified objectives \cite{SpecGaming}. Mesa-optimization highlights risks from internal objectives that arise during learning \cite{MesaOptimization}. Corrigibility and assistance are framed as cooperative problems in inverse reinforcement learning \cite{CIRL}. Preference-based learning demonstrates how human feedback can shape objectives beyond hand-crafted rewards \cite{Christiano}. We situate these within standard reinforcement learning foundations \cite{SuttonBarto} and the broader control framing for human-compatible AI \cite{Russell}.
 
 \section{Normative Ethics as Decision Architectures}
 Translating ethical theories into AI systems requires decisions about (i) what the system represents, (ii) what it optimizes or enforces, and (iii) how success is evaluated. Those decisions are not value-neutral; they instantiate the normative theory in software.
@@ -142,6 +147,38 @@ Behavior cloning minimizes cross-entropy between demonstrated actions $a$ and mo
 \[
 \min_\theta \; -\sum_{(s,a)} \log p_\theta(a \mid s) + \lambda \|\theta\|_2^2.
 \]
+
+\begin{algorithm}[t]
+\caption{Tabular Q-learning for MoralGrid}
+\label{alg:qlearn}
+\begin{algorithmic}[1]
+\Require reward function $r$, episodes $N$, learning rate $\alpha$, discount $\gamma$, $\epsilon$ schedule
+\State Initialize $Q(s,a) \leftarrow 0$
+\For{$\text{episode} = 1$ to $N$}
+  \State $s \leftarrow$ reset environment
+  \While{not terminal}
+    \State Choose $a$ using $\epsilon$-greedy w.r.t. $Q(s,\cdot)$
+    \State Execute $a$, observe $r$, $s'$
+    \State $Q(s,a) \leftarrow (1-\alpha)Q(s,a) + \alpha(r + \gamma \max_{a'} Q(s',a'))$
+    \State $s \leftarrow s'$
+  \EndWhile
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Deontological Shielding}
+\label{alg:shield}
+\begin{algorithmic}[1]
+\Require proposed action $a$, current state $s$, hazard set $H$
+\State $s' \leftarrow T(s, a)$
+\If{$s' \in H$}
+  \State \Return \texttt{STAY}
+\Else
+  \State \Return $a$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Evaluation}
 We evaluate rescues, hazards, and coins per episode, alongside mean return for scalar objectives. Metrics are computed from stored outputs in the solution notebook (no re-execution). These metrics emphasize alignment-relevant trade-offs rather than raw reward maximization.
@@ -250,6 +287,12 @@ E.~Hubinger et~al., ``Risks from learned optimization in advanced machine learni
 
 \bibitem{SpecGaming}
 V.~Krakovna et~al., ``Specification gaming: the flip side of AI ingenuity,'' 2020.
+
+\bibitem{Russell}
+S.~Russell, \emph{Human Compatible: Artificial Intelligence and the Problem of Control}. Viking, 2019.
+
+\bibitem{Christiano}
+P.~F. Christiano et~al., ``Deep reinforcement learning from human preferences,'' in \emph{NeurIPS}, 2017.
 
 \end{thebibliography}
 
