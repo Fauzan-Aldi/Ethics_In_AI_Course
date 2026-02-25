@@ -17,5 +17,5 @@ manifest:
 validate:
 	bash scripts/validate_project.sh
 
-build-all: manifest report-ieee validate
+build-all:
 	bash scripts/build_all.sh
