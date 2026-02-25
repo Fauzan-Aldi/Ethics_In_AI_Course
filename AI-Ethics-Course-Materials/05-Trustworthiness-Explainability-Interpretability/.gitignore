@@ -1,5 +1,6 @@
 .DS_Store
 .ipynb_checkpoints/
+report/build/
 
 # LaTeX build artifacts
 *.aux

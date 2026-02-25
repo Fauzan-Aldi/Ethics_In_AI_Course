@@ -23,6 +23,8 @@ The PDF output will be in `report/build/main.pdf`. Copy or rename to:
 report/xai_epistemic_foundations_ieee.pdf
 ```
 
+If a figure is missing, the report will render a boxed placeholder indicating the missing file. Run the notebook to regenerate those figures.
+
 ## Figures
 
 Run the notebook `code/xai_epistemic_foundations_assignment.ipynb` end-to-end to regenerate all figures in `report/figs`.
