@@ -16,7 +16,9 @@ From `report/src/`:
 
 ```bash
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build main.tex
-bibtex ../build/main
+cd ../build
+bibtex main
+cd ../src
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build main.tex
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build main.tex
 ```

@@ -1,28 +1,18 @@
-\documentclass[conference,onecolumn]{IEEEtran}
+\documentclass[conference]{IEEEtran}
 
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{longtable}
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{float}
 \usepackage{url}
 \usepackage{microtype}
 \usepackage{textcomp}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue,
-  urlcolor=blue,
-  citecolor=blue
-}
 
 \newcommand{\coTwo}{CO$_2$}
 \newcommand{\coTwoe}{CO$_2$e}
@@ -105,7 +95,7 @@ very different outcomes depending on elasticities and assumed diffusion.
 Table~\ref{tab:macro_models} summarizes a set of representative studies often cited in policy discussions.
 These should be read as \emph{scenario outputs}, not point forecasts.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Representative macroeconomic studies and assumptions (illustrative comparison).}
 \label{tab:macro_models}
@@ -120,7 +110,7 @@ Goldman Sachs (Briggs \& Kodnani, 2023) & Macro simulation / exposure-linked & W
 IMF (2025) & Task-based + macro calibration & High-income tasks are AI-augmentable; capital gains matter for distribution & Potential for wage-compression within countries; wealth inequality may rise \cite{imf2025} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Interpreting ``\$7T over 10 years''}
 The claim that generative AI could raise global GDP by around 7\% over a decade (roughly \$7 trillion
@@ -167,7 +157,7 @@ Because diffusion is uncertain, timelines are best expressed as scenarios.
 Figure~\ref{fig:gantt} gives a stylized sequence consistent with many policy discussions: early adoption
 followed by enterprise scaling, followed by deeper integration and re-optimization.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Stylized timeline of AI labor-market impact (scenario, not prediction).}
 \label{fig:gantt}
@@ -182,14 +172,14 @@ Adjustment & 2024--2030: entry-level pressure, reskilling, and output expansion.
 New equilibrium & 2030--2040: institutional updates and more stable labor-market patterns. \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Policy options for labor impacts}
 Table~\ref{tab:labor_policy} summarizes common policy levers and their trade-offs. In practice, the most
 credible strategies combine (i) skills and mobility, (ii) safety nets, and (iii) incentives for job-creating
 innovation.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Policy options for labor impacts: mechanisms and trade-offs.}
 \label{tab:labor_policy}
@@ -208,7 +198,7 @@ Taxation of automation gains (profit taxes, ``robot'' taxes, windfall capture) &
 Industrial policy for job creation (AI in labor-rich sectors; public procurement) & Can create complementary demand; supports new industries & Risk of capture, misallocation, or reinforcing incumbents \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 % ============================================================
 \section{Automation and Inequality}
@@ -245,7 +235,7 @@ automatable, low-wage exporters may face demand shocks.
 \subsection{Mitigation options}
 Table~\ref{tab:ineq} summarizes vulnerable groups/mechanisms and typical policy responses.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Distributional risks and mitigation levers (illustrative).}
 \label{tab:ineq}
@@ -264,7 +254,7 @@ Capital owners / incumbents & Capture of AI rents, market power, wealth concentr
 Global South economies & Value extraction; threatened export jobs; dependence on foreign platforms & Infrastructure investment; local AI capacity; fair tech transfer and data governance \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 % ============================================================
 \section{Geopolitics: AI Colonialism, Power, and Governance}
@@ -288,7 +278,7 @@ Table~\ref{tab:colonial} summarizes representative examples discussed in policy 
 These examples should be read as mechanisms (how value flows), not as a claim that all AI deployments are
 exploitative.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Illustrative examples often discussed under ``AI colonialism'' and related dynamics.}
 \label{tab:colonial}
@@ -307,14 +297,14 @@ Automation threats in export manufacturing & Robotics/vision for quality control
 Foreign surveillance systems & Exported AI infrastructure & Sovereignty and civil-liberties risks \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Value-flow diagram}
 Figure~\ref{fig:valueflow} formalizes the common ``value flow'' narrative: data and labor inputs move from
 the Global South into models owned by firms elsewhere, and profits/IP accumulate abroad unless governance
 mechanisms enforce benefit-sharing.
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
 \caption{Stylized data/labor/value flow often cited in ``AI colonialism'' discussions.}
 \label{fig:valueflow}
@@ -338,7 +328,7 @@ mechanisms enforce benefit-sharing.
 \draw[arrow] (gs) -- node[below]{Externalities} (dep);
 \draw[arrow] (profit) -| node[pos=0.25,below,align=center]{Weak benefit\\sharing} (dep);
 \end{tikzpicture}
-\end{figure}
+\end{figure*}
 
 \subsection{Policy responses}
 A pragmatic policy package typically includes:
@@ -384,7 +374,7 @@ higher prices, and slower diffusion to smaller firms and universities.
 Table~\ref{tab:compute} consolidates commonly cited metrics (noting that market shares differ by definition:
 revenue vs units, cloud spend vs capacity, etc.).
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Compute stack concentration (selected metrics; definitions vary across sources).}
 \label{tab:compute}
@@ -399,7 +389,7 @@ AI accelerator ecosystem & NVIDIA (+CUDA stack), AMD, others & Very high share f
 EUV lithography (cutting-edge) & ASML & Monopoly in EUV tools; central to leading-edge chips \cite{reuters2026asml} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Policy options}
 A balanced policy posture often mixes:
@@ -442,7 +432,7 @@ with AI workloads a major driver \cite{mckinsey2025}.
 Table~\ref{tab:carbon} provides order-of-magnitude figures that are useful for policy discussion, not precise
 accounting.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Illustrative environmental magnitudes for AI (order-of-magnitude; context dependent).}
 \label{tab:carbon}
@@ -457,7 +447,7 @@ Training GPT-3-scale model & $\sim$30--550 tonnes \coTwoe & Range reflects grid 
 Inference energy/water benchmarks & Highly variable & Depends on model size, batching, hardware, and cooling \cite{howhungry2025} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Mitigation levers}
 Mitigation can be organized into four pillars:
@@ -522,7 +512,7 @@ A coherent strategy for ``AI at scale'' should aim to:
 \subsection{What to monitor}
 Table~\ref{tab:monitor} proposes measurable indicators for continuous monitoring.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Suggested monitoring indicators for AI at scale.}
 \label{tab:monitor}
@@ -541,7 +531,7 @@ Compute concentration & Cloud share, accelerator share, switching costs, interop
 Ecology & Energy/carbon/water per training run and per inference; total data-center load & Ensures climate targets remain feasible \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 % ============================================================
 \section{Conclusion}
