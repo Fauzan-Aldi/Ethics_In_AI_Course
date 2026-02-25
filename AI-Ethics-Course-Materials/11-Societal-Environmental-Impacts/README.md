@@ -1,31 +1,44 @@
 # 11-Societal-Environmental-Impacts
 
-**Topic description:** Labor, automation, inequality, Global South, environmental costs of AI
+Complete and reproducible project for AI societal and environmental impacts with a canonical IEEE report.
 
-## Structure
+## Project structure
 
-This folder contains topic-specific material organized as follows:
+```text
+.
+|-- README.md
+|-- Makefile
+|-- .gitignore
+|-- code/
+|   |-- README.md
+|   |-- AI_at_Scale_Advanced_Research_Notebook.ipynb
+|   |-- generate_artifacts.py
+|   |-- requirements.txt
+|   |-- data/
+|   |   `-- panel_country_year.csv
+|   `-- outputs/
+|       |-- figures/
+|       `-- tables/
+|-- report/
+|   |-- README.md
+|   |-- AI_at_Scale_Report.tex
+|   |-- AI_at_Scale_Report.pdf
+|   `-- archive/
+`-- scripts/
+    |-- build_report.sh
+    `-- check_repo.sh
+```
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+## Commands
 
-## Usage
-
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+- `make setup`: install Python dependencies.
+- `make artifacts`: generate deterministic data, figures, and table fragments.
+- `make report`: build canonical IEEE report PDF.
+- `make check`: validate project completeness and structure.
+- `make all`: run `artifacts`, `report`, and `check`.
 
 ## Notes
 
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- AI_at_Scale_Advanced_Research_Notebook.ipynb
-
-### Report directory
-- AI at Scale_ Macroeconomic, Geopolitical and Ecological Impacts.pdf
-- AI_at_Scale_Full_Report.lof
-- AI_at_Scale_Full_Report.lot
-- AI_at_Scale_Full_Report.tex
-- repory
+- Primary source report content is preserved under `report/archive/`.
+- Regulatory framework report is retained under `report/archive/`.
+- Canonical report contract: source is `report/AI_at_Scale_Report.tex` and artifact is `report/AI_at_Scale_Report.pdf`.
