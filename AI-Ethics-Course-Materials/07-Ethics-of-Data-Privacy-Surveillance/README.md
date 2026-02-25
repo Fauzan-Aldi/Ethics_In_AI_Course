@@ -1,54 +1,67 @@
-# 07-Ethics-of-Data-Privacy-Surveillance
+# Ethics of Data Privacy and Surveillance - Complete Project Package
 
-**Topic description:** GDPR, differential privacy, data provenance, facial recognition, surveillance
+This repository is now organized as a complete, audit-ready project for accountability in high-impact AI decision systems (HiringAssist case study).
 
-## Structure
+## Folder Structure
 
-This folder contains topic-specific material organized as follows:
+```text
+07-Ethics-of-Data-Privacy-Surveillance/
+├── answers/
+│   ├── README.md
+│   ├── Accountability_Frameworks_AI_Assignment.ipynb
+│   └── artifacts/
+├── code/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── Accountability_Frameworks_AI_Assignment.ipynb
+│   ├── Accountability_Stress_Testing_Advanced_Notebook*.ipynb
+│   └── advanced_audit_artifacts/
+├── report/
+│   ├── README.md
+│   ├── archive/
+│   │   └── legacy_reports/
+│   ├── evidence/
+│   ├── figures/
+│   └── ieee/
+│       ├── main.tex
+│       ├── README.md
+│       └── output/
+├── tmp/
+│   └── pdfs/
+├── .gitignore
+└── Makefile
+```
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+## What Is Complete
 
-## Usage
+- Full evidence pack with no unresolved placeholders in `report/evidence/`.
+- IEEE-format report source and compiled PDF in `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`.
+- Cleanly separated legacy drafts in `report/archive/legacy_reports/`.
+- Synced and completed `answers/artifacts/` documentation.
+- Clear README files for root, code, answers, and report directories.
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+## Quick Commands
+
+Build IEEE report:
+
+```bash
+make report-ieee
+```
+
+Check for unresolved placeholders in documentation files:
+
+```bash
+make check-docs
+```
+
+Clean LaTeX build artifacts:
+
+```bash
+make report-ieee-clean
+```
 
 ## Notes
 
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- Accountability_Frameworks_AI_Assignment.ipynb
-- Accountability_Stress_Testing_Advanced_Notebook.ipynb
-- Accountability_Stress_Testing_Advanced_Notebook_EXECUTABLE.ipynb
-- Accountability_Stress_Testing_Advanced_Notebook_EXECUTED.ipynb
-- advanced_audit_artifacts
-
-### Report directory
-- AIA.json
-- Accountability Frameworks for AI Systems_ Report.pdf
-- Accountability_Frameworks_AI_Report.pdf
-- Accountability_Frameworks_AI_Report.tex
-- Accountability_Frameworks_AI_Report_COMPLETE.lof
-- Accountability_Frameworks_AI_Report_COMPLETE.lot
-- Accountability_Frameworks_AI_Report_COMPLETE.pdf
-- Accountability_Frameworks_AI_Report_COMPLETE.tex
-- Data governance frameworks, privacy-preserving ML, and surveillance infrastructures_ trade-offs betw.pdf
-- README.md
-- audit_plan.md
-- bias_audit.md
-- compliance_mapping.csv
-- datasheet.md
-- evaluation_report.md
-- figs
-- governance_raci.csv
-- incident_report.md
-- inference_logs.csv
-- logging_schema.json
-- model_0.1.0-20260222004600.joblib
-- model_card.md
-- model_registry.json
-- robustness_redteam.md
+- `code/` contains both template and executed notebooks used during development.
+- `answers/` contains submission-style outputs and artifacts.
+- `report/evidence/` is the canonical evidence package used by the IEEE report.

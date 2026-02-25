@@ -1,0 +1,12 @@
+.PHONY: report-ieee report-ieee-clean check-docs
+
+report-ieee:
+	pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+	pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+	cp report/ieee/output/main.pdf report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf
+
+report-ieee-clean:
+	rm -f report/ieee/output/main.aux report/ieee/output/main.log report/ieee/output/main.out
+
+check-docs:
+	rg -n "TODO|TBD" README.md answers/*.md answers/artifacts report/README.md report/evidence report/ieee/README.md code/README.md || true

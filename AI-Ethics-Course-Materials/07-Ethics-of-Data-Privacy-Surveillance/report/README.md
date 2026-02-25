@@ -1,28 +1,41 @@
-# HiringAssist Evidence Pack
+# Report Directory
 
-**System:** HiringAssist  
-**System ID:** HA-20260222-a26b56  
-**Model version:** 0.1.0-20260222004600  
+This folder is organized into clean, purpose-specific subdirectories.
 
-## Contents
-- AIA.json — Algorithmic Impact Assessment + EU FRIA addendum
-- datasheet.md — Dataset datasheet and governance assumptions
-- model_card.md — Model card (intended use, limitations, warnings)
-- evaluation_report.md — Overall + subgroup evaluation evidence
-- bias_audit.md — Bias audit and mitigation documentation
-- logging_schema.json — Inference log schema
-- inference_logs.csv — Sample inference logs (synthetic)
-- monitoring_report.md — Drift detection + response playbook
-- incident_report.md — Example incident report
-- robustness_redteam.md — Robustness tests and red-team notes
-- compliance_mapping.csv — Obligation → control → evidence mapping
-- governance_raci.csv — Governance responsibility matrix
-- audit_plan.md — Audit cadence and board oversight plan
+## Structure
 
-## Reproducibility
-- Random seed: 42
-- Data hash: 1671ca2a6e8de8eca22cdee99f5ba845047bfebc1aea18e98f76c50698c95f47
-- Code hash: TODO: set to git commit or leave as 'notebook'
+- `evidence/`: canonical accountability evidence pack (markdown, JSON, CSV, logs, and model registry).
+- `figures/`: charts used by the report and evidence discussions.
+- `ieee/`: final IEEE-style report source and compiled PDF outputs.
+- `archive/legacy_reports/`: older report drafts and historical PDFs retained for traceability.
 
-## Notes
-- Synthetic data only. Replace with real-world governance controls if deployed on real applicants.
+## Canonical Output
+
+Primary final report PDF:
+
+- `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
+
+## Build
+
+From repository root:
+
+```bash
+make report-ieee
+```
+
+Or directly:
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+```
+
+## Evidence Quality
+
+The evidence pack in `report/evidence/` is fully completed and includes:
+
+- Impact assessment (AIA + FRIA)
+- Data governance and model documentation
+- Evaluation and fairness audits
+- Robustness and monitoring records
+- Incident response, compliance mapping, and RACI ownership
