@@ -5,4 +5,8 @@ scikit-learn
 scipy
 jupyter
 seaborn
+shap
+lime
+torch
+xgboost
 # add any additional packages used by notebooks in this folder
