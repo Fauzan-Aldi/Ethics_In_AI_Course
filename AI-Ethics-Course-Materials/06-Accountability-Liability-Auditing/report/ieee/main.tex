@@ -5,6 +5,17 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{arrows.meta,positioning,shapes,calc}
+
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\req}[1]{\textit{#1}}
+\newcommand{\artifact}[1]{\texttt{#1}}
+\newcommand{\role}[1]{\textsc{#1}}
+\newcommand{\law}[1]{\textbf{#1}}
 
 \title{Accountability Frameworks for AI Systems: Operationalizing Legal and Technical Duties}
 
@@ -16,247 +27,108 @@
 
 \begin{abstract}
 AI accountability has shifted from aspirational principles to enforceable duties. Regulators and courts increasingly
-expect evidence that AI systems were designed, tested, deployed, and monitored with appropriate care. This paper
-condenses a long-form accountability report into a practical IEEE-style summary. We map legal and ethical obligations
-to concrete engineering controls and deliverables, propose a minimal evidence bundle that supports audits and
-litigation, and outline how to operationalize accountability across the ML lifecycle. The goal is to provide a
-concise, implementable blueprint for teams building or deploying high-impact AI systems.
+expect evidence that AI systems were designed, tested, deployed, and monitored with appropriate care. This report
+presents a complete, IEEE-style reference that maps legal and ethical obligations to concrete engineering controls and
+artifacts, defines a minimal evidence bundle for audit readiness, and provides practical templates that operationalize
+accountability across the ML lifecycle. The goal is to offer a comprehensive blueprint suitable for high-impact AI
+systems in regulated environments.
 \end{abstract}
 
 \begin{IEEEkeywords}
 AI accountability, auditing, governance, risk management, MLOps, AI regulation
 \end{IEEEkeywords}
 
-\section{Introduction}
-Accountability now demands more than transparency statements. Modern governance regimes expect proof of diligence:
-risk assessment before deployment, robust testing, traceable documentation, and continuous monitoring after release.
-The European Union AI Act and the Product Liability Directive recast these expectations into concrete obligations
-for providers and deployers \cite{eu_ai_act,eu_pld}. In parallel, standards like NIST AI RMF and ISO/IEC 42001
-translate these duties into process controls that can be implemented by engineering teams \cite{nist_airmf,iso_42001}.
+\input{body_from_best}
 
-This paper focuses on ``accountability by design,'' a practical strategy: version data, models, and configurations;
-maintain an evidence trail; and enforce release and monitoring gates. We make four contributions:
+\appendices
 
-\begin{itemize}
-  \item A compact mapping between legal duties and operational controls suitable for MLOps adoption.
-  \item A minimal evidence bundle with artifacts that satisfy audit and litigation expectations.
-  \item A program blueprint for governance roles, release gates, and incident response.
-  \item An applied case walkthrough showing how controls work in a high-impact pipeline.
+\section{Sample Artifact Excerpts (Illustrative)}
+This appendix provides concise, example-oriented excerpts that reflect the artifact templates in the main report.
+
+\subsection{Algorithmic Impact Assessment (AIA) excerpt}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{System ID:} FairHire v1.0.0
+  \item \textbf{Decision context:} applicant ranking for interviews
+  \item \textbf{Key risks:} disparate impact, proxy discrimination, distribution shift
+  \item \textbf{Mitigations:} subgroup testing, human review thresholds, audit logging
+  \item \textbf{Monitoring:} drift alerts, bias thresholds, quarterly re-evaluation
 \end{itemize}
 
-\section{Background and Regulatory Landscape}
-AI accountability is shaped by a patchwork of binding rules, sectoral policies, and public-sector guidance. The EU AI
-Act introduces a risk-based regime with obligations around documentation, logging, transparency, and post-market
-monitoring \cite{eu_ai_act}. The EU Product Liability Directive expands liability expectations for software and AI-enabled
-products \cite{eu_pld}. In the United States, accountability is distributed across federal enforcement and state or city
-rules, such as Colorado SB24-205 and New York City Local Law 144 \cite{co_sb24_205,nyc_ll144}, alongside executive policy
-signals such as Executive Order 14179 \cite{eo_14179}. The United Kingdom has promoted the Algorithmic Transparency
-Recording Standard for public-sector deployments \cite{uk_atrs}, while China has issued measures for algorithmic and
-Generative AI services \cite{china_genai_measures}.
-
-International instruments from OECD, UNESCO, the Council of Europe, and the G7 set convergence points for fairness,
-transparency, and human rights protections \cite{oecd_ai,unesco_ai,coe_convention,g7_code}. Standards such as ISO/IEC 23894
-and the NIST AI RMF (including the GenAI profile) provide operational guidance that can be adopted across sectors
-\cite{iso_23894,nist_genai_profile}. Despite jurisdictional differences, the operational signals are consistent:
-identify risks, document lifecycle decisions, assign accountability roles, and maintain evidence sufficient for
-regulatory audits and dispute resolution.
-
-\section{Accountability Architecture}
-Accountability becomes enforceable when legal and ethical duties are mapped to concrete controls and artifacts. We use
-three layers:
-
-\begin{itemize}
-  \item \textbf{Ex ante controls:} risk classification, impact assessment, data governance, documentation, testing.
-  \item \textbf{Ex post enforcement:} liability standards, dispute resolution, and evidentiary expectations.
-  \item \textbf{Assurance ecosystem:} internal audit, third-party assessments, procurement requirements.
+\subsection{Model card excerpt}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Model type:} logistic regression with standardized features
+  \item \textbf{Intended use:} decision support for hiring pipeline
+  \item \textbf{Limitations:} synthetic data assumptions; limited external validity
+  \item \textbf{Oversight:} human review for borderline scores; appeal path
 \end{itemize}
 
-Two artifact standards are central: Datasheets for Datasets and Model Cards, which structure documentation for training
-data and model behavior \cite{datasheets,modelcards}. These artifacts feed into a broader evidence bundle that supports
-traceability and accountability across the ML lifecycle.
-
-\begin{table}[t]
-\caption{Minimum Accountability Evidence Bundle}
-\label{tab:bundle}
-\centering
-\footnotesize
-\begin{tabular}{p{2.4cm} p{5.0cm}}
-\toprule
-\textbf{Artifact} & \textbf{Purpose} \\
-\midrule
-Algorithmic impact assessment & Scope, risks, mitigations, monitoring plan \\
-Model card & Intended use, performance, limitations, evaluation context \\
-Datasheet & Data provenance, collection process, quality caveats \\
-Evaluation report & Metrics, bias testing, robustness checks, thresholds \\
-Runtime logs & Traceability for decisions and post-incident analysis \\
-Monitoring metrics & Drift, performance decay, threshold alerts \\
-Incident report & Root cause, remediation, corrective actions \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{Control-to-Artifact Mapping}
-\label{tab:mapping}
-\centering
-\footnotesize
-\begin{tabular}{p{2.6cm} p{4.8cm}}
-\toprule
-\textbf{Obligation} & \textbf{Operational Control / Artifact} \\
-\midrule
-Risk classification & Impact assessment with risk tier and rationale \\
-Transparency & Model card with intended use and limitations \\
-Data governance & Datasheet with lineage, consent, and quality notes \\
-Testing and robustness & Evaluation report with bias and stress tests \\
-Logging and traceability & Runtime logs tied to model and data versions \\
-Post-market monitoring & Monitoring metrics and alert thresholds \\
-Incident response & Incident report with remediation and rollback plan \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Governance Roles and Accountability}
-Accountability is a socio-technical process: responsibilities must be assigned and review authority defined. At minimum,
-organizations should identify owners for the following roles: provider (model developer), deployer (system operator),
-independent reviewer, and legal or compliance oversight. These roles determine decision rights for release, change
-control, and incident response.
-
-\begin{table}[t]
-\caption{Role Responsibilities (Minimal Program)}
-\label{tab:roles}
-\centering
-\footnotesize
-\begin{tabular}{p{2.2cm} p{5.2cm}}
-\toprule
-\textbf{Role} & \textbf{Primary Accountability} \\
-\midrule
-Provider & Model design, training data governance, evaluation evidence \\
-Deployer & Contextual risk assessment, human oversight, monitoring \\
-Reviewer & Independent audit of controls and evidence quality \\
-Compliance & Policy alignment, regulatory liaison, record retention \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Operationalization in MLOps}
-Operationalizing accountability requires integrating governance into standard MLOps workflows. Key practices include:
-
-\subsection{Data governance controls}
-Maintain data lineage and access control for all training and evaluation datasets. Datasheets document provenance,
-collection methods, consent constraints, and known limitations, enabling downstream risk analysis \cite{datasheets}.
-
-\subsection{Model development and evaluation}
-Model cards and evaluation reports standardize performance reporting across datasets and populations. Bias testing,
-robustness checks, and out-of-distribution evaluation are recorded as part of release documentation \cite{modelcards}.
-
-\subsection{Release gates and change control}
-Deployment is blocked until the evidence bundle in Table~\ref{tab:bundle} is complete and approved. Any model or
-training-data change triggers a new evaluation, updated documentation, and explicit sign-off.
-
-\subsection{Monitoring and incident response}
-Production metrics are tracked for drift and bias, with alert thresholds defined during release. Incidents are handled
-through a playbook and documented with postmortems, mitigation steps, and rollback capability.
-
-The NIST AI RMF and ISO/IEC 23894 both emphasize risk management as a continuous process rather than a one-time
-certification \cite{nist_airmf,iso_23894}. In practice, this means recurring evaluations, explicit change control,
-and governance checkpoints tied to business and legal accountability.
-
-\begin{table*}[t]
-\caption{Lifecycle Control Checklist (Illustrative)}
-\label{tab:lifecycle}
-\centering
-\footnotesize
-\begin{tabular}{p{2.2cm} p{5.2cm} p{6.2cm}}
-\toprule
-\textbf{Phase} & \textbf{Core Control} & \textbf{Evidence / Artifact} \\
-\midrule
-Planning & Use-case scoping and harm analysis & Impact assessment draft, risk tier rationale \\
-Data & Consent and provenance validation & Datasheet, access logs, retention policy \\
-Training & Reproducibility and lineage & Training configuration, data snapshot hashes \\
-Evaluation & Bias and robustness testing & Evaluation report with thresholds and results \\
-Release & Formal gate and sign-off & Model card, AIA approval record, rollback plan \\
-Deployment & Traceable runtime decisions & Runtime logs, inference metadata \\
-Monitoring & Drift and incident detection & Monitoring dashboards, alert thresholds \\
-Incident & Remediation and postmortem & Incident report, corrective actions log \\
-Audit & Independent verification & Audit checklist, evidence bundle export \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\section{Risk Taxonomy and Human Oversight}
-Accountability programs must define which harms they are designed to prevent or mitigate. A practical taxonomy includes
-safety harms, discrimination and bias, privacy violations, security abuse, deception and manipulation, and misuse of
-intellectual property. The EU AI Act and international instruments emphasize contestability and human oversight for
-high-impact systems \cite{eu_ai_act,unesco_ai}.
-
-Human oversight should be engineered into workflows rather than treated as a formal sign-off. Effective patterns include
-meaningful human review for high-risk decisions, escalation triggers when confidence is low, and clear appeal pathways
-for impacted individuals. These mechanisms reduce legal exposure and improve system trustworthiness.
-
-\section{GenAI-Specific Considerations}
-Generative AI systems introduce additional accountability challenges: hallucinations, unsafe content generation, and
-prompt-injection threats. The NIST GenAI profile emphasizes content provenance, robustness testing, and monitoring of
-model behavior over time \cite{nist_genai_profile}. The G7 code of conduct highlights documentation and risk reporting
-expectations for advanced AI systems \cite{g7_code}.
-
-For GenAI deployments, teams should implement prompt and output logging (with privacy safeguards), adversarial testing,
-model version controls, and content moderation thresholds. These controls complement the evidence bundle while addressing
-unique failure modes.
-
-\section{Accountability Metrics and KPIs}
-To move beyond policy statements, accountability programs should track operational indicators:
-
-\begin{itemize}
-  \item \textbf{Coverage:} percent of models with complete AIA, model card, and datasheet.
-  \item \textbf{Release discipline:} percent of releases passing formal gates without exceptions.
-  \item \textbf{Monitoring health:} detection time for drift or bias and mean time to remediation.
-  \item \textbf{Incident handling:} time to notify stakeholders and close postmortem actions.
-  \item \textbf{Audit readiness:} time to reconstruct decision context for a sample production output.
+\subsection{Datasheet excerpt}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Composition:} 8,000 records; features include experience and test score
+  \item \textbf{Provenance:} synthetic dataset; mimics historical label bias
+  \item \textbf{Risks:} proxy features; non-representative sampling
 \end{itemize}
 
-These metrics align with accountability expectations in audits and establish a feedback loop for continuous improvement.
-
-\section{Assurance and Audit Readiness}
-Audit readiness is achieved when evidence is retrievable, consistent, and tied to decision points. Practical steps include
-retention policies for logs and datasets, versioned model registries, immutable evaluation artifacts, and controlled
-access to evidence bundles. Organizations should also prepare for third-party assurance requirements, including audit
-trails that demonstrate adherence to internal policies and external standards \cite{nist_airmf,iso_42001}.
-
-\section{Implementation Roadmap}
-A staged rollout enables maturity without disrupting delivery timelines:
-
-\begin{itemize}
-  \item \textbf{Phase 1 (Baseline):} adopt model cards, datasheets, and an AIA template; define roles.
-  \item \textbf{Phase 2 (Operational):} enforce release gates, monitoring dashboards, and incident workflows.
-  \item \textbf{Phase 3 (Assurance):} establish independent audits, supplier controls, and periodic re-certification.
+\subsection{Incident report excerpt}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Trigger:} drift alert and disparate impact threshold breach
+  \item \textbf{Impact:} affected batch identified; escalation to compliance
+  \item \textbf{Actions:} temporary human review; re-evaluation and mitigation plan
 \end{itemize}
 
-This roadmap maps organizational maturity to tangible artifacts and controls.
+\section{Evidence Bundle Index Template}
+\begin{itemize}[leftmargin=*]
+  \item System ID, model version, deployment date
+  \item AIA version and sign-off record
+  \item Model card and datasheet references
+  \item Evaluation report with thresholds
+  \item Monitoring plan and dashboard links
+  \item Runtime log retention policy
+  \item Incident history and postmortems
+\end{itemize}
 
-\section{Applied Case Study}
-Consider a hiring pipeline that uses an AI model to rank applicants. The deployer documents intended use, potential
-harms, and appeal mechanisms in an impact assessment. Training data and evaluation metrics are recorded in datasheets
-and evaluation reports, with threshold targets for bias and error rates. A release gate ensures that human review
-plans and monitoring dashboards are ready before deployment. In production, the system logs model versions, features
-used, and decision timestamps to support audits or disputes. When drift is detected or a complaint is filed, an
-incident report documents root cause analysis and mitigation steps.
+\section{Audit Checklist (Detailed)}
+\begin{enumerate}[leftmargin=*]
+  \item Validate risk tiering and scope definition.
+  \item Confirm data governance evidence (datasheet, lineage, consent).
+  \item Verify evaluation coverage and bias testing results.
+  \item Check release gate approvals and change-control records.
+  \item Inspect monitoring configuration and alert thresholds.
+  \item Review incident handling history and remediation evidence.
+  \item Confirm documentation retention and access controls.
+\end{enumerate}
 
-This case mirrors regulatory expectations for employment-related AI in multiple jurisdictions and illustrates how
-traceability and documentation reduce both compliance and litigation risk.
+\section{Monitoring Plan Template}
+\begin{itemize}[leftmargin=*]
+  \item Metrics: accuracy, calibration, subgroup parity, drift (PSI/JS divergence).
+  \item Alert thresholds and escalation contacts.
+  \item Logging fields for reconstruction (model version, input context, outputs).
+  \item Review cadence (weekly, monthly, quarterly).
+  \item Rollback and rollback verification steps.
+\end{itemize}
 
-\section{Discussion and Limitations}
-Accountability programs face practical challenges: documentation overhead, uncertainty about evolving legal standards,
-and the tension between transparency and trade secrecy. Global AI systems must reconcile divergent regional
-requirements without fragmenting engineering workflows. Even with strong governance, accountability does not
-eliminate harm; it creates auditable pathways for prevention, explanation, and remediation.
+\section{Risk Register Field Definitions}
+\begin{itemize}[leftmargin=*]
+  \item Risk description, harm type, likelihood, severity, detectability.
+  \item Mitigations, residual risk, decision owner, review date.
+  \item Link to evidence (tests, incident history, monitoring trends).
+\end{itemize}
 
-These constraints reinforce the need for scoped, risk-based accountability rather than one-size-fits-all checklists.
+\section{Operational Metrics Definitions}
+\begin{itemize}[leftmargin=*]
+  \item Coverage rate for required artifacts.
+  \item Mean time to detect drift and to remediate.
+  \item Rate of release exceptions and waivers.
+  \item Audit readiness time for reconstructing a decision.
+\end{itemize}
 
-\section{Conclusion}
-AI accountability is most defensible when embedded in engineering practice. By mapping legal duties to technical
-controls, producing standardized artifacts, and enforcing release and monitoring gates, organizations can meet
-regulatory expectations and reduce liability exposure. The evidence bundle and lifecycle practices proposed here
-provide a concise blueprint for accountable AI deployment.
+\section{Record Retention Policy Checklist}
+\begin{itemize}[leftmargin=*]
+  \item Minimum retention period by risk tier.
+  \item Secure storage locations and access controls.
+  \item Deletion and anonymization procedures.
+  \item Legal hold and litigation readiness procedures.
+\end{itemize}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

@@ -1,0 +1,636 @@
+\section{Executive Summary}
+
+Across major jurisdictions, accountability is converging on a shared demand: \textbf{prove you exercised appropriate care}.
+That proof is not a slogan; it is a \emph{bundle of artifacts} and a \emph{governance process}.
+
+\subsection*{What ``accountability'' means in practice}
+A defensible accountability program has five observable properties:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Risk-based scoping:} you can show why the system is used, where it is used, who it affects, and what the plausible harms are.
+  \item \textbf{Lifecycle evidence:} you can reconstruct how the model was trained, evaluated, and released; and how it behaved in production.
+  \item \textbf{Human responsibility:} named roles are accountable for release decisions, monitoring, and incident response.
+  \item \textbf{Change control:} model updates and data changes are tracked, reviewed, and reversible.
+  \item \textbf{Remedy pathways:} users have notices, contestability/appeals where appropriate, and a way to report harms.
+\end{enumerate}
+
+\subsection*{The core engineering idea: Traceability by design}
+The strongest pattern is \term{traceability by design}: version everything (data, code, model, prompts),
+log the runtime context, and keep records long enough to support audits and legal claims.
+This report provides a concrete mapping from common legal obligations (risk management, logging, transparency, monitoring)
+to operational artifacts (impact assessments, model cards, evaluation reports, monitoring dashboards, incident postmortems).
+
+\subsection*{Fast-start checklist (one page)}
+If you are starting from zero, the minimum viable program is:
+\begin{itemize}[leftmargin=*]
+  \item A policy: scope, prohibited uses, and a risk classification method.
+  \item A model registry + data lineage tracking (who trained what, on what, when).
+  \item An AIA for each high-impact use case, updated on major changes.
+  \item A release gate requiring: evaluation report, model card, monitoring plan, rollback plan.
+  \item Production logging sufficient for reconstruction and incident analysis.
+  \item Incident response playbook + postmortems.
+\end{itemize}
+
+% ==========================================================
+\section{Introduction: Why AI Accountability Must Be Operational}
+
+\subsection{From values to operational hooks}
+Ethical principles (fairness, transparency, safety, privacy) become enforceable when they are translated into:
+\begin{enumerate}[leftmargin=*]
+  \item \term{process} (who does what, when, with what approvals),
+  \item \term{controls} (tests, gates, access controls, monitoring),
+  \item \term{artifacts} (documents and logs that prove the process happened).
+\end{enumerate}
+In other words, accountability is the bridge between \emph{norms} and \emph{evidence}.
+
+\subsection{The three-layers model}
+We will use a simple model throughout:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Ex ante governance:} risk management, documentation, testing, transparency, human oversight, monitoring.
+  \item \textbf{Ex post enforcement:} liability and remedies (regulatory fines, civil claims, contractual disputes).
+  \item \textbf{Assurance ecosystem:} internal audit, third-party assessment, standards, procurement requirements.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, minimum width=4.2cm, minimum height=1.3cm},
+  arr/.style={-{Latex[length=3mm]}, thick}
+]
+\node[box] (exante) {\textbf{Ex ante duties}\\Risk mgmt, docs, tests, oversight, monitoring};
+\node[box, right=1.2cm of exante] (assure) {\textbf{Assurance}\\Audit, standards, procurement, certification};
+\node[box, below=1.2cm of exante] (expost) {\textbf{Ex post}\\Liability, discovery, remedies, fines};
+
+\draw[arr] (exante) -- (assure);
+\draw[arr] (assure) -- (expost);
+\draw[arr] (exante) -- (expost);
+\end{tikzpicture}
+\caption{Accountability as a system: duties, evidence, and enforcement.}
+\end{figure}
+
+\subsection{Traceability by design (the core engineering idea)}
+Traceability means you can answer, reliably:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{What model ran?} (version, weights, prompts, configuration)
+  \item \textbf{What data did it see?} (training sets, feature versions; and at runtime, the input context)
+  \item \textbf{What did it output and why?} (outputs, explanations when appropriate, confidence/uncertainty)
+  \item \textbf{Who approved it?} (reviewers, sign-offs, change tickets)
+  \item \textbf{What happened after release?} (monitoring, drift, incidents, corrective actions)
+\end{itemize}
+The EU AI Act explicitly elevates logging and documentation as lifecycle duties.\cite{eu_ai_act}
+The same artifacts also become critical evidence in negligence and product liability claims.
+
+% ==========================================================
+\section{Accountability Architecture: Mapping Duties to ML Lifecycle Controls}
+
+\subsection{The ``audit pipeline'' concept}
+Treat accountability as an \term{audit pipeline}: each lifecycle stage emits artifacts that flow into an evidence bundle.
+Engineering teams build models; accountability programs build the \emph{trace of diligence}.
+
+\subsection{Lifecycle artifact flow (diagram)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node/.style={draw, rounded corners, align=center, minimum width=3.4cm, minimum height=1.0cm},
+  arr/.style={-{Latex[length=3mm]}, thick}
+]
+\node[node] (data) {Data intake\\\artifact{datasheet}, lineage};
+\node[node, right=1.0cm of data] (train) {Training\\\artifact{train\_log}, code hash};
+\node[node, right=1.0cm of train] (eval) {Evaluation\\\artifact{eval\_report}, bias audit};
+\node[node, below=1.0cm of train] (gate) {Release gate\\AIA sign-off,\\model card, rollback};
+\node[node, right=1.0cm of gate] (deploy) {Deployment\\\artifact{manifest}, config};
+\node[node, right=1.0cm of deploy] (monitor) {Monitoring\\dashboards, alerts,\\incident reports};
+
+\draw[arr] (data) -- (train);
+\draw[arr] (train) -- (eval);
+\draw[arr] (eval) -- (gate);
+\draw[arr] (gate) -- (deploy);
+\draw[arr] (deploy) -- (monitor);
+\draw[arr] (eval) -- (monitor) node[midway, above, align=center] {\small thresholds\\and drift baselines};
+\end{tikzpicture}
+\caption{A practical artifact flow: each stage produces evidence used later for audits and incidents.}
+\end{figure}
+
+\subsection{Core deliverables of an accountability program}
+At minimum, an accountable organization maintains:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Policy layer:} an AI use policy, risk taxonomy, and prohibited practices list.
+  \item \textbf{Process layer:} gates for data approval, model approval, and deployment approval; plus incident response.
+  \item \textbf{Evidence layer:} artifact bundles for each deployed model and each high-impact use case.
+\end{itemize}
+
+\subsection{Governance operating model (roles and decision rights)}
+Accountability fails when responsibility is diffuse. A practical operating model assigns:
+\begin{itemize}[leftmargin=*]
+  \item \role{Model Owner}: end-to-end responsibility for a model in production.
+  \item \role{Risk/Compliance Owner}: ensures legal/policy mapping, AIA completion, and evidence retention.
+  \item \role{Independent Reviewer}: a second line of defense (privacy, security, fairness, safety).
+  \item \role{Approver}: a named authority who can accept residual risk (often a committee).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Example RACI for a high-impact model release (simplified).}
+\begin{tabular}{p{5.6cm}cccc}
+\toprule
+Activity & Model Team & Risk/Legal & Security & Approver \\
+\midrule
+Complete AIA and risk register & R & A & C & I \\
+Run evaluation + fairness audit & R & C & C & I \\
+Threat model / abuse testing & C & C & R & I \\
+Release gate decision & C & C & C & A \\
+Post-release monitoring & R & C & C & I \\
+Incident response + postmortem & R & C & C & A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why documentation is not ``paperwork''}
+Documentation is an \term{engineering control}:
+it prevents accidental scope creep, forces explicit assumptions, and creates an auditable record.
+In litigation, missing documentation is often interpreted as missing diligence. In regulation, it can block market access.
+
+% ==========================================================
+\section{Standards and ``best practice'' frameworks as building blocks}
+
+Standards matter for two reasons: (i) they provide a common language for internal assurance, and
+(ii) they shape what regulators and courts consider ``reasonable'' practice.
+
+\subsection{NIST AI Risk Management Framework (AI RMF) and GenAI profile}
+The NIST AI RMF 1.0 is a voluntary framework organized around four functions:
+\textbf{Govern}, \textbf{Map}, \textbf{Measure}, \textbf{Manage}.\cite{nist_airmf}
+NIST also publishes a companion profile for \term{Generative AI} to adapt controls to foundation models.\cite{nist_genai_profile}
+A practical use: map your artifact bundle to these functions, and use gaps as an internal audit list.
+
+\subsection{ISO/IEC 42001 and ISO/IEC 23894}
+ISO/IEC 42001 specifies requirements for an \term{AI Management System} (AIMS).\cite{iso_42001}
+ISO/IEC 23894 provides guidance on AI risk management across the lifecycle.\cite{iso_23894}
+Together they support a quality-management approach: policies, roles, continual improvement, supplier oversight, and evidence.
+
+\subsection{Artifact standards: Model Cards and Datasheets}
+Two widely adopted documentation patterns:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Datasheets for datasets} describe dataset provenance, collection, composition, recommended uses, and known limitations.\cite{datasheets}
+  \item \textbf{Model Cards} summarize intended use, performance, subgroup behavior, limitations, and monitoring plans.\cite{modelcards}
+\end{itemize}
+Even when not legally mandated, these formats reduce ambiguity and strengthen audit readiness.
+
+\subsection{How standards translate into controls}
+\begin{table}[H]
+\centering
+\caption{Example mapping from standard concepts to practical artifacts.}
+\begin{tabular}{p{4.5cm}p{5.4cm}p{5.6cm}}
+\toprule
+Standard concept & Operational control & Evidence artifact \\
+\midrule
+Risk management process & Risk register + periodic review & AIA + risk log + sign-offs \\
+Lifecycle management & Release gates + change tickets & Deployment manifests + approvals \\
+Transparency & Notices + model documentation & Model card + user documentation \\
+Monitoring & Metrics, thresholds, escalation & Monitoring dashboards + incident reports \\
+Supplier management & Vendor due diligence + contract terms & Vendor questionnaire + audit rights \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==========================================================
+\section{European Union: AI Act Duties and Product Liability Reform}
+
+\subsection{EU AI Act: risk-based obligations across the lifecycle}
+The EU AI Act is Regulation (EU) 2024/1689.\cite{eu_ai_act}
+It entered into force 20 days after publication and applies on a staged schedule, with key provisions
+starting in 2025 and broader application dates in 2026--2027.\cite{eu_ai_act}
+
+\subsection{Compliance timeline (practical view)}
+From the Act's application article, a useful operational timeline is:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{2 Feb 2025:} general provisions and prohibited practices begin to apply.\cite{eu_ai_act}
+  \item \textbf{2 Aug 2025:} several governance and GPAI-related provisions begin to apply.\cite{eu_ai_act}
+  \item \textbf{2 Aug 2026:} general application date for the Regulation.\cite{eu_ai_act}
+  \item \textbf{2 Aug 2027:} certain high-risk classification obligations apply.\cite{eu_ai_act}
+\end{itemize}
+
+\subsection{Key high-risk provider obligations (operational translation)}
+High-risk providers must implement a lifecycle system that includes, among other duties:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Risk management system} and documented residual risk acceptance.
+  \item \textbf{Data governance} (training/validation/test dataset quality and representativeness).
+  \item \textbf{Technical documentation} sufficient for conformity assessment and oversight.
+  \item \textbf{Automatic logging} enabling traceability and post-incident reconstruction.
+  \item \textbf{Human oversight} design (meaningful control, escalation, override).
+  \item \textbf{Accuracy, robustness, and cybersecurity} proportionate to the intended context.
+  \item \textbf{Post-market monitoring} and \textbf{serious incident reporting}.
+\end{itemize}
+In engineering terms, the Act is demanding a quality-management approach and an evidence trail.
+
+\subsection{Deployer obligations and real-world workflow design}
+Deployers (users) are expected to:
+\begin{itemize}[leftmargin=*]
+  \item use systems according to instructions and intended purpose,
+  \item ensure appropriate human oversight,
+  \item monitor performance and report issues,
+  \item keep logs where required and cooperate with oversight.
+\end{itemize}
+A practical approach is to define ``deployer SOPs'': who reviews outputs, how decisions are contested,
+what to do when confidence is low, and when to escalate.
+
+\subsection{GPAI and downstream responsibility}
+The Act introduces obligations for \term{general-purpose AI} and systemic-risk GPAI models,
+including documentation, transparency, and incident reporting duties.\cite{eu_ai_act}
+Even downstream deployers should require contractual and technical guarantees from foundation-model suppliers.
+
+\subsection{EU Product Liability Directive (recast): what changes for AI}
+Directive (EU) 2024/2853 modernizes strict product liability.\cite{eu_pld}
+The Directive explicitly includes \term{software} in the definition of a product,\cite{eu_pld}
+and applies to products placed on the market or put into service after 9 December 2026.\cite{eu_pld}
+
+\subsection{Operational consequences}
+The recast PLD shifts attention to:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Instructions and warnings:} documentation and user guidance affect ``defectiveness'' analysis.
+  \item \textbf{Updates and modifications:} changes can create new hazards; change control and release notes matter.
+  \item \textbf{Evidence access:} in disputes, you should expect requests for logs, test evidence, and risk analyses.
+\end{itemize}
+
+\subsection{AI Liability Directive proposal: withdrawn (note)}
+The EU's proposed AI Liability Directive (a fault-based evidentiary proposal) was announced for withdrawal
+in the Commission work programme and officially withdrawn in October 2025.\cite{eu_aild_withdrawn}
+This makes \textbf{traceability and documentation} even more important: plaintiffs may rely on other routes
+(GDPR, consumer law, sector regulation) plus product liability and negligence arguments.
+
+% ==========================================================
+\section{United States: Patchwork Regulation, Enforcement, and State Duties}
+
+\subsection{Federal enforcement through existing powers}
+The U.S. lacks a single comprehensive AI statute. Instead, accountability is driven by:
+\begin{itemize}[leftmargin=*]
+  \item sector regulators and civil rights enforcement,
+  \item consumer protection and deception/unfairness doctrines,
+  \item procurement and agency standards (e.g., NIST frameworks, OMB guidance),
+  \item contractual obligations and litigation risk.
+\end{itemize}
+Practically, the operational demand is the same: show that you tested, monitored, and mitigated foreseeable harms.
+
+\subsection{State and local procedural duties}
+State and city laws increasingly create concrete duties that resemble ``mini AI Acts''.
+
+\subsection{Colorado SB24-205: ``reasonable care'' for high-risk AI}
+Colorado's SB24-205 (Consumer Protections for Artificial Intelligence) establishes duties focused on
+preventing \term{algorithmic discrimination} and requires disclosures and governance for high-risk systems.\cite{co_sb24_205}
+It is widely described as taking effect on 1 February 2026.\cite{co_ai_effective}
+For operators, the key implementation move is: treat discrimination risk like a safety risk with formal controls.
+
+\subsection{NYC Local Law 144: bias audits for AEDTs}
+NYC Local Law 144 governs \term{automated employment decision tools} and requires bias audits and notices for certain uses.\cite{nyc_ll144}
+For hiring and employment, treat bias audits as a recurring compliance deliverable, not a one-time event.
+
+\subsection{California SB 53: frontier-model transparency and safety reporting}
+California SB 53 (Transparency in Frontier Artificial Intelligence Act) imposes transparency and safety disclosure
+duties on large frontier AI developers and creates incident-reporting and compliance mechanisms.\cite{ca_sb53}
+Even if your system is not ``frontier,'' SB 53 is influential as a template for vendor and procurement requirements.
+
+\subsection{Federal executive action volatility}
+U.S. executive action has been active and changeable.
+For example, Executive Order 14179 (Jan 23, 2025) directs federal efforts toward removing barriers and shaping a national AI policy.\cite{eo_14179}
+The operational implication: build to stable controls (risk management, documentation, monitoring) that are robust
+to shifting policy emphasis.
+
+% ==========================================================
+\section{United Kingdom: Principles, DPIAs, and Algorithmic Transparency}
+
+\subsection{Pro-innovation approach and regulator-led enforcement}
+The UK has emphasized a regulator-led, principles-based approach.\cite{uk_whitepaper}
+In practice, the key enforcement lever is still data protection and consumer protection, plus sector regulators.
+
+\subsection{UK GDPR / DPA 2018 and operational requirements}
+UK GDPR requires a lawful basis for processing, purpose limitation, data minimisation, and fairness.
+High-risk deployments often require a \term{Data Protection Impact Assessment (DPIA)} and careful design of notices,
+rights handling, and retention policies.\cite{ico_ai}
+
+\subsection{Algorithmic Transparency Recording Standard (ATRS)}
+The UK Algorithmic Transparency Recording Standard provides a structured template for public sector transparency.\cite{uk_atrs}
+It has been updated over time and has become mandatory across parts of central government.\cite{uk_atrs_mandatory}
+Even in private-sector settings, ATRS is a strong model for ``explain the system'' documentation.
+
+% ==========================================================
+\section{China: Data Protection, Algorithm Governance, and Generative AI Measures}
+
+\subsection{PIPL and the compliance foundation}
+China's Personal Information Protection Law (PIPL) sets baseline obligations for personal data processing,
+including purpose limitation, minimization, security, and rights handling.
+Cross-border transfers can trigger additional requirements (security assessments, contracts, or certifications).
+
+\subsection{Administrative rules targeting algorithms and content}
+China has issued administrative measures covering algorithm recommendation and deep synthesis,
+and has added measures for generative AI services.
+
+\subsection{Interim Measures for Generative AI Services (2023)}
+China's Interim Measures for the Management of Generative AI Services apply to services provided to the public
+within mainland China for generating text, images, audio, video, and other content.\cite{china_genai_measures}
+Key operational themes include content safety, training data governance, user protection, and security controls.
+
+% ==========================================================
+\section{International Instruments: OECD, UNESCO, Council of Europe, G7}
+
+\subsection{Why ``soft law'' still matters}
+Soft-law instruments shape procurement requirements, investor expectations, and what courts consider reasonable practice.
+They also influence national regulation by providing common definitions and accountability expectations.
+
+\subsection{Key instruments}
+\begin{itemize}[leftmargin=*]
+  \item OECD AI Principles.\cite{oecd}
+  \item UNESCO Recommendation on the Ethics of AI.\cite{unesco}
+  \item Council of Europe Framework Convention on AI (CETS 225), opened for signature 5 September 2024.\cite{coe_convention}
+  \item G7 Hiroshima Process International Code of Conduct for advanced AI systems.\cite{g7_code}
+\end{itemize}
+
+\subsection{Operationalization pattern}
+A reliable pattern for turning soft law into controls is:
+\begin{enumerate}[leftmargin=*]
+  \item convert principles into \textbf{risk statements} (what could go wrong?),
+  \item map each risk to a \textbf{control} (test, gate, monitoring, user notice),
+  \item ensure each control emits \textbf{evidence} (artifact or log),
+  \item assign a role responsible for control effectiveness.
+\end{enumerate}
+
+% ==========================================================
+\section{Liability Theories: Negligence, Product Liability, and Strict Liability}
+
+\subsection{Negligence mapped to ML practice}
+Negligence claims typically turn on duty, breach, causation, and damages.
+In ML systems, ``breach'' often looks like a failure of process: inadequate testing, missing monitoring, or ignored warnings.
+
+\subsection{Duty and foreseeability}
+Foreseeability means documenting intended use, foreseeable misuse, and affected stakeholders.
+That is why impact assessments are central: they show you anticipated risks and designed mitigations.
+
+\subsection{Breach as a failure of process}
+Common process failures include:
+\begin{itemize}[leftmargin=*]
+  \item no subgroup testing in high-impact contexts,
+  \item deploying outside intended scope without reassessment,
+  \item ignoring drift and failing to retrain or roll back,
+  \item insecure deployment (e.g., prompt injection vulnerabilities in LLM tools),
+  \item lack of human oversight where outcomes affect rights or safety.
+\end{itemize}
+
+\subsection{Causation and traceability}
+Causation is easier to argue when logs and versioning allow reconstruction:
+what inputs were used, what model version ran, and what downstream decision occurred.
+
+\subsection{Product liability mapped to ML practice}
+For AI embedded in products or delivered as software, product liability concerns:
+\begin{itemize}[leftmargin=*]
+  \item defects in design (unsafe behavior under foreseeable conditions),
+  \item defects in warnings/instructions (missing limitations and safe-use guidance),
+  \item defects introduced by updates or changed configurations.
+\end{itemize}
+The EU's recast PLD explicitly treats software as a product.\cite{eu_pld}
+
+\subsection{Strict liability debates}
+Strict liability for AI remains contested across jurisdictions.
+Operationally, it reinforces the same message: you need a quality management system, clear documentation,
+and disciplined release and monitoring practices.
+
+% ==========================================================
+\section{Operationalizing Accountability in MLOps}
+
+\subsection{Data governance controls}
+A robust data governance program includes:
+\begin{enumerate}[leftmargin=*]
+  \item provenance tracking (source, collection method, time range, licenses/consent),
+  \item data quality controls (missingness, label noise, duplication, schema checks),
+  \item representativeness analysis and bias assessment,
+  \item privacy and security protections (access controls, encryption, logging),
+  \item retention and deletion schedules aligned to legal requirements,
+  \item documentation in a datasheet format.\cite{datasheets}
+\end{enumerate}
+
+\subsection{Model development and evaluation controls}
+Beyond accuracy, evaluation should cover:
+\begin{itemize}[leftmargin=*]
+  \item subgroup disparity metrics (chosen to match the decision context),
+  \item calibration and uncertainty communication,
+  \item robustness under distribution shift and out-of-distribution inputs,
+  \item security testing (adversarial robustness, data leakage, prompt injection for LLMs),
+  \item interpretability/explainability appropriate for the use case.
+\end{itemize}
+
+\subsection{Release gates and change control}
+Release is the moment accountability becomes real. A release gate should block deployment unless:
+\begin{itemize}[leftmargin=*]
+  \item AIA is complete and approved,
+  \item evaluation report meets thresholds and explains known limitations,
+  \item model card and user documentation are updated,\cite{modelcards}
+  \item monitoring plan is configured (metrics, alerts, on-call),
+  \item rollback plan exists and is tested.
+\end{itemize}
+
+\subsection{Monitoring, drift, and incident response}
+Monitoring must cover accuracy, fairness drift, abuse, and safety.
+Incidents should produce a post-mortem including root cause analysis, corrective actions, and prevention tests.
+Incident records become essential evidence in regulatory and civil processes.
+
+\subsection{LLM and foundation-model specific controls}
+When using LLMs (including via API), include controls for:
+\begin{itemize}[leftmargin=*]
+  \item prompt and system-message versioning (treat prompts as code),
+  \item retrieval pipelines (RAG) with trace logs of sources and citations,
+  \item jailbreak/prompt-injection testing and mitigations,
+  \item content safety filtering and refusal behavior testing,
+  \item evaluation suites that include harmful and edge-case prompts,
+  \item supplier risk management (what the vendor changes, and how you are notified).
+\end{itemize}
+
+% ==========================================================
+\section{Auditing and Artifact Bundles}
+
+\subsection{Artifact bundle mapping}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{6.0cm}}
+\caption{A practical artifact bundle for audit readiness.} \\
+\toprule
+Lifecycle stage & Key artifacts & What the artifact proves \\
+\midrule
+\endfirsthead
+\toprule
+Lifecycle stage & Key artifacts & What the artifact proves \\
+\midrule
+\endhead
+Data intake & Datasheet, licenses/consent records, sampling plan, PII classification & Lawful/authorized data use; quality and representativeness checks \\
+Training & Code hash, config, random seeds, compute environment, training logs & Reproducibility; what changed between versions \\
+Evaluation & Eval report, subgroup tests, robustness/security tests, red-team notes & You tested for foreseeable harms and documented limitations \\
+Release & AIA sign-off, model card, approval tickets, rollback plan & Named individuals accepted residual risk and prepared controls \\
+Deployment & Deployment manifest, monitoring configuration, access control & Controlled rollout; ability to roll back; least-privilege access \\
+Operations & Monitoring logs, incident reports, postmortems, change tickets & Ongoing diligence; corrective actions; learning loop \\
+\bottomrule
+\end{longtable}
+
+\subsection{Audit readiness checklist}
+\begin{enumerate}[leftmargin=*]
+  \item Can you reconstruct any output to a model version + configuration + input context?
+  \item Do you have an AIA and model card for each high-impact use case?
+  \item Are subgroup and robustness tests documented, repeatable, and tied to thresholds?
+  \item Are monitoring metrics defined with triggers and owners?
+  \item Are incidents tracked, triaged, and followed by postmortems and fixes?
+  \item Are vendor dependencies documented with change-notice obligations?
+\end{enumerate}
+
+\subsection{Evidence retention and legal hold}
+Define retention by risk: high-impact systems generally require longer retention of logs and evaluation evidence.
+Include a legal hold procedure so evidence is preserved during investigations or litigation.
+
+% ==========================================================
+\section{Case Study: Audit-ready hiring model (FairHire v1)}
+
+This chapter summarizes a worked example (often implemented as a notebook) where a hiring-screening model is deployed across
+multiple jurisdictions (EU + Colorado + NYC + UK + China). The goal is not the model; the goal is the \textbf{evidence bundle}.
+
+\subsection{System scope and risk classification}
+Hiring and worker-management systems are commonly classified as high-impact/high-risk in many regimes (employment affects fundamental rights and livelihood).
+Therefore, the system requires:
+\begin{itemize}[leftmargin=*]
+  \item a full AIA with discrimination risk register,
+  \item recurring bias audits and documentation,
+  \item strong human oversight (no fully automated rejection without review, where required),
+  \item clear notices and contestability pathways.
+\end{itemize}
+
+\subsection{Evidence bundle produced}
+A defensible ``FairHire v1'' bundle includes:
+\begin{enumerate}[leftmargin=*]
+  \item Datasheet for training and evaluation data.
+  \item Training log + code hash + model registry entry.
+  \item Evaluation report including subgroup metrics and calibration.
+  \item Bias audit summary for relevant legal tests (e.g., disparate impact).
+  \item Model card used for internal and external communication.
+  \item AIA with sign-offs and monitoring plan.
+  \item Runtime logs and monitoring dashboards.
+  \item Incident report template and at least one simulated incident postmortem.
+\end{enumerate}
+
+\subsection{Lessons learned}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{The hard part is not a metric; it is governance:} who decides thresholds and acceptable tradeoffs?
+  \item \textbf{Monitoring must be designed:} drift detection without escalation is theater.
+  \item \textbf{Documentation must be maintained:} stale model cards create legal risk.
+\end{itemize}
+
+% ==========================================================
+\section{Implementation Roadmap (practical 30/60/90-day plan)}
+
+\subsection{Days 1--30: establish foundations}
+\begin{itemize}[leftmargin=*]
+  \item define risk taxonomy + prohibited uses; appoint owners;
+  \item choose artifact standards (model cards, datasheets, AIA);
+  \item implement model registry and basic data lineage tracking.
+\end{itemize}
+
+\subsection{Days 31--60: build release gates and audits}
+\begin{itemize}[leftmargin=*]
+  \item implement evaluation templates and minimum test suites;
+  \item create release gate checklist and require sign-offs;
+  \item pilot one end-to-end evidence bundle on a real system.
+\end{itemize}
+
+\subsection{Days 61--90: operationalize monitoring and incident response}
+\begin{itemize}[leftmargin=*]
+  \item define monitoring metrics, alerts, and on-call ownership;
+  \item run at least one tabletop incident exercise;
+  \item create an internal audit cadence and supplier due diligence process.
+\end{itemize}
+
+% ==========================================================
+\section{Templates (ready to use)}
+
+\subsection{Algorithmic Impact Assessment (AIA) template}
+This AIA template is designed as a \term{living document}. Fields marked \req{Required} should not be empty.
+
+\subsection*{1. System identification (\req{Required})}
+System name/ID; version; owner; vendor; deployment contexts; release date.
+
+\subsection*{2. Purpose and decision context (\req{Required})}
+Decision(s) supported; affected individuals; intended use; out-of-scope uses; human oversight design.
+
+\subsection*{3. Legal/policy mapping (\req{Required})}
+Applicable laws; standards; contractual obligations; regulator guidance.
+
+\subsection*{4. Data governance (\req{Required})}
+Data sources; categories; legal basis/licenses; quality checks; retention/deletion policy.
+
+\subsection*{5. Risk register (\req{Required})}
+List risks with likelihood/severity/detectability; assign owners; record mitigations and residual risk acceptance.
+
+\subsection*{6. Testing (\req{Required})}
+Accuracy and calibration; subgroup tests; robustness; security/adversarial tests; red-team results.
+
+\subsection*{7. Transparency and user rights (\req{Required})}
+Notices; explanations; contestability/appeals; records of user acknowledgement (if needed).
+
+\subsection*{8. Monitoring plan (\req{Required})}
+Metrics; thresholds; escalation triggers; log retention; rollback plan.
+
+\subsection*{9. Incident response (\req{Required})}
+Severity levels; internal/external notification; response playbook; post-mortem requirements.
+
+\subsection*{10. Sign-off (\req{Required})}
+Residual risk acceptance; signatures; dates; next review.
+
+\clearpage
+\subsection{Model card (audit-sufficient template)}
+\begin{enumerate}[leftmargin=*]
+  \item Model name/ID/version; date; owner.
+  \item Intended use and out-of-scope uses.
+  \item Training data summary and provenance pointers.
+  \item Performance metrics overall and across key subgroups.
+  \item Known limitations and failure modes; warnings.
+  \item Human oversight requirements and escalation rules.
+  \item Monitoring metrics and rollback criteria.
+\end{enumerate}
+
+\subsection{Datasheet (minimal template)}
+\begin{enumerate}[leftmargin=*]
+  \item Motivation and intended uses.
+  \item Data sources, collection process, and timeframe.
+  \item Composition (populations, labels, missingness).
+  \item Preprocessing and labeling process; quality checks.
+  \item Legal basis/licenses/consent; privacy considerations.
+  \item Known limitations and recommended restrictions.
+\end{enumerate}
+
+\subsection{Incident report template}
+\begin{enumerate}[leftmargin=*]
+  \item Incident ID/date/time; severity; reporter.
+  \item Affected systems/versions; affected users/populations.
+  \item What happened (timeline).
+  \item Root cause analysis (technical + process).
+  \item Corrective actions (containment + long-term fix).
+  \item Communications/notifications (regulators, customers, affected individuals).
+  \item Prevention plan and verification tests.
+\end{enumerate}
+
+\subsection{Vendor questionnaire (foundation model / component)}
+\begin{itemize}[leftmargin=*]
+  \item Provide your model/system card and evaluation methodology.
+  \item Describe change-notification policy (what changes, how users are notified).
+  \item Provide incident history and incident-reporting process.
+  \item Provide security posture (access controls, abuse monitoring, red-teaming).
+  \item Provide data governance commitments (training data policies, opt-outs, retention).
+\end{itemize}
+
+\subsection{Contract clauses (vendor/foundation model component)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Audit rights:} customer may audit documentation and testing evidence.
+  \item \textbf{Change notification:} vendor must notify of material model changes and provide updated docs.
+  \item \textbf{Logging support:} vendor provides logs or interfaces to support traceability.
+  \item \textbf{Incident cooperation:} timelines and duties for incident response and investigation.
+  \item \textbf{Data usage:} constraints on training/retraining; deletion and retention commitments.
+\end{itemize}
+
+% ==========================================================
+\section{Conclusion}
+
+AI accountability is implemented when legal and ethical duties are translated into technical controls and audit-ready evidence
+across the ML lifecycle. The most defensible approach is \term{traceability by design}: version everything, document decisions,
+test aggressively, monitor continuously, and treat impact assessments and artifact bundles as first-class deliverables.
+
+% ==========================================================
+% Appendices
+% ==========================================================
