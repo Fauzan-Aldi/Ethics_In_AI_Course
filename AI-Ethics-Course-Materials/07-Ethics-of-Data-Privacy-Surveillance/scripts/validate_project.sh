@@ -19,6 +19,9 @@ for f in report/ieee/main.tex report/ieee/output/Accountability_Frameworks_AI_IE
   [ -f "$f" ] || fail "Missing file: $f"
 done
 
+echo "[check] Report completeness gates"
+python3 scripts/validate_report_completeness.py || fail "Report completeness validation failed"
+
 echo "[check] JSON validity"
 while IFS= read -r jf; do
   jq empty "$jf" || fail "Invalid JSON: $jf"

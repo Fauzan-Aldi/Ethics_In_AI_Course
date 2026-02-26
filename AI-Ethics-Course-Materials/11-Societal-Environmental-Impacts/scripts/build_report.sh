@@ -20,4 +20,16 @@ if [[ ! -f "$REPORT_PDF" ]]; then
   exit 1
 fi
 
+if command -v pdfinfo >/dev/null 2>&1; then
+  page_count="$(pdfinfo "$REPORT_PDF" | awk '/^Pages:/ {print $2}')"
+  if [[ -z "${page_count:-}" ]]; then
+    echo "Error: could not determine page count for '$REPORT_PDF'."
+    exit 1
+  fi
+  if (( page_count < 20 )); then
+    echo "Error: '$REPORT_PDF' is $page_count pages; minimum required is 20 pages."
+    exit 1
+  fi
+fi
+
 echo "Report build complete: $REPORT_DIR/$REPORT_PDF"

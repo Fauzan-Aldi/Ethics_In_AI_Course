@@ -27,6 +27,11 @@ required_files=(
   "report/README.md"
   "report/AI_at_Scale_Report.tex"
   "report/AI_at_Scale_Report.pdf"
+  "report/appendices/appendix_concept_handbook.tex"
+  "report/appendices/appendix_case_studies.tex"
+  "report/appendices/appendix_policy_toolkit.tex"
+  "report/appendices/appendix_kpi_dictionary.tex"
+  "report/appendices/appendix_learning_workbook.tex"
   "report/archive/ai_regulatory_frameworks_report.tex"
   "report/archive/ai_regulatory_frameworks_report.pdf"
   "report/archive/AI_at_Scale_Full_Report_legacy.tex"
@@ -93,6 +98,30 @@ fi
 if rg -nF "\\chapter{" report/AI_at_Scale_Report.tex >/dev/null; then
   echo "Canonical report still contains chapter-level commands."
   exit 1
+fi
+
+for appendix in \
+  "appendices/appendix_concept_handbook" \
+  "appendices/appendix_case_studies" \
+  "appendices/appendix_policy_toolkit" \
+  "appendices/appendix_kpi_dictionary" \
+  "appendices/appendix_learning_workbook"; do
+  if ! rg -nF "\\input{$appendix}" report/AI_at_Scale_Report.tex >/dev/null; then
+    echo "Missing appendix include in canonical report: $appendix"
+    exit 1
+  fi
+done
+
+if command -v pdfinfo >/dev/null 2>&1; then
+  page_count="$(pdfinfo report/AI_at_Scale_Report.pdf | awk '/^Pages:/ {print $2}')"
+  if [[ -z "${page_count:-}" ]]; then
+    echo "Could not determine page count for report/AI_at_Scale_Report.pdf"
+    exit 1
+  fi
+  if (( page_count < 20 )); then
+    echo "Canonical report must be at least 20 pages. Current: $page_count"
+    exit 1
+  fi
 fi
 
 echo "Repository structure and completeness checks passed."

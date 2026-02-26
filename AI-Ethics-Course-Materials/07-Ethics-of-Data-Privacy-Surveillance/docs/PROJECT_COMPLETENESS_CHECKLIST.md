@@ -32,6 +32,7 @@ This checklist defines what "complete" means for this repository.
 
 - [x] IEEE-format LaTeX source (`IEEEtran` class)
 - [x] Compilable PDF output
+- [x] Minimum report length enforced (>= 20 pages)
 - [x] Referenced figures included
 - [x] References section included
 
@@ -43,6 +44,7 @@ This checklist defines what "complete" means for this repository.
 - [x] Placeholder scan passes for docs and artifacts
 - [x] Full validation script provided (`scripts/validate_project.sh`)
 - [x] Semantic evidence validation script provided (`scripts/validate_evidence_content.py`)
+- [x] Report completeness validator provided (`scripts/validate_report_completeness.py`)
 
 ## 5. Notebook Completeness
 
@@ -55,5 +57,6 @@ This checklist defines what "complete" means for this repository.
 - Build report: `make report-ieee`
 - Generate manifest: `make manifest`
 - Validate project: `make validate`
+- Validate report completeness: `make validate-report`
 - Run full pipeline: `make build-all`
 - CI workflow: `.github/workflows/quality.yml`

@@ -1699,8 +1699,265 @@ Common failure patterns:
 \end{itemize}
 Addressing these patterns is often higher impact than adding new policy text.
 
+\subsection*{Deeper Mathematical Foundations}
+\subsection{PAC-Bayes Bound for Constrained Policies}
+Let $h \in \mathcal{H}$ denote a policy (or policy parameterization), and let $P$ be a prior over $\mathcal{H}$ defined before observing evaluation data. Let $Q$ be a posterior over $\mathcal{H}$ after training. Define bounded composite loss:
+\begin{equation}
+\ell_{\lambda}(h; z) = \ell_u(h; z) + \lambda_H \ell_H(h; z) + \lambda_A \ell_A(h; z), \quad \ell_{\lambda} \in [0,1],
+\end{equation}
+where $z$ is an interaction sample, $\ell_u$ is utility error, $\ell_H$ is harm component, and $\ell_A$ is autonomy-penalty component.
+
+For IID samples of size $n$, a standard PAC-Bayes form gives, with probability at least $1-\delta$:
+\begin{equation}
+\mathbb{E}_{h \sim Q}[L_{\lambda}(h)]
+\le
+\mathbb{E}_{h \sim Q}[\hat{L}_{\lambda}(h)]
++
+\sqrt{\frac{\mathrm{KL}(Q\|P) + \ln\frac{2\sqrt{n}}{\delta}}{2(n-1)}}.
+\end{equation}
+Interpretation:
+\begin{enumerate}[leftmargin=1.2em]
+  \item empirical constrained risk alone is insufficient,
+  \item posterior complexity relative to prior (KL term) is explicit,
+  \item stronger safety claims require either lower empirical risk or stronger concentration.
+\end{enumerate}
+
+For Gibbs posteriors,
+\begin{equation}
+Q_{\eta}(h) \propto P(h)\exp\left(-\eta n \hat{L}_{\lambda}(h)\right),
+\end{equation}
+so $\eta$ controls empirical fit versus complexity penalty. This supports risk-aware model selection when comparing policy families under uncertainty.
+
+\subsection{Calibration Bounds and Reliability Guarantees}
+Let score function output $\hat{p}(x)\in[0,1]$. Define bin-wise empirical calibration gap for bin $b$:
+\begin{equation}
+g_b = |\hat{y}_b - \hat{p}_b|,
+\end{equation}
+where $\hat{y}_b$ is observed event frequency and $\hat{p}_b$ is mean predicted probability in bin $b$. Empirical expected calibration error (ECE):
+\begin{equation}
+\widehat{\mathrm{ECE}} = \sum_{b=1}^{B}\frac{n_b}{n}g_b.
+\end{equation}
+
+Using Hoeffding and a union bound over $B$ bins, for any $\delta$:
+\begin{equation}
+\Pr\left(\max_b g_b > \epsilon_b\right) \le 2B\exp(-2n_{\min}\epsilon_b^2),
+\end{equation}
+with $n_{\min}=\min_b n_b$. Solving for $\epsilon_b$ yields a finite-sample calibration envelope:
+\begin{equation}
+g_b \le \sqrt{\frac{\ln(2B/\delta)}{2n_b}}.
+\end{equation}
+Operationally, this gives minimum sample requirements per group and per bin before claiming calibration quality in audit reports.
+
+For group-conditional reliability, define:
+\begin{equation}
+\widehat{\mathrm{ECE}}_g = \sum_{b=1}^{B}\frac{n_{b,g}}{n_g} |\hat{y}_{b,g}-\hat{p}_{b,g}|.
+\end{equation}
+Governance gates should enforce both global and group-wise calibration to prevent ``average calibrated, subgroup miscalibrated'' deployments.
+
+\subsection{Neyman-Pearson Thresholding for Safety Constraints}
+For a risk score $s(x)$ and threshold $t$, classify risky if $s(x)\ge t$. Denote:
+\begin{equation}
+\mathrm{FPR}(t)=\Pr(s(X)\ge t \mid Y=0), \quad \mathrm{TPR}(t)=\Pr(s(X)\ge t \mid Y=1).
+\end{equation}
+Neyman-Pearson style policy selects:
+\begin{equation}
+t^{*} \in \arg\max_t \mathrm{TPR}(t) \quad \text{s.t.}\quad \mathrm{FPR}(t)\le \alpha,
+\end{equation}
+where $\alpha$ is a hard false-alarm budget.
+
+Empirically, with $n_0$ negative examples and empirical CDF $\hat{F}_0$:
+\begin{equation}
+t_{\alpha} = \inf\{t: 1-\hat{F}_0(t) \le \alpha\}.
+\end{equation}
+For high-stakes settings, use a confidence-corrected budget:
+\begin{equation}
+\alpha' = \alpha - z_{1-\beta}\sqrt{\frac{\alpha(1-\alpha)}{n_0}},
+\end{equation}
+then threshold against $\alpha'$ to keep finite-sample violation probability below $\beta$.
+
+For subgroup safety, enforce:
+\begin{equation}
+\max_g \mathrm{FPR}_g(t) \le \alpha_g,
+\end{equation}
+which converts fairness and safety commitments into explicit threshold-selection constraints.
+
+\subsection*{Additional Domain Modules}
+\subsection{Cybersecurity Module: SOC Alert Triage}
+Security operation centers ingest high-volume alerts with severe class imbalance. Engagement-style optimization (analyst clicks, dashboard interactions) is irrelevant to safety goals. Required metrics are time-to-detect, time-to-contain, true incident recall, false alarm burden, and analyst fatigue.
+
+Control design:
+\begin{enumerate}[leftmargin=1.2em]
+  \item apply Neyman-Pearson thresholding to cap false negatives on critical incident classes,
+  \item use defer-to-analyst routing for low-confidence high-impact alerts,
+  \item monitor queue saturation and stale-alert age as first-class risk indicators,
+  \item maintain post-incident forensic traceability across model, rule, and analyst actions.
+\end{enumerate}
+
+\subsection{Cybersecurity Module: Phishing and Account Takeover Defense}
+Phishing filters often face adversarial drift. A static threshold degrades rapidly when attack templates evolve.
+Deployment pattern:
+\begin{itemize}[leftmargin=1.2em]
+  \item rolling calibration checks by campaign type,
+  \item drift-triggered threshold revalidation,
+  \item canary deployment before global policy updates,
+  \item strict rollback if false-negative surge breaches containment window.
+\end{itemize}
+
+\subsection{Hiring and HR Module: Resume Ranking}
+Automated ranking can increase throughput but encode historical bias and proxy discrimination. ``Top candidate click rate'' is not a valid objective by itself.
+Required governance:
+\begin{enumerate}[leftmargin=1.2em]
+  \item fairness constraints on shortlist rates and qualification-calibrated error rates,
+  \item explanation artifacts for ranking factors,
+  \item human adjudication for borderline and protected-group-sensitive decisions,
+  \item periodic adverse-impact audits with independent review.
+\end{enumerate}
+
+\subsection{Hiring and HR Module: Promotion and Performance Models}
+Performance prediction can create feedback loops if model outputs influence opportunities that later become training labels.
+Mitigation pattern:
+\begin{itemize}[leftmargin=1.2em]
+  \item causal review of feedback pathways before deployment,
+  \item conservative use as decision support rather than autonomous decision engine,
+  \item appeal and correction workflows for affected employees,
+  \item annual policy reset with documented model-card updates.
+\end{itemize}
+
+\subsection{Biometric ID Module: Border and Access Control}
+Biometric systems face asymmetric harm tradeoffs between false rejects and false accepts. Thresholds must be context-specific and auditable.
+Policy requirements:
+\begin{enumerate}[leftmargin=1.2em]
+  \item explicit false-accept caps for security zones,
+  \item fallback identity verification pathways for false rejects,
+  \item demographic and environmental calibration slices (lighting, sensor quality),
+  \item retention-minimized storage with strict cryptographic access controls.
+\end{enumerate}
+
+\subsection{Biometric ID Module: Workforce Attendance}
+Attendance systems can drift under camera changes and environmental variation. Governance must include:
+\begin{itemize}[leftmargin=1.2em]
+  \item periodic sensor-shift recalibration,
+  \item dispute-resolution workflow with evidence export,
+  \item prohibition on secondary use beyond declared attendance purpose,
+  \item compliance logging for consent and deletion requests.
+\end{itemize}
+
+\subsection{Autonomous Vehicles Module: Perception-Planning Stack}
+Autonomous driving decisions couple perception uncertainty, prediction of other actors, and planning safety margins. Average-case success can hide unacceptable tail risk.
+Minimum safeguards:
+\begin{enumerate}[leftmargin=1.2em]
+  \item operational design domain (ODD) boundary enforcement,
+  \item confidence-triggered conservative planning fallback,
+  \item near-miss and disengagement analysis with root-cause taxonomy,
+  \item versioned safety-case evidence before expansion to new ODD zones.
+\end{enumerate}
+
+\subsection{Autonomous Vehicles Module: Shared Control and Handoff}
+Human-machine handoff is a trust-calibration problem. Late or ambiguous handoffs increase incident probability.
+Control strategy:
+\begin{itemize}[leftmargin=1.2em]
+  \item deterministic handoff policy tied to uncertainty and environment state,
+  \item human readiness monitoring before authority transfer,
+  \item explicit handoff response-time SLOs,
+  \item incident replay simulation for continuous policy refinement.
+\end{itemize}
+
+\subsection*{Notebook Cell-by-Cell Code Walkthrough}
+\subsection{Canonical Notebook Mapping Scope}
+This walkthrough maps each cell in the canonical execution notebook:
+\begin{center}
+\texttt{code/notebooks/human\_ai/human\_ai\_interaction\_paperready\_v4.ipynb}
+\end{center}
+The notebook contains 70 cells. Tables below provide cell index, type, code-level purpose, and key outputs/dependencies.
+
+\subsection{Cells 1-35}
+\begin{longtable}{@{}p{0.8cm}p{1.1cm}p{7.2cm}p{6.3cm}@{}}
+\toprule
+Cell & Type & Code-level walkthrough & Main outputs and dependencies \\
+\midrule
+1 & md & Notebook title and scope for advanced conference-style simulation workflow. & Defines objectives, novelty framing, and expected artifact quality. \\
+2 & md & Table of contents and internal anchors. & Navigation structure for reproducible reading. \\
+3 & md & Setup and reproducibility guidance. & Documents minimal dependencies and deterministic setup expectations. \\
+4 & code & Imports libraries, defines runtime constants, sets random seeds, and configures plotting/output paths. & Initializes core runtime objects used by all subsequent code cells. \\
+5 & md & Introduces longitudinal environment model. & Specifies user, item, and session simulation assumptions. \\
+6 & code & Defines environment dataclasses and simulation mechanics for user interactions over time. & Provides simulator backbone, event logging schema, and environment transition logic. \\
+7 & md & Introduces engagement/harm/wellbeing/autonomy/fairness metrics. & Metric definitions used in summaries and policy comparison sections. \\
+8 & code & Implements summary and aggregation utilities over logged trajectories. & Produces per-user and global metric rollups consumed by result tables. \\
+9 & md & Introduces policy family comparison (baselines plus constrained method). & Sets up policy taxonomy and evaluation framing. \\
+10 & code & Implements baseline policy functions (random, persuasive, harm-penalized variants). & Reusable policy callables for logging, OPE, and online simulations. \\
+11 & md & Explains logged data generation for supervised model fitting. & Connects exploration policy to identifiability and propensity modeling. \\
+12 & code & Configures environment and generates logged trajectories via softened logging policy. & Produces primary log dataframe used by downstream model fitting and OPE. \\
+13 & code & Runs quick behavioral summary of logged data. & Sanity-check metrics for data quality before modeling. \\
+14 & md & Introduces reward/harm/autonomy model fitting stage. & Declares supervised targets and model training intent. \\
+15 & code & Performs feature engineering and trains predictive models for click, harm, and autonomy-related outcomes. & Trained estimators and feature matrix interface used by policy scoring and OPE. \\
+16 & md & Introduces causal off-policy evaluation using IPS and DR. & Defines evaluation objective for counterfactual policy assessment. \\
+17 & code & Implements OPE helper functions including propensity and estimator utilities. & IPS/DR computation primitives for policy value estimation. \\
+18 & md & Describes first evaluation policy and estimation plan. & Links policy definition to OPE experiment setup. \\
+19 & code & Reconstructs logging propensities from known logging mechanics. & Row-level propensity values for unbiased weighting. \\
+20 & code & Computes propensities with global item table consistency checks. & Clean propensity column used by IPS/DR estimators. \\
+21 & md & Introduces validation of OPE against online simulator ground truth. & Establishes trust check between counterfactual and direct evaluation. \\
+22 & code & Deploys evaluation policy in simulator and compares online outcomes with OPE estimates. & OPE validation outputs and discrepancy diagnostics. \\
+23 & md & Introduces safe contextual bandits and constrained learning loop. & Connects online adaptation to safety constraints. \\
+24 & code & Builds context representation and helper functions for constrained bandit updates. & Context construction and update hooks for online training. \\
+25 & md & Describes online experiment design and comparison protocol. & Defines seeds, variants, and reported metrics for online tests. \\
+26 & code & Runs online policy experiments with optional provider gaming mode. & Result frames by policy and condition. \\
+27 & code & Plots core tradeoff chart (harm versus CTR) for compared policies. & Visual evidence of utility-safety tradeoff frontier. \\
+28 & md & Introduces sequential experimentation and always-valid inference. & Motivation for interim-look-safe testing logic. \\
+29 & code & Simulates sequential A/B testing with repeated looks. & Sequential test traces and stopping-inference demonstration. \\
+30 & md & Introduces human-in-the-loop auditing simulation. & Defines review-routing concept and intent. \\
+31 & code & Implements audit decision logic and active review simulation. & Review load, block rates, and post-audit outcome effects. \\
+32 & md & Introduces robustness-to-gaming stress scenario. & Sets adversarial provider manipulation context. \\
+33 & code & Executes gamed-policy experiments under adversarial content assumptions. & Comparative robustness metrics under gaming pressure. \\
+34 & md & Introduces differential privacy logging utility tradeoff demo. & Frames privacy-utility tension and simulation setup. \\
+35 & code & Implements Laplace mechanism and privacy utility calculations. & DP-noised statistics and utility degradation profiles. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Cells 36-70}
+\begin{longtable}{@{}p{0.8cm}p{1.1cm}p{7.2cm}p{6.3cm}@{}}
+\toprule
+Cell & Type & Code-level walkthrough & Main outputs and dependencies \\
+\midrule
+36 & md & Introduces interpretability and debugging block. & Bridges model behavior inspection to audit needs. \\
+37 & code & Computes permutation importance for harm model features. & Ranked feature-importance dataframe for harm predictor. \\
+38 & code & Plots top permutation importances. & Interpretability figure for report and diagnostics. \\
+39 & code & Computes and visualizes group-wise calibration curves/bins. & Calibration-by-group outputs for fairness and reliability checks. \\
+40 & md & Introduces ablation/stress harness and reviewer-style checks. & Defines experimentation discipline for robustness reporting. \\
+41 & code & Implements multi-seed experiment harness helper. & Batched experiment outputs for stable comparisons. \\
+42 & md & Introduces paper-ready export section. & Declares artifact contract for tables/figures. \\
+43 & code & Exports main result tables to CSV and LaTeX-ready files. & Main and gaming tables written to artifacts directory. \\
+44 & code & Saves core tradeoff figures for report inclusion. & PNG figures used by canonical report. \\
+45 & md & Introduces unit tests and sanity checks. & Trust-but-verify framing before claiming results. \\
+46 & code & Defines and runs determinism and sanity assertions. & Test pass/fail outputs guarding simulation consistency. \\
+47 & md & Notes future steps for publication-grade expansion. & Roadmap prompts for real-data and methodological extensions. \\
+48 & md & Introduces OPE diagnostics (overlap, weight explosion, ESS). & Precondition checks before trusting IPS/DR estimates. \\
+49 & code & Implements OPE diagnostics including effective sample size and weight statistics. & Diagnostic dictionary/metrics for estimator health. \\
+50 & code & Runs clipped IPS sensitivity analysis. & Clipping-robustness outputs for OPE stability discussion. \\
+51 & md & Introduces improved DR with explicit action expectations. & Motivates stronger doubly robust construction. \\
+52 & code & Builds utility model with explicit action-conditioning and computes improved DR estimates. & Enhanced DR estimates with better action-value fidelity. \\
+53 & md & Introduces fairness-constrained variant (A2SB-F). & Adds worst-group harm constraints to policy design. \\
+54 & code & Defines A2SB-F policy class with added fairness constraints. & Fairness-aware policy implementation for comparative runs. \\
+55 & code & Simulates online updates with A2SB-F policy. & Fairness-constrained performance and safety metrics. \\
+56 & md & Introduces drift and distribution-shift detection module. & Shift-monitoring objective and stress setting. \\
+57 & code & Simulates shifted environment with category-specific harm boost. & Shifted logs used for detector evaluation. \\
+58 & code & Computes PSI-style drift statistics and related shift indicators. & Drift severity signals and alert-ready statistics. \\
+59 & md & Introduces selective prediction (abstain/defer) mechanism. & Coverage-risk framing for uncertainty-aware deployment. \\
+60 & code & Computes selective risk profile across confidence thresholds. & Coverage-risk table for defer-policy tuning. \\
+61 & code & Plots coverage-versus-risk curve for selective prediction. & Figure supporting abstain/defer policy design. \\
+62 & md & Introduces CUPED variance-reduction for experiments. & Variance control rationale for A/B estimates. \\
+63 & code & Implements CUPED adjustment helper and demonstration. & Adjusted outcome estimates with reduced variance. \\
+64 & md & Paper-framing guidance for contribution positioning. & Narrative templates for novelty and claim boundaries. \\
+65 & md & Introduces hyperparameter sweep section. & Search-space framing for constrained-policy tuning. \\
+66 & code & Runs fast grid search over key A2SB parameters. & Hyperparameter result grid and best-config candidates. \\
+67 & md & Introduces ablation study template expected by reviewers. & Ablation protocol for causal contribution claims. \\
+68 & code & Implements ablation policy variants and comparative runs. & No-autonomy/no-safety style ablation outputs. \\
+69 & md & Introduces paper-ready results refresh block. & Final reproduction section for assignment/report export. \\
+70 & code & Executes end-to-end refresh with fast simulator and final constrained reranker outputs. & Final canonical tables/figures used in report build pipeline. \\
+\bottomrule
+\end{longtable}
+
 \section*{References}
-\begin{thebibliography}{12}
+\begin{thebibliography}{18}
 \bibitem{thalerSunstein}
 R. Thaler and C. Sunstein.
 \newblock \emph{Nudge: Improving Decisions About Health, Wealth, and Happiness}.
@@ -1760,6 +2017,36 @@ M. T. Ribeiro et al.
 F. Doshi-Velez and B. Kim.
 \newblock Towards a rigorous science of interpretable machine learning.
 \newblock arXiv:1702.08608, 2017.
+
+\bibitem{mcallester}
+D. McAllester.
+\newblock PAC-Bayesian model averaging.
+\newblock In \emph{COLT}, 1999.
+
+\bibitem{seeger}
+M. Seeger.
+\newblock PAC-Bayesian generalization error bounds for Gaussian process classification.
+\newblock \emph{Journal of Machine Learning Research}, 3:233--269, 2002.
+
+\bibitem{guo}
+C. Guo, G. Pleiss, Y. Sun, and K. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{ICML}, 2017.
+
+\bibitem{neymanpearson}
+J. Neyman and E. Pearson.
+\newblock On the problem of the most efficient tests of statistical hypotheses.
+\newblock \emph{Philosophical Transactions of the Royal Society A}, 231:289--337, 1933.
+
+\bibitem{kuleshov}
+V. Kuleshov, N. Fenner, and S. Ermon.
+\newblock Accurate uncertainties for deep learning using calibrated regression.
+\newblock In \emph{ICML}, 2018.
+
+\bibitem{vovk}
+V. Vovk, A. Gammerman, and G. Shafer.
+\newblock \emph{Algorithmic Learning in a Random World}.
+\newblock Springer, 2005.
 \end{thebibliography}
 
 \end{document}

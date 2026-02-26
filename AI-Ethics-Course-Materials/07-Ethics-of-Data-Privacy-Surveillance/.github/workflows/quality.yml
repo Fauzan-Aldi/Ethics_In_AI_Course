@@ -38,8 +38,9 @@ jobs:
 
       - name: Run quality gates
         run: |
+          make report-ieee
           make manifest
           make check-docs
           make validate-content
+          make validate-report
           make validate
-          make report-ieee

@@ -35,6 +35,7 @@
 - `scripts/generate_evidence_manifest.sh`
 - `scripts/validate_project.sh`
 - `scripts/validate_evidence_content.py`
+- `scripts/validate_report_completeness.py`
 - `scripts/build_all.sh`
 - `docs/QUALITY_GATES.md`
 - `docs/RUNBOOK.md`

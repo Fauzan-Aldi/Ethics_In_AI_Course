@@ -3,6 +3,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{xcolor}
@@ -1642,6 +1643,87 @@ By Weierstrass theorem, a continuous function on a compact interval achieves a m
 
 This result formalizes why threshold governance should be explicit: policy priorities are encoded as weights, and different institutions may select different $\tau^\star$ under legitimate but distinct risk preferences.
 
+\subsection{PAC-Bayes Generalization Bound for Governance Assurance}
+Let hypothesis space $\mathcal{H}$, prior $P$ (independent of data), posterior $Q$, bounded loss $\ell(h,z)\in[0,1]$, sample $S=\{z_i\}_{i=1}^n$. Define Gibbs empirical and true risks:
+\begin{equation}
+\widehat{L}(Q)=\mathbb{E}_{h\sim Q}\left[\frac{1}{n}\sum_{i=1}^{n}\ell(h,z_i)\right], \quad
+L(Q)=\mathbb{E}_{h\sim Q}\mathbb{E}_{z\sim \mathcal{D}}[\ell(h,z)].
+\end{equation}
+
+\noindent\textbf{Proposition 5 (PAC-Bayes KL form, sketch).}
+For $\delta\in(0,1)$, with probability at least $1-\delta$ over $S$, simultaneously for all $Q$:
+\begin{equation}
+\mathrm{KL}\!\left(\widehat{L}(Q)\,\|\,L(Q)\right)
+\le
+\frac{\mathrm{KL}(Q\|P)+\ln\!\left(\frac{2\sqrt{n}}{\delta}\right)}{n}.
+\end{equation}
+
+\emph{Proof sketch.}
+Use exponential-moment concentration on bounded losses, then apply a change-of-measure inequality (Donsker-Varadhan style) to move from fixed $h$ to posterior $Q$, followed by union-style confidence control in KL form. \hfill\textit{QED}.
+
+This gives a governance interpretation: model-family flexibility is penalized by $\mathrm{KL}(Q\|P)$, so strong assurance requires both low empirical error and controlled posterior complexity.
+
+\subsection{Calibration Bounds and Reliability Decomposition}
+Let score $s(X)\in[0,1]$ and calibration function $c(p)=\mathbb{P}(Y=1\mid s(X)=p)$. Define absolute calibration error:
+\begin{equation}
+\mathrm{ACE}=\mathbb{E}[|c(s)-s|].
+\end{equation}
+
+\noindent\textbf{Proposition 6 (Thresholded expectation deviation).}
+For any threshold $\tau\in[0,1]$:
+\begin{equation}
+\left|
+\mathbb{P}(Y=1, s\ge\tau)-\mathbb{E}[s\,\mathbf{1}\{s\ge\tau\}]
+\right|
+\le
+\mathrm{ACE}.
+\end{equation}
+
+\emph{Proof.}
+By tower property,
+\begin{equation}
+\mathbb{P}(Y=1, s\ge\tau)=\mathbb{E}[c(s)\mathbf{1}\{s\ge\tau\}],
+\end{equation}
+so difference equals
+\begin{equation}
+\left|\mathbb{E}[(c(s)-s)\mathbf{1}\{s\ge\tau\}]\right|
+\le
+\mathbb{E}[|c(s)-s|\mathbf{1}\{s\ge\tau\}]
+\le
+\mathrm{ACE}.
+\end{equation}
+\hfill\textit{QED}.
+
+For squared-loss reliability, Brier decomposition gives
+\begin{equation}
+\mathrm{BS} = \mathrm{uncertainty} - \mathrm{resolution} + \mathrm{reliability},
+\end{equation}
+where reliability term $\mathbb{E}[(c(s)-s)^2]$ isolates miscalibration. Hence calibration controls have direct mathematical effect on probabilistic decision quality.
+
+\subsection{Neyman-Pearson Thresholding Under Error Constraints}
+Consider binary hypotheses $H_0$ (negative class) and $H_1$ (positive class), with likelihood ratio
+\begin{equation}
+\Lambda(x)=\frac{p_1(x)}{p_0(x)}.
+\end{equation}
+Neyman-Pearson design solves:
+\begin{equation}
+\max_{A}\ \mathbb{P}_{1}(X\in A)
+\quad\text{s.t.}\quad
+\mathbb{P}_{0}(X\in A)\le\alpha.
+\end{equation}
+
+\noindent\textbf{Proposition 7 (Neyman-Pearson lemma, sketch).}
+An optimal rejection region is thresholded:
+\begin{equation}
+A^\star=\{x:\Lambda(x)\ge\eta\},
+\end{equation}
+with $\eta$ chosen so $\mathbb{P}_{0}(X\in A^\star)\le\alpha$ (often equality at optimum).
+
+\emph{Proof sketch.}
+Compare any feasible $A$ with threshold region $A^\star$ via signed integral of $(\mathbf{1}_{A^\star}-\mathbf{1}_A)(p_1-\eta p_0)$; sign structure implies $A^\star$ maximizes power at fixed type-I error budget. \hfill\textit{QED}.
+
+Governance implication: when regulation sets explicit false-positive or false-alarm budgets, constrained thresholding is mathematically principled and auditable.
+
 \section{Practical Coding Walkthroughs for Reproducible Governance}
 This section gives concrete coding workflows tied directly to repository scripts and artifact contracts.
 
@@ -1705,8 +1787,40 @@ make check
 
 Notebook exploration is valuable for learning, but canonical repository claims should remain script-generated and check-gated.
 
+\subsection{Walkthrough 5: Full Notebook Cell-by-Cell Code Map}
+The canonical notebook \texttt{code/AI\_Regulation\_Governance\_Assignment.ipynb} has six cells. The map below ties each cell to concrete code behavior.
+
+\noindent\textbf{Cell 1 (Markdown: notebook contract).}
+Defines notebook purpose: run the canonical pipeline and inspect reproducible outputs. This cell encodes execution intent and prevents ad hoc divergence.
+
+\noindent\textbf{Cell 2 (Markdown: success criteria).}
+Lists deterministic criteria: schema validation, fixed artifact generation, and repository-contract conformance.
+
+\noindent\textbf{Cell 3 (Code: pipeline execution engine).}
+Key logic:
+\begin{enumerate}[leftmargin=*]
+\item Import \texttt{Path}, \texttt{json}, \texttt{subprocess}, \texttt{sys}.
+\item Resolve \texttt{ROOT} robustly from current working directory.
+\item Construct canonical paths for input CSVs and output artifact directories.
+\item Build CLI argument vector for \texttt{pipeline\_regulation\_governance.py}.
+\item Execute with \texttt{subprocess.run(..., check=True)} so any failure aborts immediately.
+\end{enumerate}
+This cell is the execution backbone and should remain side-effect transparent except for canonical output generation.
+
+\noindent\textbf{Cell 4 (Code: metrics contract inspection).}
+Loads \texttt{results\_summary.json} and displays it. This verifies run metadata, seed, row counts, generated artifacts, and key metrics in machine-readable form.
+
+\noindent\textbf{Cell 5 (Code: figure sanity preview).}
+Uses matplotlib image loading to render a compact preview of selected generated figures. It is a visual integrity check, not a source of canonical outputs.
+
+\noindent\textbf{Cell 6 (Markdown: build handoff).}
+Explicitly hands off to \texttt{make report} so notebook usage remains integrated with repository build gates.
+
+\textbf{Recommended engineering discipline}.
+When extending the notebook, append cells after Cell 6 and preserve Cells 1--6 as stable canonical walkthrough. If a new analysis becomes mandatory for release, migrate it from notebook into pipeline script and check gates.
+
 \section{Domain-Specific Governance Playbooks}
-To support applied learning, this section gives compact playbooks for health, finance, NLP, and vision systems.
+To support applied learning, this section gives compact playbooks for health, finance, NLP, vision, cybersecurity, hiring/HR, biometric ID, and autonomous vehicle systems.
 
 \subsection{Health AI Playbook}
 \begin{itemize}[leftmargin=*]
@@ -1738,6 +1852,38 @@ To support applied learning, this section gives compact playbooks for health, fi
 \item Detect sensor and environment drift before quality degradation spreads.
 \item Keep manual sampling audits active even under high model confidence.
 \item Tie false-negative incidents to rapid containment and production safeguards.
+\end{itemize}
+
+\subsection{Cybersecurity AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Separate detection, triage, and response authority to avoid uncontrolled auto-remediation.
+\item Tune for bounded false-positive volume so SOC teams are not overwhelmed.
+\item Track adversarial adaptation: model-evasion patterns, prompt abuse, and poisoning signals.
+\item Run regular incident replay and red-team exercises against detection pipelines.
+\end{itemize}
+
+\subsection{Hiring/HR AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Enforce role-relevance validation for features used in ranking or screening.
+\item Pair outcome metrics with procedural fairness checks (notice, review, contestability).
+\item Audit subgroup disparities periodically with documented remediation thresholds.
+\item Keep human-in-the-loop review authority explicit for high-impact adverse decisions.
+\end{itemize}
+
+\subsection{Biometric ID AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Apply strict enrollment-governance: consent basis, identity proofing, and retention limits.
+\item Monitor false-match and false-nonmatch rates by context and population segments.
+\item Enforce fallback identity verification for failed matches to protect access rights.
+\item Treat template security and breach response as first-class governance controls.
+\end{itemize}
+
+\subsection{Autonomous Vehicle AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Define operational design domain (ODD) boundaries and hard stop conditions.
+\item Use safety-case evidence with scenario coverage and near-miss learning loops.
+\item Require runtime monitoring for perception uncertainty and fallback transition readiness.
+\item Couple software update governance with regression safety validation before deployment.
 \end{itemize}
 
 \bibliographystyle{IEEEtran}

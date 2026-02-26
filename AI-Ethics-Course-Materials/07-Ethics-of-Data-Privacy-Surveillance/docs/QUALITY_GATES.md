@@ -27,7 +27,21 @@ Pass criteria:
 - `report/evidence/manifest.json` exists.
 - `report/evidence/manifest.sha256` exists and matches files.
 
-## Gate 3: Structural + Semantic Validation
+## Gate 3: Report Completeness
+
+Command:
+
+```bash
+make validate-report
+```
+
+Pass criteria:
+
+- Final IEEE PDF has at least 20 pages.
+- Required report themes and section coverage are present in `report/ieee/main.tex`.
+- Bibliography section exists.
+
+## Gate 4: Structural + Semantic Validation
 
 Command:
 
@@ -42,8 +56,9 @@ Pass criteria:
 - Completed notebooks exist and are placeholder-free.
 - Manifest checksums verify.
 - Evidence content passes semantic checks.
+- Report completeness gate passes.
 
-## Gate 4: Report Build
+## Gate 5: Report Build
 
 Command:
 
@@ -56,7 +71,7 @@ Pass criteria:
 - IEEE report compiles successfully.
 - Output PDF exists at `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`.
 
-## Gate 5: End-to-End Pipeline
+## Gate 6: End-to-End Pipeline
 
 Command:
 

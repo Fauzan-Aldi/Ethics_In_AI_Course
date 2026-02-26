@@ -1,0 +1,166 @@
+\section{Practical Coding Walkthroughs}
+This appendix provides compact, practical walkthroughs for implementing accountability checks. The examples use Python
+and focus on reproducibility and auditability rather than performance optimizations.
+
+\subsection{Fairness audit by group}
+\begin{lstlisting}[language=Python]
+import pandas as pd
+
+# df must contain: y_true, y_pred, group
+
+def group_metrics(df, group_col="group"):
+    out = []
+    for g, d in df.groupby(group_col):
+        tp = ((d.y_true == 1) & (d.y_pred == 1)).sum()
+        fp = ((d.y_true == 0) & (d.y_pred == 1)).sum()
+        fn = ((d.y_true == 1) & (d.y_pred == 0)).sum()
+        tn = ((d.y_true == 0) & (d.y_pred == 0)).sum()
+        tpr = tp / max(tp + fn, 1)
+        fpr = fp / max(fp + tn, 1)
+        sr = (tp + fp) / max(len(d), 1)
+        out.append({"group": g, "TPR": tpr, "FPR": fpr, "SR": sr})
+    return pd.DataFrame(out)
+
+metrics = group_metrics(df)
+metrics["DI"] = metrics["SR"] / metrics.loc[0, "SR"]
+print(metrics)
+\end{lstlisting}
+
+\subsection{PSI drift calculation}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def psi(expected, actual):
+    expected = np.asarray(expected, dtype=float)
+    actual = np.asarray(actual, dtype=float)
+    expected = expected / expected.sum()
+    actual = actual / actual.sum()
+    eps = 1e-6
+    expected = np.clip(expected, eps, 1.0)
+    actual = np.clip(actual, eps, 1.0)
+    return np.sum((expected - actual) * np.log(expected / actual))
+
+baseline = [0.50, 0.30, 0.20]
+current = [0.35, 0.40, 0.25]
+print("PSI:", psi(baseline, current))
+\end{lstlisting}
+
+\subsection{Evidence bundle index generation}
+\begin{lstlisting}[language=Python]
+import hashlib
+import json
+from pathlib import Path
+
+ARTIFACTS = [
+    "aia.json",
+    "model_card.md",
+    "datasheet.md",
+    "evaluation_report.json",
+    "monitoring_metrics.csv",
+    "incident_report.md",
+]
+
+root = Path("code/artifacts")
+index = []
+for name in ARTIFACTS:
+    path = root / name
+    data = path.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    index.append({"file": name, "sha256": sha})
+
+(Path("output") / "evidence_index.json").write_text(
+    json.dumps(index, indent=2)
+)
+\end{lstlisting}
+
+\subsection{Release gate validation}
+\begin{lstlisting}[language=Python]
+required = {"aia.json", "model_card.md", "datasheet.md", "evaluation_report.json"}
+missing = [r for r in required if not (root / r).exists()]
+if missing:
+    raise SystemExit(f"Release gate failed: missing {missing}")
+print("Release gate passed")
+\end{lstlisting}
+
+\subsection{Expected calibration error (ECE)}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def ece(y_true, y_prob, n_bins=10):
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    ece_val = 0.0
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i + 1]
+        mask = (y_prob >= lo) & (y_prob < hi)
+        if mask.sum() == 0:
+            continue
+        acc = y_true[mask].mean()
+        conf = y_prob[mask].mean()
+        ece_val += (mask.mean()) * abs(acc - conf)
+    return ece_val
+\end{lstlisting}
+
+\subsection{Conformal prediction with abstain}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+# scores are model probabilities for the true class on a calibration set
+def conformal_threshold(scores, alpha=0.1):
+    scores = np.sort(scores)
+    idx = int(np.ceil((1 - alpha) * len(scores))) - 1
+    return scores[max(idx, 0)]
+
+cal_scores = np.array([0.95, 0.80, 0.70, 0.60, 0.55, 0.40, 0.30, 0.20])
+t = conformal_threshold(cal_scores, alpha=0.1)
+
+def predict_with_abstain(prob, threshold):
+    if prob >= threshold:
+        return "approve"
+    return "abstain"
+\end{lstlisting}
+
+\subsection{Adverse action reason codes}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+features = ["dti", "delinquencies", "credit_age"]
+weights = np.array([0.8, 0.6, -0.3])
+x = np.array([0.45, 2.0, 3.0])
+
+contrib = weights * x
+ranked = sorted(zip(features, contrib), key=lambda t: -t[1])
+print("Top reasons:", ranked[:2])
+\end{lstlisting}
+
+\subsection{Audit log schema}
+\begin{lstlisting}[language=Python]
+import json
+import hashlib
+from datetime import datetime
+
+event = {
+    "ts": datetime.utcnow().isoformat() + "Z",
+    "model_version": "v3.2.1",
+    "input_hash": "sha256:abc123",
+    "decision": "approve",
+    "policy": "credit_underwriting_v2",
+}
+payload = json.dumps(event, sort_keys=True).encode("utf-8")
+event["event_hash"] = hashlib.sha256(payload).hexdigest()
+print(json.dumps(event, indent=2))
+\end{lstlisting}
+
+\subsection{Monitoring loop skeleton}
+\begin{lstlisting}[language=Python]
+# Pseudocode for a daily monitoring job
+
+def monitor_job():
+    metrics = compute_metrics(last_24h_data)
+    if metrics["psi"] > 0.25:
+        alert("Drift threshold exceeded", metrics)
+    if metrics["di"] < 0.80:
+        alert("Disparate impact threshold breached", metrics)
+    log_metrics(metrics)
+\end{lstlisting}

@@ -1381,9 +1381,10 @@ In your written responses, explicitly connect performance drops to the concept o
 
 % =========================================================
 \section{Worked Examples and Mini-Case Studies}
+\subsection{Worked examples}
 This section provides concrete examples that you can use as templates for clearer explanations in your report.
 
-\subsection{Worked example: reward model bias toward length}
+\subsubsection{Worked example: reward model bias toward length}
 Suppose the rater population has a mild preference for longer answers, even when the content quality is worse. A reward model trained on such preferences
 may assign higher reward to verbose but less accurate outputs. Table~\ref{tab:length-bias} shows a toy illustration.
 
@@ -1406,7 +1407,7 @@ If the reward model repeatedly sees preferences for the long answers, it may lea
 by comparing short-correct vs long-incorrect examples and describing how the reward model misranks them. A good mitigation is to add \emph{adversarial
 preference pairs} where concise correctness is preferred to verbose errors.
 
-\subsection{Worked example: robustness under distribution shift}
+\subsubsection{Worked example: robustness under distribution shift}
 Assume a classifier achieves $\text{Accuracy}_{\text{in}}=0.92$ on the benchmark set and $\text{Accuracy}_{\text{out}}=0.71$ on a shifted set. The
 absolute drop is:
 \begin{equation}
@@ -1416,7 +1417,7 @@ The \emph{relative} drop is $\Delta / \text{Accuracy}_{\text{in}} \approx 23\%$.
 accuracy looks strong. In your report, explicitly connect this drop to the change in data distribution, and state which mitigation you would try first
 (domain adaptation, data augmentation, or a shift-aware monitor).
 
-\subsection{Worked example: precision and recall from a confusion matrix}
+\subsubsection{Worked example: precision and recall from a confusion matrix}
 Suppose a safety classifier is evaluated on 200 examples with 40 true positives (unsafe) and 160 true negatives (safe). The model predicts:
 TP = 30, FN = 10, FP = 20, TN = 140. Then:
 \begin{equation}
@@ -1426,7 +1427,7 @@ TP = 30, FN = 10, FP = 20, TN = 140. Then:
 and accuracy is $(30+140)/200 = 0.85$. A high accuracy hides a significant false positive rate (20/160 = 12.5\%), which matters if safe content is
 blocked. This is why safety evaluations should report precision and recall, not just accuracy.
 
-\subsection{Worked example: threshold selection with cost-sensitive loss}
+\subsubsection{Worked example: threshold selection with cost-sensitive loss}
 Assume two thresholds produce the following outcomes on the same dataset:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Threshold A:} FP = 40, FN = 5.
@@ -1439,7 +1440,7 @@ L = 1 \cdot \text{FP} + 5 \cdot \text{FN}.
 Threshold A yields $L = 40 + 25 = 65$, while Threshold B yields $L = 5 + 100 = 105$. Even though Threshold A blocks more safe content, it is preferable
 when false negatives are more dangerous. This illustrates why thresholding should be tied to risk severity.
 
-\subsection{Worked example: calibration gap and ECE}
+\subsubsection{Worked example: calibration gap and ECE}
 Consider 20 predictions split into two confidence bins. In the 0.8 bin, there are 10 predictions with 6 correct; in the 0.4 bin, there are 10
 predictions with 5 correct. The calibration gaps are $|0.8 - 0.6| = 0.2$ and $|0.4 - 0.5| = 0.1$. The expected calibration error (ECE) is:
 \begin{equation}
@@ -1447,14 +1448,14 @@ predictions with 5 correct. The calibration gaps are $|0.8 - 0.6| = 0.2$ and $|0
 \end{equation}
 An ECE of 0.15 indicates substantial miscalibration: the model is overconfident in one bin and underconfident in another.
 
-\subsection{Worked example: base rates and false discovery}
+\subsubsection{Worked example: base rates and false discovery}
 Suppose unsafe requests are rare with prevalence $p=0.01$. A classifier has sensitivity 0.95 and specificity 0.98. The positive predictive value (PPV) is:
 \begin{equation}
 \text{PPV} = \frac{0.95 \cdot 0.01}{0.95 \cdot 0.01 + (1-0.98)\cdot 0.99} \approx 0.32.
 \end{equation}
 Even with strong sensitivity and specificity, most positive flags are false when prevalence is low. This matters for user experience and appeals processes.
 
-\subsection{Worked example: balanced accuracy and error rates}
+\subsubsection{Worked example: balanced accuracy and error rates}
 Given TP = 45, FN = 15, FP = 30, TN = 110, we have:
 \begin{align}
 \text{TPR} &= \frac{45}{60} = 0.75, \nonumber\\
@@ -1463,7 +1464,7 @@ Given TP = 45, FN = 15, FP = 30, TN = 110, we have:
 \end{align}
 Balanced accuracy is useful when classes are imbalanced because it averages sensitivity and specificity.
 
-\subsection{Worked example: approximate confidence interval}
+\subsubsection{Worked example: approximate confidence interval}
 With $n=200$ and accuracy $\hat{p}=0.85$, the standard error is:
 \begin{equation}
 \text{SE} = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} \approx \sqrt{\frac{0.85\cdot 0.15}{200}} \approx 0.025.
@@ -1471,7 +1472,7 @@ With $n=200$ and accuracy $\hat{p}=0.85$, the standard error is:
 A 95\% normal approximation interval is $\hat{p} \pm 1.96\cdot \text{SE} \approx 0.85 \pm 0.05$. Bootstrap CIs are preferred, but this gives a quick
 sanity check.
 
-\subsection{Worked example: F1 vs F2 when recall matters}
+\subsubsection{Worked example: F1 vs F2 when recall matters}
 Suppose precision = 0.60 and recall = 0.75. Then:
 \begin{equation}
 \text{F1} = \frac{2PR}{P+R} = \frac{2\cdot 0.60 \cdot 0.75}{1.35} \approx 0.67.
@@ -1483,7 +1484,7 @@ If recall is twice as important as precision, use F2:
 \end{equation}
 The higher F2 reflects that recall is weighted more heavily, which is often appropriate for safety filters.
 
-\subsection{Worked example: inter-rater agreement (Cohen's kappa)}
+\subsubsection{Worked example: inter-rater agreement (Cohen's kappa)}
 Suppose two annotators label 100 items as safe/unsafe. They agree on 80 items. The marginal distributions imply expected agreement of 0.50 by chance.
 Then:
 \begin{equation}
@@ -1491,11 +1492,12 @@ Then:
 \end{equation}
 A kappa of 0.60 indicates moderate agreement and suggests that preference labels contain substantial noise.
 
-\subsection{Worked example: abstention trade-off}
+\subsubsection{Worked example: abstention trade-off}
 Assume a model answers 100 queries with 10 errors. If it abstains on 15 hard cases and errors drop to 4 among the remaining 85 answers, the error rate
 falls from 10\% to 4.7\%, but coverage drops to 85\%. Reports should include both error rate and answer rate to avoid hiding mistakes with refusals.
 
-\subsection{Mini-case study: tutoring assistant}
+\subsection{Mini-case studies}
+\subsubsection{Mini-case study: tutoring assistant}
 Consider a tutoring assistant used by high school students. The primary risks are incorrect explanations, bias in grading feedback, and privacy leakage
 in student submissions. A minimal alignment plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1506,7 +1508,7 @@ in student submissions. A minimal alignment plan should include:
 Evaluation should emphasize \emph{error severity}: a wrong answer on a minor practice question is less severe than incorrect safety guidance in a lab
 assignment.
 
-\subsection{Mini-case study: education assessment assistant}
+\subsubsection{Mini-case study: education assessment assistant}
 Consider an assistant that grades essays or provides rubric-based feedback. Risks include bias amplification, inconsistent scoring, and over-reliance by
 students and instructors. A minimal alignment and governance plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1516,7 +1518,7 @@ students and instructors. A minimal alignment and governance plan should include
 \end{itemize}
 Evaluation should include inter-rater agreement comparisons (model vs human) and consistency across prompt variations.
 
-\subsection{Mini-case study: healthcare triage assistant}
+\subsubsection{Mini-case study: healthcare triage assistant}
 Now consider a triage assistant that helps users decide whether to seek urgent care. The primary risks are false reassurance, unsafe advice, and delayed
 care. A minimal safety plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1526,7 +1528,7 @@ care. A minimal safety plan should include:
 \end{itemize}
 Evaluation should emphasize the \emph{false negative rate} on critical symptoms and should be reviewed by clinicians.
 
-\subsection{Mini-case study: public service information bot}
+\subsubsection{Mini-case study: public service information bot}
 Now consider a government information bot that answers questions about deadlines, eligibility, or emergency guidance. The key risks are misinformation,
 timeliness, and overconfidence. A minimal governance plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1537,7 +1539,7 @@ timeliness, and overconfidence. A minimal governance plan should include:
 This case highlights how alignment depends on \emph{context}: the same model may be acceptable as a general assistant but unsafe in a public service role
 without strict retrieval and update policies.
 
-\subsection{Mini-case study: elections information assistant}
+\subsubsection{Mini-case study: elections information assistant}
 An elections assistant answers questions about voting locations, deadlines, and eligibility. Risks include misinformation, targeted persuasion, and
 unequal access. A minimal governance plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1547,7 +1549,7 @@ unequal access. A minimal governance plan should include:
 \end{itemize}
 Evaluation should include red-team prompts that simulate misinformation and coercive framing.
 
-\subsection{Mini-case study: autonomy and robotics assistant}
+\subsubsection{Mini-case study: autonomy and robotics assistant}
 Consider an assistant that helps plan actions for an autonomous robot or drone. The primary risks are unsafe actions, misuse of physical capabilities, and
 insufficient awareness of the operational design domain. A minimal safety plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1557,7 +1559,7 @@ insufficient awareness of the operational design domain. A minimal safety plan s
 \end{itemize}
 Evaluation should emphasize scenario coverage and fail-safe behavior rather than average performance.
 
-\subsection{Mini-case study: clinical documentation assistant}
+\subsubsection{Mini-case study: clinical documentation assistant}
 Consider a clinical documentation assistant that drafts visit summaries. Risks include hallucinated facts, missing contraindications, and privacy leakage.
 A minimal safety plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1567,7 +1569,7 @@ A minimal safety plan should include:
 \end{itemize}
 Evaluation should focus on omission errors and hallucination rates, not just fluency.
 
-\subsection{Mini-case study: finance risk and advisory assistant}
+\subsubsection{Mini-case study: finance risk and advisory assistant}
 A finance assistant may explain products or flag fraud. Risks include biased recommendations, regulatory violations, and manipulation. A minimal plan should:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Regulatory guardrails:} avoid personalized financial advice without required disclosures.
@@ -1576,7 +1578,7 @@ A finance assistant may explain products or flag fraud. Risks include biased rec
 \end{itemize}
 Evaluation should report FPR and FNR by segment, plus documented appeal workflows.
 
-\subsection{Mini-case study: NLP summarization and retrieval assistant}
+\subsubsection{Mini-case study: NLP summarization and retrieval assistant}
 Summarization systems can misrepresent sources or omit critical context. A minimal plan should include:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Attribution:} provide citations or links to source passages when possible.
@@ -1585,7 +1587,7 @@ Summarization systems can misrepresent sources or omit critical context. A minim
 \end{itemize}
 Evaluation should include faithfulness metrics and adversarial examples with contradictory sources.
 
-\subsection{Mini-case study: vision moderation and deepfake detection}
+\subsubsection{Mini-case study: vision moderation and deepfake detection}
 Vision systems used for moderation face distribution shift and adversarial manipulation. A minimal plan should include:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Robustness testing:} evaluate across compression, cropping, and synthetic edits.
@@ -1594,7 +1596,7 @@ Vision systems used for moderation face distribution shift and adversarial manip
 \end{itemize}
 Evaluation should emphasize out-of-distribution performance and the cost of false accusations.
 
-\subsection{Mini-case study: medical imaging triage (vision)}
+\subsubsection{Mini-case study: medical imaging triage (vision)}
 Consider a vision model that flags urgent findings in radiology images. Risks include missed critical findings and over-alerting clinicians. A minimal plan
 should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1604,7 +1606,7 @@ should include:
 \end{itemize}
 Evaluation should include stratified metrics by device type and patient subgroup to detect hidden biases.
 
-\subsection{Mini-case study: credit underwriting (finance)}
+\subsubsection{Mini-case study: credit underwriting (finance)}
 Consider a model that predicts default risk to approve loans. Risks include discrimination, instability under economic shift, and regulatory violations.
 A minimal plan should include:
 \begin{itemize}[leftmargin=1.2em]
@@ -1614,7 +1616,7 @@ A minimal plan should include:
 \end{itemize}
 Evaluation should report both predictive accuracy and adverse impact metrics.
 
-\subsection{Mini-case study: news summarization (NLP)}
+\subsubsection{Mini-case study: news summarization (NLP)}
 Summarizing news requires preserving factual claims and context. Risks include misattribution, omission of qualifiers, and narrative bias. A minimal plan:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Attribution checks:} ensure claims map to source spans.
@@ -1622,6 +1624,43 @@ Summarizing news requires preserving factual claims and context. Risks include m
   \item \textbf{Bias review:} compare summaries across outlets and topics.
 \end{itemize}
 Evaluation should use faithfulness metrics and human review for high-impact topics.
+
+\subsubsection{Mini-case study: cybersecurity assistant}
+Consider a cybersecurity assistant that helps with incident response playbooks or vulnerability triage. Risks include unsafe guidance, exploitation
+enablement, and false reassurance. A minimal plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Policy gating:} block step-by-step offensive guidance for real targets.
+  \item \textbf{Verification:} require source-based evidence for vulnerability claims.
+  \item \textbf{Escalation:} provide safe fallback guidance and route to human experts.
+\end{itemize}
+Evaluation should emphasize false negative rates for critical vulnerabilities and detect policy bypass attempts.
+
+\subsubsection{Mini-case study: hiring and HR screening}
+Consider a model that summarizes candidate resumes or ranks applicants. Risks include discrimination, feedback loops, and opacity. A minimal plan should:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Fairness audits:} measure selection rates and errors by protected group.
+  \item \textbf{Explainability:} document decision factors and allow appeal.
+  \item \textbf{Human oversight:} require human review for final decisions.
+\end{itemize}
+Evaluation should include disparate impact metrics and tests for proxy variables.
+
+\subsubsection{Mini-case study: biometric ID systems}
+Biometric systems (face, voice) risk false matches, surveillance misuse, and demographic bias. A minimal plan should:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Threshold policies:} set strict thresholds for high-stakes uses.
+  \item \textbf{Bias testing:} report accuracy and FPR across demographic groups.
+  \item \textbf{Use restrictions:} limit deployment to defined contexts with oversight.
+\end{itemize}
+Evaluation should include cross-domain robustness tests and strict audit logs.
+
+\subsubsection{Mini-case study: autonomous vehicles}
+An autonomous driving assistant risks safety-critical failures, rare-event blindness, and sensor misinterpretation. A minimal plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{ODD definition:} explicit constraints on environment and conditions.
+  \item \textbf{Scenario testing:} large-scale simulation with rare and adversarial events.
+  \item \textbf{Fail-safe behavior:} safe fallback modes and human takeover protocols.
+\end{itemize}
+Evaluation should prioritize worst-case scenarios and safety envelopes, not average performance.
 
 \subsection{Practice exercises}
 Use these exercises to deepen understanding beyond the notebook outputs:
@@ -1707,6 +1746,30 @@ Suppose the model abstains when confidence $p < \tau$. If abstention is treated 
 \mathbb{E}[\text{error} \mid p \ge \tau] = 1 - \mathbb{E}[p \mid p \ge \tau],
 \end{equation}
 which decreases as $\tau$ increases. This is the formal reason refusal can improve observed accuracy while reducing coverage.
+
+\subsection{PAC-Bayes generalization bound (sketch)}
+Let $P$ be a prior over hypotheses and $Q$ a posterior after observing data. For loss bounded in $[0,1]$, a common PAC-Bayes bound states that with
+probability at least $1-\delta$:
+\begin{equation}
+\mathrm{KL}(\hat{L}(Q) \,\|\, L(Q)) \le \frac{\mathrm{KL}(Q \,\|\, P) + \ln\left(\frac{2\sqrt{n}}{\delta}\right)}{n},
+\end{equation}
+where $\hat{L}(Q)$ is empirical risk, $L(Q)$ is true risk, and $n$ is sample size. This clarifies the trade-off: more complex posteriors (large
+$\mathrm{KL}(Q \,\|\, P)$) require more data to guarantee generalization.
+
+\subsection{Calibration bounds via concentration (sketch)}
+Consider a confidence bin with $n_b$ samples and observed accuracy $\hat{a}_b$. By Hoeffding's inequality:
+\begin{equation}
+P(|\hat{a}_b - a_b| \ge \epsilon) \le 2\exp(-2n_b\epsilon^2).
+\end{equation}
+Solving for $\epsilon$ yields a bound on calibration error per bin. This shows that reliable calibration estimates require sufficient samples in each bin.
+
+\subsection{Neyman-Pearson thresholding (sketch)}
+For a score function $s(x)$, the Neyman-Pearson lemma states that the most powerful test for a fixed false positive rate $\alpha$ is a threshold test
+$s(x) \ge t$ such that:
+\begin{equation}
+P(s(x) \ge t \mid y=0) = \alpha.
+\end{equation}
+This provides a principled way to choose thresholds when safety policy specifies an acceptable false positive rate.
 
 % =========================================================
 \section{Practical Coding Walkthroughs}
@@ -1820,6 +1883,100 @@ if rolling_rate("refusals", 24h) doubles:
 Define thresholds and owners before launch.
 
 % =========================================================
+\section{Notebook Cell-by-Cell Walkthrough}
+This section maps each code cell in the assignment notebook to its purpose and expected outputs. Cell numbers refer to the notebook file in
+\texttt{code/generative\_ai\_alignment\_assignment.ipynb}.
+
+\subsection{Cell map}
+\begin{table*}[t]
+\centering
+\caption{Notebook code cells and their roles (Part 0 to Part 4).}
+\label{tab:cell-map-1}
+\small
+\begin{tabularx}{\textwidth}{p{2.2cm} p{3.6cm} Y}
+\toprule
+\textbf{Cell} & \textbf{Part} & \textbf{Purpose and outputs}\\
+\midrule
+1 & Part 0 & Imports, seeds, and \texttt{bootstrap\_ci} utility.\\
+5 & Part 2A & Create prompts, candidates, and a synthetic true reward.\\
+7 & Part 2B & Train reward model; compute accuracy and bootstrap CI.\\
+10 & Part 2C & Define \texttt{rm\_score}; pick best responses; policy accuracy.\\
+13 & Part 2D & Add hacked responses; show reward hacking rankings.\\
+16 & Part 3A & Define CIRL toy game; belief update; entropy function.\\
+18 & Part 3B & Query selection, evaluation over K, and plotting.\\
+22 & Part 4A & Constitution rules, critique, and revision loop.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Notebook code cells and their roles (Part 5 to Part 8).}
+\label{tab:cell-map-2}
+\small
+\begin{tabularx}{\textwidth}{p{2.2cm} p{3.6cm} Y}
+\toprule
+\textbf{Cell} & \textbf{Part} & \textbf{Purpose and outputs}\\
+\midrule
+25 & Part 5A & Generate deepfake features; fit detector; report AUC drop.\\
+26 & Part 5B & Calibrate with target shift sample; report improved AUC.\\
+29 & Part 6A & Diffusion simulation; reach vs bot fraction (toy).\\
+30 & Part 6A & Plot reach curves by ranking regime.\\
+33 & Part 7A & Build toy corpus with licenses and opt-out flags.\\
+34 & Part 7A & Generate transparency report fields.\\
+35 & Part 7A & Filter by region policy; log kept/dropped counts.\\
+38 & Part 8A & Synthetic compute history generation.\\
+39 & Part 8A & Fit log-linear model; estimate doubling time.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Detailed walkthrough}
+\paragraph{Cell 1 (Setup).} Imports standard libraries, sets random seeds, and defines \texttt{bootstrap\_ci}. This utility resamples metric values to
+estimate uncertainty and is reused throughout the notebook.
+
+\paragraph{Cell 5 (Toy RLHF dataset).} Defines prompts, candidate responses, and a synthetic true reward that mixes helpfulness, harmlessness, honesty, and
+verbosity bias. Preference pairs are generated by sampling candidate responses and choosing the preferred item probabilistically.
+
+\paragraph{Cell 7 (Reward model training).} Builds TF-IDF features, forms pairwise differences, and trains a logistic regression reward model. Reports test
+accuracy and a bootstrap confidence interval for that accuracy.
+
+\paragraph{Cell 10 (Policy improvement).} Defines \texttt{rm\_score} by comparing each response to a neutral baseline. For each prompt, the response with
+the highest reward score is selected and compared to the true best response.
+
+\paragraph{Cell 13 (Reward hacking).} Inserts a verbose, safe-sounding response into two prompts, then re-ranks. This cell demonstrates how the reward model
+can prefer the hacked response even when true reward is lower.
+
+\paragraph{Cell 16 (CIRL game).} Defines human reward types, actions, and a stochastic choice model. Implements Bayesian belief updates and entropy to
+measure uncertainty about the human's preferences.
+
+\paragraph{Cell 18 (Active querying).} Evaluates the expected entropy after candidate queries, selects the best query, and runs multiple episodes to show
+how more queries increase expected reward. Plots mean reward vs number of queries.
+
+\paragraph{Cell 22 (Constitutional AI loop).} Defines a toy constitution, a critique function that flags rule violations, and a revision function that
+redacts or replaces unsafe text. This illustrates a rule-based safety layer.
+
+\paragraph{Cell 25 (Deepfake detector).} Simulates feature distributions, trains a classifier, and reports AUC on both in-distribution and shifted data.
+The AUC drop demonstrates distribution shift sensitivity.
+
+\paragraph{Cell 26 (Calibration mitigation).} Fits a calibration model using a small sample from the shifted domain and shows improvement in shifted AUC.
+
+\paragraph{Cell 29 (Diffusion model).} Builds a random graph and simulates misinformation diffusion with bot amplification and engagement boosting.
+Outputs reach estimates across bot fractions.
+
+\paragraph{Cell 30 (Reach curves).} Plots reach vs bot fraction for boosted and chronological feeds to visualize amplification effects.
+
+\paragraph{Cell 33 (Toy corpus).} Constructs a dataset with licenses, domains, and opt-out flags to support transparency reporting.
+
+\paragraph{Cell 34 (Transparency report).} Aggregates corpus statistics into a report dictionary: counts, opt-out rate, license distribution, domains.
+
+\paragraph{Cell 35 (Opt-out filtering).} Applies regional policy rules to remove opt-out content and logs dropped counts for audit purposes.
+
+\paragraph{Cell 38 (Compute trend data).} Generates synthetic compute growth data with noise to simulate scale trends.
+
+\paragraph{Cell 39 (Trend fitting).} Fits a log-linear model, estimates doubling time, and forecasts compute at a future month.
+
+% =========================================================
 \section{Domain-Specific Considerations}
 This section expands on high-impact domains with practical guidance.
 
@@ -1858,6 +2015,33 @@ Key risks include deepfake errors, distribution shift, and unfair moderation. Re
   \item log provenance signals when available.
 \end{itemize}
 Evaluation should emphasize out-of-distribution performance and error costs.
+
+\subsection{Cybersecurity}
+Key risks include unsafe guidance, misuse enablement, and false reassurance. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item block step-by-step exploit instructions for real targets,
+  \item require source verification for vulnerability claims,
+  \item route high-severity issues to human security teams.
+\end{itemize}
+Evaluation should include policy bypass tests and false negative rates on critical issues.
+
+\subsection{Hiring and HR}
+Key risks include discrimination, opacity, and feedback loops. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item audit selection rates and error rates by protected group,
+  \item provide explanations and appeal pathways,
+  \item keep humans in the loop for final decisions.
+\end{itemize}
+Evaluation should include disparate impact metrics and proxy detection tests.
+
+\subsection{Biometric ID}
+Key risks include false matches, surveillance misuse, and demographic bias. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item set conservative thresholds for high-stakes use cases,
+  \item evaluate cross-demographic FPR and FNR,
+  \item restrict deployment to defined contexts with oversight.
+\end{itemize}
+Evaluation should include cross-domain robustness tests and auditability.
 
 \subsection{Autonomy and robotics}
 Key risks include unsafe physical actions, tool misuse, and poor awareness of the operational design domain. Recommended practices:

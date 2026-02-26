@@ -47,7 +47,8 @@ This repository is now organized as a complete, audit-ready project for accounta
 │   ├── build_all.sh
 │   ├── generate_evidence_manifest.sh
 │   ├── validate_project.sh
-│   └── validate_evidence_content.py
+│   ├── validate_evidence_content.py
+│   └── validate_report_completeness.py
 ├── tmp/
 │   └── pdfs/
 ├── .gitignore
@@ -58,6 +59,7 @@ This repository is now organized as a complete, audit-ready project for accounta
 
 - Full evidence pack with no unresolved placeholders in `report/evidence/`.
 - IEEE-format report source and compiled PDF in `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`.
+- Report completeness gate enforcing a 20+ page IEEE report and required section coverage.
 - Cleanly separated legacy drafts in `report/archive/legacy_reports/`.
 - Synced and completed `answers/artifacts/` documentation.
 - Completed notebook copies in both `code/` and `answers/` for final submission use.
@@ -97,6 +99,12 @@ Run semantic-only evidence checks:
 
 ```bash
 make validate-content
+```
+
+Run report completeness checks only:
+
+```bash
+make validate-report
 ```
 
 Run complete build + validation pipeline:

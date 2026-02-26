@@ -9,6 +9,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
 \usepackage{float}
+\usepackage{listings}
 \usetikzlibrary{arrows.meta,positioning,shapes,calc}
 
 \newcommand{\term}[1]{\textbf{#1}}
@@ -16,6 +17,14 @@
 \newcommand{\artifact}[1]{\texttt{#1}}
 \newcommand{\role}[1]{\textsc{#1}}
 \newcommand{\law}[1]{\textbf{#1}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  showstringspaces=false
+}
 
 \title{Accountability Frameworks for AI Systems: Operationalizing Legal and Technical Duties}
 
@@ -134,6 +143,10 @@ This appendix provides concise, example-oriented excerpts that reflect the artif
 \input{appendix_expanded}
 \input{appendix_checklists}
 \input{appendix_question_bank}
+\input{worked_examples}
+\input{domain_cases}
+\input{math_appendix}
+\input{coding_walkthroughs}
 \input{appendix_additional}
 
 \bibliographystyle{IEEEtran}

@@ -1,0 +1,92 @@
+\section{Mathematical Appendix: Definitions and Proofs}
+
+\subsection{Confusion matrix and derived rates}
+For binary classification, outcomes are summarized by true positives (TP), false positives (FP), false negatives (FN),
+and true negatives (TN). Standard rates are:
+\begin{align}
+\mathrm{TPR} &= \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}, &
+\mathrm{FPR} &= \frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}}, \\
+\mathrm{FNR} &= \frac{\mathrm{FN}}{\mathrm{TP}+\mathrm{FN}}, &
+\mathrm{TNR} &= \frac{\mathrm{TN}}{\mathrm{FP}+\mathrm{TN}}.
+\end{align}
+
+\textbf{Proof (rate identities).} By definition, $\mathrm{TPR}+\mathrm{FNR}=(\mathrm{TP}+\mathrm{FN})/(\mathrm{TP}+\mathrm{FN})=1$.
+Similarly, $\mathrm{FPR}+\mathrm{TNR}=1$. \hfill $\square$
+
+\subsection{Selection rate and disparate impact}
+Selection rate (SR) is $\mathrm{SR}=(\mathrm{TP}+\mathrm{FP})/N$. Disparate impact is the ratio of selection rates between
+protected groups:
+\begin{equation}
+\mathrm{DI} = \frac{\mathrm{SR}_B}{\mathrm{SR}_A}.
+\end{equation}
+
+When $\mathrm{DI}<0.80$, many governance programs require review or mitigation. This ratio is sensitive to both model
+behavior and underlying base rates, which is why it must be contextualized with domain knowledge.
+
+\subsection{Calibration and Brier score}
+A probabilistic model is calibrated if $P(Y=1 \mid S=s)=s$ for score $s \in [0,1]$. The Brier score quantifies
+calibration and accuracy:
+\begin{equation}
+\mathrm{Brier} = \frac{1}{N} \sum_{i=1}^N (p_i - y_i)^2.
+\end{equation}
+Lower values indicate better calibration and accuracy.
+
+\subsection{Expected calibration error (ECE)}
+ECE aggregates calibration gaps across bins $B_k$:
+\begin{equation}
+\mathrm{ECE} = \sum_{k=1}^K \frac{n_k}{N} \left| \mathrm{acc}(B_k) - \mathrm{conf}(B_k) \right|.
+\end{equation}
+ECE is sensitive to binning choices; governance programs should fix bin counts and ranges so results are comparable
+across releases.
+
+\subsection{PSI and non-negativity}
+Population Stability Index (PSI) is defined as:
+\begin{equation}
+\mathrm{PSI} = \sum_i (p_i - q_i) \ln\left(\frac{p_i}{q_i}\right).
+\end{equation}
+
+\textbf{Proof (non-negativity).} Let $x=p_i/q_i$. Then the summand becomes $q_i (x-1)\ln x$. The function
+$f(x)=(x-1)\ln x$ is non-negative for $x>0$, since $(x-1)$ and $\ln x$ share the same sign. Therefore each term is
+non-negative and $\mathrm{PSI} \ge 0$. \hfill $\square$
+
+\subsection{AUROC interpretation}
+The area under the ROC curve can be interpreted as a ranking probability:
+\begin{equation}
+\mathrm{AUROC} = P(S^+ > S^-),
+\end{equation}
+where $S^+$ is the score for a randomly drawn positive example and $S^-$ is for a randomly drawn negative example.
+This is useful for communication because it does not depend on a single threshold.
+
+\subsection{Threshold decisions and distribution shift}
+For a score-based classifier with threshold $t$, the selection rate is $P(S \ge t)$. If the score distribution shifts
+from $P_S$ to $Q_S$, selection rates change even with identical thresholds. This motivates monitoring of $P_S$ and
+$Q_S$ in production and potential recalibration or threshold updates.
+
+\subsection{Cost-sensitive thresholding}
+For binary decisions, expected cost can be expressed as:
+\begin{equation}
+C(t) = c_{fp} \cdot \mathrm{FP}(t) + c_{fn} \cdot \mathrm{FN}(t),
+\end{equation}
+with $c_{fp}$ and $c_{fn}$ as unit costs. Selecting the threshold that minimizes $C(t)$ is a principled policy,
+but the cost assumptions must be documented and approved by governance.
+
+\subsection{Confidence intervals for rate estimates}
+For a proportion $\hat{p}=x/n$, a normal approximation yields:
+\begin{equation}
+\hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}.
+\end{equation}
+Confidence intervals help distinguish real changes in subgroup metrics from noise, especially when subgroup sample
+sizes are small.
+
+\subsection{Tradeoffs between fairness criteria}
+Fairness criteria often conflict in practice. For example, equalized odds requires equal TPR and FPR across groups,
+while calibration requires scores to represent true likelihoods. When base rates differ, these conditions can be in
+tension. Accountability programs should document which criteria are prioritized and why, rather than claiming all
+criteria can be simultaneously satisfied.
+
+\subsection{Calibration vs. equalized odds (sketch)}
+Assume two groups with different base rates. If a score is calibrated in each group, then for any threshold, the
+positive predictive value is tied to the base rate. Equalized odds forces equal TPR and FPR across groups, which
+implies equal positive predictive values only when base rates match. Therefore, full calibration and equalized odds
+cannot generally be satisfied together unless base rates are equal or the model is trivial. This motivates explicit
+policy choices and documentation of the selected fairness target.

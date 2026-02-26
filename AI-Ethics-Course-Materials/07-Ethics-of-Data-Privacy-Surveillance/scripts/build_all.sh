@@ -6,6 +6,7 @@ cd "$ROOT_DIR"
 
 bash scripts/generate_evidence_manifest.sh
 make report-ieee
+make validate-report
 bash scripts/validate_project.sh
 
 echo "[ok] Full build + validation complete"

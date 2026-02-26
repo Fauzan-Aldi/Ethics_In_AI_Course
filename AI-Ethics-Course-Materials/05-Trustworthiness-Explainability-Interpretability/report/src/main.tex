@@ -1770,6 +1770,350 @@ Object detectors can be explained with per-box attributions or saliency maps. A 
 
 \newpage
 
+\section{46. Full numerical SHAP and LIME examples (multiple instances)}
+This section provides concrete, computed attribution tables for multiple synthetic instances. Values are illustrative and are included for learning purposes.
+
+\subsection{SHAP tables for two instances}
+Assume a binary classifier with base value (expected probability) of 0.50. Table~\ref{tab:shap_numeric} lists feature attributions for two instances. The SHAP values sum to the prediction difference from the base value.
+
+\begin{table}[H]
+\centering
+\caption{Synthetic SHAP values for two instances (base value = 0.50).}
+\label{tab:shap_numeric}
+\begin{tabular}{lcc}
+\toprule
+Feature & Instance A & Instance B \\
+\midrule
+$x_1$ & +0.12 & -0.10 \\
+$x_2$ & -0.05 & +0.06 \\
+$x_3$ & +0.08 & +0.02 \\
+$x_4$ & +0.02 & -0.03 \\
+$x_5$ & -0.01 & +0.01 \\
+\midrule
+Sum & +0.16 & -0.04 \\
+Prediction & 0.66 & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Instance A's features collectively push the prediction upward; Instance B's push it slightly below the baseline. This table makes the additive property explicit.
+
+\subsection{LIME coefficients and fidelity (two instances)}
+Table~\ref{tab:lime_numeric} shows local surrogate coefficients for two instances and their local fidelity (measured by $R^2$ on neighborhood samples). High $R^2$ indicates that the linear surrogate approximates the black-box well within the local neighborhood.
+
+\begin{table}[H]
+\centering
+\caption{Synthetic LIME coefficients and fidelity.}
+\label{tab:lime_numeric}
+\begin{tabular}{lcc}
+\toprule
+Feature & Instance A coeff. & Instance B coeff. \\
+\midrule
+$x_1$ & +0.31 & -0.22 \\
+$x_2$ & -0.18 & +0.14 \\
+$x_3$ & +0.27 & +0.06 \\
+$x_4$ & +0.05 & -0.09 \\
+$x_5$ & -0.03 & +0.04 \\
+\midrule
+Local $R^2$ & 0.92 & 0.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Instance B's lower fidelity suggests that its LIME explanation is less reliable. This table illustrates why fidelity must be reported alongside LIME explanations.
+
+\subsection{Consistency check across methods}
+If SHAP and LIME disagree on the sign or magnitude of an important feature, this indicates sensitivity to background or neighborhood assumptions. The correct interpretation is to report the discrepancy, not to choose the explanation that ``looks best.''
+
+\newpage
+
+\section{47. Formal theorem-style proofs and sketches}
+This section presents theorem-style statements with concise proof sketches. Full proofs are beyond scope, but key ideas are highlighted.
+
+\subsection{Theorem: Shapley values are uniquely determined}
+\textbf{Theorem 1 (Shapley uniqueness).} For a cooperative game $f$ on features $N$, there is a unique attribution method that satisfies efficiency, symmetry, dummy, and additivity. That method is the Shapley value.
+
+\textbf{Proof (sketch).} Efficiency requires that attributions sum to the total value. Symmetry requires that equally contributing features receive equal credit. Dummy requires that features with zero marginal contribution receive zero attribution. Additivity ensures linearity across combined games. These axioms define a system of linear equations whose solution is the Shapley value formula. Uniqueness follows from linear independence of the equations.
+
+\subsection{Theorem: Integrated Gradients completeness}
+\textbf{Theorem 2 (IG completeness).} For differentiable $f$ and baseline $x'$, Integrated Gradients satisfies:
+\begin{equation}
+\sum_i \mathrm{IG}_i(x) = f(x) - f(x')
+\end{equation}
+
+\textbf{Proof (sketch).} Consider the path $\gamma(\alpha) = x' + \alpha(x - x')$. By the fundamental theorem of calculus,
+\begin{equation}
+f(x) - f(x') = \int_0^1 \nabla f(\gamma(\alpha)) \cdot (x - x') \, d\alpha
+\end{equation}
+Expanding the dot product yields the IG sum.
+
+\subsection{Theorem: LIME bias bound (informal)}
+\textbf{Theorem 3 (LIME local bias, informal).} If $f$ is twice differentiable and LIME fits a local linear model with kernel width $\sigma$, then the bias of the local linear approximation at $x_0$ is bounded by a term proportional to $\sigma^2 \max \| \nabla^2 f \|$ in the neighborhood.
+
+\textbf{Proof (sketch).} Use a second-order Taylor expansion of $f$ around $x_0$. The linear term is captured by the surrogate; the remainder term is bounded by the Hessian and the squared distance. Kernel weighting with width $\sigma$ yields an expected remainder proportional to $\sigma^2$.
+
+\newpage
+
+\section{48. Step-by-step notebook walkthrough (with outputs)}
+This walkthrough mirrors the notebook execution and provides expected outputs as checkpoints.
+
+\subsection{Step 1: load and inspect data}
+\begin{itemize}[nosep]
+\item Load the dataset, check shape, and summarize class balance.
+\item Output: number of rows, columns, and class counts.
+\end{itemize}
+
+\subsection{Step 2: train baseline models}
+\begin{itemize}[nosep]
+\item Fit logistic regression and random forest.
+\item Output: ROC-AUC, PR-AUC, Brier score for both models.
+\end{itemize}
+
+\subsection{Step 3: generate evaluation plots}
+\begin{itemize}[nosep]
+\item Plot ROC and PR curves.
+\item Output: \texttt{roc\_pr\_curves.png}.
+\end{itemize}
+
+\subsection{Step 4: SHAP global and local explanations}
+\begin{itemize}[nosep]
+\item Compute SHAP values for a test batch.
+\item Output: \texttt{shap\_beeswarm.png}, \texttt{shap\_waterfall.png}.
+\end{itemize}
+
+\subsection{Step 5: SHAP stability}
+\begin{itemize}[nosep]
+\item Repeat SHAP with different backgrounds.
+\item Output: \texttt{shap\_stability\_hist.png}.
+\end{itemize}
+
+\subsection{Step 6: LIME explanations and OOD checks}
+\begin{itemize}[nosep]
+\item Generate LIME bar chart and perturbation scatter.
+\item Output: \texttt{lime\_bar\_chart.png}, \texttt{lime\_perturb\_scatter.png}, \texttt{lime\_ood\_hist.png}.
+\end{itemize}
+
+\subsection{Step 7: subgroup comparison}
+\begin{itemize}[nosep]
+\item Compute subgroup averages and plot heatmap.
+\item Output: \texttt{subgroup\_heatmap.png}.
+\end{itemize}
+
+\subsection{Step 8: causal SCM lab}
+\begin{itemize}[nosep]
+\item Simulate SCM and plot observational vs interventional curves.
+\item Output: \texttt{causal\_vs\_observational.png}.
+\end{itemize}
+
+\subsection{Step 9: attention and mechanistic checks}
+\begin{itemize}[nosep]
+\item Run token ablations and embedding patching.
+\item Output: \texttt{token\_importance.png}, \texttt{patch\_effect.png}.
+\end{itemize}
+
+\subsection{Step 10: trust simulation}
+\begin{itemize}[nosep]
+\item Simulate reliance under explanation conditions.
+\item Output: \texttt{trust\_theater\_accuracy.png}.
+\end{itemize}
+
+\newpage
+
+\section{49. Additional domains (speech, recommender systems, cybersecurity, robotics)}
+This section extends the domain guidance beyond the core set.
+
+\subsection{Speech and audio}
+Speech models are sensitive to temporal distortions, background noise, and speaker variation. Explanations should include time-frequency saliency and perturbation tests that remove or mask phoneme segments. Robustness checks should include noise injection and speaker swaps.
+
+\subsection{Recommender systems}
+Recommenders often rely on high-dimensional embeddings and implicit feedback. Explanations should focus on interpretable proxies such as item categories or recent interactions. Causal concerns are critical because recommendations can alter user behavior. Reports should highlight feedback loops and perform counterfactual audits where feasible.
+
+\subsection{Cybersecurity}
+Intrusion detection and malware classification are adversarial settings. Explanations can leak detection logic, so they should be restricted to internal audit use. Robustness tests should include adversarial obfuscation, and explanation stability should be assessed under crafted inputs.
+
+\subsection{Robotics}
+Robotic decision systems operate in closed-loop environments. Explanations should be tied to sensor inputs and control actions, and validated with intervention tests (e.g., altering sensor readings or action constraints). Safety requires that explanations be aligned with formal safety checks rather than purely post-hoc visualizations.
+
+\newpage
+
+\section{50. Expanded SHAP/LIME tables with per-feature baselines (5 instances)}
+This section provides a larger numeric example with five instances and explicit per-feature baselines. Values are illustrative but internally consistent.
+
+\subsection{Per-feature baselines}
+Assume five features with baseline values:
+\begin{equation}
+b = (x_1^{(0)}, x_2^{(0)}, x_3^{(0)}, x_4^{(0)}, x_5^{(0)}) = (0.5, 1.0, 0.0, 2.0, -1.0)
+\end{equation}
+The model's base prediction at this baseline is $f(b)=0.50$.
+
+\subsection{SHAP values for five instances}
+Table~\ref{tab:shap5} shows SHAP values for five instances. The sum of SHAP values plus the base prediction yields the final prediction for each instance.
+
+\begin{table}[H]
+\centering
+\caption{SHAP values for five instances (base prediction 0.50).}
+\label{tab:shap5}
+\begin{tabular}{lccccc}
+\toprule
+Feature & Inst 1 & Inst 2 & Inst 3 & Inst 4 & Inst 5 \\
+\midrule
+$x_1$ & +0.10 & -0.06 & +0.02 & +0.04 & -0.01 \\
+$x_2$ & +0.05 & +0.02 & -0.03 & +0.01 & -0.04 \\
+$x_3$ & -0.02 & +0.04 & +0.06 & -0.01 & +0.03 \\
+$x_4$ & +0.01 & -0.03 & +0.00 & +0.05 & -0.02 \\
+$x_5$ & +0.00 & +0.01 & -0.02 & -0.04 & +0.02 \\
+\midrule
+Sum & +0.14 & -0.02 & +0.03 & +0.05 & -0.02 \\
+Prediction & 0.64 & 0.48 & 0.53 & 0.55 & 0.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{LIME coefficients and fidelity for five instances}
+Table~\ref{tab:lime5} shows LIME surrogate coefficients for the same five instances along with local $R^2$ fidelity. Lower fidelity indicates unreliable local explanations.
+
+\begin{table}[H]
+\centering
+\caption{LIME coefficients and fidelity for five instances.}
+\label{tab:lime5}
+\begin{tabular}{lccccc}
+\toprule
+Feature & Inst 1 & Inst 2 & Inst 3 & Inst 4 & Inst 5 \\
+\midrule
+$x_1$ & +0.28 & -0.19 & +0.05 & +0.12 & -0.08 \\
+$x_2$ & +0.11 & +0.07 & -0.09 & +0.03 & -0.10 \\
+$x_3$ & -0.06 & +0.12 & +0.15 & -0.05 & +0.09 \\
+$x_4$ & +0.04 & -0.10 & +0.01 & +0.16 & -0.07 \\
+$x_5$ & +0.02 & +0.04 & -0.05 & -0.11 & +0.03 \\
+\midrule
+Local $R^2$ & 0.91 & 0.83 & 0.76 & 0.68 & 0.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+Instances 4 and 5 have lower fidelity (0.68 and 0.57), suggesting their LIME explanations should be treated as tentative or rejected. This table illustrates why LIME outputs must be paired with fidelity metrics.
+
+\newpage
+
+\section{51. Formal proofs (step-by-step derivations)}
+This section expands key results with stepwise derivations.
+
+\subsection{Shapley efficiency derivation}
+Let $v(S)$ be the model output with feature subset $S$. The Shapley value for feature $i$ is:
+\begin{equation}
+\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(|N|-|S|-1)!}{|N|!}\big(v(S \cup \{i\}) - v(S)\big)
+\end{equation}
+Summing across all features:
+\begin{equation}
+\sum_{i \in N}\phi_i
+ = \sum_{i \in N} \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(|N|-|S|-1)!}{|N|!}\big(v(S \cup \{i\}) - v(S)\big)
+\end{equation}
+Each pair $(S, i)$ appears exactly once as a marginal contribution from $S$ to $S \cup \{i\}$. The combinatorial weights ensure that each coalition's total contribution is counted exactly once, yielding:
+\begin{equation}
+\sum_{i \in N}\phi_i = v(N) - v(\emptyset)
+\end{equation}
+This is the efficiency property.
+
+\subsection{Integrated Gradients completeness derivation}
+Define $\gamma(\alpha)=x' + \alpha(x - x')$. Then:
+\begin{equation}
+f(x)-f(x') = \int_0^1 \frac{d}{d\alpha} f(\gamma(\alpha)) d\alpha
+\end{equation}
+By the chain rule:
+\begin{equation}
+\frac{d}{d\alpha} f(\gamma(\alpha)) = \nabla f(\gamma(\alpha)) \cdot (x - x')
+\end{equation}
+So:
+\begin{equation}
+f(x)-f(x') = \int_0^1 \sum_i (x_i-x_i') \frac{\partial f(\gamma(\alpha))}{\partial x_i} d\alpha
+\end{equation}
+Rearranging:
+\begin{equation}
+f(x)-f(x') = \sum_i (x_i-x_i') \int_0^1 \frac{\partial f(\gamma(\alpha))}{\partial x_i} d\alpha
+\end{equation}
+which is exactly the IG completeness property.
+
+\subsection{LIME bias bound derivation (sketch)}
+Let $f$ be twice differentiable. By Taylor expansion around $x_0$:
+\begin{equation}
+f(x_0 + \Delta) = f(x_0) + \nabla f(x_0)\cdot \Delta + \frac{1}{2}\Delta^T H(x_0)\Delta + O(\|\Delta\|^3)
+\end{equation}
+LIME fits a linear model using weighted samples $\Delta$. The expected squared bias is dominated by the quadratic term:
+\begin{equation}
+\mathbb{E}[\text{bias}^2] \propto \mathbb{E}[\Delta^T H \Delta]^2
+\end{equation}
+For isotropic kernels with width $\sigma$, $\mathbb{E}[\|\Delta\|^2] \propto \sigma^2$, yielding a bias term proportional to $\sigma^2\|H\|$.
+
+\newpage
+
+\section{52. Complete notebook walkthrough (cell-by-cell expected outputs)}
+This section provides a cell-by-cell guide aligned with the notebook structure.
+
+\subsection{Cell 1: imports and seeds}
+\textbf{Expected output:} no output; random seeds set.
+
+\subsection{Cell 2: load dataset}
+\textbf{Expected output:} dataset shape, class counts, feature names.
+
+\subsection{Cell 3: train/test split}
+\textbf{Expected output:} train/test sizes and class balance.
+
+\subsection{Cell 4: baseline models}
+\textbf{Expected output:} logistic regression and random forest metrics.
+
+\subsection{Cell 5: ROC/PR curves}
+\textbf{Expected output:} \texttt{roc\_pr\_curves.png}.
+
+\subsection{Cell 6: SHAP global summary}
+\textbf{Expected output:} \texttt{shap\_beeswarm.png}.
+
+\subsection{Cell 7: SHAP local}
+\textbf{Expected output:} \texttt{shap\_waterfall.png}.
+
+\subsection{Cell 8: SHAP stability}
+\textbf{Expected output:} \texttt{shap\_stability\_hist.png}.
+
+\subsection{Cell 9: LIME explanations}
+\textbf{Expected output:} \texttt{lime\_bar\_chart.png}, \texttt{lime\_perturb\_scatter.png}.
+
+\subsection{Cell 10: LIME OOD histogram}
+\textbf{Expected output:} \texttt{lime\_ood\_hist.png}.
+
+\subsection{Cell 11: subgroup analysis}
+\textbf{Expected output:} \texttt{subgroup\_heatmap.png}.
+
+\subsection{Cell 12: causal SCM}
+\textbf{Expected output:} \texttt{causal\_vs\_observational.png}.
+
+\subsection{Cell 13: adversarial explanation gaming}
+\textbf{Expected output:} \texttt{kernelshap\_scaffold.png}, \texttt{ood\_histogram.png}.
+
+\subsection{Cell 14: attention and mechanistic}
+\textbf{Expected output:} \texttt{token\_importance.png}, \texttt{patch\_effect.png}.
+
+\subsection{Cell 15: trust simulation}
+\textbf{Expected output:} \texttt{trust\_theater\_accuracy.png}.
+
+\newpage
+
+\section{53. Domain expansion with datasets and evaluation protocols}
+This section adds dataset examples and evaluation protocols for additional domains.
+
+\subsection{Speech}
+\textbf{Dataset examples:} LibriSpeech, Common Voice. \textbf{Evaluation:} word error rate, robustness under noise injection, explanation stability across speakers. \textbf{Protocol:} compute time-frequency saliency, run phoneme ablations, compare attribution stability across noise conditions.
+
+\subsection{Recommender systems}
+\textbf{Dataset examples:} MovieLens, Amazon Reviews. \textbf{Evaluation:} hit rate, NDCG, user-level fairness, counterfactual exposure audits. \textbf{Protocol:} explain recommendations using item features, test stability across user history perturbations, evaluate feedback loop bias.
+
+\subsection{Cybersecurity}
+\textbf{Dataset examples:} CIC-IDS, MalwareBazaar samples. \textbf{Evaluation:} detection rate, false positive rate under adversarial obfuscation, explanation stability under crafted inputs. \textbf{Protocol:} run perturbation tests on binaries or traffic features and check attribution consistency.
+
+\subsection{Robotics}
+\textbf{Dataset examples:} CARLA simulator logs, OpenAI Gym control traces. \textbf{Evaluation:} task success, safety violations, explanation faithfulness under sensor perturbations. \textbf{Protocol:} intervene on sensor channels, test whether attribution shifts align with control changes.
+
+\newpage
+
 \appendices
 
 \section{Glossary of key terms}

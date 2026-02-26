@@ -1,0 +1,125 @@
+\section{Worked Examples and Case Studies}
+
+\subsection{Worked example: fairness audit for a hiring model}
+Assume a binary classifier produces hiring recommendations. The confusion matrices below summarize outcomes by group.
+
+\begin{table*}[t]
+\caption{Example confusion matrices by group}
+\label{tab:confusion_example}
+\centering
+\footnotesize
+\begin{tabular}{p{2.2cm} p{1.5cm} p{1.5cm} p{1.5cm} p{1.5cm} p{1.8cm}}
+\toprule
+Group & TP & FP & FN & TN & Total \\
+\midrule
+Group A & 40 & 20 & 10 & 130 & 200 \\
+Group B & 20 & 10 & 20 & 100 & 150 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Selection rate (SR) is defined as:
+\begin{equation}
+\mathrm{SR} = \frac{\mathrm{TP} + \mathrm{FP}}{N}.
+\end{equation}
+
+For Group A, $\mathrm{SR}_A = 60/200 = 0.30$. For Group B, $\mathrm{SR}_B = 30/150 = 0.20$.
+The disparate impact (DI) ratio is:
+\begin{equation}
+\mathrm{DI} = \frac{\mathrm{SR}_B}{\mathrm{SR}_A} = \frac{0.20}{0.30} = 0.67.
+\end{equation}
+
+If the policy threshold is DI $< 0.80$ triggers review, this system fails the threshold. TPR and FPR can be computed as
+$\mathrm{TPR} = \mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$ and $\mathrm{FPR} = \mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$.
+For Group A, $\mathrm{TPR}_A = 0.80$, $\mathrm{FPR}_A = 0.13$. For Group B, $\mathrm{TPR}_B = 0.50$, $\mathrm{FPR}_B = 0.09$.
+The gap suggests both disparate impact and opportunity disparity, motivating mitigation or additional human oversight.
+
+\subsection{Worked example: drift detection using PSI}
+Population Stability Index (PSI) compares a baseline distribution $p$ to a current distribution $q$:
+\begin{equation}
+\mathrm{PSI} = \sum_i (p_i - q_i) \ln\left(\frac{p_i}{q_i}\right).
+\end{equation}
+
+Suppose baseline bins are $p = [0.50, 0.30, 0.20]$ and current bins are $q = [0.35, 0.40, 0.25]$.
+Then:
+\begin{align}
+\mathrm{PSI} &\approx (0.50-0.35)\ln(0.50/0.35) \\
+&+ (0.30-0.40)\ln(0.30/0.40) \\
+&+ (0.20-0.25)\ln(0.20/0.25) \\
+&\approx 0.15\cdot0.357 - 0.10\cdot(-0.288) - 0.05\cdot(-0.223) \\
+&\approx 0.053 + 0.029 + 0.011 = 0.093.
+\end{align}
+
+If the monitoring threshold is PSI $> 0.25$ for escalation, the system remains below threshold but signals a measurable
+shift that should be tracked.
+
+\subsection{Worked example: evidence bundle assembly}
+A deployment package for a high-risk system should include:
+\begin{itemize}[leftmargin=*]
+  \item AIA with sign-off and residual risk acceptance.
+  \item Model card and datasheet documenting intent and data provenance.
+  \item Evaluation report with subgroup metrics and thresholds.
+  \item Monitoring plan with alert thresholds and owner assignments.
+  \item Runtime logging policy and retention schedule.
+\end{itemize}
+
+A practical evidence index may contain a JSON entry per artifact with fields for filename, hash, version, and approval
+status. The index itself is versioned and linked to the release ticket.
+
+\subsection{Worked example: incident response timeline}
+A bias alert triggers the incident workflow:
+\begin{enumerate}[leftmargin=*]
+  \item Detection: monitoring alert indicates DI below threshold.
+  \item Triage: incident severity assigned and stakeholders notified.
+  \item Containment: automated decisions paused; human review required.
+  \item Investigation: audit logs and evaluation reports reviewed.
+  \item Remediation: threshold recalibration and retraining if needed.
+  \item Verification: new evaluation and updated AIA sign-off.
+\end{enumerate}
+
+\subsection{Worked example: GenAI content moderation}
+A generative assistant is used in customer support. Risks include hallucinated guidance and unsafe content. Controls
+include prompt guardrails, output filters, and human review for sensitive responses. Monitoring tracks safety violations
+per 1,000 outputs, with escalation thresholds and incident reporting when violations exceed limits.
+
+\subsection{Worked example: calibration error for triage scores}
+A triage model outputs a risk score $s$ used to prioritize cases. The expected calibration error (ECE) is:
+\begin{equation}
+\mathrm{ECE} = \sum_{k=1}^K \frac{n_k}{N} \left| \mathrm{acc}(B_k) - \mathrm{conf}(B_k) \right|.
+\end{equation}
+Assume three bins with $(n_k, \mathrm{acc}, \mathrm{conf})$ equal to
+$(100, 0.10, 0.20)$, $(50, 0.60, 0.50)$, and $(50, 0.85, 0.80)$. Then:
+\begin{align}
+\mathrm{ECE} &= 0.5 \cdot 0.10 + 0.25 \cdot 0.10 + 0.25 \cdot 0.05 \\
+&= 0.05 + 0.025 + 0.0125 = 0.0875.
+\end{align}
+If the governance threshold is ECE $< 0.05$, the model fails calibration and must be recalibrated or restricted to
+advisory use only.
+
+\subsection{Worked example: cost-sensitive thresholding in fraud detection}
+Two candidate thresholds are evaluated for a fraud model. Threshold $t_1$ yields 200 false positives and 30 false
+negatives. Threshold $t_2$ yields 350 false positives and 15 false negatives. If the cost of a false positive is
+$c_{fp}=5$ and a false negative is $c_{fn}=100$, the expected cost is:
+\begin{equation}
+C(t) = c_{fp} \cdot \mathrm{FP}(t) + c_{fn} \cdot \mathrm{FN}(t).
+\end{equation}
+Thus $C(t_1)=200\cdot5 + 30\cdot100 = 4000$ and $C(t_2)=350\cdot5 + 15\cdot100 = 3250$. Even though $t_2$ produces
+more false alarms, it minimizes expected loss. The rationale and cost assumptions must be documented in the AIA and
+approved by the product owner.
+
+\subsection{Worked example: adverse action reasons for credit underwriting}
+A lender uses a simple linear score with normalized features:
+\begin{equation}
+\mathrm{score} = 0.8 \cdot \mathrm{DTI} + 0.6 \cdot \mathrm{delinquencies}
+- 0.3 \cdot \mathrm{credit\_age}.
+\end{equation}
+For a borrower with $\mathrm{DTI}=0.45$, $\mathrm{delinquencies}=2$, and $\mathrm{credit\_age}=3$, the score is
+$0.8\cdot0.45 + 0.6\cdot2 - 0.3\cdot3 = 0.66$. If the approval threshold is 0.50, the decision is a decline. The
+top contributing adverse action reasons are high delinquencies and high DTI. The decision record should include the
+feature contributions, the threshold, and the policy basis for the cutoff.
+
+\subsection{Worked example: appeal outcomes in content moderation}
+An NLP moderation system flags content for removal. In one month, 12,000 items are flagged, 2,400 are appealed, and
+960 are restored after review. The appeal rate is $2,400/12,000=0.20$ and the reversal rate is $960/2,400=0.40$.
+A high reversal rate indicates over-enforcement and triggers threshold tuning and retraining. The postmortem records
+should link reversals to specific model versions and policy rules.

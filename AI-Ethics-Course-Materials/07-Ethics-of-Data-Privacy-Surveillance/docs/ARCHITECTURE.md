@@ -23,6 +23,7 @@
 - Structural checks: required paths, file presence.
 - Syntax checks: JSON validity.
 - Content checks: placeholder scan and semantic evidence validation.
+- Report completeness checks: minimum page count and required section themes.
 - Integrity checks: SHA-256 manifest verification.
 - Build checks: IEEE PDF compilation.
 

@@ -1300,7 +1300,7 @@ While appealing, counterfactual fairness is often difficult to implement in prac
 
 Metric selection should follow from the decision objective and the institutional context. A practical approach is to pre-register the primary fairness metric, report secondary metrics, and explicitly document any conflicts between them. When metrics disagree, the governance process should determine which trade-offs are acceptable, and those decisions should be recorded in documentation artifacts.
 
-\section{Additional case studies}
+\subsection*{Additional case studies}
 
 \subsection*{Housing allocation}
 
@@ -1326,7 +1326,7 @@ Placement systems can influence long-term educational trajectories. Models that 
 
 Longitudinal evaluation and feedback from students are critical for ensuring that fairness goals are aligned with educational outcomes.
 
-\section{Extended case study notes}
+\subsection*{Extended case study notes}
 
 \subsection*{Public benefits and welfare}
 
@@ -1393,6 +1393,227 @@ A governance playbook turns audit results into operational practice. A strong pl
 \item \textbf{Incident response:} define escalation steps when harms are discovered.
 \item \textbf{Stakeholder engagement:} formalize community review and feedback channels.
 \item \textbf{Sunset criteria:} define when the system should be retired or replaced.
+\end{itemize}
+
+\subsection*{Extended audit questions (continued)}
+\begin{itemize}[leftmargin=*]
+\item Is there a documented theory of change for the decision policy?
+\item Are benefits and harms explicitly defined and quantified?
+\item Are there documented fairness thresholds that trigger review?
+\item Are audit scripts reviewed by an independent party?
+\item Is there a formal sign-off workflow for audit results?
+\item Are audit results archived with versioned datasets and code?
+\item Are the same metrics computed across all relevant subgroups?
+\item Are subgroup sample sizes reported alongside metrics?
+\item Are confidence intervals or uncertainty bounds reported?
+\item Are outlier cases investigated and documented?
+\item Are there known correlations between protected attributes and key features?
+\item Are feature distributions stable across time windows?
+\item Are there data collection gaps by geography or institution?
+\item Are data sources updated on a predictable schedule?
+\item Are data entry errors tracked and corrected?
+\item Is there a documented data lineage for each feature?
+\item Are labeling guidelines reviewed for bias?
+\item Are labelers trained and evaluated for consistency?
+\item Is there a process for resolving labeling disputes?
+\item Are downstream systems dependent on model outputs identified?
+\item Are there safeguards against model output misuse?
+\item Are thresholds adjusted when prevalence shifts?
+\item Are decision makers trained on model limitations?
+\item Are decision makers warned against automation bias?
+\item Are explanations available at the point of decision?
+\item Are explanations tested for usability and comprehension?
+\item Are appeals tracked and analyzed for patterns?
+\item Are recourse pathways equally accessible across groups?
+\item Are error corrections fed back into data pipelines?
+\item Are there constraints on use beyond the original scope?
+\item Is there an audit trail for overrides and manual changes?
+\item Are metrics monitored in production dashboards?
+\item Are model outputs sampled for quality checks?
+\item Are fairness metrics re-evaluated after policy changes?
+\item Are fairness metrics re-evaluated after data shifts?
+\item Are governance roles documented and publicized internally?
+\item Is there a responsible individual for compliance reporting?
+\item Are incident response timelines defined?
+\item Are escalation contacts known to decision operators?
+\item Are third-party vendors subject to audit obligations?
+\item Are procurement contracts aligned with fairness requirements?
+\item Are system logs retained for audit and accountability?
+\item Are privacy risks assessed for sensitive attributes?
+\item Are data minimization practices documented?
+\item Are security controls in place for audit datasets?
+\item Are external stakeholders consulted during audits?
+\item Are audit findings communicated to affected communities?
+\item Are remediation plans documented and tracked?
+\item Are timelines for remediation enforced?
+\item Are fairness trade-offs revisited at regular intervals?
+\item Are fairness metrics aligned with domain-specific norms?
+\item Are non-technical interventions considered alongside model changes?
+\item Are costs of intervention quantified and approved?
+\item Is the model decommissioning plan documented?
+\item Are post-deployment studies conducted to assess impact?
+\item Is there a channel for whistleblowing or concerns?
+\item Are audits integrated into organizational risk management?
+\item Are audit results used in performance reviews or incentives?
+\item Are datasets labeled with intended use restrictions?
+\item Are model outputs stress-tested against extreme scenarios?
+\item Are proxy variables explicitly documented in model cards?
+\item Are fairness metrics tested on holdout datasets?
+\item Are training data biases compared to deployment data?
+\item Are fairness metrics computed for intersectional groups?
+\item Are fairness outcomes tracked over multiple cohorts?
+\item Are sampling weights documented and reproducible?
+\item Is there a plan for handling missing protected attributes?
+\item Are synthetic data or simulations clearly labeled?
+\item Are reproducibility scripts included with reports?
+\item Are audit findings reviewed by legal counsel when required?
+\item Are audit results consistent across repeated runs?
+\item Are human override rates monitored for bias?
+\item Are decision delays tracked for operational impacts?
+\item Are there checks for data leakage or label leakage?
+\item Are fairness constraints tested for stability under drift?
+\item Are alternative models compared for fairness robustness?
+\item Are system updates communicated to stakeholders?
+\item Are transparency notices provided to affected individuals?
+\item Is the decision system regularly re-approved by governance?
+\item Are audit results summarized in public-facing documentation?
+\item Are mitigations prioritized based on risk severity?
+\item Are enforcement mechanisms defined for non-compliance?
+\item Are audit records retained for a defined period?
+\item Are fairness dashboards accessible to oversight bodies?
+\end{itemize}
+
+\subsection*{Extended audit questions (continued II)}
+\begin{itemize}[leftmargin=*]
+\item Is there a documented rationale for each protected attribute included in audits?
+\item Are proxy features mapped to potential protected attributes and reviewed periodically?
+\item Is there an explicit plan for handling missing protected attribute data?
+\item Are synthetic or inferred protected attributes clearly labeled and justified?
+\item Are fairness metrics computed for overlapping cohorts across time periods?
+\item Are fairness metrics compared across different data sources when possible?
+\item Are domain experts involved in defining the label and its interpretation?
+\item Are labels audited for systematic under-reporting in any group?
+\item Is there a clear policy on the use of sensitive attributes in modeling?
+\item Are data access requests logged and reviewed for compliance?
+\item Are audit datasets stored in secure, access-controlled locations?
+\item Are audit results reproducible by an independent reviewer?
+\item Are audit scripts tested on synthetic edge cases?
+\item Are audit pipelines integrated into continuous integration workflows?
+\item Are audit results summarized in a consistent reporting template?
+\item Are deviations from audit standards documented and approved?
+\item Are model updates subject to fairness regression testing?
+\item Are fairness regression tests versioned and maintained over time?
+\item Are fairness metrics evaluated under alternative labeling definitions?
+\item Are alternative threshold policies explored and documented?
+\item Are threshold policies stable under small data perturbations?
+\item Are model explanations evaluated for demographic disparities?
+\item Are explanation methods validated for reliability and consistency?
+\item Are decision-makers trained to interpret scores as probabilistic, not deterministic?
+\item Are decision-makers instructed on appropriate use cases and limits?
+\item Are adverse impact ratios computed where relevant?
+\item Are policy constraints formally encoded in the decision workflow?
+\item Are exceptions to policy constraints logged and reviewed?
+\item Are recourse processes accessible in multiple languages where needed?
+\item Are appeals outcomes monitored for systematic disparities?
+\item Are there policies to prevent retaliatory impacts after appeals?
+\item Are model performance metrics aligned with organizational KPIs?
+\item Are fairness KPIs included in performance evaluations?
+\item Are governance bodies provided with plain-language summaries?
+\item Are public transparency statements updated after model changes?
+\item Are audit findings communicated to regulators when required?
+\item Are third-party audits conducted at a regular cadence?
+\item Are audit budgets secured for ongoing compliance?
+\item Are risks of automation bias assessed for operators?
+\item Are human override decisions audited for fairness impacts?
+\item Are model outputs checked for outlier or extreme values?
+\item Are sanity checks implemented for input ranges and validity?
+\item Are backtesting procedures used to evaluate historical impacts?
+\item Are counterfactual or simulation analyses used for rare events?
+\item Are bias mitigation strategies prioritized by impact and feasibility?
+\item Are mitigation effects monitored after deployment?
+\item Are mitigation strategies reversible if unintended harms occur?
+\item Are local community impacts assessed beyond aggregate metrics?
+\item Are there mechanisms to detect emergent harms not captured by metrics?
+\item Are user feedback channels actively monitored and acted upon?
+\item Are fairness targets reviewed when legal standards change?
+\item Are models retired when they no longer meet fairness standards?
+\item Are fallback policies documented for system outages?
+\item Are data vendors required to meet fairness and quality standards?
+\item Are acquisition contracts aligned with audit and transparency needs?
+\item Are fairness audits extended to downstream systems using model outputs?
+\item Are cross-team dependencies documented to avoid hidden impacts?
+\item Are fairness assessments part of procurement review processes?
+\item Are audit findings incorporated into risk management registers?
+\item Are ethics reviews repeated after major changes or incidents?
+\item Are compliance checks aligned with external standards such as NIST AI RMF?
+\item Are fairness policies reviewed by legal and ethics committees?
+\item Are monitoring alerts tested for false positives and false negatives?
+\item Are monitoring dashboards accessible to oversight stakeholders?
+\item Are incident response drills performed periodically?
+\item Are communications plans in place for public incidents?
+\item Are fairness risks considered in crisis management planning?
+\item Are data deletion requests handled consistently across groups?
+\item Are retention schedules reviewed for bias impacts?
+\item Are audit archives preserved for sufficient duration?
+\item Are audit datasets de-identified where possible?
+\item Are privacy-preserving techniques considered for sensitive analyses?
+\item Are changes in decision volume tracked alongside fairness metrics?
+\item Are evaluation datasets representative of deployment conditions?
+\item Are audit summaries written for non-technical audiences?
+\item Are independent experts consulted on contested fairness choices?
+\item Are lessons learned from audits incorporated into training materials?
+\item Are audit processes adjusted based on post-deployment feedback?
+\item Are fairness evaluations integrated into product lifecycle milestones?
+\item Are the costs of fairness interventions explicitly budgeted?
+\item Are potential trade-offs communicated to affected communities?
+\item Are staff incentives aligned with fairness goals?
+\item Are harm mitigation plans tested before deployment?
+\item Are policy exceptions documented with justification?
+\item Are fairness outcomes audited for long-term cumulative effects?
+\end{itemize}
+
+\subsection*{Extended audit questions (continued III)}
+\begin{itemize}[leftmargin=*]
+\item Are audit objectives reviewed and updated at least annually?
+\item Are fairness metrics compared against historical baselines?
+\item Are decision outcomes segmented by geography or institution?
+\item Are subgroup metrics compared across intersectional categories?
+\item Are error costs documented in monetary or social terms?
+\item Are impacted communities involved in metric selection?
+\item Are there mechanisms to contest audit findings internally?
+\item Are audit teams independent from model development teams?
+\item Are audit tools tested for reproducibility across environments?
+\item Are fairness results integrated into risk registers and reports?
+\item Are post-deployment audits scheduled at fixed intervals?
+\item Are audit results tied to remediation budgets and timelines?
+\item Are model changes reviewed for unintended fairness regressions?
+\item Are decision thresholds revalidated after distribution shifts?
+\item Are new data sources evaluated for fairness impact before use?
+\item Are data partnership agreements aligned with transparency goals?
+\item Are end users informed about automated decision assistance?
+\item Are decision policies documented in plain language?
+\item Are human overrides logged with reasons and outcomes?
+\item Are overrides audited for systematic patterns across groups?
+\item Are monitoring alerts routed to accountable owners?
+\item Are audit datasets protected from unauthorized access?
+\item Are privacy-preserving audits considered for sensitive domains?
+\item Are fairness tests run before and after major policy updates?
+\item Are model outputs reviewed for disparate error concentration?
+\item Are boundary cases reviewed with domain experts?
+\item Are audits aligned with external standards when applicable?
+\item Are training materials updated to reflect audit findings?
+\item Are escalation pathways documented for high-risk failures?
+\item Are fairness dashboards maintained with clear ownership?
+\item Are audit summaries provided to oversight committees?
+\item Are downstream impacts evaluated beyond immediate decisions?
+\item Are system operators trained on interpreting fairness metrics?
+\item Are fairness metrics tracked alongside operational metrics?
+\item Are decision volumes monitored for shifts that affect parity?
+\item Are re-audit triggers based on both metrics and incidents?
+\item Are audit records archived for compliance and accountability?
+\item Are third-party audits leveraged for independent validation?
+\item Are audit scopes reviewed after incidents or complaints?
+\item Are fairness reports made accessible to non-technical stakeholders?
 \end{itemize}
 
 \balance

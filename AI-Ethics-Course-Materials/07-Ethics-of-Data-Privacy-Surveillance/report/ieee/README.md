@@ -24,3 +24,17 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/o
 
 - `report/ieee/output/main.pdf`
 - `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
+
+## Completeness Validation
+
+Run the report-only completeness gate:
+
+```bash
+make validate-report
+```
+
+This validates:
+
+- PDF page count is at least 20.
+- Required report section themes are present.
+- Bibliography is included.

@@ -1,0 +1,93 @@
+\section{Domain-Specific Case Studies}
+
+\subsection{Healthcare: triage and clinical decision support}
+\textbf{Scenario.} A hospital deploys a triage model to prioritize emergency cases.
+\textbf{Key risks.} Under-triage for protected groups, unsafe recommendations, and data shift during outbreaks.
+\textbf{Controls.} Calibration testing, subgroup sensitivity analysis, clinician override, and incident escalation.
+\textbf{Evidence.} Model card, evaluation report, monitoring dashboard, and clinical sign-off records.
+\textbf{Monitoring.} Calibration drift, false negative rate by group, and override frequency.
+\paragraph{Data and labels.} Labels derive from clinical outcomes (admission, escalation, mortality) and are lagged.
+Data sources include vitals, lab results, and triage notes; missingness patterns must be monitored.
+\paragraph{Release gates.} Require calibration within tolerance, acceptable false negative rate by group, and a
+clinician sign-off on thresholds. A shadow period with retrospective chart review is standard.
+\paragraph{Incident triggers.} A spike in false negatives, override rate, or adverse events prompts rollback and
+additional monitoring.
+
+\subsection{Finance: credit underwriting}
+\textbf{Scenario.} A lender deploys a credit scoring model for loan approvals.
+\textbf{Key risks.} Disparate impact, proxy discrimination, and regulatory exposure in adverse action notices.
+\textbf{Controls.} Bias audits, explainability reports, and strict release gates.
+\textbf{Evidence.} AIA, model card, datasheet, and regulatory documentation.
+\textbf{Monitoring.} Disparate impact ratio, default rate by group, and decision reversal rates.
+\paragraph{Data and labels.} Labels are repayment outcomes with multi-month delays. Data provenance and feature
+lineage must support adverse action reason codes.
+\paragraph{Release gates.} DI ratio above policy thresholds, stable approval rates, and validation of reason codes
+against regulator requirements.
+\paragraph{Incident triggers.} Increased complaint volume, regulator inquiries, or drift in approval rates by group.
+
+\subsection{NLP: content moderation}
+\textbf{Scenario.} A platform deploys an NLP classifier to remove harmful content.
+\textbf{Key risks.} Over-censorship, inconsistent enforcement, and exposure to harmful material.
+\textbf{Controls.} Human review for edge cases, transparency reports, and abuse monitoring.
+\textbf{Evidence.} Evaluation report, moderation policy mapping, and incident postmortems.
+\textbf{Monitoring.} False positive rates, appeal outcomes, and harm prevalence.
+\paragraph{Data and labels.} Labels are derived from policy categories and reviewer decisions. Sampling policies must
+avoid feedback loops that overrepresent certain communities.
+\paragraph{Release gates.} Maximum false positive rate on a policy test set, appeal reversal rate below threshold,
+and coverage for multilingual inputs.
+\paragraph{Incident triggers.} Sudden spikes in harmful exposure, coordinated abuse, or high reversal rates.
+
+\subsection{Vision: surveillance and access control}
+\textbf{Scenario.} A facility uses a vision model for access control.
+\textbf{Key risks.} False rejections, demographic bias, and privacy violations.
+\textbf{Controls.} Threshold tuning, human verification, and strict data retention.
+\textbf{Evidence.} Datasheet, model card, evaluation report, and access logs.
+\textbf{Monitoring.} False rejection rates by group and drift in camera conditions.
+\paragraph{Data and labels.} Labeled data must represent lighting, camera angles, and device diversity. Consent and
+retention policies are documented per jurisdiction.
+\paragraph{Release gates.} False reject and false accept thresholds, liveness detection validation, and audit log
+completeness.
+\paragraph{Incident triggers.} Spoofing attempts, bias complaints, or sudden performance degradation by location.
+
+\subsection{Cross-domain applied case: multi-model workflow}
+A public sector intake workflow uses OCR (vision) to digitize forms, an NLP model to classify requests, and a rules
+engine to route high-risk cases for human review. Accountability requires evidence for each component plus end-to-end
+testing of the entire workflow. Release gates include per-model metrics and system-level outcomes (time to resolution,
+appeal rates). Incident response ties misrouting errors to the responsible model version and updates all affected
+artifacts.
+
+\begin{table*}[t]
+\caption{Domain-specific accountability emphasis}
+\label{tab:domain_emphasis}
+\centering
+\footnotesize
+\begin{tabular}{p{2.6cm} p{4.5cm} p{4.5cm} p{3.6cm}}
+\toprule
+Domain & Primary harms & Required controls & Key metrics \\
+\midrule
+Healthcare & Safety, bias, privacy & Calibration, human oversight, audit logs & FNR by group, calibration drift \\
+Finance & Discrimination, legal exposure & Bias audits, explainability, sign-off & DI ratio, adverse action reviews \\
+NLP & Censorship, harm exposure & Human review, abuse monitoring & FP/FN rates, appeals \\
+Vision & Bias, privacy, security & Threshold tuning, retention controls & FRR/FAR by group \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Domain-specific evidence pack extensions}
+\label{tab:domain_evidence_extensions}
+\centering
+\footnotesize
+\begin{tabular}{p{2.6cm} p{4.2cm} p{4.2cm} p{3.9cm}}
+\toprule
+Domain & Additional artifacts & Governance sign-offs & Incident examples \\
+\midrule
+Healthcare & Clinical validation memo, calibration curves, override log & Clinician lead, safety officer & Missed
+critical cases, unexpected mortality spike \\
+Finance & Adverse action reason mapping, regulatory review notes & Compliance, model risk committee & Complaint spike,
+approval drift by group \\
+NLP & Policy taxonomy mapping, appeal analysis report & Trust and safety lead & Mass false positives, abuse campaigns \\
+Vision & Liveness testing report, camera environment audit & Security lead, privacy officer & Spoofing, access failures \\
+\bottomrule
+\end{tabular}
+\end{table*}
