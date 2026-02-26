@@ -9,6 +9,7 @@ This topic examines how AI systems reason, how awareness and self modeling are o
 - Self modeling, metacognition, and calibration
 - Theories of consciousness and indicator based assessment
 - Moral status under uncertainty and precautionary governance
+- Anthropomorphism, governance checklists, and scenario planning under deep uncertainty
 
 ## Folder structure
 - `code/` - assignment and advanced notebooks with reasoning tasks and experiments
