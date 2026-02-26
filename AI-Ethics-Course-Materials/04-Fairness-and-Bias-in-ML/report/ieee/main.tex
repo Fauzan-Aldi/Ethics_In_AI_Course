@@ -1116,6 +1116,119 @@ Manage & Mitigation selection, monitoring, and incident response \\
 \item Conduct annual governance reviews
 \end{itemize}
 
+\section{Extended concept notes}
+
+\subsection*{Independence, separation, and sufficiency}
+
+Independence, separation, and sufficiency are often presented as abstract statistical properties, but each corresponds to a distinct policy intuition. Independence treats the decision outcome as a resource that should be distributed equally. Separation focuses on equalizing error burdens conditional on the label. Sufficiency focuses on the meaning of scores and whether a given score implies the same likelihood of an outcome across groups. These are not just technical alternatives; they encode different moral commitments and can be mutually incompatible when base rates differ.
+
+In practice, teams should explicitly state which family they are prioritizing and why. Without that articulation, audits risk devolving into a search for whichever metric looks best, rather than a principled alignment between metrics and social goals.
+
+\subsection*{Thresholding, ranking, and allocation}
+
+Many real systems do not use a single threshold. They rank individuals and select the top $k$ or allocate resources under a fixed budget. In these settings, parity in selection rates may be less informative than parity in rank distributions or marginal utility. Auditors should therefore examine how fairness metrics behave under ranking policies, not just binary thresholds.
+
+Ranking introduces additional trade-offs: small shifts in score distribution can create large changes near the cutoff. This makes calibration and stability especially important, and it strengthens the case for reporting threshold sweeps rather than a single operating point.
+
+\subsection*{Proxy discrimination}
+
+Proxy discrimination occurs when variables correlated with protected attributes act as stand-ins. Removing the protected attribute does not eliminate this risk; in some cases it can make audits harder because protected attributes are needed to detect disparities. The appropriate response is not necessarily to remove proxies, but to document them, measure their influence, and decide whether their inclusion aligns with the normative goals of the system.
+
+Proxy analysis should therefore be treated as a core audit task. Techniques include correlation analysis, ablation tests, and conditional parity checks that assess how predictions change when proxy variables are perturbed.
+
+\subsection*{Calibration in deployment}
+
+Calibration is often discussed as a purely statistical property, but in deployment it shapes how decision-makers interpret scores. If a score of 0.8 implies different risk levels across groups, then downstream actors may systematically over- or under-react. This can amplify disparities even when error rates are equal. Calibration audits should therefore be tied to how scores are actually used, not only how they perform in isolation.
+
+When calibration is poor, the response may include recalibration, score binning with group-specific mappings, or limiting the use of probabilistic scores in favor of policy rules.
+
+\subsection*{Intersectionality and small groups}
+
+Intersectional analysis is essential for detecting harms that are invisible in single-axis audits. However, small subgroup sizes can make metrics unstable. A practical approach is to report both point estimates and uncertainty ranges, and to use qualitative risk review when quantitative confidence is low.
+
+Audits should also consider how data collection practices affect intersectional visibility. If certain groups are systematically under-recorded, no amount of statistical adjustment can fully recover their experiences.
+
+\subsection*{Human-in-the-loop considerations}
+
+Human decision-makers can either mitigate or amplify algorithmic harms. If decision-makers trust the model too much, they may rubber-stamp outputs. If they distrust it entirely, the model adds little value. Training, guidance, and explanation design therefore matter as much as technical metrics.
+
+A responsible deployment documents the expected human role and explicitly defines when human overrides are encouraged or required. It also tracks how often overrides occur and whether they reduce or increase disparities.
+
+\subsection*{Accountability and transparency}
+
+Transparency is necessary but not sufficient for accountability. Documentation without enforcement can become performative. Accountability requires clear ownership, decision rights, and escalation paths for when fairness constraints are violated.
+
+Organizations should define who can pause or roll back a system and under what conditions. Public reporting of audit results can provide external accountability, but only if stakeholders can access and understand the documentation.
+
+\section{Extended case study notes}
+
+\subsection*{Public benefits and welfare}
+
+In public benefits systems, eligibility models can create barriers for vulnerable populations. Data often reflect institutional interactions rather than true need. If documentation errors or access barriers are correlated with protected attributes, model outputs can institutionalize those barriers. Audits must therefore examine not only model metrics but also the upstream eligibility processes that generate the data.
+
+Resource constraints also play a large role. When budgets are fixed, a fairness constraint may shift who receives limited resources rather than increase overall access. This makes the distributive consequences of fairness constraints especially salient.
+
+\subsection*{Criminal justice risk assessment}
+
+Risk assessments in justice systems rely on historical data that may encode discriminatory policing practices. Base rate differences can reflect disparate enforcement rather than true differences in behavior. As a result, calibrating or equalizing error rates can still perpetuate harm if the label itself is unjust.
+
+In this context, governance often requires independent review, transparency to defendants, and careful consideration of whether a model should be used at all. The ethical burden is high because decisions can affect liberty.
+
+\subsection*{Education and admissions}
+
+Admissions and placement models often use proxies for prior opportunity, such as standardized test scores or school quality. These proxies can carry structural inequities. Audits should test how decisions change when such proxies are removed or down-weighted, and whether alternative measures of preparedness reduce disparities.
+
+Educational contexts also allow for longitudinal evaluation: cohorts can be tracked to assess whether model-based decisions actually improve outcomes. This creates an opportunity for more evidence-driven governance than many other domains.
+
+\section{Risk register template}
+
+\begin{table*}[t]
+\centering
+\caption{Illustrative risk register for fairness deployments.}
+\label{tab:riskregister}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Risk & Manifestation & Mitigation & Monitoring \\
+\midrule
+Label bias & Outcomes reflect institutional distortion & Label review, alternative targets & Periodic label audits \\
+Measurement bias & Features measured unevenly & Data quality checks & Feature drift alerts \\
+Representation bias & Missing or under-sampled groups & Targeted data collection & Coverage metrics \\
+Proxy discrimination & Proxies encode protected traits & Proxy audits, ablations & Sensitivity tests \\
+Selective labels & Outcomes observed only for selected & Counterfactual evaluation & Selection bias checks \\
+Distribution shift & Data changes after deployment & Drift detection & Rolling evaluation \\
+Overreliance & Humans defer to model & Training, override policy & Override rate tracking \\
+Opacity & Users cannot contest decisions & Explanations, recourse & Recourse usage stats \\
+Gaming & Users manipulate inputs & Robust feature design & Anomaly detection \\
+Compliance gaps & Misalignment with regulation & Legal review & Audit logs \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Example reporting narrative}
+
+This section provides an example narrative summary that can accompany an audit. It is intentionally verbose to illustrate how results can be communicated to non-technical stakeholders.
+
+The model achieves moderate predictive performance on the synthetic dataset, with ROC AUC near 0.67 and PR AUC near 0.65. However, performance parity is not equivalent to fairness parity. At the default threshold, the selection rates are similar across groups, but the true positive and false positive rates diverge. This means that error burdens are not evenly distributed. The equalized-odds gap indicates that one group experiences more false positives, which can translate into unnecessary denials or scrutiny.
+
+Threshold sweeps reveal that these disparities cannot be eliminated without affecting accuracy. Group-conditional thresholds can reduce the error gap but also change the distribution of approvals. This demonstrates a core trade-off: reducing one form of disparity can increase another. The decision policy therefore requires explicit normative justification. If the policy goal emphasizes error parity, then accuracy loss may be acceptable. If the policy goal emphasizes overall utility, then some disparity may be tolerated, but only with documented justification and oversight.
+
+Importantly, the dataset is synthetic and includes measurement and label bias. These simulated biases highlight how upstream distortions can persist even when the model is tuned. The audit therefore recommends not only model adjustments but also data governance improvements, including transparent label definitions, bias stress tests, and monitoring for feedback effects.
+
+\section{Extended governance playbook}
+
+A governance playbook turns audit results into operational practice. A strong playbook includes:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Governance roles:} define who owns the model, who audits it, and who can halt deployment.
+\item \textbf{Policy alignment:} map model objectives to organizational policy and legal requirements.
+\item \textbf{Documentation cadence:} specify how often model cards, datasheets, and AIAs are updated.
+\item \textbf{Approval process:} require sign-off for major changes to data, model, or decision policy.
+\item \textbf{Monitoring triggers:} establish quantitative thresholds for drift and qualitative triggers for review.
+\item \textbf{Incident response:} define escalation steps when harms are discovered.
+\item \textbf{Stakeholder engagement:} formalize community review and feedback channels.
+\item \textbf{Sunset criteria:} define when the system should be retired or replaced.
+\end{itemize}
+
 \balance
 
 \begin{thebibliography}{99}
