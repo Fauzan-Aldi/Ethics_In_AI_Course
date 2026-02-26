@@ -1,0 +1,218 @@
+\section{Full AIA Template (Detailed)}
+This template is designed for high-impact systems and is intended to be versioned for each release.
+
+\subsection{1. System identification (Required)}
+\begin{itemize}[leftmargin=*]
+  \item System name and unique ID.
+  \item Model version, dataset version, and code commit hash.
+  \item Owning team and accountable executive sponsor.
+  \item Deployment environments (internal, pilot, production).
+  \item Release date and review cadence.
+\end{itemize}
+
+\subsection{2. Purpose and decision context (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Decisions supported or automated.
+  \item Affected individuals and populations.
+  \item Intended use cases and explicit out-of-scope uses.
+  \item Required human oversight and approval steps.
+  \item User rights and contestability pathways.
+\end{itemize}
+
+\subsection{3. Legal and policy mapping (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Applicable laws and regulations by jurisdiction.
+  \item Sector-specific rules and guidance.
+  \item Internal policies and prohibited practices.
+  \item Contractual commitments to customers or regulators.
+\end{itemize}
+
+\subsection{4. Data governance (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Data sources and collection process.
+  \item Legal basis or consent mechanism for data use.
+  \item Sensitive attributes present or inferred.
+  \item Data quality checks and preprocessing steps.
+  \item Retention and deletion policy.
+\end{itemize}
+
+\subsection{5. Risk register (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Risk description and harm category.
+  \item Likelihood, severity, and detectability scores.
+  \item Mitigations and test evidence.
+  \item Residual risk acceptance and sign-off.
+\end{itemize}
+
+\subsection{6. Testing and evaluation (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Performance metrics and evaluation datasets.
+  \item Subgroup fairness metrics and thresholds.
+  \item Robustness and security tests.
+  \item Error analysis and known limitations.
+\end{itemize}
+
+\subsection{7. Transparency and user rights (Required)}
+\begin{itemize}[leftmargin=*]
+  \item User notices and explanations.
+  \item Disclosure of automation in decision workflows.
+  \item Appeal and remediation procedures.
+\end{itemize}
+
+\subsection{8. Monitoring plan (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Metrics for drift, bias, and performance decay.
+  \item Thresholds and escalation triggers.
+  \item On-call ownership and response SLAs.
+  \item Logging fields required for reconstruction.
+\end{itemize}
+
+\subsection{9. Incident response (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Severity taxonomy and reporting criteria.
+  \item Notification obligations and timelines.
+  \item Playbooks for containment and rollback.
+  \item Postmortem requirements and verification tests.
+\end{itemize}
+
+\subsection{10. Sign-off (Required)}
+\begin{itemize}[leftmargin=*]
+  \item Named approvers and dates.
+  \item Residual risk acceptance statement.
+  \item Next review date.
+\end{itemize}
+
+\section{Full Model Card Template (Detailed)}
+\begin{itemize}[leftmargin=*]
+  \item Model name, version, and owner.
+  \item Intended use and out-of-scope uses.
+  \item Training data summary and provenance pointers.
+  \item Evaluation data and benchmark coverage.
+  \item Overall performance metrics and confidence intervals.
+  \item Subgroup metrics and fairness outcomes.
+  \item Known limitations, failure modes, and mitigations.
+  \item Human oversight requirements and escalation rules.
+  \item Monitoring metrics and rollback criteria.
+  \item Change history and planned updates.
+\end{itemize}
+
+\section{Full Datasheet Template (Detailed)}
+\begin{itemize}[leftmargin=*]
+  \item Motivation and intended uses.
+  \item Data sources, collection period, and methodology.
+  \item Composition by population and label distribution.
+  \item Data preprocessing and labeling procedures.
+  \item Known biases, missingness, and representativeness gaps.
+  \item Consent, licensing, and legal basis documentation.
+  \item Privacy considerations and anonymization steps.
+  \item Retention and deletion procedures.
+\end{itemize}
+
+\section{Evaluation Report Template}
+\begin{itemize}[leftmargin=*]
+  \item Dataset splits and evaluation methodology.
+  \item Accuracy, precision, recall, and calibration results.
+  \item Subgroup performance and fairness metrics.
+  \item Robustness tests and stress scenarios.
+  \item Security or adversarial testing outcomes.
+  \item Decision thresholds and acceptance criteria.
+  \item Limitations and open risks.
+\end{itemize}
+
+\section{Monitoring Plan Template}
+\begin{itemize}[leftmargin=*]
+  \item Key metrics (performance, drift, fairness, stability).
+  \item Alert thresholds and escalation contacts.
+  \item Logging fields for audit reconstruction.
+  \item Review cadence and report format.
+  \item Rollback procedures and verification checks.
+\end{itemize}
+
+\section{Risk Register Example}
+\begin{table*}[t]
+\caption{Illustrative risk register excerpt}
+\label{tab:risk_register}
+\centering
+\footnotesize
+\begin{tabular}{p{3.0cm} p{3.0cm} p{2.0cm} p{7.4cm}}
+\toprule
+Risk & Harm type & Score & Mitigation summary \\
+\midrule
+Proxy discrimination & Fairness & High & Subgroup testing, threshold tuning, human review fallback \\
+Data drift & Reliability & Medium & Drift alerts, quarterly retraining review \\
+Unclear notices & Transparency & Medium & User-facing disclosure and appeal workflow \\
+Security abuse & Integrity & Medium & Rate limiting, red-team tests, logging and monitoring \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Incident Response Timeline Example}
+\begin{enumerate}[leftmargin=*]
+  \item Detection: monitoring alert triggered for bias threshold breach.
+  \item Triage: incident severity assigned and stakeholders notified.
+  \item Containment: automated decisions paused; human review required.
+  \item Investigation: root cause analysis and data drift assessment.
+  \item Remediation: retraining or recalibration and updated documentation.
+  \item Verification: post-fix evaluation and audit evidence update.
+\end{enumerate}
+
+\section{Evidence Bundle Index (Expanded)}
+\begin{itemize}[leftmargin=*]
+  \item System ID, version, and deployment date.
+  \item AIA version and sign-off record.
+  \item Model card, datasheet, and evaluation report links.
+  \item Training configuration and data snapshot identifiers.
+  \item Monitoring plan and dashboard references.
+  \item Runtime log retention policy and access controls.
+  \item Incident history and postmortem links.
+\end{itemize}
+
+\section{Record Retention Policy Template}
+\begin{itemize}[leftmargin=*]
+  \item Retention periods by risk tier (low, medium, high).
+  \item Storage location and access control requirements.
+  \item Legal hold procedures for litigation readiness.
+  \item Secure deletion and anonymization processes.
+\end{itemize}
+
+\section{Sample Filled Artifact (Illustrative)}
+\subsection{Model Card (FairHire v1.0.0)}
+\begin{itemize}[leftmargin=*]
+  \item Intended use: decision support for interview prioritization.
+  \item Out-of-scope: fully automated rejection without human review.
+  \item Performance: accuracy 0.822; AUC 0.564; recall 1.000.
+  \item Limitations: synthetic data; potential proxy feature influence.
+  \item Monitoring: monthly fairness audit and drift alerts.
+\end{itemize}
+
+\subsection{Datasheet (FairHire synthetic dataset)}
+\begin{itemize}[leftmargin=*]
+  \item Records: 8,000; features include experience, test score, education.
+  \item Provenance: synthetic data to simulate historical label bias.
+  \item Risks: imbalance in group representation; proxy correlation.
+\end{itemize}
+
+\subsection{AIA Summary (FairHire)}
+\begin{itemize}[leftmargin=*]
+  \item Risks: bias in hiring decisions, distribution shift, transparency gaps.
+  \item Mitigations: subgroup testing, human review, monitoring thresholds.
+  \item Monitoring: drift alert at PSI 0.25; disparity alert at DI 0.8.
+\end{itemize}
+
+\section{Vendor Questionnaire (Extended)}
+\begin{itemize}[leftmargin=*]
+  \item Provide model documentation, training data policy, and evaluation methodology.
+  \item Describe change notification process and update cadence.
+  \item Provide incident history and incident response workflow.
+  \item Describe access controls and abuse monitoring for hosted models.
+  \item Provide data retention, deletion, and opt-out mechanisms.
+\end{itemize}
+
+\section{Contract Clause Checklist}
+\begin{itemize}[leftmargin=*]
+  \item Audit rights and evidence-sharing obligations.
+  \item Model update notification timelines.
+  \item Minimum logging support for traceability.
+  \item Incident reporting timelines and cooperation requirements.
+  \item Data usage and retention commitments.
+\end{itemize}
