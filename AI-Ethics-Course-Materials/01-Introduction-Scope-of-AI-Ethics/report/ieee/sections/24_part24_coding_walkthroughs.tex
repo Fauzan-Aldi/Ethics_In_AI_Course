@@ -73,4 +73,86 @@ def psi(train_vals, deploy_vals, bins):
 \end{lstlisting}
 A rising PSI triggers a re-evaluation or retraining cycle. Monitoring thresholds should be documented and reviewed by a governance owner.
 
+\subsection{Workflow 5: Group metrics and fairness report}
+\begin{lstlisting}[language=Python,style=ieeecode]
+from src import metrics
+
+test_df = X_te.copy()
+test_df["y_true"] = y_te.values
+test_df["group"] = g_te.values
+test_df["pred"] = (probs >= 0.5).astype(int)
+
+group_report = metrics.group_metrics(
+    test_df, "y_true", "pred", "group"
+)
+print(group_report[[
+    "group", "tpr", "fpr", "ppv", "base_rate"
+]])
+\end{lstlisting}
+The resulting table is the core fairness report used in Part 4. It should be paired with a written policy statement describing which disparities are acceptable and why.
+
+\subsection{Workflow 6: Threshold sweep with cost-sensitive scoring}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+from src import metrics
+
+def cost_score(y_true, y_pred, fp_cost, fn_cost):
+    counts = metrics.confusion_counts(y_true, y_pred)
+    return fp_cost * counts["fp"] + fn_cost * counts["fn"]
+
+thresholds = np.linspace(0.1, 0.9, 17)
+scores = []
+for t in thresholds:
+    preds = metrics.threshold_predictions(probs, t)
+    score = cost_score(y_te, preds, fp_cost=1.0, fn_cost=3.0)
+    scores.append((t, score))
+best_t = min(scores, key=lambda x: x[1])[0]
+\end{lstlisting}
+Cost-sensitive selection makes explicit the relative harm of false positives and false negatives. The chosen threshold should be documented and reviewed.
+
+\subsection{Workflow 7: Temperature scaling for calibration}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+from src import calibration
+
+bins = np.linspace(0.0, 1.0, 6)
+before = calibration.expected_calibration_error(
+    probs, y_te, bins
+)
+temp, scaled = calibration.temperature_scale(probs, y_te)
+after = calibration.expected_calibration_error(
+    scaled, y_te, bins
+)
+\end{lstlisting}
+Temperature scaling improves calibration without changing rank order. Report the chosen temperature and compare ECE before and after.
+
+\subsection{Workflow 8: Lightweight model card export}
+\begin{lstlisting}[language=Python,style=ieeecode]
+from src import reporting
+
+card = reporting.build_model_card(
+    model_name="log_reg_baseline",
+    overall_metrics=overall,
+    group_metrics=group_report,
+    data_summary={
+        "rows": len(df),
+        "features": FEATURE_COLS,
+        "label": LABEL_COL,
+    },
+    limitations="Single dataset evaluation only."
+)
+reporting.save_json(card, "code/outputs/model_card.json")
+\end{lstlisting}
+The model card provides a structured summary of performance, intended use, and limitations. It should be updated on each retraining cycle.
+
+\subsection{Workflow 9: End-to-end pipeline runner}
+The repository includes a script that executes the full workflow and writes artifacts to \CodeInline{code/outputs/}. Example usage:
+\begin{lstlisting}[language=Python,style=ieeecode]
+python code/run_pipeline.py \
+    --data code/data/compas-scores-two-years.csv \
+    --out code/outputs \
+    --threshold 0.5
+\end{lstlisting}
+This runner creates group metrics, overall metrics, risk--coverage curves, and a JSON model card for documentation.
+
 % ============================================================
