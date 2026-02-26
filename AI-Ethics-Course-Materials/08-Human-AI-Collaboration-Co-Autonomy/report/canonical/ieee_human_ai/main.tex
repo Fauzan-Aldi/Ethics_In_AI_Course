@@ -1956,6 +1956,123 @@ Cell & Type & Code-level walkthrough & Main outputs and dependencies \\
 \bottomrule
 \end{longtable}
 
+\subsection*{Formal Proof Sketches and Additional Guarantees}
+\subsection{PAC-Bayes Derivation Sketch via Change of Measure}
+Define bounded loss $\ell(h,z)\in[0,1]$, prior $P$, posterior $Q$, and empirical risk $\hat{L}(h)$. A standard route uses the Donsker-Varadhan change-of-measure inequality:
+\begin{equation}
+\mathbb{E}_{Q}[f(h)] \le \mathrm{KL}(Q\|P) + \ln \mathbb{E}_{P}[e^{f(h)}].
+\end{equation}
+Setting $f(h)=\eta\left(L(h)-\hat{L}(h)\right)$ and applying concentration for bounded losses yields, with probability at least $1-\delta$:
+\begin{equation}
+\mathbb{E}_{Q}[L(h)] \le \mathbb{E}_{Q}[\hat{L}(h)]
++
+\sqrt{\frac{\mathrm{KL}(Q\|P)+\ln\frac{2\sqrt{n}}{\delta}}{2(n-1)}}.
+\end{equation}
+When $L$ is replaced by constrained composite loss $L_{\lambda}$, the same structure holds as long as boundedness is preserved by normalization.
+
+\subsection{Empirical Calibration Bound Refinement}
+For bin $b$ with size $n_b$, define $g_b=|\hat{y}_b-\hat{p}_b|$. Hoeffding yields:
+\begin{equation}
+\Pr(g_b>\epsilon)\le 2e^{-2n_b\epsilon^2}.
+\end{equation}
+Applying a union bound over $B$ bins gives:
+\begin{equation}
+\Pr\left(\max_b g_b>\epsilon\right)\le 2B e^{-2n_{\min}\epsilon^2}.
+\end{equation}
+Hence, with confidence $1-\delta$:
+\begin{equation}
+\max_b g_b \le \sqrt{\frac{\ln(2B/\delta)}{2n_{\min}}}.
+\end{equation}
+This provides a direct sample-complexity rule for per-bin reliability claims in audit settings.
+
+\subsection{Neyman-Pearson Quantile Selection with Finite-Sample Guard}
+Given negative scores $\{s_i^{(0)}\}_{i=1}^{n_0}$ and false-positive budget $\alpha$, empirical quantile threshold is:
+\begin{equation}
+t_\alpha = \text{Quantile}_{1-\alpha}\left(\{s_i^{(0)}\}\right).
+\end{equation}
+To guarantee \emph{high-probability} FPR control under finite $n_0$, use a conservative budget:
+\begin{equation}
+\alpha' = \alpha - \sqrt{\frac{\ln(1/\beta)}{2n_0}},
+\end{equation}
+and threshold at $t_{\alpha'}$. Then FPR exceedance probability is bounded by $\beta$ under IID assumptions.
+
+\subsection*{Cell-to-Artifact Dependency Map}
+\begin{longtable}{@{}p{2.2cm}p{6.2cm}p{7.0cm}@{}}
+\toprule
+Cell range & Primary functions & Produced or consumed artifacts \\
+\midrule
+1--10 & Setup, simulator primitives, policy baselines & In-memory runtime objects and policy callables \\
+11--15 & Logged data generation, feature engineering, model fitting & Logged dataframe; fitted click/harm/autonomy models \\
+16--22 & OPE helpers and online-vs-offline validation & OPE estimates, propensity columns, validation summaries \\
+23--27 & Contextual bandit online experiments and tradeoff plotting & Result tables and core harm-vs-CTR figure objects \\
+28--33 & Sequential tests, active review, adversarial gaming runs & A/B traces, audit load metrics, gamed stress-test outcomes \\
+34--39 & DP utility tests and interpretability/calibration diagnostics & DP output summaries, feature importance plot, calibration data \\
+40--46 & Experiment harness, exports, test checks & CSV/TEX export files and deterministic sanity-check logs \\
+47--55 & Advanced OPE/DR and fairness-constrained policy variants & DR diagnostics, fairness-constrained simulation outputs \\
+56--63 & Drift detection, selective prediction, CUPED variance reduction & Drift indicators, coverage-risk curve, CUPED-adjusted estimates \\
+64--70 & Framing, sweeps, ablations, paper-ready refresh & Final paper-ready artifacts in canonical output directory \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Script-Level Pipeline Walkthrough}
+\subsection{Build and Check Scripts}
+\begin{longtable}{@{}p{5.2cm}p{10.2cm}@{}}
+\toprule
+Script & Responsibility and interface contract \\
+\midrule
+\texttt{scripts/execute\_canonical\_notebook.sh} & Executes canonical notebook and writes executed notebook plus generated artifacts under canonical run directory. \\
+\texttt{scripts/sync\_artifacts.sh} & Normalizes and copies notebook outputs into canonical artifact schema paths with stable filenames. \\
+\texttt{scripts/build\_ieee\_report.sh} & Builds canonical IEEE LaTeX source and emits final PDF to fixed output path. \\
+\texttt{scripts/check\_structure.sh} & Verifies folder naming constraints, required files, and repository structural conventions. \\
+\texttt{scripts/check\_duplicates.sh} & Enforces duplicate-hash policy and archive separation requirements. \\
+\texttt{scripts/check\_pdf\_render.sh} & Renders canonical PDF pages to PNG for visual QA pass/fail gating. \\
+\texttt{scripts/check\_manifest\_consistency.sh} & Verifies archive manifest rows match actual moved-file states. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Make Target Execution Graph}
+\begin{enumerate}[leftmargin=1.2em]
+  \item \texttt{make notebook}: executes canonical notebook and syncs artifacts.
+  \item \texttt{make report}: compiles canonical IEEE report and stores final PDF.
+  \item \texttt{make check}: runs structure, duplicate, manifest, and render checks.
+  \item \texttt{make all}: executes notebook, report, and check in deterministic order.
+\end{enumerate}
+
+\subsection*{Domain Deployment Checklist Matrix}
+\begin{longtable}{@{}p{3.0cm}p{3.6cm}p{3.6cm}p{3.6cm}p{3.2cm}@{}}
+\toprule
+Domain & Pre-deploy gate & Runtime monitoring & Incident trigger & Mandatory fallback \\
+\midrule
+Cybersecurity & Critical-incident recall floor and false-positive budget sign-off & Queue age, containment latency, high-severity miss rate & Consecutive high-severity misses or SOC overload & Route to analyst-first triage and tighten thresholds \\
+Hiring/HR & Fairness and adverse-impact audit pass & Selection disparity and appeal backlog & Protected-group disparity breach beyond policy margin & Pause autonomous ranking; enforce human adjudication \\
+Biometric ID & Sensor and demographic calibration pass & False-reject and false-accept drift by environment & Security-zone false-accept breach or dispute spikes & Secondary verification and conservative threshold rollback \\
+Autonomous vehicles & ODD safety-case approval and disengagement budget pass & Near-miss rate, handoff latency, perception uncertainty drift & Tail-risk event cluster or ODD boundary violations & Degraded safe mode and ODD restriction rollback \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Extended Notation and Symbol Table}
+\begin{longtable}{@{}p{2.4cm}p{4.0cm}p{7.0cm}@{}}
+\toprule
+Symbol & Type & Meaning in this report \\
+\midrule
+$\pi$ & Policy & Decision rule mapping context and item set to ranked action. \\
+$U$ & Metric & Utility proxy (click/engagement-weighted value term). \\
+$H$ & Metric & Harm event indicator or normalized harm rate term. \\
+$A_{pen}$ & Metric & Autonomy penalty proxy reflecting agency reduction. \\
+$W$ & Metric & Well-being delta or trajectory-quality term. \\
+$\lambda_H$ & Coefficient & Harm penalty weight in constrained objective. \\
+$\lambda_A$ & Coefficient & Autonomy penalty weight in constrained objective. \\
+$\tau_H,\tau_A$ & Thresholds & Release-gate constraints for harm and autonomy. \\
+$Q,P$ & Distributions & PAC-Bayes posterior and prior over hypothesis space. \\
+$\mathrm{KL}(Q\|P)$ & Complexity term & Divergence controlling posterior complexity relative to prior. \\
+$\alpha$ & Budget & False-positive budget in Neyman-Pearson thresholding. \\
+$t_\alpha$ & Threshold & Score threshold selected to satisfy error-rate constraint. \\
+$\widehat{\mathrm{ECE}}$ & Statistic & Empirical expected calibration error across bins. \\
+$\rho$ & Operations metric & Review queue utilization or service saturation ratio. \\
+$\bar{H}_t$ & Drift statistic & Rolling window harm average used for alerting logic. \\
+\bottomrule
+\end{longtable}
+
 \section*{References}
 \begin{thebibliography}{18}
 \bibitem{thalerSunstein}
