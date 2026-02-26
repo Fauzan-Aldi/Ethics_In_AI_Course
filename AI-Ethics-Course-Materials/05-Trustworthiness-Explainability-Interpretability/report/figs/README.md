@@ -1,24 +1,12 @@
-This directory should contain the figures produced by the companion Jupyter notebook for the XAI assignment.
+# Figures
 
-Expected filenames (place the generated images here):
+This directory stores all figures referenced by the IEEE report.
 
-- roc_pr_curves.png        # ROC and Precision-Recall curves for baseline models
-- shap_beeswarm.png        # SHAP beeswarm summary plot
-- shap_waterfall.png       # SHAP waterfall for a representative instance
-- shap_stability_hist.png  # Histogram of SHAP stability metrics
-- subgroup_heatmap.png     # Heatmap comparing local explanations across subgroups
-- causal_vs_observational.png  # Observational vs interventional SCM curves
-- kernelshap_scaffold.png  # KernelSHAP attributions for the adversarial scaffold
-- lime_bar_chart.png       # LIME surrogate coefficients bar chart
-- lime_perturb_scatter.png # LIME perturbation neighborhood scatter plot
-- lime_ood_hist.png        # LIME perturbations vs real-data OOD histogram
-- ood_histogram.png        # OOD detector histogram
-- token_importance.png     # Attention vs gradient importance visualization
-- patch_effect.png         # Mechanistic patching effect on model output
-- trust_theater_accuracy.png # Trust / accuracy bar chart from the simulation
+## How figures are generated
+Figures are exported by the assignment notebook:
+- `code/xai_epistemic_foundations_assignment.ipynb`
 
-How to generate:
-1. Open the assignment notebook and run all cells end-to-end. The notebook saves figures into this `figs/` directory by default.
-2. If figures are not present, run the specific plotting cells in the notebook that create the corresponding figure names.
+The notebook writes plots directly into `report/figs/` so the report can compile without manual copying.
 
-If you want me to generate and insert concrete figures into the report, I can run the notebook (if you permit execution here) and save the outputs into this directory.
+## Do not edit by hand
+These images are treated as derived artifacts. If a figure is missing or outdated, rerun the notebook and re export figures instead of editing files manually.

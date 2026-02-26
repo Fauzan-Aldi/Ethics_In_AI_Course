@@ -1,37 +1,30 @@
 # 05-Trustworthiness-Explainability-Interpretability
 
-**Topic description:** XAI, local vs global interpretability, SHAP, LIME, attention
+## Purpose
+This topic provides a complete, notebook aligned treatment of explainability. It emphasizes that explanations are claims that require evaluation, and that post hoc tools like SHAP and LIME are distribution dependent and can mislead without careful testing.
 
-## Structure
+## What this topic covers
+- What counts as an explanation (model facing vs world facing)
+- SHAP and LIME with stability and sensitivity analysis
+- Local to global pitfalls and subgroup heterogeneity
+- Causal vs correlational explanations via a synthetic SCM
+- Explanation gaming, attention faithfulness, and trust calibration
+- Mechanistic interpretability mini labs
 
-This folder contains topic-specific material organized as follows:
+## Folder structure
+- `code/` - assignment and advanced research notebooks
+- `report/` - IEEE report source, figures, and archives
 
-- `code/` – Jupyter notebooks and dependencies for assignments and research
-- `report/` – IEEE report sources, figures, builds, and archived legacy PDFs
+## Where to start
+1. Read the IEEE report in `report/xai_epistemic_foundations_ieee.pdf`.
+2. Run the assignment notebook in `code/xai_epistemic_foundations_assignment.ipynb` to regenerate figures.
+3. Use the advanced notebooks for additional research modules.
+
+## Key artifacts
+- `report/xai_epistemic_foundations_ieee.pdf`
+- `code/xai_epistemic_foundations_assignment.ipynb`
+- `report/figs/` (generated figures)
 
 ## Usage
-
-Run notebooks interactively from `code/` and compile/update reports in `report/` using `report/README.md`.
-
-## Notes
-
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- xai_epistemic_foundations_advanced_research_notebook.ipynb
-- xai_epistemic_foundations_assignment.ipynb
-- xai_epistemic_foundations_ultra_advanced_notebook_v2.ipynb
-- README.md
-- requirements.txt
-- requirements.lock.txt
-
-### Report directory
-- src/main.tex
-- xai_epistemic_foundations_ieee.pdf
-- figs/
-- build/
-- archive/
-- README.md
+- See `code/README.md` for environment setup and notebook details.
+- See `report/README.md` for build steps and figure linkage.
