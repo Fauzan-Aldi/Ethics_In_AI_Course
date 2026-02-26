@@ -626,6 +626,255 @@ For a complete submission, include the following artifacts:
 \end{itemize}
 If figures are missing, re-run the notebook's figure export cell to regenerate them.
 
+
+\section{14. Expanded taxonomy of explanations and audiences}
+Interpretability discussions often collapse multiple objectives into a single question, such as "Is the model interpretable?" In practice, an explanation is always a relation between a model, an audience, and a purpose \cite{miller2019social, lipton2016mythos}. This section expands the taxonomy to make those relations explicit and operational.
+
+\subsection{Explananda, stakeholders, and purposes}
+The explanandum is the specific fact or decision being explained. In this assignment, the explanandum is typically a single prediction (local) or a summary of model behavior (global). Stakeholders differ in what they need:
+\begin{itemize}[nosep]
+\item \textbf{Developers} need explanations for debugging and failure analysis.
+\item \textbf{Auditors} need explanations for accountability and compliance.
+\item \textbf{Decision makers} need explanations for calibrated reliance.
+\item \textbf{Affected individuals} need explanations for contestability and recourse.
+\end{itemize}
+Purposes include debugging, justification, discovery of spurious correlations, and communication. A faithful explanation for debugging may not be comprehensible to a non-technical audience, and a human-friendly explanation may not be faithful. The report therefore treats explainability as a multi-objective design problem rather than a single metric \cite{doshi2017rigorous}.
+
+\subsection{Explanation forms and their tradeoffs}
+Different explanation forms emphasize different epistemic claims. Table~\ref{tab:explanation_forms} summarizes common forms and typical risks.
+
+\begin{table}[H]
+\centering
+\caption{Common explanation forms and typical use cases.}
+\label{tab:explanation_forms}
+\begin{tabular}{p{0.26\linewidth} p{0.68\linewidth}}
+\toprule
+Form & Typical use and risks \\
+\midrule
+Feature attribution & Highlights influential features; sensitive to background distributions and correlation structure. \\
+Example-based & Shows similar cases or prototypes; can be misleading if similarity is superficial or biased. \\
+Counterfactual & Shows minimal changes that flip predictions; depends on realism constraints and causal assumptions. \\
+Rule-based & Provides human-readable rules; may oversimplify non-linear behavior. \\
+Mechanistic & Interprets internal circuits or components; may be harder to audit for non-experts. \\
+Causal & Claims about interventions; requires explicit SCM assumptions and evidence. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transparency, interpretability, and scope}
+Transparency refers to a model being simple or directly inspectable (e.g., linear models). Interpretability is broader and includes post-hoc methods on opaque models. A transparent model can still be misinterpreted if its features are mis-specified, while a black-box model can sometimes be interpreted in limited, local ways. This report treats interpretability as \emph{scope-bound}: a method may be valid for a limited class of claims (e.g., local, model-facing) but not for global or causal claims \cite{lipton2016mythos, jacovi2020faithful}.
+
+\subsection{Contrastive and counterfactual explanations}
+Humans often ask "Why outcome A instead of B?" rather than "Why A?" This contrastive form aligns with counterfactual explanations and recourse. However, counterfactuals require a notion of feasible changes. For tabular data, feasibility can be encoded as immutable features (age, sex) and constrained changes (bounded lab values). Without feasibility constraints, counterfactual explanations can be misleading or infeasible in practice.
+
+\subsection{Model-facing vs world-facing claims}
+Model-facing explanations describe how a model maps inputs to outputs. World-facing explanations assert causal relationships in the real world. Post-hoc explainers such as SHAP and LIME are, at best, model-facing \cite{janzing2019feature}. When a report mixes these categories, it conflates correlation with causation. Throughout the rest of this report we keep this distinction explicit.
+
+\newpage
+
+\section{15. Evaluation protocols and metrics (detailed)}
+Explanations are claims, and claims require tests. This section expands the evaluation framework with concrete protocols and common failure modes \cite{doshi2017rigorous, jacovi2020faithful}.
+
+\subsection{Faithfulness tests}
+Faithfulness asks whether the explanation tracks the model's behavior. Common tests include:
+\begin{itemize}[nosep]
+\item \textbf{Deletion and insertion tests:} Remove important features and observe prediction changes; add them back and observe recovery.
+\item \textbf{Ablation or masking:} Zero out or mask features and measure sensitivity.
+\item \textbf{Surrogate fidelity:} Measure how well a local surrogate approximates the black-box in the neighborhood (e.g., local $R^2$).
+\end{itemize}
+A faithful explainer should induce large prediction changes when purportedly important features are removed and small changes when unimportant features are removed.
+
+\subsection{Stability tests}
+Stability asks whether explanations vary appropriately under small perturbations. Stability is not the same as invariance; it is correctness under known perturbations.
+\begin{itemize}[nosep]
+\item \textbf{Background sensitivity:} Vary SHAP backgrounds and measure rank correlations.
+\item \textbf{Seed sensitivity:} Rerun LIME with different seeds and sample sizes.
+\item \textbf{Neighborhood invariance:} Compare explanations for near-neighbors.
+\end{itemize}
+Instability can indicate that a method is ill-posed for the current data or task \cite{bucincka2020proxy}.
+
+\subsection{Scope alignment and subgroup validity}
+Global explanations created by aggregating local explanations can be misleading if sampling is biased or subgroup heterogeneity is high. A minimal protocol is to stratify by subgroup and compare feature rankings; if rankings differ, any global explanation should be qualified.
+
+\subsection{Human evaluation}
+Human evaluation is required for tasks where explanations are intended for decision support or accountability. Typical measures include decision accuracy, error detection rates, time to decision, and calibrated reliance. Placebo-controlled designs can detect cases where explanations increase trust without increasing correctness \cite{eiband2019placebo, poursabzi2021manipulating}.
+
+\begin{table}[H]
+\centering
+\caption{Evaluation dimensions and typical tests.}
+\label{tab:eval_tests}
+\begin{tabular}{p{0.28\linewidth} p{0.66\linewidth}}
+\toprule
+Dimension & Typical tests \\
+\midrule
+Faithfulness & deletion/insertion, ablation, surrogate fidelity \\
+Stability & background sensitivity, seed sensitivity, neighbor invariance \\
+Scope alignment & subgroup comparisons, stratified aggregation \\
+Human factors & decision accuracy, misuse/disuse, placebo controls \\
+Governance & documentation, audit trails, versioned artifacts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\section{16. Related work synthesis}
+This section provides a concise synthesis of the literature cited throughout the report, organized by theme.
+
+\subsection{Interpretability taxonomy and epistemic framing}
+Lipton argues that interpretability is not a single property but a family of objectives, which motivates the report's separation of transparency and post-hoc explanations \cite{lipton2016mythos}. Doshi-Velez and Kim formalize interpretability as a scientific problem with explicit evaluation protocols, which informs the report's insistence on testing explanations rather than trusting them \cite{doshi2017rigorous}.
+
+\subsection{Post-hoc attribution methods}
+SHAP provides additive attributions motivated by Shapley values and is sensitive to background distributions \cite{lundberg2017unified}. LIME fits a local surrogate but can be misled by the perturbation distribution and neighborhood choice \cite{ribeiro2016lime}. Both methods are useful as model-facing diagnostics, but they do not justify causal claims \cite{janzing2019feature}.
+
+\subsection{Attention and mechanistic interpretability}
+Attention weights are not guaranteed to be faithful explanations, as shown in multiple empirical analyses \cite{jain2019attention, serrano2019attention, wiegreffe2019attention}. Mechanistic interpretability takes a different approach by probing internal circuits and using interventions to test causal claims about computation \cite{olah2021framework, olah2022induction, anthropic2024mapping, openai2025sparsecircuits}.
+
+\subsection{Human factors and trust}
+Explanations can increase subjective trust without improving performance. Placebo explanation effects and misaligned proxies show that human evaluations must measure calibrated reliance rather than satisfaction \cite{lee2004trust, eiband2019placebo, bucincka2020proxy, poursabzi2021manipulating}.
+
+\newpage
+
+\section{17. Causal reasoning deep dive}
+The report distinguishes model-facing explanations from world-facing causal claims. This section provides a compact causal primer and a practical checklist for when causal statements are defensible.
+
+\subsection{Structural causal models}
+A structural causal model (SCM) represents variables and causal mechanisms with a directed graph and structural equations. Interventions are modeled with the \emph{do}-operator, which breaks incoming edges to an intervened variable. Observational correlations do not in general identify interventional effects. This is precisely why feature attributions should not be interpreted as causal by default \cite{janzing2019feature}.
+
+\subsection{Intervention vs observation}
+Observational quantities such as $P(Y\,|\,X=x)$ can differ from interventional quantities $P(Y\,|\,do(X=x))$. In the notebook, the synthetic SCM section illustrates this gap. When explanations claim causal effect, the report requires either randomized interventions or a defensible SCM that supports identification.
+
+\subsection{Counterfactuals and recourse}
+Counterfactual explanations ask "What minimal change would flip the decision?" A valid counterfactual must respect feasibility constraints (immutable features, realistic ranges) and causal dependencies (changing one variable may require changes in others). Without feasibility constraints, counterfactuals can appear actionable while being physically or ethically impossible.
+
+\subsection{Practical causal checks}
+In practice, causal claims can be stress-tested with:
+\begin{itemize}[nosep]
+\item interventional simulations in synthetic SCMs,
+\item randomized A/B tests (when ethical and legal),
+\item causal invariance checks across environments.
+\end{itemize}
+These checks are expensive, but they provide the only defensible basis for world-facing explanations.
+
+\newpage
+
+\section{18. Failure modes and red teaming}
+Explanations can fail in predictable ways. This section summarizes common failure modes and suggests red-team tests.
+
+\subsection{Distribution shift and out-of-distribution regions}
+When the input distribution shifts, post-hoc explainers may be applied to regions the model never saw during training. LIME perturbations can be OOD by construction, and SHAP backgrounds can mismatch the deployment distribution. A minimal defense is to monitor OOD scores and restrict explanations to in-distribution regions.
+
+\subsection{Explanation gaming}
+Slack et al.\ demonstrate that a model can be constructed to produce benign explanations while relying on undesirable features in-distribution \cite{slack2020fooling}. Red-team tests should include adversarial scaffolds and checks that explanations remain stable under controlled perturbations.
+
+\subsection{Proxy discrimination and spurious features}
+Feature attributions can highlight proxies for protected attributes. Even if a protected attribute is excluded, correlated variables may drive predictions. Reports should include subgroup analysis and proxy checks to reduce the risk of spurious fairness claims.
+
+\subsection{Narrative bias and over-interpretation}
+Humans often over-interpret salient visualizations. Explanation users can infer causal stories from correlations or treat artifacts as definitive proofs. This motivates strict wording in reports ("model-facing" vs "causal") and explicit uncertainty statements.
+
+\newpage
+
+\section{19. Deployment, governance, and audit (expanded)}
+Deployment introduces new requirements beyond model performance and local explanations. Governance ties explanations to accountability.
+
+\subsection{Documentation artifacts}
+Documentation should include model cards, data sheets, explainer cards, and versioned notebooks. These artifacts make the system auditable and help distinguish between model-facing and world-facing claims \cite{doshi2017rigorous}.
+
+\subsection{Monitoring and drift}
+Explanations must be monitored for drift. A drifted explanation pipeline can be more dangerous than a drifted classifier because it erodes trust while masking errors. Minimum monitoring includes:
+\begin{itemize}[nosep]
+\item distributional checks on features and predictions,
+\item explanation stability dashboards,
+\item alerts on large attribution shifts for stable inputs.
+\end{itemize}
+
+\subsection{Decision logging and contestability}
+High-stakes deployments require decision logs that record inputs, predictions, and explanations. These logs support appeals and audits. If explanations are contested, the system should provide a reproducible trail linking the output to specific model versions and explainer settings.
+
+\subsection{Regulatory alignment}
+Sector-specific guidance (e.g., financial regulators) emphasizes explainability, governance, and auditability. While policies differ, a robust report should document assumptions, validation protocols, and failure modes \cite{eba2021ai}.
+
+\newpage
+
+\section{20. Implementation blueprint and checklists}
+This section provides a concrete blueprint that maps from raw models to a deployable explanation pipeline.
+
+\subsection{End-to-end blueprint}
+A minimal pipeline can be structured in five phases:
+\begin{enumerate}[leftmargin=*, itemsep=0.3em]
+\item Data audit and preprocessing: check missingness, encoding, and leakage.
+\item Baseline model training and evaluation: select a model, compute metrics, and validate calibration.
+\item Explanation generation: compute local and global explanations with documented settings.
+\item Explanation evaluation: run faithfulness, stability, and scope alignment tests.
+\item Governance and reporting: package artifacts, logs, and human evaluation results.
+\end{enumerate}
+
+\subsection{Checklist table}
+Table~\ref{tab:checklist} provides a compact checklist suitable for grading or audit.
+
+\begin{table}[H]
+\centering
+\caption{Checklist for a complete explainability submission.}
+\label{tab:checklist}
+\begin{tabular}{p{0.78\linewidth} p{0.14\linewidth}}
+\toprule
+Item & Done \\
+\midrule
+Dataset description, split protocol, and baseline metrics & [ ] \\
+SHAP analysis with background sensitivity & [ ] \\
+LIME analysis with surrogate fidelity and OOD critique & [ ] \\
+Local-to-global aggregation critique & [ ] \\
+Causal SCM demo and discussion & [ ] \\
+Adversarial explanation-gaming demo & [ ] \\
+Attention faithfulness test & [ ] \\
+Mechanistic intervention result & [ ] \\
+Trust calibration simulation or design & [ ] \\
+Final deployment protocol with governance & [ ] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reporting guidance}
+Reports should separate empirical results (what was observed) from normative claims (what should be trusted). For each explainer, include: the target audience, the intended claim, the evaluation tests, and the failure modes. This structure prevents reports from drifting into persuasive narratives without evidence.
+
+\newpage
++
++\appendices
++
++\section{Glossary of key terms}
++This appendix defines terms used throughout the report.
++\begin{itemize}[nosep]
++\item \textbf{Explanandum:} The specific phenomenon or decision to be explained.
++\item \textbf{Model-facing explanation:} A claim about how the model computes its output.
++\item \textbf{World-facing explanation:} A claim about real-world causes of outcomes.
++\item \textbf{Faithfulness:} The degree to which an explanation tracks the model's behavior.
++\item \textbf{Stability:} The degree to which explanations change appropriately under perturbations.
++\item \textbf{Scope alignment:} The match between the scope of a claim (local/global) and the evidence supporting it.
++\item \textbf{Recourse:} Feasible changes that would alter a model's decision.
++\item \textbf{Explanation gaming:} Constructing models or inputs that yield benign explanations while preserving undesirable behavior.
++\end{itemize}
++
++\section{Metric definitions}
++This appendix summarizes the main metrics used in the notebook and report.
++\begin{itemize}[nosep]
++\item \textbf{ROC-AUC:} Area under the ROC curve; measures ranking quality across thresholds.
++\item \textbf{PR-AUC:} Area under the precision-recall curve; sensitive to class imbalance.
++\item \textbf{Brier score:} Mean squared error between predicted probabilities and outcomes; lower is better.
++\item \textbf{Calibration:} Agreement between predicted probabilities and empirical frequencies.
++\item \textbf{Spearman rank correlation:} Measures stability of ranked feature attributions across settings.
++\end{itemize}
++
++\section{Template for an explanation report}
++For each deployment, produce a short report with:
++\begin{itemize}[nosep]
++\item Explanandum and audience.
++\item Explanation types produced (local, global, counterfactual, mechanistic).
++\item Evaluation tests performed and results.
++\item Known failure modes and scope limitations.
++\item Governance artifacts (model card, explainer card, versioned notebook).
++\end{itemize}
++
 \section*{Grading rubric (suggested, explained)}
 A suggested rubric (10 points total) aligns with the notebook sections. A strong submission:
 \begin{itemize}[leftmargin=*, itemsep=0.3em]
