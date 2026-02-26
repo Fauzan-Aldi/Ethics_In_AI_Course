@@ -1,11 +1,12 @@
 \documentclass[conference]{IEEEtran}
 
+\PassOptionsToPackage{hyphens}{url}
+
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{hyperref}
-\usepackage[hyphens]{url}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{array}
@@ -1368,7 +1369,7 @@ This section adds practical exercises for deeper mastery. Each workshop is desig
 
 \subsection{Workshop 1: Policy-to-Control Translation Studio}
 \textbf{Learning objective}: convert legal or policy text into auditable controls. \\
-\textbf{Inputs}: one framework row from \texttt{regulatory\_frameworks\_master.csv}. \\
+\textbf{Inputs}: one framework row from \path{regulatory_frameworks_master.csv}. \\
 \textbf{Tasks}:
 \begin{enumerate}[leftmargin=*]
 \item Extract all obligations implied by the selected framework entry.
@@ -1769,7 +1770,7 @@ make check
 
 \textbf{Implementation pattern}:
 \begin{enumerate}[leftmargin=*]
-\item Add a pure function in \texttt{pipeline\_regulation\_governance.py} that computes the new metric from validated dataframes.
+\item Add a pure function in \path{pipeline_regulation_governance.py} that computes the new metric from validated dataframes.
 \item Register the metric under \texttt{key\_metrics} in \texttt{results\_summary.json}.
 \item Keep existing top-level JSON keys unchanged to satisfy downstream checks.
 \item Add short inline documentation in code for metric definition and assumptions.
