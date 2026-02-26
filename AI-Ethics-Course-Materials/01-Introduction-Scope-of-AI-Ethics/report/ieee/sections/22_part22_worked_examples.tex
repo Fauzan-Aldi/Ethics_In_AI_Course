@@ -1,0 +1,64 @@
+\section{Part 22 --- Worked examples and case studies}
+% ============================================================
+
+This section provides concrete numerical walkthroughs to connect abstract metrics to operational decisions. The numbers are illustrative and use the same notation as earlier sections.
+
+\subsection{Example 1: Group metrics from a confusion matrix}
+Assume two groups with the following outcomes at a fixed threshold.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Confusion matrix counts by group (illustrative).}
+\label{tab:worked_confusion}
+\begin{tabular}{p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}}
+\toprule
+\textbf{Group} & \textbf{TP} & \textbf{FP} & \textbf{TN} & \textbf{FN} & \textbf{Base rate} \\
+\midrule
+Group A & 80 & 40 & 260 & 20 & 0.25 \\
+Group B & 60 & 20 & 300 & 40 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+From Table \ref{tab:worked_confusion}, the true positive rate (TPR) and false positive rate (FPR) are:
+\begin{equation}
+\text{TPR}_g = \frac{\text{TP}_g}{\text{TP}_g + \text{FN}_g}, \quad
+\text{FPR}_g = \frac{\text{FP}_g}{\text{FP}_g + \text{TN}_g}.
+\end{equation}
+For Group A, TPR is $80/(80+20)=0.80$ and FPR is $40/(40+260)=0.133$. For Group B, TPR is $60/(60+40)=0.60$ and FPR is $20/(20+300)=0.0625$. Equalized odds would require both TPR and FPR to match across groups \cite{hardt2016}. This table shows a clear disparity in both.
+
+\subsection{Example 2: Predictive parity and threshold trade-offs}
+Predictive parity compares precision (positive predictive value):
+\begin{equation}
+\text{PPV}_g = \frac{\text{TP}_g}{\text{TP}_g + \text{FP}_g}.
+\end{equation}
+Group A has $\text{PPV}=80/(80+40)=0.667$ while Group B has $\text{PPV}=60/(60+20)=0.75$. Increasing the threshold can improve PPV but usually reduces TPR. Therefore a threshold that equalizes PPV can still yield disparate TPR and FPR. This is the operational trade-off highlighted in fairness impossibility results \cite{kleinberg2017,chouldechova2017}.
+
+\subsection{Example 3: Calibration by bins and ECE}
+Suppose we bin predictions into three confidence buckets for a group:
+\begin{table}[t]
+\centering
+\small
+\caption{Calibration bins and outcomes.}
+\label{tab:worked_calibration_bins}
+\begin{tabular}{p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+\textbf{Bin} & \textbf{Mean score} & \textbf{Empirical rate} \\
+\midrule
+Low & 0.2 & 0.10 \\
+Mid & 0.5 & 0.45 \\
+High & 0.8 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The expected calibration error (ECE) is the weighted average of absolute gaps between mean score and empirical rate. If each bin has equal mass, then
+\begin{equation}
+\text{ECE} = \frac{1}{3}\left(|0.2-0.10| + |0.5-0.45| + |0.8-0.70|\right) = 0.083.
+\end{equation}
+Calibration error affects downstream decisions that treat scores as probabilities \cite{guo2017}.
+
+\subsection{Example 4: Selective prediction and risk--coverage}
+In selective prediction, the model abstains when confidence is low. Define coverage as the fraction of examples for which the model predicts, and risk as the error among those predictions. If the model predicts on 80\% of cases with 5\% error, risk is 0.05 at coverage 0.8. As coverage increases, risk typically rises because harder cases are included. The risk--coverage curve provides a concrete trade-off for deployment policies.
+
+% ============================================================

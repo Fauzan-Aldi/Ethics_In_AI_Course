@@ -1164,6 +1164,50 @@ This appendix expands mitigation tactics into more concrete action items. It is 
 \item Conduct periodic independent audits where feasible.
 \end{itemize}
 
+\section{Metric interpretation notes}
+
+\subsection*{Selection rate and demographic parity}
+
+Selection rate measures how often a group receives the positive decision. It is the most direct proxy for access or allocation. When selection rates differ, groups experience different levels of inclusion, which can trigger disparate impact concerns. However, equal selection does not guarantee equal error rates or equal benefit from the decision.
+
+Demographic parity is therefore best understood as an access-oriented fairness constraint. It is suitable in settings where the decision itself is the resource to be distributed and where the label is known to be biased or contested. It is less suitable when the decision is meant to track a well-validated outcome.
+
+\subsection*{True positive and false negative rates}
+
+TPR captures how often the system correctly identifies positive cases, while FNR captures missed positives. When false negatives are costly, equal opportunity focuses on TPR parity to reduce unequal denials of benefit. This is common in domains where missing true positives harms individuals.
+
+However, focusing on TPR alone can hide the burden of false positives. A group can have equal TPR but still suffer high FPR. Audits should therefore consider TPR alongside other error metrics.
+
+\subsection*{False positive and true negative rates}
+
+FPR reflects how often a group is incorrectly flagged as positive. In high-stakes settings, false positives can be harmful, leading to unnecessary scrutiny or denial. Equalizing FPR can reduce disproportionate harm, but it may also reduce access if thresholds are adjusted aggressively.
+
+TNR is the complement of FPR. While TNR is less commonly reported, it can be useful in settings where avoiding false alarms is critical. Both metrics should be interpreted in relation to the downstream consequences of mistakes.
+
+\subsection*{Predictive values}
+
+PPV measures the likelihood that a positive prediction is correct, which is especially relevant when resources are allocated based on expected benefit. Predictive parity can be meaningful when decision-makers rely on the correctness of positive predictions to justify intervention or support.
+
+NPV measures the correctness of negative predictions. In many contexts, negative decisions carry less attention, which can mask disparities in NPV. Reporting both PPV and NPV is therefore important for a complete picture of decision quality across groups.
+
+\subsection*{Calibration and probability interpretation}
+
+Calibration assesses whether scores have the same meaning across groups. A well-calibrated score allows decision-makers to interpret risk consistently. Poor calibration can cause over- or under-intervention in one group relative to another, even when error rates are similar.
+
+Brier score and ECE summarize calibration quality, but they are sensitive to data distribution. In practice, calibration should be evaluated within the score ranges actually used for decisions, not only globally.
+
+\subsection*{AUC and ranking metrics}
+
+AUC summarizes ranking performance across thresholds. It is useful when decisions are based on rank ordering, such as selecting the top $k$ candidates. AUC parity across groups indicates that the model ranks individuals comparably, but it does not guarantee parity at any particular threshold.
+
+When rank-based decisions are used, audits should evaluate how the top $k$ selection differs across groups and whether small shifts in rank lead to large disparities. AUC should therefore be paired with threshold-specific analysis.
+
+\subsection*{Composite metrics and trade-offs}
+
+Metrics such as balanced accuracy or EOD gap combine multiple error rates into a single summary. These are useful for dashboards and monitoring but can obscure which specific error is driving disparities. Whenever a composite metric is used for decision-making, the underlying components should be reported alongside it.
+
+A consistent reporting practice is to document primary metrics, secondary metrics, and the rationale for each. This helps align fairness evaluation with policy objectives and reduces ambiguity in interpretation.
+
 \section{Extended concept notes}
 
 \subsection*{Independence, separation, and sufficiency}

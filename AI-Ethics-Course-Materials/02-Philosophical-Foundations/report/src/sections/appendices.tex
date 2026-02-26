@@ -345,6 +345,44 @@ A common approach uses a Lagrangian $\mathcal{L}(\pi,\lambda) = \mathbb{E}[R(\pi
 \subsection{Inverse reinforcement learning}
 IRL infers a reward function that explains expert demonstrations. A canonical formulation seeks $r$ such that the expert policy $\pi_E$ is optimal under $r$. In practice, IRL is underdetermined and requires priors or regularization; otherwise, many reward functions can explain the same behavior.
 
+\subsection{Q-learning convergence (sketch)}
+Under standard assumptions (finite MDP, sufficient exploration, and diminishing step sizes satisfying the Robbins-Monro conditions $\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$), Q-learning converges to the optimal action-value function $Q^*$ with probability one. The update
+\[
+Q_{t+1}(s,a) = (1-\alpha_t)Q_t(s,a) + \alpha_t \left( r + \gamma \max_{a'} Q_t(s',a') \right)
+\]
+is a noisy contraction mapping whose fixed point is $Q^*$. In practice, function approximation and non-stationarity break the formal guarantees, motivating empirical stability checks and conservative evaluation.
+
+\subsection{Policy gradient theorem (sketch)}
+For a parameterized policy $\pi_\theta$, define $J(\theta) = \mathbb{E}_\pi[\sum_t \gamma^t r_t]$. The policy gradient theorem gives
+\[
+\nabla_\theta J(\theta) = \mathbb{E}_\pi \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t\mid s_t) \, G_t \right],
+\]
+where $G_t$ is the return from time $t$. Introducing a baseline $b(s_t)$ yields an equivalent gradient with reduced variance:
+\[
+\nabla_\theta J(\theta) = \mathbb{E}_\pi \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t\mid s_t) \, (G_t - b(s_t)) \right].
+\]
+This result underpins actor-critic methods and illustrates how optimization can be sensitive to reward shaping and variance control.
+
+\subsection{KKT conditions for constrained RL}
+For the constrained problem $\max_\pi \mathbb{E}[R(\pi)]$ s.t. $\mathbb{E}[C_i(\pi)] \le d_i$, the KKT conditions specify that optimal solutions satisfy primal feasibility, dual feasibility ($\lambda_i \ge 0$), complementary slackness ($\lambda_i(\mathbb{E}[C_i(\pi)]-d_i)=0$), and stationarity of the Lagrangian. These conditions formalize when constraints are active and highlight that mis-specified constraints can dominate the optimum.
+
+\subsection{Pareto optimality and weighted sums (sketch)}
+Let objectives be $\mathbf{v}(\pi) \in \mathbb{R}^k$. If a policy $\pi^*$ maximizes a weighted sum $\sum_i w_i v_i(\pi)$ with weights $w_i > 0$, then $\pi^*$ is Pareto optimal. If a dominating policy existed, it would improve at least one component without degrading others, contradicting optimality of the weighted sum. The converse is not guaranteed: some Pareto-optimal points cannot be obtained by any linear weights, motivating explicit Pareto analysis.
+
+\subsection{Calibration and error metrics}
+Let $\hat{p}_i$ be predicted probabilities and $y_i \in \{0,1\}$ outcomes. The Brier score is
+\[
+\mathrm{Brier} = \frac{1}{N}\sum_i (\hat{p}_i - y_i)^2.
+\]
+Expected calibration error (ECE) partitions predictions into bins $B_m$ and measures
+\[
+\mathrm{ECE} = \sum_m \frac{|B_m|}{N} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|,
+\]
+where $\mathrm{acc}$ is empirical accuracy and $\mathrm{conf}$ is average confidence. These metrics are essential when decisions depend on calibrated probabilities.
+
+\subsection{Off-switch incentive inequality (sketch)}
+Let $p$ be the interruption probability and $V$ the expected value if the system can be interrupted. If disabling the switch yields value $V_{\text{off}}$ with cost $c$, then the system prefers disabling if $(1-p) V_{\text{off}} - c > (1-p) V$. This highlights that corrigibility depends on the incentive structure, not just on an explicit "allow interruption" rule.
+
 \subsection{Robustness Under Shift and Adversaries}
 Distribution shift can be formalized as a change in the environment dynamics $T$ or reward distribution. Robust policies aim to minimize worst-case regret across a family of environments. Adversarial settings can be modeled as games in which an adversary chooses perturbations. Robust training can reduce vulnerability but often trades off average-case performance.
 

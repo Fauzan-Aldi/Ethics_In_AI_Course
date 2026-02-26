@@ -1,0 +1,49 @@
+\section{Part 23 --- Deeper math and proof sketches}
+% ============================================================
+
+This section formalizes key concepts with compact derivations and proof sketches. The proofs are intentionally brief and designed for learning rather than full rigor.
+
+\subsection{Calibration and base rates}
+Let $S$ be a score in $[0,1]$, $Y \in \{0,1\}$ the outcome, and $G$ a group. Calibration within groups means:
+\begin{equation}
+\mathbb{P}(Y=1 \mid S=s, G=g) = s.
+\end{equation}
+Taking expectations over $S$ gives:
+\begin{equation}
+\mathbb{P}(Y=1 \mid G=g) = \mathbb{E}[S \mid G=g].
+\end{equation}
+Thus, average scores must match group base rates when calibration holds.
+
+\subsection{Impossibility sketch: calibration vs equalized odds}
+Equalized odds requires $S \perp G \mid Y$, meaning the score distribution is identical across groups for each outcome value. If $S \perp G \mid Y$, then $\mathbb{E}[S \mid Y=y, G=g]$ is the same for all $g$. By the law of total expectation,
+\begin{equation}
+\mathbb{E}[S \mid G=g] = \sum_{y \in \{0,1\}} \mathbb{E}[S \mid Y=y] \, \mathbb{P}(Y=y \mid G=g).
+\end{equation}
+If base rates $\mathbb{P}(Y=1 \mid G=g)$ differ, then $\mathbb{E}[S \mid G=g)$ must differ. But calibration implies $\mathbb{E}[S \mid G=g]$ equals the base rate. Therefore, calibration and equalized odds cannot both hold when base rates differ \cite{kleinberg2017,chouldechova2017}.
+
+\subsection{Brier score and proper scoring}
+For probabilistic predictions $p_i$ and labels $y_i$, the Brier score is:
+\begin{equation}
+\text{BS} = \frac{1}{n} \sum_{i=1}^n (p_i - y_i)^2.
+\end{equation}
+Lower values indicate better calibrated and more accurate probabilities \cite{brier1950}. This score is strictly proper: it is minimized in expectation when $p_i$ equals the true probability.
+
+\subsection{Selective prediction formalization}
+Let $\phi(x)$ be a confidence score and $\tau$ a threshold. Define a rejection function $r_\tau(x)=\mathbb{I}[\phi(x) \ge \tau]$. Coverage is:
+\begin{equation}
+\text{Coverage}(\tau) = \mathbb{E}[r_\tau(X)].
+\end{equation}
+Risk conditional on predicting is:
+\begin{equation}
+\text{Risk}(\tau) = \frac{\mathbb{E}[\ell(f(X), Y) \, r_\tau(X)]}{\mathbb{E}[r_\tau(X)]}.
+\end{equation}
+As $\tau$ increases, coverage decreases and risk typically improves, yielding the risk--coverage curve used in abstention policies.
+
+\subsection{Shift detection as hypothesis testing}
+Let $P$ be the training distribution and $Q$ the deployment distribution. A simple detection strategy compares summary statistics or histogram bins and flags shift when a distance exceeds a threshold. For example, the population stability index (PSI) compares binned proportions:
+\begin{equation}
+\text{PSI} = \sum_{k=1}^K (q_k - p_k) \ln \left(\frac{q_k}{p_k}\right),
+\end{equation}
+where $p_k$ and $q_k$ are bin proportions under $P$ and $Q$. A non-zero PSI suggests covariate shift, motivating a re-evaluation.
+
+% ============================================================
