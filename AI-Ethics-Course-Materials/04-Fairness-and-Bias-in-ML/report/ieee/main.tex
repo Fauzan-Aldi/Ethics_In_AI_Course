@@ -1160,6 +1160,80 @@ Transparency is necessary but not sufficient for accountability. Documentation w
 
 Organizations should define who can pause or roll back a system and under what conditions. Public reporting of audit results can provide external accountability, but only if stakeholders can access and understand the documentation.
 
+\section{Detailed fairness definition notes}
+
+\subsection*{Demographic parity}
+
+Demographic parity requires equal selection rates across groups. It is often motivated by distributive justice concerns when the decision represents access to a scarce benefit. However, it can conflict with accuracy when base rates differ, and it can lead to allocating resources to individuals who are less likely to benefit under the label definition. As a result, demographic parity is best interpreted as a policy choice about equalizing access rather than as an objective measure of correctness.
+
+In practice, demographic parity is sometimes used as a screening goal, followed by more nuanced evaluation of error rates. When used alone, it can mask unequal error burdens or undermine the legitimacy of the decision objective.
+
+\subsection*{Equal opportunity}
+
+Equal opportunity focuses on parity of true positive rates across groups. It is often justified when the primary concern is avoiding the denial of legitimate opportunities to members of disadvantaged groups. This is common in settings where false negatives are especially harmful, such as access to benefits or services.
+
+The limitation is that equal opportunity ignores false positives. A model can satisfy equal opportunity while imposing much higher false positive rates on one group, shifting harms rather than resolving them.
+
+\subsection*{Equalized odds}
+
+Equalized odds requires parity of both TPR and FPR. This criterion aims to equalize both types of error burdens. It is a stronger constraint and often harder to satisfy without sacrificing accuracy. It is also sensitive to base rate differences, which can force trade-offs that may be unacceptable in some domains.
+
+When equalized odds is targeted, it is important to document the resulting accuracy changes and to explain why this parity target aligns with policy goals.
+
+\subsection*{Predictive parity}
+
+Predictive parity requires parity of positive predictive value (PPV). It is most relevant when decisions are based on the expected benefit of positive outcomes. For example, when a positive decision allocates resources, predictive parity ensures that the expected benefit of that allocation is comparable across groups.
+
+Predictive parity is often incompatible with equalized odds when base rates differ. This incompatibility is not a technical artifact but reflects a deeper normative choice about which type of error or fairness promise matters most.
+
+\subsection*{Calibration by group}
+
+Calibration by group ensures that a score has the same meaning across groups. If a score of 0.7 implies a 70 percent outcome probability for one group but only 50 percent for another, then decision-makers can systematically misinterpret risk. Group calibration helps align the interpretation of scores with reality.
+
+However, calibration alone does not guarantee fairness. A calibrated model can still produce unequal error rates or selection disparities, especially when thresholds are applied uniformly.
+
+\subsection*{Individual fairness}
+
+Individual fairness is the principle that similar individuals should be treated similarly. It requires a task-specific similarity metric, which is often contentious. Without a validated similarity measure, individual fairness can become circular or arbitrary.
+
+In practice, individual fairness can be used to test whether small perturbations in input features produce large swings in output, which can indicate instability or sensitivity to irrelevant attributes.
+
+\subsection*{Counterfactual fairness}
+
+Counterfactual fairness evaluates whether an individual's outcome would remain unchanged if their protected attribute were different in a counterfactual world. This approach requires a causal model and strong assumptions about how protected attributes influence features and outcomes.
+
+While appealing, counterfactual fairness is often difficult to implement in practice because causal graphs and counterfactual assumptions are contested. It is best used as a complement to statistical audits rather than a replacement.
+
+\subsection*{Selecting metrics in practice}
+
+Metric selection should follow from the decision objective and the institutional context. A practical approach is to pre-register the primary fairness metric, report secondary metrics, and explicitly document any conflicts between them. When metrics disagree, the governance process should determine which trade-offs are acceptable, and those decisions should be recorded in documentation artifacts.
+
+\section{Additional case studies}
+
+\subsection*{Housing allocation}
+
+Housing systems often rely on data about prior residence stability, income, or credit history. These features can encode structural inequities, and the decision objective can be contested when housing is treated as a market good rather than a social right. Audits should therefore examine both model errors and the policy assumptions embedded in the label definition.
+
+Allocation policies may involve ranking and waitlists rather than binary approvals. This makes rank-based fairness analysis and transparency about cutoffs especially important.
+
+\subsection*{Insurance pricing}
+
+Insurance models often estimate risk to set prices. When protected attributes are excluded, proxies can still shape pricing outcomes. The fairness question is not only whether errors are evenly distributed but also whether pricing practices exacerbate inequality by making essential services less affordable.
+
+In this domain, fairness audits should include affordability analysis and consider whether pricing rules align with public policy goals.
+
+\subsection*{Content moderation}
+
+Content moderation systems balance safety, speech, and fairness. Labels are often subjective, and measurement bias can be severe. Audit approaches should therefore include inter-annotator agreement analysis, transparency in labeling guidelines, and testing for disparate false positives that may silence specific communities.
+
+Because moderation decisions can be appealed, recourse mechanisms and human review policies are central to fairness.
+
+\subsection*{Education placement and support}
+
+Placement systems can influence long-term educational trajectories. Models that predict risk of dropout or need for support should be evaluated not only on accuracy but also on whether interventions are actually beneficial. If predicted risk leads to punitive or stigmatizing actions, fairness constraints may not be sufficient to prevent harm.
+
+Longitudinal evaluation and feedback from students are critical for ensuring that fairness goals are aligned with educational outcomes.
+
 \section{Extended case study notes}
 
 \subsection*{Public benefits and welfare}
@@ -1215,7 +1289,7 @@ Threshold sweeps reveal that these disparities cannot be eliminated without affe
 
 Importantly, the dataset is synthetic and includes measurement and label bias. These simulated biases highlight how upstream distortions can persist even when the model is tuned. The audit therefore recommends not only model adjustments but also data governance improvements, including transparent label definitions, bias stress tests, and monitoring for feedback effects.
 
-\section{Extended governance playbook}
+\subsection*{Extended governance playbook}
 
 A governance playbook turns audit results into operational practice. A strong playbook includes:
 \begin{itemize}[leftmargin=*]
