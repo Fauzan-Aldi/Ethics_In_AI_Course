@@ -10,133 +10,359 @@
 
 \hypersetup{hidelinks}
 
-\title{Compliance-by-Design for High-Impact Hiring AI: \\
-An IEEE-Style Accountability and Evidence Blueprint}
+\title{Compliance-by-Design for High-Impact Hiring AI:\\
+From Evidence Pack Construction to Operational Governance}
 
-\author{\IEEEauthorblockN{AI Ethics Course Project} \\
-\IEEEauthorblockA{Data Privacy and Surveillance Module \\
-\texttt{HA-20260222-a26b56}}}
+\author{\IEEEauthorblockN{AI Ethics Course Project}\\
+\IEEEauthorblockA{Data Privacy and Surveillance Module\\
+System ID: \texttt{HA-20260222-a26b56}}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This paper presents a complete accountability workflow for a high-impact employment screening model (HiringAssist). We translate legal and governance obligations into engineering controls and evidence artifacts: impact assessment, data governance, fairness auditing, model registry, logging schema, drift monitoring, and incident response. The baseline model shows moderate ranking performance (AUC 0.588) but poor operational behavior at threshold 0.50 due to very high false positive rates and unresolved subgroup disparities. Stress testing identifies failure sensitivity under missingness, label noise, and adversarial perturbations. We conclude with a deployment gate policy and an auditable operating model aligned with contemporary high-impact AI compliance expectations.
+This paper presents a comprehensive accountability implementation for a high-impact employment screening model (HiringAssist). The core objective is not only to train and evaluate a classifier, but to operationalize legal and governance expectations through auditable artifacts across the full model lifecycle. We map regulatory hooks to concrete controls, build a complete evidence pack, and quantify model behavior under performance, fairness, robustness, monitoring, and incident-response lenses. Baseline evaluation on a synthetic hiring dataset yields moderate discrimination ability (AUC 0.588) but operationally poor behavior at threshold 0.50 (TN=14, FP=629, FN=16, TP=1141). Fairness mitigation via sample reweighting improves one gap but worsens others, illustrating trade-offs that require governance-level decisions. Stress testing shows substantial degradation under label corruption and missingness, while monitoring identifies drift alerts in key features. We integrate these findings into a deployment-gating framework with explicit sign-off criteria and accountability ownership. The result is an end-to-end blueprint for moving from model-centric experimentation to compliance-by-design system engineering.
 \end{abstract}
 
 \begin{IEEEkeywords}
-AI accountability, algorithmic governance, fairness audit, model risk management, drift monitoring, employment AI
+AI accountability, high-impact AI, fairness auditing, model governance, compliance engineering, AI risk management
 \end{IEEEkeywords}
 
 \section{Introduction}
-High-impact AI systems are increasingly regulated through lifecycle obligations rather than one-time checklists. In employment contexts, organizations must demonstrate traceability, human oversight, discrimination risk controls, and post-deployment monitoring. Accountability therefore depends on artifact quality: what was tested, when, by whom, and with what remediation path.
+High-impact AI systems in employment, health, education, and public services are increasingly governed through lifecycle obligations rather than one-time disclosures. In practice, this means organizations must demonstrate not just what a model predicts, but how the system is controlled before deployment, during operation, and after incidents. The central accountability question is evidentiary: can the organization show that it implemented reasonable safeguards, monitored for harm, and acted when risks materialized?
 
-This project converts accountability requirements into a concrete pipeline and evidence pack. The contribution is practical: each control is mapped to a document, owner, and review cadence that can be audited.
+This project addresses that question with a complete repository-level implementation centered on HiringAssist, a recruiter decision-support model for interview recommendation. The work prioritizes operational completeness: legal hooks, technical controls, artifacts, ownership, and validation automation.
 
-\section{Regulatory Hooks and Engineering Controls}
-Table~\ref{tab:regmap} summarizes the control translation used in this project.
+\subsection{Contributions}
+This report contributes four concrete outcomes:
+\begin{enumerate}
+\item A full accountability evidence pack spanning impact assessment, data governance, model documentation, fairness analysis, robustness testing, monitoring, and incident response.
+\item A quantitative analysis of performance-fairness-robustness trade-offs under a baseline and mitigation strategy.
+\item A governance model that ties artifacts to role ownership, audit cadence, and sign-off checkpoints.
+\item A reproducible validation pipeline (manifest integrity checks, semantic artifact validation, and report build gates).
+\end{enumerate}
+
+\section{Regulatory and Standards Context}
+The control architecture in this project is aligned with risk-based and process-oriented governance patterns reflected in contemporary frameworks: EU high-risk lifecycle duties, U.S. state/local employment AI process obligations, and management-system approaches (NIST AI RMF, ISO/IEC 42001) \cite{eu_ai_act,nyc_aedt,colorado_ai,nist_airmf,iso42001}.
+
+\subsection{Operational Interpretation of Legal Hooks}
+Rather than legal exegesis, we adopt an engineering translation:
+\begin{itemize}
+\item \textbf{Risk management} requires explicit risk registers and residual-risk narratives.
+\item \textbf{Documentation duties} require model cards, datasheets, and reproducible registry entries.
+\item \textbf{Traceability duties} require structured logging with version and decision context.
+\item \textbf{Monitoring duties} require thresholds, alert playbooks, and incident closure procedures.
+\item \textbf{Human oversight duties} require override workflows, rationale capture, and escalation paths.
+\end{itemize}
+
+Table~\ref{tab:hookmap} summarizes this mapping.
 
 \begin{table}[htbp]
-\caption{Regulatory Hooks to Controls}
-\label{tab:regmap}
+\caption{Regulatory Hooks to Engineering Controls}
+\label{tab:hookmap}
 \centering
-\begin{tabular}{p{1.3cm}p{2.5cm}p{3.3cm}}
+\footnotesize
+\begin{tabular}{p{1.1cm}p{2.5cm}p{3.6cm}}
 \toprule
-\textbf{Scope} & \textbf{Hook} & \textbf{Implemented Control} \\
+\textbf{Scope} & \textbf{Hook} & \textbf{Control Implementation} \\
 \midrule
-EU & High-risk lifecycle duties & AIA, model registry, logging, monitoring, incident protocol \\
-US-NYC & AEDT bias audit process & Subgroup audit report and mitigation documentation \\
-US-CO & Reasonable care standard & Thresholded monitoring, retained evidence, governance sign-off \\
-UK & Meaningful human review & Human-in-the-loop policy and contestability path \\
-All & Traceability and oversight & RACI ownership, audit plan, retention policy \\
+EU & High-risk lifecycle controls & AIA risk register, model registry, logging, monitoring, incident protocol \\
+US-NYC & AEDT audit process & Subgroup bias audit with mitigation tracking and retained records \\
+US-CO & Reasonable care posture & Release gates, retained documentation, monitoring and corrective action evidence \\
+UK & Meaningful human review & Human-in-the-loop decision policy and contestability workflow \\
+Cross-domain & Traceability and accountability & RACI ownership, audit plan, manifest integrity and validation gates \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{System and Evidence Pack}
-The system under study is HiringAssist (`system\_id`: HA-20260222-a26b56), a recruiter decision-support model for interview recommendations. The evidence pack includes:
+\section{System Definition and Evidence Pack}
+\subsection{System under study}
+HiringAssist is a decision-support model used to rank candidates for recruiter review. It is explicitly constrained to non-autonomous operation: recruiters may override recommendations and must provide rationale in governed workflows.
 
+Key identifiers:
 \begin{itemize}
-\item Algorithmic Impact Assessment with FRIA addendum.
-\item Dataset datasheet and model card.
-\item Evaluation and fairness reports.
-\item Logging schema and sample inference logs.
-\item Monitoring and incident response documentation.
-\item Compliance mapping and governance RACI matrix.
+\item System ID: \texttt{HA-20260222-a26b56}
+\item Model version: \texttt{0.1.0-20260222004600}
+\item Data hash: \texttt{1671ca2a...98c95f47}
+\item Code hash: \texttt{4633279}
 \end{itemize}
 
-These artifacts are organized in \texttt{report/evidence/} with reproducibility metadata (data hash and code hash).
+\subsection{Artifact inventory}
+The canonical artifact set is maintained in \texttt{report/evidence/}. It includes:
+\begin{itemize}
+\item Impact assessment (AIA with FRIA addendum)
+\item Datasheet and model card
+\item Evaluation and fairness audit reports
+\item Robustness and monitoring reports
+\item Incident response record
+\item Compliance mapping and RACI matrix
+\item Model registry and logging schema
+\item Integrity manifest (JSON + SHA-256 checksums)
+\end{itemize}
 
-\section{Model Evaluation and Fairness Findings}
-Baseline test metrics are shown in Table~\ref{tab:metrics}. The model ranks examples moderately but produces poor operational behavior at threshold 0.50.
+\section{Data and Experimental Protocol}
+\subsection{Dataset and feature schema}
+The project uses synthetic hiring data to avoid handling real applicant records while preserving accountability workflow realism. Table~\ref{tab:datasummary} summarizes the setup.
 
 \begin{table}[htbp]
-\caption{Baseline Test Metrics}
-\label{tab:metrics}
+\caption{Dataset and Split Summary}
+\label{tab:datasummary}
 \centering
+\footnotesize
+\begin{tabular}{p{3.1cm}p{3.5cm}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Dataset name & HiringAssist Synthetic Applicants v1 \\
+Total rows & 12,000 \\
+Split ratio & 70/15/15 (train/val/test) \\
+Test rows & 1,800 \\
+Target & \texttt{label\_advance} (binary) \\
+Categorical features & gender, age\_band, eth\_proxy, education, job\_family \\
+Numeric features & years\_exp, test\_score, portfolio\_score, gap\_months \\
+Protected attributes (audit only) & gender, age\_band, eth\_proxy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modeling setup}
+A logistic-regression pipeline with standard preprocessing is used as baseline. The objective is not maximizing leaderboard performance but producing governance-ready evidence and failure analysis.
+
+\section{Evaluation Methodology}
+\subsection{Core performance metrics}
+We track rank-based and probabilistic metrics:
+\begin{itemize}
+\item Area under ROC curve (AUC)
+\item Average precision (AP)
+\item Brier score for probability quality
+\item Thresholded confusion-matrix outcomes
+\end{itemize}
+
+\subsection{Fairness metrics}
+For subgroup $g$, we track:
+\begin{align}
+\text{SR}(g) &= P(\hat{y}=1\mid g), \\
+\text{TPR}(g) &= P(\hat{y}=1\mid y=1, g), \\
+\text{FPR}(g) &= P(\hat{y}=1\mid y=0, g).
+\end{align}
+Gap statistics are reviewed as max-min spreads across groups for each protected axis.
+
+\subsection{Operational thresholding}
+Threshold selection is treated as a governance decision, not only an ML tuning step, because it directly shifts false-positive/false-negative burden and subgroup disparity patterns.
+
+\section{Baseline Results and Error Profile}
+Table~\ref{tab:baselinemetrics} shows overall results at threshold 0.50.
+
+\begin{table}[htbp]
+\caption{Baseline Test Metrics (Threshold 0.50)}
+\label{tab:baselinemetrics}
+\centering
+\footnotesize
 \begin{tabular}{lr}
 \toprule
 Metric & Value \\
 \midrule
 AUC & 0.5880 \\
-Average Precision & 0.7090 \\
-Brier Score & 0.2245 \\
-Predicted Positive Rate & 0.9833 \\
+Average precision & 0.7090 \\
+Brier score & 0.2245 \\
+Predicted positive rate & 0.9833 \\
+True negatives & 14 \\
+False positives & 629 \\
+False negatives & 16 \\
+True positives & 1141 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Confusion matrix at threshold 0.50: TN=14, FP=629, FN=16, TP=1141. This threshold profile is unsuitable for production screening and requires recalibration.
-
-Fairness audit outcomes are summarized in Table~\ref{tab:gaps}. Reweighting improves one dimension (gender gap) but worsens age and ethnicity proxy gaps.
-
-\begin{table}[htbp]
-\caption{Selection-Rate Gap Comparison}
-\label{tab:gaps}
-\centering
-\begin{tabular}{lrr}
-\toprule
-Axis & Pre-mitigation & Post-mitigation \\
-\midrule
-Gender & 0.026 & 0.020 \\
-Age band & 0.056 & 0.070 \\
-Ethnicity proxy & 0.056 & 0.076 \\
-\bottomrule
-\end{tabular}
-\end{table}
+The model exhibits moderate ranking performance but poor thresholded behavior (extreme positive-rate bias), making direct deployment inappropriate.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\columnwidth]{report/figures/roc_curve.png}
-\caption{ROC curve for baseline model evaluation.}
+\includegraphics[width=0.98\columnwidth]{report/figures/roc_curve.png}
+\caption{ROC curve for baseline evaluation.}
 \label{fig:roc}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\columnwidth]{report/figures/calibration.png}
-\caption{Calibration behavior indicating probability quality limitations.}
+\includegraphics[width=0.98\columnwidth]{report/figures/pr_curve.png}
+\caption{Precision-recall curve for baseline evaluation.}
+\label{fig:pr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{report/figures/calibration.png}
+\caption{Calibration curve indicating probability quality limitations.}
 \label{fig:calib}
 \end{figure}
 
-\section{Robustness, Monitoring, and Incident Handling}
-Stress tests reveal that missingness and label corruption materially degrade quality. Monitoring alerts were triggered for \texttt{test\_score} and \texttt{gap\_months}, both exceeding configured KS/PSI thresholds. The incident plan enforces three escalation levels: ticket creation, model freeze with human-confirm mode, and compliance/legal escalation if harm indicators persist.
+\section{Fairness Audit and Mitigation Trade-offs}
+\subsection{Pre/post mitigation comparison}
+A sample-reweighting mitigation was evaluated. Table~\ref{tab:gapcompare} shows selection-rate gap outcomes.
 
-The operational recommendation is controlled mode only: no autonomous deployment until threshold optimization, calibration, and re-audit complete.
+\begin{table}[htbp]
+\caption{Selection-Rate Gap Comparison}
+\label{tab:gapcompare}
+\centering
+\footnotesize
+\begin{tabular}{lrrl}
+\toprule
+Axis & Pre & Post & Direction \\
+\midrule
+Gender & 0.026 & 0.020 & Improved \\
+Age band & 0.056 & 0.070 & Worsened \\
+Ethnicity proxy & 0.056 & 0.076 & Worsened \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Governance Model}
-Governance is implemented with clear ownership:
+This illustrates a core governance reality: local fairness improvements can worsen other subgroup outcomes, so mitigation acceptance must be policy-governed rather than metric-isolated.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{report/figures/sel_gender_baseline.png}
+\caption{Gender selection rates before mitigation.}
+\label{fig:selgenderbase}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{report/figures/sel_gender_mitigated.png}
+\caption{Gender selection rates after mitigation.}
+\label{fig:selgendermit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{report/figures/sel_eth_baseline.png}
+\caption{Ethnicity-proxy selection rates before mitigation.}
+\label{fig:seletbase}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{report/figures/sel_eth_mitigated.png}
+\caption{Ethnicity-proxy selection rates after mitigation.}
+\label{fig:seletmit}
+\end{figure}
+
+\subsection{Decision implication}
+Given cross-axis degradation and unresolved residual risk, the mitigated variant was not approved for production. Required next steps are threshold redesign, calibration, and independent re-audit.
+
+\section{Robustness and Security Testing}
+Stress tests from the advanced audit suite are reported in Table~\ref{tab:stress}.
+
+\begin{table}[htbp]
+\caption{Stress Test Performance Snapshot}
+\label{tab:stress}
+\centering
+\footnotesize
+\begin{tabular}{p{2.5cm}rrrr}
+\toprule
+Scenario & AUROC & Acc & ECE & Brier \\
+\midrule
+IID & 0.8241 & 0.7504 & 0.0313 & 0.1696 \\
+Covariate shift & 0.8223 & 0.7064 & 0.1355 & 0.1913 \\
+Measurement noise & 0.8216 & 0.7544 & 0.0263 & 0.1705 \\
+Missingness & 0.8047 & 0.7312 & 0.0341 & 0.1784 \\
+Label flips & 0.7489 & 0.6904 & 0.0626 & 0.2058 \\
+Adversarial perturbation & 0.8241 & 0.7136 & 0.1363 & 0.1913 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The strongest degradation appears under label corruption and missingness. Adversarial perturbation preserves ranking more than calibration, indicating reliability risk even when AUROC remains stable.
+
+\section{Monitoring and Incident Lifecycle}
+\subsection{Drift thresholds and alert outcomes}
+Monitoring thresholds were set at KS=0.10 and PSI=0.20 for numeric features. Table~\ref{tab:drift} summarizes key outcomes.
+
+\begin{table}[htbp]
+\caption{Drift Monitoring Snapshot (2026-02-24)}
+\label{tab:drift}
+\centering
+\footnotesize
+\begin{tabular}{p{2.2cm}rrl}
+\toprule
+Feature & KS & PSI & Status \\
+\midrule
+years\_exp & 0.0185 & 0.0062 & Normal \\
+test\_score & 0.2002 & 0.2438 & Alert \\
+portfolio\_score & 0.0277 & 0.0068 & Normal \\
+gap\_months & 0.2239 & 0.3974 & Alert \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Triggered alerts initiated the incident playbook: ticket creation, subgroup re-check, temporary control-mode operation, and retrain candidate preparation.
+
+\subsection{Incident handling model}
+The incident protocol defines escalation paths from MLOps to compliance and executive ownership, with mandatory documentation updates before release reinstatement. This creates closure guarantees rather than ad hoc remediation.
+
+\section{Governance, Ownership, and Auditability}
+\subsection{RACI model}
+Governance ownership spans technical, compliance, and executive lines. Table~\ref{tab:raci} summarizes representative activities.
+
+\begin{table}[htbp]
+\caption{Representative Governance Ownership}
+\label{tab:raci}
+\centering
+\footnotesize
+\begin{tabular}{p{2.7cm}p{1.4cm}p{1.4cm}}
+\toprule
+Activity & Responsible & Accountable \\
+\midrule
+AIA approval & AI Project Lead & Executive Owner \\
+Bias audit execution & HR Analytics & Compliance Officer \\
+Monitoring triage & MLOps Team & AI Project Lead \\
+Incident containment & IR Team & Compliance Officer \\
+Deployment go/no-go & AI Project Lead & Executive Owner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evidence-to-obligation traceability}
+The compliance mapping file links jurisdictional hooks to controls, artifacts, and owner roles. This supports both internal audits and external assurance by reducing ambiguity about proof-of-control.
+
+\section{Deployment Gating Framework}
+Based on measured outcomes, deployment readiness requires all gates in Table~\ref{tab:gates}.
+
+\begin{table}[htbp]
+\caption{Minimum Deployment Gates}
+\label{tab:gates}
+\centering
+\footnotesize
+\begin{tabular}{p{2.1cm}p{4.0cm}}
+\toprule
+Gate & Required Condition \\
+\midrule
+Performance gate & Threshold re-tuned; confusion profile no longer FP-dominated \\
+Calibration gate & Post-calibration Brier/ECE reviewed and approved \\
+Fairness gate & Cross-axis disparity review with no unacceptable residual risk \\
+Robustness gate & Missingness and shift scenarios pass defined tolerances \\
+Monitoring gate & Drift thresholds and alert playbook validated in dry run \\
+Governance gate & Compliance and executive sign-off recorded in artifacts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Current status: gates are not yet satisfied for production deployment.
+
+\section{Limitations and Threats to Validity}
+This work is intentionally evidence-centric and uses synthetic data. Key limitations:
 \begin{itemize}
-\item Responsible teams: data science, MLOps, HR analytics, incident response.
-\item Accountable roles: AI project lead, compliance officer, executive owner.
-\item Cadence: daily monitoring, monthly risk review, quarterly executive checkpoint, annual external audit.
+\item Synthetic labels cannot capture full real-world hiring dynamics.
+\item Small subgroup sizes may destabilize certain fairness estimates.
+\item Linear baseline model may underfit complex interactions.
+\item Regulatory interpretations evolve and require periodic legal review.
+\item Some robustness scenarios are simulation proxies rather than live adversarial trials.
 \end{itemize}
 
-This structure turns accountability from static documentation into a maintained control system.
+Despite these limits, the governance and artifact architecture is transferable to real programs.
 
 \section{Conclusion}
-A complete AI accountability repository requires more than model performance figures. It requires auditable process design across data, model, operations, and governance layers. The HiringAssist evidence package demonstrates this end-to-end approach and makes current deployment limits explicit. The baseline system remains unsuitable for production hiring decisions without additional mitigation, recalibration, and independent review.
+A report can be complete while a model remains non-deployable. This project demonstrates that distinction explicitly. The primary achievement is an operational accountability system: traceable artifacts, quantified risks, validated governance ownership, and executable quality gates. Quantitative findings show that baseline predictive utility alone is insufficient for high-impact hiring contexts. Fairness trade-offs, threshold behavior, drift sensitivity, and incident preparedness must be integrated into release decisions. The proposed framework provides a reusable path for organizations seeking to operationalize compliance-by-design beyond model benchmarking.
 
 \begin{thebibliography}{00}
 \bibitem{eu_ai_act} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024.
