@@ -41,5 +41,10 @@ REQUIRED_ANALYSIS_ARTIFACTS = [
     "metric_worked_examples.csv",
     "threshold_selection_examples.csv",
     "pac_bayes_examples.csv",
+    "fairness_worked_examples.csv",
+    "fairness_group_metrics.csv",
+    "ope_worked_examples.csv",
+    "governance_gate_examples.csv",
+    "compliance_workflow_examples.csv",
     "domain_governance_checklist.md",
 ]
