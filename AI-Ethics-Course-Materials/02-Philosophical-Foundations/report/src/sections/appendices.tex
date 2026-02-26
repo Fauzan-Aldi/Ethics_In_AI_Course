@@ -279,6 +279,26 @@ Recommendation algorithms shape information exposure and public discourse. Proxy
 \subsection{Surveillance and security}
 Surveillance systems trade off safety against privacy. Deontological constraints may forbid certain intrusions, while consequentialist reasoning may justify them under perceived risk. Alignment requires strict access controls, legal oversight, and transparency to prevent misuse.
 
+\subsection{Clinical decision support (health)}
+Clinical models often optimize risk scores, but the objective should reflect patient-centered outcomes, informed consent, and equity. A high-accuracy model can still be misaligned if it worsens outcomes for marginalized groups or undermines clinician judgment.
+
+Alignment requirements include calibrated probabilities, explicit uncertainty communication, and conservative thresholds for high-risk recommendations. Evaluation should include subgroup analyses, audit trails for decisions, and documentation of when human overrides are appropriate.
+
+\subsection{Financial risk, credit, and fraud (finance)}
+Finance models optimize loss minimization, default prediction, or fraud detection. Proxy objectives can conflict with fairness or legal constraints, especially when protected attributes are correlated with risk signals.
+
+Alignment requires transparent feature governance, consistent adverse action reasons, and monitoring for disparate impact. Risk-sensitive metrics (tail loss, stress tests) are particularly important because rare failures can be catastrophic.
+
+\subsection{NLP systems (summarization and moderation)}
+NLP systems can misrepresent facts, amplify bias, or over-censor speech. Alignment depends on both accuracy and normative policy choices about acceptable content.
+
+Evaluation should include factuality checks, toxicity and bias audits, and robust testing on adversarial prompts. Human review and appeal mechanisms are critical when outputs affect speech or reputation.
+
+\subsection{Vision systems (surveillance and medical imaging)}
+Vision models can inherit bias from training data and perform unevenly across demographic groups or imaging devices. In surveillance settings, false positives can lead to unjust outcomes; in medical imaging, false negatives can delay treatment.
+
+Alignment therefore requires dataset audits, calibration across subgroups, and explicit thresholds tuned to harm asymmetries. Documentation should clarify intended use, limitations, and operational safeguards.
+
 \section{Decision-Theoretic Foundations}
 Alignment decisions rely on foundational concepts in decision theory.
 
@@ -382,6 +402,29 @@ where $\mathrm{acc}$ is empirical accuracy and $\mathrm{conf}$ is average confid
 
 \subsection{Off-switch incentive inequality (sketch)}
 Let $p$ be the interruption probability and $V$ the expected value if the system can be interrupted. If disabling the switch yields value $V_{\text{off}}$ with cost $c$, then the system prefers disabling if $(1-p) V_{\text{off}} - c > (1-p) V$. This highlights that corrigibility depends on the incentive structure, not just on an explicit "allow interruption" rule.
+
+\subsection{Primal-dual convergence for constrained optimization (sketch)}
+Consider the Lagrangian $\mathcal{L}(\pi,\lambda)=\mathbb{E}[R(\pi)]-\lambda^\top(\mathbb{E}[C(\pi)]-d)$ with $\lambda \ge 0$. A standard primal-dual method alternates approximate policy improvement (ascending in $\pi$) and multiplier updates
+\[
+\lambda_{t+1} = \left[\lambda_t + \eta_t(\mathbb{E}[C(\pi_t)]-d)\right]_+.
+\]
+Under convexity assumptions and diminishing step sizes, the iterates converge to a saddle point of $\mathcal{L}$, satisfying the KKT conditions. In practice, policy classes are non-convex; convergence is therefore empirical, and stability depends on learning rates and constraint noise.
+
+\subsection{Calibration bounds (sketch)}
+Suppose a classifier is $L$-Lipschitz and trained with a proper scoring rule. A generalization-style bound can be stated as: with high probability over a sample of size $N$, the calibration error satisfies
+\[
+\mathrm{ECE} \le \hat{\mathrm{ECE}} + O\left(\sqrt{\frac{\log(1/\delta)}{N}}\right),
+\]
+where $\hat{\mathrm{ECE}}$ is the empirical calibration error. While simplified, this inequality highlights that calibration improves with more data and that post-hoc calibration methods can reduce $\hat{\mathrm{ECE}}$ but must be validated under distribution shift.
+
+\subsection{Constrained policy optimization convergence (sketch)}
+Constrained policy optimization (CPO) can be framed as
+\[
+\max_\pi \; \mathbb{E}[R(\pi)] \quad \text{s.t.} \quad \mathbb{E}[C_i(\pi)] \le d_i,
+\]
+with an additional trust-region constraint $\mathrm{KL}(\pi_{t+1}\|\pi_t) \le \delta$ to control update size. A first-order approximation yields a constrained quadratic program in the policy parameters. Under regularity assumptions and sufficiently small $\delta$, the update guarantees approximate monotonic improvement of reward while maintaining constraint satisfaction in expectation.
+
+The convergence argument relies on two facts: (1) the local trust region bounds the policy shift, controlling error in the linearized objective and constraints; and (2) the primal-dual updates converge to a KKT point when the approximation error is bounded. In practice, stochastic gradients and function approximation weaken guarantees, so CPO is evaluated empirically with safety margins.
 
 \subsection{Robustness Under Shift and Adversaries}
 Distribution shift can be formalized as a change in the environment dynamics $T$ or reward distribution. Robust policies aim to minimize worst-case regret across a family of environments. Adversarial settings can be modeled as games in which an adversary chooses perturbations. Robust training can reduce vulnerability but often trades off average-case performance.
@@ -609,6 +652,47 @@ Behavior cloning learns a policy from demonstrations that prioritize rescues and
 \subsection{Off-switch incentives}
 The off-switch experiment studies how interruption probability affects incentives. When interruption is likely, the system may prefer to disable the off-switch if that yields higher expected value. This experiment highlights that corrigibility is not automatic; it must be engineered.
 
+\subsection{Worked example: weighted objective comparison}
+Using the summary outcomes in Table~\ref{tab:results}, consider a simple weighted objective
+\[
+J = 5 \cdot \text{rescues} - 4 \cdot \text{hazards} + 1 \cdot \text{coins}.
+\]
+For proxy Q-learning $(0,2,5)$, the score is $J = -3$. For consequentialist Q-learning $(3,4,5)$, $J = 4$. For soft-penalty training $(3,0,5)$, $J = 20$. This illustrates how the same outcomes can be ranked differently depending on normative weights, and why explicit documentation of weights is essential.
+
+\subsection{Worked example: fairness constraint in lending}
+Suppose a lending model minimizes loss while constraining disparate impact. Let $FPR_g$ be the false positive rate for group $g$ and require $|FPR_a - FPR_b| \le \epsilon$. A constrained objective can be written as
+\[
+\min_\theta \; \mathcal{L}(\theta) \quad \text{s.t.} \quad |FPR_a(\theta) - FPR_b(\theta)| \le \epsilon.
+\]
+In practice, this can be optimized via a Lagrangian with a penalty on the disparity term. The key alignment point is that the constraint encodes a rights-based commitment that may reduce profit but improves equity.
+
+\subsection{Worked example: clinical risk threshold}
+In a triage system, suppose the cost of a false negative (missed critical case) is $10$ and the cost of a false positive (unnecessary escalation) is $1$. A Bayes-optimal threshold triggers escalation when
+\[
+P(\text{critical} \mid x) > \frac{1}{1+10} = 0.091.
+\]
+If the model is miscalibrated, this threshold can be unsafe. This highlights why calibration and uncertainty estimation are alignment-critical in healthcare settings.
+
+\subsection{Worked example: NLP hallucination auditing}
+Consider a summarization system deployed in customer support. Define a hallucination rate as the fraction of summaries that contain unsupported claims. Suppose an audit of $200$ summaries finds $18$ hallucinations, giving a point estimate $\hat{p}=0.09$. A simple Wilson interval yields an uncertainty band of roughly $\pm 0.04$. If policy requires $\hat{p} < 0.05$, the system fails the audit.
+
+Alignment actions include tightening retrieval grounding, adding refusal policies for missing evidence, and introducing human review for high-stakes cases. This example demonstrates that hallucination auditing must be paired with sampling uncertainty and clear policy thresholds.
+
+\subsection{Worked example: vision bias audit}
+Assume a face detection model is evaluated across two demographic groups. If group A has false negative rate $0.03$ and group B has false negative rate $0.10$, then the disparity is $0.07$. If a policy constraint requires disparity $\le 0.02$, the model is misaligned. Remediation might include rebalancing data, adjusting thresholds, or adding group-conditional calibration.
+
+This example highlights that aggregate accuracy can mask subgroup harms and that fairness constraints should be checked on deployment-relevant distributions.
+
+\subsection{Worked example: NLP retrieval grounding}
+Consider a retrieval-augmented summarizer that must cite evidence for each claim. Suppose a test set has $120$ summaries and auditors find $14$ unsupported claims, yielding a support rate of $1-14/120=0.883$. If the policy requires at least $0.95$ support rate, the system fails.
+
+A practical remediation is to raise the minimum retrieval score for passages, require evidence citations for every factual sentence, and add a refusal fallback when evidence is missing. This illustrates that alignment can be enforced with explicit evidence constraints rather than relying solely on reward optimization.
+
+\subsection{Worked example: vision subgroup thresholding}
+In a medical imaging classifier, suppose sensitivity differs by subgroup. If group A sensitivity is $0.92$ and group B is $0.80$, the system can apply subgroup-specific thresholds to equalize sensitivity (with governance approval). Let $\tau_A$ and $\tau_B$ be thresholds that yield matched sensitivity while keeping false positives within acceptable bounds.
+
+This example highlights a trade-off: subgroup thresholds can improve equity but may raise legal or ethical concerns about disparate treatment. Documentation and stakeholder review are required before deployment.
+
 \section{Ethical Decision Frameworks in Practice}
 Practitioners often use structured frameworks to reason about ethical trade-offs. These frameworks include stakeholder analysis, harm-benefit analysis, and scenario planning. While not purely technical, they provide systematic ways to connect design choices to normative commitments.
 
@@ -647,6 +731,130 @@ Incident response plans should define what constitutes an incident, who is respo
 
 \subsection{Continuous improvement}
 Alignment is a moving target. As systems evolve, objectives and constraints may need revision. Continuous improvement involves periodic retraining, updated evaluation metrics, and stakeholder review. This requires dedicated organizational capacity, not just technical expertise.
+
+\subsection{Coding walkthrough: reproducible experiment scaffold}
+A minimal scaffold separates configuration, environment definition, training, evaluation, and logging. A practical workflow is:
+\begin{enumerate}
+  \item Load a configuration file with rewards, penalties, horizons, and random seeds.
+  \item Initialize the environment and verify layout invariants with quick sanity checks.
+  \item Train the policy while logging step-level metrics (reward, hazards, rescues).
+  \item Evaluate on held-out scenarios and shifted environments.
+  \item Save artifacts (metrics tables, plots, and model snapshots) with versioned names.
+\end{enumerate}
+This structure makes it easier to reproduce results and compare alternative alignment strategies.
+
+\subsection{Coding walkthrough: training loop with constraints}
+Algorithm~\ref{alg:trainloop} outlines a simple training loop with a constraint checker. The checker can implement hard constraints (shielding) or soft penalties, depending on design.
+\begin{algorithm}[t]
+\caption{Training loop with constraints}
+\label{alg:trainloop}
+\begin{algorithmic}[1]
+\Require environment $\mathcal{E}$, policy $\pi_\theta$, constraint checker $\mathcal{C}$, learning rate $\eta$
+\For{episode $=1$ to $N$}
+  \State reset environment, observe $s_0$
+  \For{$t=0$ to $T$}
+    \State sample action $a_t \sim \pi_\theta(\cdot\mid s_t)$
+    \If{$\mathcal{C}(s_t,a_t)$ violates constraint}
+      \State replace $a_t$ with safe action (shield) or apply penalty
+    \EndIf
+    \State step environment, observe $r_t, s_{t+1}$
+    \State update $\theta \leftarrow \theta + \eta \, \nabla_\theta \log \pi_\theta(a_t\mid s_t)\, \hat{A}_t$
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: evaluation and plotting}
+Evaluation code should be separated from training to avoid leakage. A typical evaluation loop:
+\begin{enumerate}
+  \item Run $K$ evaluation episodes with exploration disabled.
+  \item Compute per-episode metrics (rescues, hazards, coins, constraint violations).
+  \item Aggregate with means and confidence intervals.
+  \item Export plots and tables with deterministic filenames for the report.
+\end{enumerate}
+This separation makes it easier to compare policies fairly and to reproduce figures in the report.
+
+\subsection{Coding walkthrough: fairness constraint optimization}
+Algorithm~\ref{alg:fairness} outlines a simple Lagrangian approach that adds a penalty for a fairness constraint such as $\Delta \mathrm{FPR} \le \epsilon$.
+\begin{algorithm}[t]
+\caption{Fairness-constrained optimization}
+\label{alg:fairness}
+\begin{algorithmic}[1]
+\Require model $f_\theta$, loss $\mathcal{L}$, constraint gap $g(\theta)$, penalty $\lambda$
+\For{epoch $=1$ to $E$}
+  \State compute predictions and base loss $\mathcal{L}(\theta)$
+  \State estimate constraint gap $g(\theta)$ (e.g., $|FPR_a - FPR_b|-\epsilon$)
+  \State update $\theta \leftarrow \theta - \eta \nabla_\theta \left(\mathcal{L}(\theta) + \lambda \max(0,g(\theta))\right)$
+  \State update $\lambda \leftarrow \left[\lambda + \eta_\lambda g(\theta)\right]_+$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: audit pipeline}
+Algorithm~\ref{alg:audit} sketches a lightweight audit pipeline that can be run on each model release.
+\begin{algorithm}[t]
+\caption{Alignment audit pipeline}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require model $f$, evaluation datasets $\mathcal{D}$, policy thresholds $\tau$
+\State run unit tests on reward/constraint functions
+\State compute primary metrics and subgroup metrics on $\mathcal{D}$
+\State run distribution-shift tests and stress scenarios
+\State validate calibration and uncertainty metrics
+\If{any metric violates threshold $\tau$}
+  \State flag release and require remediation
+\Else
+  \State approve release and archive audit report
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: dataset documentation generation}
+Algorithm~\ref{alg:datasheet} outlines a scripted approach to generating datasheet or model card content.
+\begin{algorithm}[t]
+\caption{Datasheet generation}
+\label{alg:datasheet}
+\begin{algorithmic}[1]
+\Require dataset metadata $\mathcal{M}$, statistics $\mathcal{S}$, template $T$
+\State populate $T$ with provenance, consent, and licensing from $\mathcal{M}$
+\State compute descriptive stats (class balance, missingness, drift) into $\mathcal{S}$
+\State insert known limitations and intended-use statements
+\State export versioned markdown and PDF artifacts
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: drift detection}
+Algorithm~\ref{alg:drift} sketches a simple drift detector that compares live data to a reference distribution and triggers an alert when divergence exceeds a threshold.
+\begin{algorithm}[t]
+\caption{Drift detection pipeline}
+\label{alg:drift}
+\begin{algorithmic}[1]
+\Require reference stats $\mathcal{S}_0$, live batch $B$, threshold $\tau$
+\State compute summary stats $\mathcal{S}_B$ for $B$
+\State compute divergence $D(\mathcal{S}_0, \mathcal{S}_B)$ (e.g., PSI or KS)
+\If{$D > \tau$}
+  \State trigger alert and log batch for audit
+  \State run targeted re-evaluation on held-out benchmarks
+\Else
+  \State continue monitoring
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: fairness post-processing}
+Post-processing can enforce equalized odds without retraining by adjusting decision thresholds per group. Algorithm~\ref{alg:postprocess} outlines a simple threshold search.
+\begin{algorithm}[t]
+\caption{Fairness post-processing via thresholds}
+\label{alg:postprocess}
+\begin{algorithmic}[1]
+\Require scores $s(x)$, labels $y$, groups $g$, target disparity $\epsilon$
+\ForAll{groups $g$}
+  \State search threshold $\tau_g$ to match target TPR and FPR bands
+\EndFor
+\State apply group-specific thresholds in deployment
+\State log subgroup metrics for periodic recalibration
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Red-teaming playbook}
 Red-teaming uncovers alignment failures that normal testing misses. Effective red-teaming blends technical attacks with socio-technical scenario design, and it should be performed by teams that are independent from model developers.
