@@ -14,11 +14,21 @@
 \usepackage{balance}
 \usepackage{float}
 \usepackage{enumitem}
+\usepackage{setspace}
 
 \graphicspath{{figures/}}
 
 \newcommand{\Risk}{\mathrm{Risk}}
 \newcommand{\Coverage}{\mathrm{Coverage}}
+\newcommand{\CodeInline}[1]{\texttt{#1}}
+\lstdefinestyle{ieeecode}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
 
 \title{Foundations of Intelligence, Computation, and AI: Failure as a Socio-Technical System}
 
@@ -61,6 +71,10 @@ AI ethics, socio-technical systems, fairness, calibration, underspecification, s
 \input{sections/19_part19_societal_impacts}
 \input{sections/20_part20_auditability}
 \input{sections/21_part21_data_governance}
+\input{sections/22_part22_worked_examples}
+\input{sections/23_part23_math_proofs}
+\input{sections/24_part24_coding_walkthroughs}
+\input{sections/25_part25_domain_specific}
 \input{sections/14_conclusion}
 
 \appendices
@@ -81,6 +95,7 @@ AI ethics, socio-technical systems, fairness, calibration, underspecification, s
 \input{sections/29_appendix_audit_protocol}
 \input{sections/30_appendix_monitoring_metrics}
 \input{sections/31_appendix_data_governance_template}
+\input{sections/32_appendix_ethical_impact_assessment}
 
 \balance
 \bibliographystyle{IEEEtran}

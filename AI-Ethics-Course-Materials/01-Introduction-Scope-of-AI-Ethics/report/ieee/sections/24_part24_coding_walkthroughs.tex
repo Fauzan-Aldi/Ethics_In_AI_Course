@@ -1,0 +1,76 @@
+\section{Part 24 --- Practical coding walkthroughs}
+% ============================================================
+
+This section provides short, end-to-end coding walkthroughs that mirror the notebooks in the \texttt{code/} folder. The goal is to make the evaluation pipeline reproducible and easy to adapt.
+
+\subsection{Workflow 1: Train, evaluate, and report subgroup metrics}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+df = pd.read_csv(
+    "code/data/compas-scores-two-years.csv"
+)
+X = df[[
+    "age", "priors_count", "juv_fel_count"
+]]
+y = df["two_year_recid"]
+g = df["race"]
+
+X_tr, X_te, y_tr, y_te, g_te = train_test_split(
+    X, y, g, test_size=0.3, random_state=7, stratify=y
+)
+clf = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)
+probs = clf.predict_proba(X_te)[:, 1]
+\end{lstlisting}
+After prediction, compute confusion matrices by group and report TPR, FPR, and PPV. This mirrors Part 4 and Appendix B. Use the same thresholds across groups to preserve comparability, then document any policy exceptions.
+
+\subsection{Workflow 2: Calibration and ECE}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+
+bins = np.linspace(0.0, 1.0, 6)
+bin_ids = np.digitize(probs, bins) - 1
+ece, total = 0.0, len(probs)
+for b in range(len(bins) - 1):
+    idx = bin_ids == b
+    if idx.sum() == 0:
+        continue
+    p_hat = probs[idx].mean()
+    y_hat = y_te[idx].mean()
+    ece += (idx.sum() / total) * abs(p_hat - y_hat)
+\end{lstlisting}
+Plot reliability curves per group to surface differential miscalibration \cite{guo2017}. If necessary, apply temperature scaling per group and report the change in ECE.
+
+\subsection{Workflow 3: Selective prediction}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+
+conf = np.maximum(probs, 1.0 - probs)
+thresholds = np.linspace(0.5, 0.95, 10)
+risk_curve = []
+for t in thresholds:
+    keep = conf >= t
+    if keep.sum() == 0:
+        continue
+    preds = (probs[keep] >= 0.5).astype(int)
+    err = (preds != y_te[keep]).mean()
+    risk_curve.append((keep.mean(), err))
+\end{lstlisting}
+The resulting risk--coverage curve operationalizes abstention policies and can be compared across groups to detect unequal benefit from abstention.
+
+\subsection{Workflow 4: Shift detection and monitoring}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+
+def psi(train_vals, deploy_vals, bins):
+    p, _ = np.histogram(train_vals, bins=bins, density=True)
+    q, _ = np.histogram(deploy_vals, bins=bins, density=True)
+    p = np.clip(p, 1e-6, None)
+    q = np.clip(q, 1e-6, None)
+    return np.sum((q - p) * np.log(q / p))
+\end{lstlisting}
+A rising PSI triggers a re-evaluation or retraining cycle. Monitoring thresholds should be documented and reviewed by a governance owner.
+
+% ============================================================

@@ -1,0 +1,36 @@
+\section{Part 25 --- Domain-specific material}
+% ============================================================
+
+This section summarizes domain-specific considerations for health, finance, NLP, and vision. Each domain imposes unique constraints on labeling, evaluation, and accountability.
+
+\subsection{Health and clinical decision support}
+Clinical systems operate under asymmetric costs: false negatives may delay care, while false positives can trigger unnecessary procedures. Labels can be ambiguous because diagnoses evolve over time. Evaluation should emphasize sensitivity, specificity, and calibration. The workflow must preserve clinician autonomy, surface uncertainty, and provide audit trails for adverse events.
+
+\subsection{Finance and credit decisioning}
+Credit and lending systems are sensitive to fairness constraints, transparency, and regulatory scrutiny. Data often encode historical discrimination, making proxy features risky. Evaluation should report subgroup metrics, base rates, and policy thresholds. For fraud detection, class imbalance is severe, so precision at top-k and cost-sensitive evaluation are often more meaningful than raw accuracy.
+
+\subsection{NLP systems}
+NLP models influence content moderation, summarization, and translation. Risks include biased language, hallucinated claims, and inconsistent behavior across dialects. Evaluation should combine benchmark metrics with human review and red-team testing. Abstention or citation-aware prompting can reduce harm in knowledge settings \cite{truthfulqa2021,selfcheckgpt2023}.
+
+\subsection{Vision systems}
+Computer vision supports surveillance, biometrics, and medical imaging. Performance varies with lighting, pose, skin tone, and camera quality. Evaluation should include subgroup performance and stress tests for occlusion or sensor noise. For high-stakes vision, transparent model cards and continuous monitoring are essential.
+
+\subsection{Domain risk table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Domain-specific risks and evaluation focus.}
+\label{tab:domain_risks}
+\begin{tabular}{p{2.4cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Domain} & \textbf{Primary risks} & \textbf{Evaluation focus} \\
+\midrule
+Health & Missed diagnoses, unsafe automation & Sensitivity, calibration, oversight \\
+Finance & Disparate impact, opacity & Subgroup metrics, explainability \\
+NLP & Hallucination, toxicity, bias & Human review, abstention, red-team \\
+Vision & Misidentification, privacy harms & Stress tests, subgroup accuracy \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
