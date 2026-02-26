@@ -1,0 +1,57 @@
+\subsection{Extended Mathematical Foundations}
+This appendix expands the mathematical foundations with additional derivations and risk quantification methods.
+
+\subsubsection{Bayes decision rule}
+For binary classification with costs $c_{fp}$ and $c_{fn}$, predict positive when:
+\begin{equation}
+P(Y=1 \mid X=x) \ge \frac{c_{fp}}{c_{fp}+c_{fn}}.
+\end{equation}
+This provides a principled threshold based on cost asymmetry.
+
+\subsubsection{Likelihood ratio test}
+The optimal test for two hypotheses $H_0$ and $H_1$ is based on the likelihood ratio:
+\begin{equation}
+\Lambda(x)=\frac{p(x \mid H_1)}{p(x \mid H_0)}.
+\end{equation}
+A threshold on $\Lambda(x)$ yields the most powerful test for a fixed false positive rate. In accountability, this
+supports decisions about escalation thresholds.
+
+\subsubsection{Calibration decomposition}
+The Brier score can be decomposed into reliability, resolution, and uncertainty. This helps diagnose whether
+calibration issues arise from model miscalibration or data noise.
+
+\subsubsection{Conformal prediction coverage}
+Conformal prediction guarantees coverage:
+\begin{equation}
+P\left( Y \in \Gamma(X) \right) \ge 1 - \alpha.
+\end{equation}
+The tradeoff is between coverage and set size. Governance should document the acceptable coverage level.
+
+\subsubsection{Drift thresholds with hypothesis testing}
+For the KS statistic $D$, a simple critical value is:
+\begin{equation}
+D_{\alpha} = c(\alpha)\sqrt{\frac{n+m}{nm}},
+\end{equation}
+with $c(\alpha)$ derived from the Kolmogorov distribution. This provides a statistical basis for drift alerts.
+
+\subsubsection{Bias-variance and model complexity}
+Model complexity can increase overfitting risk. Accountability requires documenting the tradeoff and showing
+validation curves or learning curves that justify the chosen model.
+
+\subsubsection{ROC convex hull and operating points}
+For risk-based applications, the chosen operating point should be on the ROC convex hull, ensuring no dominated
+thresholds are selected.
+
+\subsubsection{Risk scoring and expected harm}
+Expected harm can be approximated as:
+\begin{equation}
+\mathbb{E}[H] = \sum_i P(H_i) \cdot \mathrm{Impact}(H_i).
+\end{equation}
+Risk registers can encode likelihood and severity to operationalize this computation.
+
+\subsubsection{Confidence interval for DI}
+Let $p_A$ and $p_B$ be selection rates. A delta method approximation gives:
+\begin{equation}
+\mathrm{Var}(\log \mathrm{DI}) \approx \frac{1-p_A}{n_A p_A} + \frac{1-p_B}{n_B p_B}.
+\end{equation}
+Confidence intervals for DI provide statistical support for fairness assessments.

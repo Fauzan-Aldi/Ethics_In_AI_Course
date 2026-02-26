@@ -1,8 +1,8 @@
-\section{Metrics, Tests, and Thresholds Reference}
+\subsection{Metrics, Tests, and Thresholds Reference}
 This appendix provides a consolidated reference for evaluation metrics, statistical tests, and thresholding strategies
 used in accountability programs. Teams should select a subset appropriate to the domain and document their rationale.
 
-\subsection{Classification metrics}
+\subsubsection{Classification metrics}
 Let TP, FP, FN, TN be confusion matrix counts.
 \begin{align}
 \mathrm{Accuracy} &= \frac{TP + TN}{TP + FP + FN + TN}, \\
@@ -12,7 +12,7 @@ Let TP, FP, FN, TN be confusion matrix counts.
 \mathrm{Balanced\ Accuracy} &= \frac{1}{2}(\mathrm{TPR}+\mathrm{TNR}).
 \end{align}
 
-\subsection{Regression metrics}
+\subsubsection{Regression metrics}
 For continuous targets $y$ and predictions $\hat{y}$:
 \begin{align}
 \mathrm{MAE} &= \frac{1}{N}\sum_{i=1}^N |y_i - \hat{y}_i|, \\
@@ -20,11 +20,11 @@ For continuous targets $y$ and predictions $\hat{y}$:
 \mathrm{R^2} &= 1 - \frac{\sum (y_i-\hat{y}_i)^2}{\sum (y_i-\bar{y})^2}.
 \end{align}
 
-\subsection{Calibration metrics}
+\subsubsection{Calibration metrics}
 Brier score and ECE quantify calibration error. Calibration plots should be included for high-impact systems and
 reviewed at each major release.
 
-\subsection{Fairness metrics}
+\subsubsection{Fairness metrics}
 Common criteria include:
 \begin{itemize}[leftmargin=*]
   \item \textbf{Disparate impact (DI):} ratio of selection rates between groups.
@@ -33,11 +33,11 @@ Common criteria include:
   \item \textbf{Calibration:} predicted probabilities align with empirical frequencies per group.
 \end{itemize}
 
-\subsection{Uncertainty and abstention}
+\subsubsection{Uncertainty and abstention}
 Abstention reduces risk by deferring uncertain cases to human review. A simple abstain rule uses a confidence
 interval or conformal threshold. Monitoring should track abstention rate and manual review outcomes.
 
-\subsection{Drift detection}
+\subsubsection{Drift detection}
 Drift metrics compare training and production distributions:
 \begin{itemize}[leftmargin=*]
   \item PSI (population stability index)
@@ -46,15 +46,15 @@ Drift metrics compare training and production distributions:
   \item MMD (kernel-based divergence)
 \end{itemize}
 
-\subsection{Privacy and data protection checks}
+\subsubsection{Privacy and data protection checks}
 Data protection checks include k-anonymity, l-diversity, and differential privacy budgets. For sensitive domains,
 privacy risk should be evaluated alongside model performance.
 
-\subsection{Threshold selection}
+\subsubsection{Threshold selection}
 Thresholds should be chosen using expected cost or policy constraints. Document cost assumptions, acceptable false
 positive and false negative rates, and any regulatory requirements.
 
-\subsection{Bootstrap confidence intervals}
+\subsubsection{Bootstrap confidence intervals}
 \begin{lstlisting}[language=Python]
 import numpy as np
 
@@ -69,7 +69,7 @@ def bootstrap_ci(values, n_boot=1000, alpha=0.05):
     return lo, hi
 \end{lstlisting}
 
-\subsection{Permutation test for fairness gaps}
+\subsubsection{Permutation test for fairness gaps}
 \begin{lstlisting}[language=Python]
 import numpy as np
 
@@ -88,7 +88,7 @@ def perm_test_gap(metric_a, metric_b, n_perm=1000):
     return count / n_perm
 \end{lstlisting}
 
-\subsection{Kolmogorov-Smirnov drift test}
+\subsubsection{Kolmogorov-Smirnov drift test}
 \begin{lstlisting}[language=Python]
 import numpy as np
 
@@ -111,7 +111,7 @@ def ks_statistic(x, y):
     return d
 \end{lstlisting}
 
-\subsection{Example threshold policy table}
+\subsubsection{Example threshold policy table}
 \begin{table*}[t]
 \caption{Illustrative thresholds by risk tier}
 \label{tab:thresholds}
@@ -129,6 +129,6 @@ FNR gap & < 0.10 & < 0.05 & < 0.03 \\
 \end{tabular}
 \end{table*}
 
-\subsection{Notes on threshold governance}
+\subsubsection{Notes on threshold governance}
 Thresholds should be validated with domain owners and revisited after incidents or regulatory changes. They should be
 set in policy documents and referenced by monitoring jobs and release gates.

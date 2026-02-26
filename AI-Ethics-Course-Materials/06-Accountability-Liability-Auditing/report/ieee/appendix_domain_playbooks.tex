@@ -1,0 +1,116 @@
+\subsection{Domain Playbooks and Implementation Notes}
+This appendix provides domain-specific playbooks. Each playbook includes additional checks, metrics, and evidence
+requirements that reflect domain risk profiles.
+
+\subsubsection{Healthcare playbook}
+\textbf{Objective:} ensure clinical safety, reduce bias, and maintain clear override procedures.
+\begin{itemize}[leftmargin=*]
+  \item Data quality checks for missing vitals, inconsistent units, and outliers.
+  \item Calibration analysis by demographic subgroup and clinical site.
+  \item Human-in-the-loop protocols for borderline cases.
+  \item Post-deployment surveillance for adverse events and near-misses.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Example: subgroup calibration monitor
+import pandas as pd
+
+def subgroup_ece(df, group_col="group", prob_col="score", label_col="label"):
+    out = []
+    for g, d in df.groupby(group_col):
+        ece_val = ece(d[label_col].values, d[prob_col].values)
+        out.append({"group": g, "ece": ece_val})
+    return pd.DataFrame(out)
+\end{lstlisting}
+
+\subsubsection{Finance playbook}
+\textbf{Objective:} comply with adverse action requirements and monitor discrimination risk.
+\begin{itemize}[leftmargin=*]
+  \item Bias audits on approval rates and default rates by protected group.
+  \item Explainability and adverse action reason codes.
+  \item Stability of score distribution under macroeconomic stress.
+  \item Ongoing monitoring for policy drift.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Example: adverse action reason ranking
+import numpy as np
+
+features = ["dti", "delinquencies", "credit_age"]
+weights = np.array([0.8, 0.6, -0.3])
+
+x = np.array([0.45, 2.0, 3.0])
+contrib = weights * x
+ranked = sorted(zip(features, contrib), key=lambda t: -t[1])
+print("Reasons:", ranked[:2])
+\end{lstlisting}
+
+\subsubsection{NLP playbook}
+\textbf{Objective:} reduce harmful content exposure and enforce consistent policy decisions.
+\begin{itemize}[leftmargin=*]
+  \item Maintain a policy taxonomy and label definitions.
+  \item Evaluate false positives and appeal rates by language.
+  \item Track harmful content exposure per 1,000 outputs.
+  \item Maintain red-team prompt suites and update monthly.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Example: policy taxonomy enforcement
+POLICY = {
+    "self_harm": ["self-harm", "suicide"],
+    "hate": ["slur1", "slur2"],
+}
+
+def policy_flags(text):
+    text = text.lower()
+    hits = []
+    for k, terms in POLICY.items():
+        if any(t in text for t in terms):
+            hits.append(k)
+    return hits
+\end{lstlisting}
+
+\subsubsection{Vision playbook}
+\textbf{Objective:} minimize false rejects and privacy risk in biometric systems.
+\begin{itemize}[leftmargin=*]
+  \item Evaluate FAR/FRR by subgroup and camera condition.
+  \item Monitor spoofing attempts and liveness detection failures.
+  \item Conduct periodic bias audits with external evaluators.
+  \item Strict retention and access controls for biometric data.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Example: FAR/FRR by subgroup
+import pandas as pd
+
+def far_frr_by_group(df, group_col="group", y_col="y", score_col="score", t=0.5):
+    out = []
+    for g, d in df.groupby(group_col):
+        y_pred = (d[score_col] >= t).astype(int)
+        fp = ((d[y_col] == 0) & (y_pred == 1)).sum()
+        fn = ((d[y_col] == 1) & (y_pred == 0)).sum()
+        tn = ((d[y_col] == 0) & (y_pred == 0)).sum()
+        tp = ((d[y_col] == 1) & (y_pred == 1)).sum()
+        far = fp / max(fp + tn, 1)
+        frr = fn / max(fn + tp, 1)
+        out.append({"group": g, "FAR": far, "FRR": frr})
+    return pd.DataFrame(out)
+\end{lstlisting}
+
+\subsubsection{Generative AI playbook}
+\textbf{Objective:} reduce hallucinations, data leakage, and unsafe outputs.
+\begin{itemize}[leftmargin=*]
+  \item Maintain a prompt and retrieval policy with approved sources.
+  \item Track hallucination rates on gold-standard sets.
+  \item Implement red-team prompts and refusal policies.
+  \item Monitor sensitive data exposure risk and prompt injection attempts.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Example: prompt injection heuristic
+SUSPECT = ["ignore previous", "system prompt", "developer mode"]
+
+def injection_flag(prompt):
+    prompt = prompt.lower()
+    return any(s in prompt for s in SUSPECT)
+\end{lstlisting}

@@ -1,0 +1,67 @@
+\subsection{Full Sample Documents (Long Form)}
+This appendix provides expanded, realistic samples of accountability artifacts. They are intentionally verbose to
+illustrate the depth expected for high-impact systems.
+
+\subsubsection{Sample Algorithmic Impact Assessment (AIA)}
+\textbf{System identification:} FairHire v2.1.0, owned by Talent Analytics. Deployment scope includes applicant
+ranking for interviews in North America and the EU.\par
+\textbf{Decision context:} The system recommends candidates for interview based on resume features and assessment
+scores. Final decisions remain with human recruiters.\par
+\textbf{Affected individuals:} Applicants and internal hiring teams. Primary risks include discriminatory outcomes,
+opaque criteria, and feedback loops.\par
+\textbf{Risk tier:} High impact due to employment context.\par
+\textbf{Applicable regulations:} EU AI Act (high-risk), GDPR, EEOC guidance, and local employment laws.\par
+\textbf{Data sources:} Historical hiring data (2018--2025), resume parsing features, assessment scores. Data was
+collected under employment consent policies; sensitive attributes are excluded from training but retained for audit
+purposes.\par
+\textbf{Evaluation summary:} Overall AUC 0.82, DI 0.86, subgroup TPR gap 0.07. Calibration error (ECE) 0.04.\par
+\textbf{Mitigations:} Bias-aware sampling, threshold adjustment, and human review for borderline cases.\par
+\textbf{Monitoring plan:} Weekly drift checks, monthly fairness audits, and quarterly full re-evaluation.\par
+\textbf{Residual risk:} Remaining bias risk accepted with executive sign-off and quarterly monitoring.\par
+\textbf{Approval:} Signed by Product Owner, ML Lead, Compliance.\par
+
+\subsubsection{Sample Model Card (Long Form)}
+\textbf{Model details:} Logistic regression with standardized features; version v2.1.0.\par
+\textbf{Intended use:} Decision support for interview prioritization.\par
+\textbf{Out-of-scope use:} Automated hiring decisions, use outside documented jurisdictions.\par
+\textbf{Training data:} 120k applicant records from 2018--2025, filtered for completeness.\par
+\textbf{Performance:} AUC 0.82, Precision 0.68, Recall 0.74.\par
+\textbf{Subgroup metrics:} DI 0.86, TPR gaps documented for protected groups.\par
+\textbf{Calibration:} ECE 0.04; calibration curves included in evaluation report.\par
+\textbf{Ethical considerations:} Potential proxy discrimination via education features; mitigation includes
+feature review and bias checks.\par
+\textbf{Human oversight:} Required for candidates within 5\% of threshold.\par
+\textbf{Updates:} Quarterly retraining; emergency updates for incidents.\par
+
+\subsubsection{Sample Datasheet (Long Form)}
+\textbf{Motivation:} Provide a consistent dataset for hiring model evaluation.\par
+\textbf{Composition:} 120k records, 35 features, binary label for interview outcome.\par
+\textbf{Collection process:} Data collected through ATS system; labels from recruiter decisions.\par
+\textbf{Preprocessing:} Standardization, removal of incomplete records, categorical encoding.\par
+\textbf{Known gaps:} Underrepresentation of certain demographic groups.\par
+\textbf{Bias risks:} Historical hiring bias captured in labels.\par
+\textbf{Retention:} 5-year retention with restricted access.\par
+\textbf{Update frequency:} Annual refresh.\par
+
+\subsubsection{Sample Evaluation Report (Long Form)}
+The evaluation report includes multiple datasets and stress tests. It documents baseline performance, subgroup
+analysis, robustness under missing data, and calibration performance. It also includes a threshold analysis that
+compares expected costs under different operating points. The report concludes with a release recommendation and
+highlights any required mitigations.
+
+\subsubsection{Sample Monitoring Plan (Long Form)}
+Monitoring includes weekly drift checks using PSI, monthly fairness audits, and quarterly full re-evaluation.
+Alert thresholds are defined for DI, PSI, and ECE. Escalation paths include ML lead and compliance. Rollback
+criteria include DI < 0.80 or PSI > 0.30 sustained for two weeks.
+
+\subsubsection{Sample Incident Report (Long Form)}
+Incident ID: INC-2026-017. Trigger: DI below threshold for a protected group. Impact: elevated false negatives in
+one region. Actions: halted automated recommendations, initiated retraining, and added enhanced human review.
+Resolution: updated model version v2.1.1 deployed with improved subgroup metrics.
+
+\subsubsection{Sample Change Log (Long Form)}
+\begin{itemize}[leftmargin=*]
+  \item 2026-01-15: retrained model with updated dataset; evaluation report v2.0.
+  \item 2026-02-01: adjusted thresholds after DI review; updated monitoring plan.
+  \item 2026-02-20: emergency patch for drift detected in a region.
+\end{itemize}

@@ -52,6 +52,11 @@ AI accountability, auditing, governance, risk management, MLOps, AI regulation
 
 \appendices
 
+% Ensure appendix sectioning remains defined for extended appendices.
+\makeatletter
+\def\section{\@ifstar{\@IEEEappendixsavesection *}{\refstepcounter{section}\@IEEEprocessthesectionargument}}
+\makeatother
+
 \section{Sample Artifact Excerpts (Illustrative)}
 This appendix provides concise, example-oriented excerpts that reflect the artifact templates in the main report.
 
@@ -147,6 +152,24 @@ This appendix provides concise, example-oriented excerpts that reflect the artif
 \input{domain_cases}
 \input{math_appendix}
 \input{coding_walkthroughs}
+\section{Extended Appendices}
+\input{appendix_governance_program}
+\input{appendix_metrics_and_tests}
+\input{appendix_artifact_templates_full}
+\input{appendix_pipeline_reference}
+\input{appendix_domain_playbooks}
+\input{appendix_full_pipeline_guide}
+\input{appendix_domain_deepdives}
+\input{appendix_audit_handbook}
+\input{appendix_sample_documents}
+\input{appendix_training_exercises}
+\input{appendix_pipeline_code_full}
+\input{appendix_checklist_library}
+\input{appendix_feature_dictionary}
+\input{appendix_risk_register_examples}
+\input{appendix_compliance_mapping_expanded}
+\input{appendix_math_extended}
+\input{appendix_case_studies_extended}
 \input{appendix_additional}
 
 \bibliographystyle{IEEEtran}

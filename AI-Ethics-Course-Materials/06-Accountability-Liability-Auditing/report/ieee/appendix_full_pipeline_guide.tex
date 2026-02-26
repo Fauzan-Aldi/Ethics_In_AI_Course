@@ -1,0 +1,132 @@
+\subsection{Full Lifecycle Implementation Guide}
+This guide provides an end-to-end implementation blueprint for accountability. It emphasizes traceability,
+reproducibility, and evidence generation at each stage.
+
+\subsubsection{Lifecycle overview}
+A practical lifecycle includes data ingestion, feature engineering, training, evaluation, packaging, deployment,
+monitoring, and incident response. Each stage outputs artifacts that are linked to releases and audits. The objective
+is to ensure that any decision can be reconstructed and defended with evidence.
+
+\subsubsection{Data ingestion and lineage}
+Key requirements include dataset versioning, provenance, and consent tracking. The ingestion process should validate
+schema, detect outliers, and record a dataset fingerprint.
+\begin{lstlisting}[language=Python]
+# configs/data_ingest.yaml
+source: s3://bucket/credit.csv
+schema:
+  - name: id
+    dtype: int64
+  - name: dti
+    dtype: float64
+  - name: defaulted
+    dtype: int64
+lineage:
+  owner: data_team
+  consent_basis: contract
+  retention_days: 365
+\end{lstlisting}
+
+\subsubsection{Feature engineering and leakage checks}
+Feature engineering should be documented with deterministic pipelines and leakage tests. Typical checks include
+verifying that no post-outcome data is used and that temporal splits preserve causality.
+\begin{lstlisting}[language=Python]
+# leakage check
+import pandas as pd
+
+def leakage_check(df, label_col, time_col, feature_cols):
+    cutoff = df[time_col].quantile(0.8)
+    train = df[df[time_col] <= cutoff]
+    test = df[df[time_col] > cutoff]
+    # Ensure feature distributions are stable
+    drift = (train[feature_cols].mean() - test[feature_cols].mean()).abs()
+    return drift
+\end{lstlisting}
+
+\subsubsection{Training and experiment tracking}
+Training runs should capture parameters, data versions, and evaluation outputs. The objective is to be able to
+reproduce any model version and link it to the evidence bundle.
+\begin{lstlisting}[language=Python]
+# experiment tracking (simple JSON)
+import json
+from datetime import datetime
+
+run = {
+    "run_id": "run-2026-02-26-001",
+    "data_version": "credit.parquet@sha256:abc",
+    "model": "logreg",
+    "params": {"C": 1.0, "max_iter": 200},
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+}
+
+with open("output/run_metadata.json", "w") as f:
+    json.dump(run, f, indent=2)
+\end{lstlisting}
+
+\subsubsection{Evaluation and stress testing}
+Evaluation should include overall metrics, subgroup analysis, and stress tests for edge cases. Stress tests may include
+perturbations, missing data scenarios, and adversarial inputs.
+\begin{lstlisting}[language=Python]
+# stress test: missingness
+import numpy as np
+
+def stress_missingness(X, model, rate=0.2):
+    X_corrupt = X.copy()
+    mask = np.random.rand(*X_corrupt.shape) < rate
+    X_corrupt[mask] = np.nan
+    return model.predict_proba(np.nan_to_num(X_corrupt))[:, 1]
+\end{lstlisting}
+
+\subsubsection{Fairness and calibration workflows}
+Fairness checks should be integrated into evaluation and repeated post-deployment. Calibration is critical for
+risk scoring applications.
+\begin{lstlisting}[language=Python]
+# subgroup fairness report
+import pandas as pd
+
+def fairness_report(df, group_col, y_true, y_pred):
+    out = []
+    for g, d in df.groupby(group_col):
+        tp = ((d[y_true] == 1) & (d[y_pred] == 1)).sum()
+        fp = ((d[y_true] == 0) & (d[y_pred] == 1)).sum()
+        fn = ((d[y_true] == 1) & (d[y_pred] == 0)).sum()
+        tpr = tp / max(tp + fn, 1)
+        fpr = fp / max(fp + (d[y_true] == 0).sum(), 1)
+        out.append({"group": g, "TPR": tpr, "FPR": fpr})
+    return pd.DataFrame(out)
+\end{lstlisting}
+
+\subsubsection{Model packaging and provenance}
+Packaging should include a manifest that links the model to data, evaluation, and policy versions.
+\begin{lstlisting}[language=Python]
+# model manifest
+manifest = {
+    "model_version": "v2.1.0",
+    "data_version": "credit.parquet@sha256:abc",
+    "eval_report": "output/eval_report.json",
+    "fairness_report": "output/fairness_metrics.csv",
+    "policy": "credit_policy_v2",
+}
+\end{lstlisting}
+
+\subsubsection{Release gate checks}
+Release gates evaluate whether required artifacts exist and meet thresholds.
+\begin{lstlisting}[language=Python]
+# release gate
+thresholds = {"roc_auc": 0.75, "di_min": 0.85}
+if report["roc_auc"] < thresholds["roc_auc"]:
+    raise SystemExit("Gate failed: ROC AUC")
+\end{lstlisting}
+
+\subsubsection{Monitoring and incident response}
+Monitoring jobs compute drift, fairness, and performance metrics. Alerts create incidents with owners and runbooks.
+\begin{lstlisting}[language=Python]
+# monitoring summary
+metrics = {"psi": 0.12, "di": 0.87, "ece": 0.04}
+if metrics["psi"] > 0.20 or metrics["di"] < 0.85:
+    incident = {"severity": "high", "owner": "compliance"}
+\end{lstlisting}
+
+\subsubsection{Rollback and postmortem}
+Rollback should be possible within defined timelines. A postmortem documents root causes and updates the evidence
+bundle with new evaluations and corrective actions. The final step is to update monitoring thresholds and add tests
+that prevent recurrence.

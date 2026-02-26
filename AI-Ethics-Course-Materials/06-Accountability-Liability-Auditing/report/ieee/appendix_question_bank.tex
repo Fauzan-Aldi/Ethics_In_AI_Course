@@ -117,3 +117,171 @@ an interview guide or checklist.
   \item Medium-risk systems: retain evaluation and monitoring artifacts for audit cycles.
   \item High-risk systems: retain full evidence bundle and incident history for extended periods.
 \end{itemize}
+
+\subsection{Model Risk Management}
+\begin{itemize}[leftmargin=*]
+  \item Is the model categorized under the enterprise model risk policy, and what tier applies?
+  \item What independent validation was performed before release?
+  \item Are model limitations documented with clear mitigations?
+  \item What is the policy for model overrides and exceptions?
+  \item Are model changes reviewed by a model risk committee?
+  \item Are validation results reproducible with stored environments?
+  \item How are model performance degradations reported to leadership?
+  \item What triggers immediate suspension or rollback?
+  \item Are stress tests updated annually or after incidents?
+  \item Is there a documented sign-off authority for residual risk?
+\end{itemize}
+
+\subsection{Data Privacy and Consent}
+\begin{itemize}[leftmargin=*]
+  \item What lawful basis supports each dataset used in training and evaluation?
+  \item Are consent records retained and auditable?
+  \item How are data subject requests handled (access, deletion, correction)?
+  \item Are data minimization principles documented and enforced?
+  \item What anonymization or de-identification techniques are used?
+  \item Are cross-border data transfers documented and approved?
+  \item What safeguards exist for sensitive attributes?
+  \item Are retention periods aligned with policy and jurisdictional law?
+  \item How are data breaches detected and reported?
+  \item Are data processors and vendors vetted for compliance?
+\end{itemize}
+
+\subsection{Security and Adversarial Robustness}
+\begin{itemize}[leftmargin=*]
+  \item Are adversarial test suites maintained and updated?
+  \item What protections exist against data poisoning?
+  \item Are model APIs rate-limited and monitored for abuse?
+  \item Are model outputs protected against prompt injection attacks?
+  \item Is there a policy for secure model access and credential rotation?
+  \item Are inference endpoints hardened against misuse?
+  \item Are model artifacts scanned for vulnerabilities?
+  \item Are security incidents logged and escalated?
+  \item Are red-team findings integrated into release gates?
+  \item Is there a coordinated disclosure process for security issues?
+\end{itemize}
+
+\subsection{Third-Party and Vendor Governance}
+\begin{itemize}[leftmargin=*]
+  \item Are vendor model cards and datasheets available and verified?
+  \item Do contracts specify audit rights and transparency obligations?
+  \item Are vendor updates reviewed before integration?
+  \item Are dependencies documented and version-locked?
+  \item Is there an escalation contact for vendor incidents?
+  \item Are third-party models tested in local context?
+  \item Are licensing and IP constraints documented?
+  \item Are sub-vendors disclosed and governed?
+  \item Is there a plan for vendor exit or replacement?
+  \item Are vendor SLA commitments aligned with system risk?
+\end{itemize}
+
+\subsection{Monitoring and Incident Response (Detailed)}
+\begin{itemize}[leftmargin=*]
+  \item Are monitoring metrics aligned to policy thresholds?
+  \item Are alerts routed to the correct owners with defined SLAs?
+  \item Are monitoring dashboards retained for audit review?
+  \item Are drift alerts tested for false positives and false negatives?
+  \item Are alert thresholds periodically recalibrated?
+  \item Is there a documented incident severity rubric?
+  \item Are postmortems completed for all material incidents?
+  \item Are remediation tasks tracked to closure?
+  \item Are monitoring scripts versioned and reviewed?
+  \item Are escalation paths validated through drills?
+  \item Are incident response policies aligned with legal obligations?
+  \item Are external stakeholders notified when required?
+\end{itemize}
+
+\subsection{Human Oversight and Accountability}
+\begin{itemize}[leftmargin=*]
+  \item Who is accountable for each decision category?
+  \item Are human reviewers trained on system limitations?
+  \item Is there documentation of override decisions?
+  \item Are human-in-the-loop thresholds defined and tested?
+  \item Are appeal outcomes tracked and analyzed?
+  \item Are reviewer decisions audited for consistency?
+  \item Is there a documented process for user complaints?
+  \item Are oversight metrics included in program KPIs?
+  \item Are staffing levels sufficient for review volume?
+  \item Is there a governance owner for exceptions?
+\end{itemize}
+
+\subsection{Explainability and User Communication}
+\begin{itemize}[leftmargin=*]
+  \item What explanations are provided to affected individuals?
+  \item Are explanations consistent with model behavior?
+  \item Are explanation limitations documented?
+  \item Are explanation methods validated for stability?
+  \item Are adverse action reasons generated and stored?
+  \item Is there user guidance on appeal or contestation?
+  \item Are communication templates reviewed by legal?
+  \item Are disclosures aligned to jurisdictional requirements?
+  \item Are user-facing explanations updated with model changes?
+  \item Are explanations tested for misleading content?
+\end{itemize}
+
+\subsection{GenAI-Specific Questions}
+\begin{itemize}[leftmargin=*]
+  \item Are prompt injection defenses documented and tested?
+  \item Are retrieval sources curated and monitored?
+  \item Is there a hallucination rate target and monitoring?
+  \item Are safety filters applied consistently across languages?
+  \item Are outputs logged with privacy safeguards?
+  \item Is there a refusal policy for unsafe requests?
+  \item Are red-team prompts versioned and replayed?
+  \item Is there a policy for data leakage detection?
+  \item Are model updates evaluated for safety regressions?
+  \item Are content categories aligned to safety policies?
+  \item Is system prompt access restricted and audited?
+  \item Are guardrails tested for bypass resilience?
+\end{itemize}
+
+\subsection{Red Teaming and Evaluation}
+\begin{itemize}[leftmargin=*]
+  \item Are adversarial test suites maintained for each release?
+  \item Are coverage metrics recorded for red-team testing?
+  \item Are vulnerabilities tracked to remediation?
+  \item Are red-team findings reviewed by governance owners?
+  \item Are third-party red-team assessments used for high-risk systems?
+  \item Are safety tests repeated after model updates?
+  \item Are evaluation datasets refreshed to reflect new risks?
+  \item Are synthetic adversarial cases validated?
+  \item Are known failure modes documented and mitigated?
+  \item Are red-team results included in the evidence bundle?
+\end{itemize}
+
+\subsection{Deployment Controls and Rollback}
+\begin{itemize}[leftmargin=*]
+  \item Are deployment approvals logged and reviewable?
+  \item Is there a rollback plan with verified procedures?
+  \item Are canary releases used for high-risk systems?
+  \item Are deployment changes tracked by version and owner?
+  \item Are rollback criteria defined and tested?
+  \item Are emergency changes documented post-hoc?
+  \item Are monitoring thresholds tightened during rollout?
+  \item Is rollback tested at least quarterly?
+\end{itemize}
+
+\subsection{Audit Readiness and Record Retention}
+\begin{itemize}[leftmargin=*]
+  \item Are all artifacts stored with retention metadata?
+  \item Are audit bundles generated within required timelines?
+  \item Are logs immutable and tamper-evident?
+  \item Are audit requests tracked and answered consistently?
+  \item Are historical model versions retained?
+  \item Are access controls enforced for evidence repositories?
+  \item Are retention policies aligned to legal hold requirements?
+  \item Are audit reports archived for future reference?
+  \item Are third-party audit results tracked and remediated?
+  \item Are evidence indexes validated periodically?
+\end{itemize}
+
+\subsection{Operational Metrics and KPIs}
+\begin{itemize}[leftmargin=*]
+  \item Percentage of releases with complete evidence bundles.
+  \item Mean time to detect incidents.
+  \item Mean time to remediate critical findings.
+  \item Number of exception waivers per quarter.
+  \item Review backlog and average review time.
+  \item Percentage of models with updated model cards.
+  \item Drift alerts per month and resolution time.
+  \item Audit findings closed within SLA.
+\end{itemize}

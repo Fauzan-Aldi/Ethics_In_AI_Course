@@ -1,0 +1,45 @@
+\subsection{Extended Case Studies}
+This appendix provides extended case studies with deeper narrative and operational detail.
+
+\subsubsection{Hiring pipeline case study}
+A multinational firm deploys a hiring model to rank applicants. The model is trained on historical outcomes and
+features derived from resumes and assessments. Key risks include proxy discrimination, opaque criteria, and feedback
+loops if recruiters over-rely on scores. The program mitigates these risks by:
+\begin{itemize}[leftmargin=*]
+  \item Establishing a human review threshold and appeal path.
+  \item Monitoring DI and equal opportunity by subgroup.
+  \item Maintaining a change-control log for each retraining event.
+\end{itemize}
+A post-deployment audit identified a subgroup with lower TPR due to underrepresentation in training data. The
+remediation plan involved targeted data collection and a temporary policy adjustment to require dual review for
+affected cases.
+
+\subsubsection{Credit underwriting case study}
+A lender deploys a credit underwriting model with strict adverse action requirements. The model card documents
+feature constraints and limitations. The AIA documents the cost-sensitive thresholding policy. When a regulator
+requested evidence, the evidence bundle included evaluation reports, fairness metrics, and change logs. A later
+incident involved a macroeconomic shock that shifted default rates. The monitoring system detected PSI drift and
+triggered recalibration and updated thresholds.
+
+\subsubsection{Healthcare triage case study}
+A hospital system deploys a triage model to prioritize emergency department cases. The model operates in a
+safety-critical context. The accountability program required clinician sign-off for thresholds and monthly
+calibration reviews. During a flu surge, false negative rates increased for certain demographics. Incident
+response included rollback to manual triage for high-risk cases and rapid retraining with updated data.
+
+\subsubsection{Content moderation case study}
+A platform uses an NLP model to enforce safety policies across multiple languages. The monitoring system tracks
+false positive rates and appeal outcomes. An incident occurred when a policy update caused a spike in false
+positives in one language. The remediation plan included a rollback, targeted retraining, and revised policy
+thresholds.
+
+\subsubsection{Surveillance and access control case study}
+A facility deploys a vision-based access control system. The risk register documents privacy risks and bias
+concerns. Monitoring detects increased FRR for a subgroup under specific lighting conditions. The team updates
+thresholds, retrains the model with new data, and implements additional human verification at peak hours.
+
+\subsubsection{Public sector benefits decision case}
+A government agency uses a model to triage benefits applications. The system is subject to strict transparency
+requirements. The agency publishes an AIA summary, maintains an external appeal process, and conducts quarterly
+audits. A complaint-led investigation led to changes in feature selection and a new human review step for
+borderline cases.

@@ -1,8 +1,8 @@
-\section{End-to-End Accountability Pipeline (Reference Implementation)}
+\subsection{End-to-End Accountability Pipeline (Reference Implementation)}
 This appendix provides a reference implementation for an accountability pipeline. The examples are modular and can be
 adapted to local MLOps tooling. The emphasis is on traceability, reproducibility, and evidence generation.
 
-\subsection{Repository structure}
+\subsubsection{Repository structure}
 \begin{lstlisting}[language=Python]
 project/
   configs/
@@ -25,7 +25,7 @@ project/
     incident.py
 \end{lstlisting}
 
-\subsection{Pipeline configuration}
+\subsubsection{Pipeline configuration}
 \begin{lstlisting}[language=Python]
 # configs/pipeline.yaml
 system_id: credit_underwriting_v2
@@ -52,7 +52,7 @@ monitoring:
     - compliance
 \end{lstlisting}
 
-\subsection{Data ingestion}
+\subsubsection{Data ingestion}
 \begin{lstlisting}[language=Python]
 # src/ingest.py
 import pandas as pd
@@ -72,7 +72,7 @@ if missing:
 raw.to_parquet(OUT, index=False)
 \end{lstlisting}
 
-\subsection{Data validation and quality checks}
+\subsubsection{Data validation and quality checks}
 \begin{lstlisting}[language=Python]
 # src/validate.py
 import pandas as pd
@@ -100,7 +100,7 @@ validate_ranges(df)
 validate_missing(df)
 \end{lstlisting}
 
-\subsection{Training and model persistence}
+\subsubsection{Training and model persistence}
 \begin{lstlisting}[language=Python]
 # src/train.py
 import joblib
@@ -121,7 +121,7 @@ model.fit(X_train, y_train)
 joblib.dump(model, "models/credit_v2.joblib")
 \end{lstlisting}
 
-\subsection{Evaluation and metrics}
+\subsubsection{Evaluation and metrics}
 \begin{lstlisting}[language=Python]
 # src/evaluate.py
 import json
@@ -147,7 +147,7 @@ with open("output/eval_report.json", "w") as f:
     json.dump(report, f, indent=2)
 \end{lstlisting}
 
-\subsection{Fairness evaluation}
+\subsubsection{Fairness evaluation}
 \begin{lstlisting}[language=Python]
 # src/fairness.py
 import pandas as pd
@@ -170,7 +170,7 @@ fairness = pd.DataFrame(summary)
 fairness.to_csv("output/fairness_metrics.csv", index=False)
 \end{lstlisting}
 
-\subsection{Evidence bundle packaging}
+\subsubsection{Evidence bundle packaging}
 \begin{lstlisting}[language=Python]
 # src/package.py
 import json
@@ -197,7 +197,7 @@ for name in ARTIFACTS:
 Path("output/evidence_bundle.json").write_text(json.dumps(bundle, indent=2))
 \end{lstlisting}
 
-\subsection{Release gate checks}
+\subsubsection{Release gate checks}
 \begin{lstlisting}[language=Python]
 # src/release_gate.py
 import json
@@ -219,7 +219,7 @@ if di < 0.85:
 print("Release gate passed")
 \end{lstlisting}
 
-\subsection{Monitoring job}
+\subsubsection{Monitoring job}
 \begin{lstlisting}[language=Python]
 # src/monitor.py
 import json
@@ -239,7 +239,7 @@ if metrics["psi"] > 0.20 or metrics["di"] < 0.85:
     print("Alert: monitoring threshold breached")
 \end{lstlisting}
 
-\subsection{Incident creation}
+\subsubsection{Incident creation}
 \begin{lstlisting}[language=Python]
 # src/incident.py
 import json
@@ -256,3 +256,28 @@ incident = {
 
 with open("output/incident.json", "w") as f:
     json.dump(incident, f, indent=2)
+\end{lstlisting}
+
+\subsubsection{Automated evidence report}
+\begin{lstlisting}[language=Python]
+# src/report.py
+import json
+from pathlib import Path
+
+parts = [
+    "output/eval_report.json",
+    "output/fairness_metrics.csv",
+    "output/monitoring_metrics.json",
+    "output/incident.json",
+]
+
+summary = {}
+for p in parts:
+    path = Path(p)
+    if path.suffix == ".json":
+        summary[path.name] = json.loads(path.read_text())
+    else:
+        summary[path.name] = path.read_text().splitlines()[:5]
+
+Path("output/summary_report.json").write_text(json.dumps(summary, indent=2))
+\end{lstlisting}

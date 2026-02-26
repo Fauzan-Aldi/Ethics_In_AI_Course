@@ -1,0 +1,76 @@
+\subsection{Audit Handbook and Evidence Review}
+This appendix outlines an audit playbook covering preparation, execution, and remediation. The goal is to provide a
+repeatable process for both internal and external audits.
+
+\subsubsection{Audit planning}
+Planning defines scope, risk tier, and required artifacts. A typical audit plan includes:
+\begin{itemize}[leftmargin=*]
+  \item Systems in scope, model versions, and deployment dates.
+  \item Evidence bundle checklist and responsible owners.
+  \item Sampling strategy for decisions and logs.
+  \item Timeline for interviews and artifact review.
+\end{itemize}
+
+\subsubsection{Evidence request checklist}
+\begin{itemize}[leftmargin=*]
+  \item AIA and sign-off records.
+  \item Model card and datasheet.
+  \item Evaluation report with subgroup metrics.
+  \item Monitoring logs and alert history.
+  \item Incident postmortems and remediation actions.
+  \item Change management records.
+\end{itemize}
+
+\subsubsection{Sampling strategy}
+Sampling should cover normal operations and edge cases. Recommended sampling includes:
+\begin{itemize}[leftmargin=*]
+  \item Random sample of decisions across time windows.
+  \item Oversampling of high-risk subgroups.
+  \item Sampling during known incidents or outages.
+\end{itemize}
+
+\subsubsection{Interview guide}
+Interviews should include product owners, ML leads, compliance, and operations. Topics include model updates,
+monitoring thresholds, and exception handling.
+
+\subsubsection{Finding severity rubric}
+\begin{table*}[t]
+\caption{Audit finding severity rubric}
+\label{tab:severity_rubric}
+\centering
+\footnotesize
+\begin{tabular}{p{3.5cm} p{4.5cm} p{6.0cm}}
+\toprule
+Severity & Definition & Example \\
+\midrule
+Critical & Immediate harm or legal exposure & Missing incident response for high-risk model \\
+High & Material gaps in evidence & No subgroup evaluation results \\
+Medium & Partial documentation gaps & Missing change log for retraining \\
+Low & Process inconsistency & Outdated model card formatting \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Remediation plan template}
+Remediation plans should specify owner, timeline, and verification steps. A minimal template includes:
+\begin{itemize}[leftmargin=*]
+  \item Finding description and severity.
+  \item Proposed corrective actions.
+  \item Owner and due date.
+  \item Verification method (re-test, audit follow-up).
+\end{itemize}
+
+\subsubsection{Continuous audit automation}
+Automated checks can run nightly and flag missing artifacts. A lightweight example:
+\begin{lstlisting}[language=Python]
+import os
+
+required = ["aia.json", "model_card.md", "datasheet.md"]
+missing = [f for f in required if not os.path.exists(f"output/{f}")]
+if missing:
+    print("Audit alert: missing", missing)
+\end{lstlisting}
+
+\subsubsection{External reporting}
+For regulated systems, audits may require external disclosure. Reports should summarize scope, methods, findings,
+and remediation progress without exposing sensitive details.

@@ -1,0 +1,63 @@
+\subsection{Domain Deep Dives and Extended Guidance}
+This appendix provides extended, domain-specific guidance beyond the concise case studies. Each domain includes
+operational constraints, evidence expectations, and recommended metrics.
+
+\subsubsection{Healthcare: diagnostics and triage}
+Healthcare systems require safety-first evaluation, explicit clinician oversight, and strong post-market surveillance.
+Recommended practices include: data validation against clinical standards, stratified evaluation by site and subgroup,
+and calibration checks for risk scores. Evidence should include validation studies, clinician sign-offs, and clinical
+risk acceptance.
+
+\subsubsection{Finance: credit, fraud, and risk}
+Finance systems must satisfy fair lending obligations and provide adverse action explanations. Evaluation should include
+stability under macroeconomic stress, robustness to missing data, and drift detection under shifting applicant pools.
+Evidence should include policy mappings, reason codes, and audit logs.
+
+\subsubsection{Employment and HR}
+Employment models affect hiring and promotion decisions. Controls include fairness audits, human review for edge cases,
+and transparency for applicants. Evidence should include impact assessments, appeal mechanisms, and retention of
+candidate decision logs.
+
+\subsubsection{Education}
+Education systems include admissions and tutoring models. Risks include bias against underrepresented groups and
+reinforcing historical inequities. Evaluation should consider subgroup outcomes and long-term impact measures. Evidence
+should include student impact assessments and policy disclosure.
+
+\subsubsection{Public sector benefits}
+Public sector deployments often require transparency reports and strict audit trails. Controls include mandatory human
+review for high-risk decisions and strong appeals processes. Evidence should include algorithmic transparency records
+and public communication materials.
+
+\subsubsection{Insurance and pricing}
+Insurance models use risk scores for pricing. Risks include proxy discrimination and explainability gaps. Controls
+include model stability testing, fairness checks, and clear customer communication. Evidence should include rate
+approval documentation and oversight sign-offs.
+
+\subsubsection{Generative AI deployments}
+GenAI systems introduce hallucination and safety risks. Controls include red-team testing, prompt filtering, and output
+monitoring. Evidence should include prompt catalogs, safety evaluation suites, and incident records.
+
+\begin{table*}[t]
+\caption{Extended domain metrics}
+\label{tab:domain_metrics_ext}
+\centering
+\footnotesize
+\begin{tabular}{p{3.0cm} p{4.5cm} p{4.5cm} p{3.2cm}}
+\toprule
+Domain & Primary risks & Key controls & Metrics \\
+\midrule
+Healthcare & Safety, bias, liability & Calibration, clinician oversight & FNR by group, ECE \\
+Finance & Discrimination, legal & Bias audits, reason codes & DI, default drift \\
+Employment & Fairness, transparency & Human review, audits & TPR/FPR gaps \\
+Education & Equity, feedback loops & Impact assessments & Subgroup outcomes \\
+Public sector & Due process & Appeals, transparency & Error rates, appeals \\
+Insurance & Pricing bias & Stability tests & Rate drift, DI \\
+GenAI & Hallucination, misuse & Red-teaming, filters & Violation rate \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Cross-domain controls}
+Several controls apply across domains: data governance, transparency, monitoring, and incident response. Evidence
+should be standardized so audits can compare systems across domains. This includes consistent naming conventions for
+artifacts, versioning practices, and approval workflows.

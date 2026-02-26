@@ -1,0 +1,156 @@
+\subsection{Full Pipeline Code (Illustrative)}
+This appendix provides a longer, illustrative pipeline script. It is intentionally verbose to show how evidence is
+collected in practice.
+
+\subsubsection{Monolithic pipeline script}
+\begin{lstlisting}[language=Python]
+# pipeline.py (illustrative)
+import json
+import hashlib
+from pathlib import Path
+from datetime import datetime
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+DATA_PATH = "data/processed/credit.parquet"
+OUTPUT = Path("output")
+OUTPUT.mkdir(exist_ok=True, parents=True)
+
+# 1) Load data
+raw = pd.read_parquet(DATA_PATH)
+features = ["dti", "delinquencies", "credit_age"]
+label = "defaulted"
+
+# 2) Validate schema and missingness
+required = features + [label, "group"]
+missing = [c for c in required if c not in raw.columns]
+if missing:
+    raise ValueError(f"Missing columns: {missing}")
+
+missing_rate = raw[required].isna().mean().max()
+if missing_rate > 0.02:
+    raise ValueError("Missingness exceeds threshold")
+
+# 3) Train/val/test split
+X = raw[features]
+y = raw[label].values
+X_train, X_tmp, y_train, y_tmp = train_test_split(
+    X, y, test_size=0.30, random_state=42, stratify=y
+)
+X_val, X_test, y_val, y_test = train_test_split(
+    X_tmp, y_tmp, test_size=0.50, random_state=42, stratify=y_tmp
+)
+
+# 4) Train model
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+
+# 5) Evaluate
+probs = model.predict_proba(X_test)[:, 1]
+preds = (probs >= 0.5).astype(int)
+report = {
+    "roc_auc": float(roc_auc_score(y_test, probs)),
+    "pr_auc": float(average_precision_score(y_test, probs)),
+    "accuracy": float((preds == y_test).mean()),
+}
+(Path("output/eval_report.json")).write_text(json.dumps(report, indent=2))
+
+# 6) Fairness metrics by group
+summary = []
+for g, d in raw.groupby("group"):
+    dX = d[features]
+    dy = d[label].values
+    dprob = model.predict_proba(dX)[:, 1]
+    dpred = (dprob >= 0.5).astype(int)
+    tp = ((dy == 1) & (dpred == 1)).sum()
+    fp = ((dy == 0) & (dpred == 1)).sum()
+    fn = ((dy == 1) & (dpred == 0)).sum()
+    tn = ((dy == 0) & (dpred == 0)).sum()
+    tpr = tp / max(tp + fn, 1)
+    fpr = fp / max(fp + tn, 1)
+    sr = (tp + fp) / max(len(dy), 1)
+    summary.append({"group": g, "TPR": tpr, "FPR": fpr, "SR": sr})
+
+fairness = pd.DataFrame(summary)
+fairness.to_csv("output/fairness_metrics.csv", index=False)
+
+# 7) Evidence bundle index
+ARTIFACTS = [
+    "output/eval_report.json",
+    "output/fairness_metrics.csv",
+    "output/model_card.md",
+    "output/datasheet.md",
+    "output/aia.json",
+]
+
+bundle = []
+for name in ARTIFACTS:
+    path = Path(name)
+    if not path.exists():
+        continue
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    bundle.append({"file": name, "sha256": sha})
+
+(Path("output/evidence_bundle.json")).write_text(json.dumps(bundle, indent=2))
+
+# 8) Release gate
+if report["roc_auc"] < 0.75:
+    raise SystemExit("Release gate failed: ROC AUC")
+
+# 9) Monitoring metrics (illustrative)
+metrics = {
+    "date": datetime.utcnow().date().isoformat(),
+    "psi": 0.12,
+    "di": 0.87,
+    "ece": 0.04,
+}
+(Path("output/monitoring_metrics.json")).write_text(json.dumps(metrics, indent=2))
+
+# 10) Incident creation if thresholds breached
+if metrics["psi"] > 0.20 or metrics["di"] < 0.85:
+    incident = {
+        "id": "INC-2026-045",
+        "severity": "high",
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "trigger": "threshold breach",
+        "status": "open",
+    }
+    (Path("output/incident.json")).write_text(json.dumps(incident, indent=2))
+\end{lstlisting}
+
+\subsubsection{Policy configuration (YAML)}
+\begin{lstlisting}[language=Python]
+# policy.yaml
+risk_tier: high
+release_gate:
+  roc_auc_min: 0.75
+  di_min: 0.85
+  ece_max: 0.05
+monitoring:
+  cadence_days: 7
+  psi_max: 0.20
+  di_min: 0.85
+  ece_max: 0.05
+owners:
+  product: product_owner
+  ml: ml_lead
+  compliance: compliance_lead
+artifacts:
+  required:
+    - aia.json
+    - model_card.md
+    - datasheet.md
+    - eval_report.json
+    - fairness_metrics.csv
+logging:
+  retention_days: 365
+  include_fields:
+    - model_version
+    - input_hash
+    - output_score
+    - decision
+    - policy_version
+\end{lstlisting}
