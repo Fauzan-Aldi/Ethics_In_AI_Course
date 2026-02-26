@@ -1,0 +1,118 @@
+\section{AIA Question Bank (Extended)}
+This question bank is intended to support thorough AIA completion. It is organized by topic area and can be used as
+an interview guide or checklist.
+
+\subsection{System purpose and scope}
+\begin{itemize}[leftmargin=*]
+  \item What decision is being supported, and what decisions are explicitly excluded?
+  \item Who are the affected individuals and stakeholders, and what rights may be implicated?
+  \item What is the anticipated benefit, and how will benefit be measured or validated?
+  \item What is the minimal acceptable human oversight for this use case?
+  \item What is the expected geographic or jurisdictional scope of deployment?
+\end{itemize}
+
+\subsection{Data provenance and governance}
+\begin{itemize}[leftmargin=*]
+  \item What are all data sources, and are they licensed or consented for this use?
+  \item Are sensitive attributes present, and how are they handled in training and evaluation?
+  \item What transformations were applied, and are they documented for reproducibility?
+  \item How is data quality assessed, and what thresholds are enforced?
+  \item What is the retention and deletion policy for raw and processed data?
+\end{itemize}
+
+\subsection{Model development}
+\begin{itemize}[leftmargin=*]
+  \item Which model family was selected, and why is it appropriate for the task?
+  \item What baselines were compared, and how was the final model chosen?
+  \item What hyperparameters or training settings materially influence behavior?
+  \item Are training environments documented for reproducibility?
+  \item Are external components or foundation models used, and how are they governed?
+\end{itemize}
+
+\subsection{Evaluation and fairness}
+\begin{itemize}[leftmargin=*]
+  \item Which evaluation datasets were used, and are they representative?
+  \item Which fairness metrics were selected, and what thresholds are required?
+  \item Were stress tests or adversarial tests conducted, and what were the results?
+  \item What failure modes were identified, and how are they mitigated?
+  \item Are results documented with confidence intervals or uncertainty estimates?
+\end{itemize}
+
+\subsection{Deployment and monitoring}
+\begin{itemize}[leftmargin=*]
+  \item What monitoring metrics will be collected in production?
+  \item What thresholds trigger incident response or rollback?
+  \item What logs are retained to reconstruct decision context?
+  \item Who is on-call for monitoring alerts, and what is the SLA?
+  \item How are updates deployed and communicated to stakeholders?
+\end{itemize}
+
+\subsection{User rights and transparency}
+\begin{itemize}[leftmargin=*]
+  \item What notices are provided to users or affected individuals?
+  \item What explanations can be provided for outputs or decisions?
+  \item What appeal or contestation mechanisms are available?
+  \item How are complaints logged and resolved?
+  \item Are transparency requirements aligned with jurisdictional obligations?
+\end{itemize}
+
+\section{Evaluation Metrics Definitions (Expanded)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Accuracy:} the fraction of correct predictions across all samples. Accuracy is sensitive to class
+  imbalance and should be paired with subgroup metrics.
+  \item \textbf{Precision and recall:} precision measures correctness among positive predictions, while recall measures
+  coverage of true positives. These metrics are often more meaningful than accuracy in imbalanced settings.
+  \item \textbf{AUC:} the area under the ROC curve, representing tradeoffs between true positive and false positive rates.
+  AUC can hide subgroup disparities and should be complemented with fairness analysis.
+  \item \textbf{Calibration:} the degree to which predicted probabilities match observed outcomes. Poor calibration can
+  undermine decision thresholds and human oversight effectiveness.
+  \item \textbf{Disparate impact:} ratio of positive outcomes between groups. Commonly used in employment and lending
+  contexts as a proxy for discrimination risk.
+  \item \textbf{Equal opportunity:} parity of true positive rates across groups. Relevant when the cost of false negatives
+  differs across populations.
+\end{itemize}
+
+\section{Fairness Metric Guidance by Use Case}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Hiring and lending:} focus on disparate impact and equal opportunity, with explicit appeal mechanisms.
+  \item \textbf{Healthcare:} emphasize calibration and subgroup sensitivity to prevent uneven care quality.
+  \item \textbf{Content moderation:} evaluate false positive and false negative rates for protected speech or harmful content.
+  \item \textbf{Ranking systems:} use exposure-based metrics that measure how outcomes are distributed across groups.
+\end{itemize}
+
+\section{Jurisdictional Compliance Checklist (Summary)}
+\subsection{EU}
+\begin{itemize}[leftmargin=*]
+  \item Risk tier classification documented and approved.
+  \item Technical documentation and logging retained.
+  \item Human oversight and post-market monitoring defined.
+  \item Evidence bundle prepared for audit readiness.
+\end{itemize}
+
+\subsection{US}
+\begin{itemize}[leftmargin=*]
+  \item Bias audit procedures defined for high-impact systems.
+  \item Consumer protection and transparency obligations reviewed.
+  \item State or local rules mapped to documentation requirements.
+\end{itemize}
+
+\subsection{UK}
+\begin{itemize}[leftmargin=*]
+  \item ATRS documentation completed for public-sector deployments.
+  \item Risk assessment and monitoring plans documented.
+  \item Data protection guidance followed and evidence retained.
+\end{itemize}
+
+\subsection{China}
+\begin{itemize}[leftmargin=*]
+  \item Algorithmic governance measures reviewed for applicable services.
+  \item Content safety and moderation processes documented.
+  \item Logging and reporting procedures aligned with regulatory requirements.
+\end{itemize}
+
+\section{Documentation Retention Matrix}
+\begin{itemize}[leftmargin=*]
+  \item Low-risk systems: retain evidence for minimum policy period.
+  \item Medium-risk systems: retain evaluation and monitoring artifacts for audit cycles.
+  \item High-risk systems: retain full evidence bundle and incident history for extended periods.
+\end{itemize}

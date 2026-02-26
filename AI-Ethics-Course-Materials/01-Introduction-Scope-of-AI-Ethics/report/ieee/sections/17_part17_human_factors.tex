@@ -1,0 +1,38 @@
+\section{Part 17 --- Human factors, workflow design, and recourse}
+% ============================================================
+
+AI systems are embedded in human workflows. A model can be technically strong yet fail if operators are overloaded, incentives are misaligned, or uncertainty is hidden. This section treats the human layer as part of the system boundary and articulates design choices that reduce predictable misuse.
+
+\subsection{Decision workflow and handoffs}
+Every deployment should specify who makes the final decision, when the model is advisory versus binding, and how handoffs occur. Risk-tiered workflows are a practical strategy: low-risk cases can be auto-handled, medium-risk cases can be routed to a reviewer, and high-risk cases can require multi-party review. These thresholds must be justified and audited because they encode values about false positives, false negatives, and acceptable harm.
+
+\subsection{Automation bias and trust calibration}
+Operators often over-trust model outputs, especially when the interface looks authoritative. Trust calibration requires explicit uncertainty cues, confidence intervals, and checks for counter-evidence. Governance frameworks emphasize human oversight and accountability as safeguards against over-automation \cite{nist_rmf,oecd_ai_principles}. Training should include examples where the model fails to prevent blind reliance.
+
+\subsection{Recourse and contestability}
+Users affected by model decisions need a clear pathway to appeal, correct data, or request human review. Recourse is both an ethical requirement and a feedback mechanism that reveals systematic errors. A minimal recourse process includes: a plain-language explanation of the decision, a documented escalation path, and a timeline for resolution. These practices align with broader guidance on transparency and human rights impacts \cite{unesco_ai_ethics_2021}.
+
+\subsection{Training, accountability, and incentives}
+Accountability cannot be delegated to the model. Organizations should assign responsibility for model outcomes, document approval gates, and align incentives so that operators are not penalized for cautious behavior. Without explicit ownership, failures become ``everyone's problem and no one's problem,'' reducing the likelihood of corrective action.
+
+\subsection{Human factors risk table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Human factors risks and mitigations.}
+\label{tab:human_factors_risks}
+\begin{tabular}{p{3.4cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Risk pattern} & \textbf{Observed failure mode} & \textbf{Mitigation and evidence} \\
+\midrule
+Automation bias & Reviewers accept outputs without verification & Display uncertainty, require spot checks, train on failure cases \\
+Alert fatigue & High false alarm rate leads to ignored warnings & Severity tiers, calibrated thresholds, alert audits \\
+Ambiguous responsibility & No clear owner for adverse outcomes & RACI matrix, documented approval gates \cite{nist_rmf} \\
+Poor recourse & Users cannot contest or correct errors & Appeals workflow, correction SLA, audit trail \\
+Cognitive overload & High case volume causes shallow review & Triage, batching, workload caps, queue monitoring \\
+Incentive misalignment & Operators rewarded for throughput over safety & Balanced KPIs, quality audits, safety triggers \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

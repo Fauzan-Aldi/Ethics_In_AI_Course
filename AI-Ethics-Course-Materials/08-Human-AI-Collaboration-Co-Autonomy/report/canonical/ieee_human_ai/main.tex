@@ -564,6 +564,54 @@ Intervention pattern:
 \end{enumerate}
 The key insight is that productivity and capability are different system goals that can diverge.
 
+\subsection{Case 4: Healthcare Triage Assistant in Emergency Intake}
+An emergency department deploys an AI triage assistant to prioritize incoming cases. The assistant increases throughput by routing likely low-acuity cases to fast-track lanes. After deployment, clinicians notice that certain symptom clusters in older adults are under-triaged due to sparse representation in training data.
+
+Risk implications include delayed interventions, subgroup inequity, and reduced clinician trust. A robust mitigation package includes:
+\begin{enumerate}[leftmargin=1.2em]
+  \item mandatory HITL review for high-uncertainty or high-severity predictions,
+  \item subgroup-calibrated thresholds by clinically validated risk bands,
+  \item uncertainty visibility in the triage interface,
+  \item weekly worst-group harm audits with immediate rollback criteria.
+\end{enumerate}
+This case highlights that healthcare utility metrics (throughput, wait-time reduction) cannot override safety-critical false-negative risk controls.
+
+\subsection{Case 5: Education Platform with Adaptive Tutoring}
+An adaptive tutoring platform uses engagement signals to personalize lesson sequencing. The system boosts session duration but begins favoring easy content that maximizes short-term completion. Students report lower challenge depth and weaker transfer performance on cumulative assessments.
+
+Recommended controls:
+\begin{itemize}[leftmargin=1.2em]
+  \item introduce learning-outcome constraints (concept mastery and retention),
+  \item use periodic unassisted checkpoints to measure real understanding,
+  \item add reflective prompts and goal-based pacing options,
+  \item cap persuasion-style cues in minors and exam cohorts.
+\end{itemize}
+The lesson is that educational alignment requires optimizing for durable learning, not only interaction intensity.
+
+\subsection{Case 6: Election Information Ranking and Civic Integrity}
+During an election cycle, a civic information feed optimizes engagement and starts prioritizing emotionally charged claims with weak verification signals. Clicks increase, but fact-check lag and misinformation exposure also increase, especially in first-time voter cohorts.
+
+Domain-specific safeguards should include:
+\begin{enumerate}[leftmargin=1.2em]
+  \item provenance-weighted ranking for election-critical claims,
+  \item escalation to HOTL/HITL for high-virality unverified items,
+  \item distribution throttles during uncertainty windows,
+  \item transparent labeling of confidence and source reliability.
+\end{enumerate}
+This case demonstrates why democratic contexts require stricter integrity thresholds than generic content domains.
+
+\subsection{Case 7: Shared-Autonomy Mobility System}
+In a shared-autonomy mobility system, driver-assist recommendations improve traffic flow but occasionally issue overconfident lane suggestions in low-visibility conditions. Drivers over-trust automation and delay manual intervention.
+
+Mitigation priorities:
+\begin{itemize}[leftmargin=1.2em]
+  \item conservative uncertainty-triggered handoff prompts,
+  \item context-aware confidence calibration under weather and sensor degradation,
+  \item mandatory incident logging for near-miss events,
+  \item user training emphasizing role boundaries between human and system.
+\end{itemize}
+This autonomy-focused case emphasizes trust calibration and explicit handoff governance as core safety controls.
+
 \section{Data Governance and Privacy Engineering Details}
 \subsection{Data Lifecycle Controls}
 A complete system requires lifecycle control from collection through deletion:
@@ -1016,6 +1064,97 @@ Assume subgroup harm rates are:
 H_{g1}=0.08,\; H_{g2}=0.11,\; H_{g3}=0.21,\; H_{g4}=0.09.
 \end{equation}
 Worst-group harm equals $\max_g H_g = 0.21$. If governance threshold is $0.15$, rollout fails despite acceptable global average. This prevents ``average-case masking'' of concentrated harms.
+
+\subsection{Example 5: Harm Classifier Metrics from a Confusion Matrix}
+Suppose evaluation on a holdout set yields:
+\begin{itemize}[leftmargin=1.2em]
+  \item true positives (TP) $= 180$,
+  \item false positives (FP) $= 60$,
+  \item false negatives (FN) $= 45$,
+  \item true negatives (TN) $= 715$.
+\end{itemize}
+Then:
+\begin{align}
+\text{Precision} &= \frac{TP}{TP+FP} = \frac{180}{240} = 0.75, \\
+\text{Recall} &= \frac{TP}{TP+FN} = \frac{180}{225} = 0.80, \\
+\text{FPR} &= \frac{FP}{FP+TN} = \frac{60}{775} \approx 0.077, \\
+\text{FNR} &= \frac{FN}{FN+TP} = \frac{45}{225} = 0.20.
+\end{align}
+Interpretation: recall is strong, but false negatives remain material in high-risk deployments; threshold tightening may be justified.
+
+\subsection{Example 6: Threshold Selection via Expected Cost}
+Define cost weights:
+\begin{equation}
+C = c_{FN}\cdot FN + c_{FP}\cdot FP, \quad c_{FN}=8,\; c_{FP}=1.
+\end{equation}
+Assume threshold candidates produce the outcomes in Table~\ref{tab:threshold_example}.
+
+\begin{table}[t]
+\caption{Threshold selection with asymmetric error costs.}
+\label{tab:threshold_example}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Threshold & FN & FP & Expected cost $C$ \\
+\midrule
+0.40 & 28 & 130 & $8(28) + 130 = 354$ \\
+0.50 & 45 & 60 & $8(45) + 60 = 420$ \\
+0.60 & 70 & 25 & $8(70) + 25 = 585$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even with more false positives, threshold $0.40$ is optimal under this risk model because missing harmful items is much more expensive than extra review burden.
+
+\subsection{Example 7: Alert Threshold from Baseline Drift Statistics}
+Suppose baseline daily harm rate has mean $\mu=0.10$ and standard deviation $\sigma=0.015$. A common statistical alert rule is:
+\begin{equation}
+\text{Alert if } H_t > \mu + 3\sigma = 0.145.
+\end{equation}
+If observed $H_t = 0.162$, the breach magnitude is:
+\begin{equation}
+z = \frac{0.162 - 0.10}{0.015} = 4.13.
+\end{equation}
+This exceeds a 3-sigma trigger and should activate incident triage and policy freeze checks.
+
+\subsection{Example 8: Review Queue Capacity and Staffing Need}
+Let incoming high-risk volume be $\lambda = 900$ items/hour and average handling rate per reviewer be $\mu_r = 65$ items/hour. For stable operations with target utilization $\rho \le 0.80$:
+\begin{equation}
+n \ge \frac{\lambda}{0.80 \cdot \mu_r} = \frac{900}{52} \approx 17.31.
+\end{equation}
+At least $18$ active reviewers are needed. If only $14$ are staffed, expected queue growth is:
+\begin{equation}
+\lambda - n\mu_r = 900 - 14(65) = -10 \text{ items/hour.}
+\end{equation}
+This means throughput is barely above demand, so the system is fragile under bursts. Utilization is:
+\begin{equation}
+14(65)=910,\;\rho=\frac{900}{910}=0.989,
+\end{equation}
+which is technically stable but operationally unsafe due to near-saturation and high tail-latency risk.
+
+\subsection{Example 9: Multi-metric Release Gate Decision}
+Assume gate thresholds:
+\begin{itemize}[leftmargin=1.2em]
+  \item harm $\le 0.12$,
+  \item regret increase $\le 0.02$ absolute,
+  \item worst-group harm $\le 0.15$,
+  \item review utilization $\le 0.85$.
+\end{itemize}
+Candidate policy reports:
+\begin{equation}
+H=0.11,\;\Delta R=0.015,\;H_{\max}=0.18,\;\rho=0.82.
+\end{equation}
+Despite passing three gates, rollout fails because worst-group harm exceeds threshold. This illustrates strict conjunctive gating logic.
+
+\subsection{Example 10: Threshold Tuning for Autonomy Protection}
+Assume an autonomy intervention activates when autonomy score falls below $\tau_A$. Historical simulation gives:
+\begin{itemize}[leftmargin=1.2em]
+  \item $\tau_A=3.0$: catches 62\% of high-regret sessions; adds 9\% review load,
+  \item $\tau_A=3.4$: catches 79\% of high-regret sessions; adds 18\% review load,
+  \item $\tau_A=3.8$: catches 88\% of high-regret sessions; adds 33\% review load.
+\end{itemize}
+If operations cap additional load at 20\%, $\tau_A=3.4$ is the best feasible operating point.
 
 \section{Practice Exercises with Model Answers}
 \subsection{Exercise Set A: Core Understanding}

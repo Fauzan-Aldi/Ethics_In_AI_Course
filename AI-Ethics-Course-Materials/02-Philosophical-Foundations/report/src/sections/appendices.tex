@@ -19,6 +19,31 @@ In safety-critical settings, single metrics are insufficient. Suggested diagnost
   \item \textbf{Counterfactual robustness}: performance under perturbed environments.
 \end{itemize}
 
+\subsection{Alignment Evaluation Rubric}
+Table~\ref{tab:rubric} provides an illustrative rubric for evaluating alignment readiness. The rubric is not a certification standard; rather, it structures discussion and helps teams identify evidence gaps. Criteria should be tailored to the deployment domain and revisited as models and policies evolve.
+
+\begin{table}[t]
+\centering
+\caption{Illustrative alignment evaluation rubric.}
+\label{tab:rubric}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.1cm}p{5.4cm}}
+\toprule
+Criterion & Evidence questions \\
+\midrule
+Value specification & Are objectives explicit, justified, and bounded? Are stakeholders identified? \\
+Proxy risk & Are proxies validated against ground truth? Are Goodhart risks stress tested? \\
+Constraint coverage & Are hard constraints defined and tested for completeness and conflict? \\
+Shift robustness & Are distribution shifts simulated and monitored in deployment? \\
+Fairness audit & Are subgroup metrics reported and disparities mitigated? \\
+Corrigibility & Is human override tested and effective under realistic conditions? \\
+Monitoring and response & Are logs, thresholds, and rollback procedures in place? \\
+Governance & Are documentation, review cadence, and accountability owners specified? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Behavior Cloning Pseudocode}
 \begin{algorithm}[t]
 \caption{Behavior Cloning from Demonstrations}

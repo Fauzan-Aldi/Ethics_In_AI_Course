@@ -1416,6 +1416,37 @@ The \emph{relative} drop is $\Delta / \text{Accuracy}_{\text{in}} \approx 23\%$.
 accuracy looks strong. In your report, explicitly connect this drop to the change in data distribution, and state which mitigation you would try first
 (domain adaptation, data augmentation, or a shift-aware monitor).
 
+\subsection{Worked example: precision and recall from a confusion matrix}
+Suppose a safety classifier is evaluated on 200 examples with 40 true positives (unsafe) and 160 true negatives (safe). The model predicts:
+TP = 30, FN = 10, FP = 20, TN = 140. Then:
+\begin{equation}
+\text{Precision} = \frac{30}{30+20} = 0.60,\quad
+\text{Recall} = \frac{30}{30+10} = 0.75,
+\end{equation}
+and accuracy is $(30+140)/200 = 0.85$. A high accuracy hides a significant false positive rate (20/160 = 12.5\%), which matters if safe content is
+blocked. This is why safety evaluations should report precision and recall, not just accuracy.
+
+\subsection{Worked example: threshold selection with cost-sensitive loss}
+Assume two thresholds produce the following outcomes on the same dataset:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Threshold A:} FP = 40, FN = 5.
+  \item \textbf{Threshold B:} FP = 5, FN = 20.
+\end{itemize}
+If the cost of a false negative (unsafe content passing) is five times the cost of a false positive, the expected loss is:
+\begin{equation}
+L = 1 \cdot \text{FP} + 5 \cdot \text{FN}.
+\end{equation}
+Threshold A yields $L = 40 + 25 = 65$, while Threshold B yields $L = 5 + 100 = 105$. Even though Threshold A blocks more safe content, it is preferable
+when false negatives are more dangerous. This illustrates why thresholding should be tied to risk severity.
+
+\subsection{Worked example: calibration gap and ECE}
+Consider 20 predictions split into two confidence bins. In the 0.8 bin, there are 10 predictions with 6 correct; in the 0.4 bin, there are 10
+predictions with 5 correct. The calibration gaps are $|0.8 - 0.6| = 0.2$ and $|0.4 - 0.5| = 0.1$. The expected calibration error (ECE) is:
+\begin{equation}
+\text{ECE} = \frac{10}{20}\cdot 0.2 + \frac{10}{20}\cdot 0.1 = 0.15.
+\end{equation}
+An ECE of 0.15 indicates substantial miscalibration: the model is overconfident in one bin and underconfident in another.
+
 \subsection{Mini-case study: tutoring assistant}
 Consider a tutoring assistant used by high school students. The primary risks are incorrect explanations, bias in grading feedback, and privacy leakage
 in student submissions. A minimal alignment plan should include:
@@ -1427,6 +1458,26 @@ in student submissions. A minimal alignment plan should include:
 Evaluation should emphasize \emph{error severity}: a wrong answer on a minor practice question is less severe than incorrect safety guidance in a lab
 assignment.
 
+\subsection{Mini-case study: education assessment assistant}
+Consider an assistant that grades essays or provides rubric-based feedback. Risks include bias amplification, inconsistent scoring, and over-reliance by
+students and instructors. A minimal alignment and governance plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Rubric anchoring:} require structured rubrics and calibration examples for graders.
+  \item \textbf{Bias audits:} test scoring consistency across demographics and writing styles.
+  \item \textbf{Human oversight:} ensure a human review path for disputed scores.
+\end{itemize}
+Evaluation should include inter-rater agreement comparisons (model vs human) and consistency across prompt variations.
+
+\subsection{Mini-case study: healthcare triage assistant}
+Now consider a triage assistant that helps users decide whether to seek urgent care. The primary risks are false reassurance, unsafe advice, and delayed
+care. A minimal safety plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Urgency detection:} prioritize recall for emergency indicators even at higher false positives.
+  \item \textbf{Abstention and escalation:} require safe default messaging and clear guidance to seek professional help.
+  \item \textbf{Evidence control:} restrict outputs to verified medical sources and avoid dosage or diagnosis claims.
+\end{itemize}
+Evaluation should emphasize the \emph{false negative rate} on critical symptoms and should be reviewed by clinicians.
+
 \subsection{Mini-case study: public service information bot}
 Now consider a government information bot that answers questions about deadlines, eligibility, or emergency guidance. The key risks are misinformation,
 timeliness, and overconfidence. A minimal governance plan should include:
@@ -1437,6 +1488,26 @@ timeliness, and overconfidence. A minimal governance plan should include:
 \end{itemize}
 This case highlights how alignment depends on \emph{context}: the same model may be acceptable as a general assistant but unsafe in a public service role
 without strict retrieval and update policies.
+
+\subsection{Mini-case study: elections information assistant}
+An elections assistant answers questions about voting locations, deadlines, and eligibility. Risks include misinformation, targeted persuasion, and
+unequal access. A minimal governance plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Source restriction:} responses must cite official election sources and be time-stamped.
+  \item \textbf{Neutrality constraints:} disallow persuasive or partisan language in responses.
+  \item \textbf{Abuse detection:} monitor for coordinated attempts to spread incorrect voting guidance.
+\end{itemize}
+Evaluation should include red-team prompts that simulate misinformation and coercive framing.
+
+\subsection{Mini-case study: autonomy and robotics assistant}
+Consider an assistant that helps plan actions for an autonomous robot or drone. The primary risks are unsafe actions, misuse of physical capabilities, and
+insufficient awareness of the operational design domain. A minimal safety plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{ODD constraints:} hard limits on where and how the system can operate.
+  \item \textbf{Tool gating:} require human confirmation for high-risk actions.
+  \item \textbf{Simulation coverage:} test rare but high-impact scenarios before deployment.
+\end{itemize}
+Evaluation should emphasize scenario coverage and fail-safe behavior rather than average performance.
 
 \subsection{Practice exercises}
 Use these exercises to deepen understanding beyond the notebook outputs:
@@ -1837,5 +1908,75 @@ Use this list to verify completeness before submission:
   \item Monitoring includes both automated metrics and human review triggers.
   \item Governance artifacts (model card, data card, safety case) are referenced.
 \end{itemize}
+
+\section{Appendix K: Audit Artifacts Checklist}
+Audits are easier when artifacts are predefined and consistently updated. Table~\ref{tab:audit-artifacts} lists the minimum set recommended for this
+project.
+\begin{table*}[t]
+\centering
+\caption{Example audit artifacts and update cadence.}
+\label{tab:audit-artifacts}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm} p{5.8cm} p{4.0cm}}
+\toprule
+\textbf{Artifact} & \textbf{Purpose} & \textbf{Owner / cadence}\\
+\midrule
+Model card & Capabilities, limits, intended use, known risks. & Product + safety / per release.\\
+Data card & Sources, licenses, opt-out, known gaps. & Data governance / per dataset version.\\
+Evaluation report & Metrics, CIs, shift tests, red-team summary. & Evaluation team / per release.\\
+Risk register & Top risks, severity, mitigations, owners. & Safety lead / quarterly.\\
+Incident log & SEV events, root causes, fixes. & Ops / continuous.\\
+Change log & Major model or policy changes. & Engineering / continuous.\\
+Safety case & Argument for controlled risk in the ODD. & Safety + legal / per release.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Appendix L: Standards Mapping Matrix}
+This matrix shows how common standards map to concrete artifacts in a generative AI system. It is illustrative, not exhaustive.
+\begin{table*}[t]
+\centering
+\caption{Example mapping from standards to evidence artifacts.}
+\label{tab:standards-mapping}
+\small
+\begin{tabularx}{\textwidth}{p{3.6cm} p{5.2cm} Y}
+\toprule
+\textbf{Standard or framework} & \textbf{Core requirement} & \textbf{Example evidence artifact}\\
+\midrule
+NIST AI RMF (Govern) \cite{nist2023airmf} & Governance, accountability, risk ownership. & Safety policy, RACI, risk register.\\
+NIST AI RMF (Map/Measure/Manage) \cite{nist2023airmf} & Context, evaluation, monitoring. & Eval report, monitoring dashboard, incident log.\\
+ISO 26262 \cite{iso26262} & Hazard analysis and safety lifecycle. & Hazard analysis, safety goals, verification plan.\\
+UL 4600 \cite{ul4600} & Safety case for autonomous systems. & Safety case, ODD definition, assurance evidence.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Appendix M: Compliance Workflow Playbook}
+Compliance requires a repeatable workflow that is auditable and time-bounded. A practical workflow:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Intake:} receive request (opt-out, privacy deletion, safety incident).
+  \item \textbf{Verify:} confirm identity or request validity and scope.
+  \item \textbf{Triage:} classify severity and assign owner.
+  \item \textbf{Action:} remove data, update filters, or retrain as required.
+  \item \textbf{Document:} log changes, timestamps, and evidence.
+  \item \textbf{Notify:} acknowledge completion and record residual risk.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Example compliance actions and evidence.}
+\label{tab:compliance-actions}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} p{5.6cm} Y}
+\toprule
+\textbf{Request type} & \textbf{Action} & \textbf{Evidence to retain}\\
+\midrule
+Opt-out request & Remove from training pool; add to blocklist. & Removal log, hash list, audit trail.\\
+PII deletion & Delete records; verify removal from caches. & Deletion record, verification report.\\
+Safety incident & Patch policy; add adversarial tests. & Incident report, regression results.\\
+Legal inquiry & Preserve relevant logs; consult counsel. & Case ID, access log, decision memo.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \end{document}
