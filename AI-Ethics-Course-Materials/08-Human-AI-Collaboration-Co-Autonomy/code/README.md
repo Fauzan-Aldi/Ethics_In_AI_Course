@@ -1,85 +1,52 @@
 # Code Directory
 
-This directory is split into reproducible notebooks, canonical artifacts, reusable Python utilities, and executable code contracts.
+This directory is organized for reproducible notebook execution, artifact validation, and research grade reporting.
 
-## Active Notebooks
+## Active notebooks
+- `notebooks/human_ai/human_ai_interaction_paperready_v4.ipynb`
+  - Canonical research notebook used for the IEEE report.
+- `notebooks/human_ai/human_ai_interaction_assignment.ipynb`
+  - Assignment notebook with graded tasks and write ups.
+- `notebooks/human_ai/human_ai_interaction_advanced_conferencegrade_v3.ipynb`
+  - Advanced research notebook with extended experiments.
+- `notebooks/human_ai/human_ai_interaction_advanced_conferencegrade_v3_bundle.ipynb`
+  - Bundle variant kept for compatibility.
 
-- `notebooks/human_ai/human_ai_interaction_paperready_v4.ipynb` canonical executable notebook
-- `notebooks/human_ai/human_ai_interaction_assignment.ipynb` assignment notebook
-- `notebooks/human_ai/human_ai_interaction_advanced_conferencegrade_v3.ipynb` advanced notebook
-- `notebooks/human_ai/human_ai_interaction_advanced_conferencegrade_v3_bundle.ipynb` legacy bundle variant kept active
-
-## Canonical Artifact Contract
-
+## Canonical artifact contract
 Canonical notebook outputs are stored under:
-
 - `artifacts/human_ai/canonical/`
 
-Required files:
-
-- `main_results.csv`
-- `main_results.tex`
-- `gaming_results.csv`
-- `gaming_results.tex`
-- `harm_vs_ctr.png`
-- `harm_vs_wellbeingauc.png`
-- `gamed_harm_vs_ctr.png`
-- `gamed_harm_vs_wellbeingauc.png`
+Required files include:
+- `main_results.csv` and `.tex`
+- `gaming_results.csv` and `.tex`
+- `harm_vs_ctr.png`, `harm_vs_wellbeingauc.png`
+- `gamed_harm_vs_ctr.png`, `gamed_harm_vs_wellbeingauc.png`
 - `run/human_ai_interaction_paperready_v4.executed.ipynb`
 
-Additional code-generated analysis outputs:
+Additional analysis outputs live in:
+- `artifacts/human_ai/canonical/analysis/`
 
-- `analysis/domain_case_studies_summary.csv`
-- `analysis/metric_worked_examples.csv`
-- `analysis/threshold_selection_examples.csv`
-- `analysis/pac_bayes_examples.csv`
-- `analysis/domain_governance_checklist.md`
+## Toolkit (`src/human_ai_toolkit`)
+- `metrics.py` - engagement, harm, calibration, expected cost metrics
+- `thresholds.py` - threshold sweeps and constrained selection
+- `pac_bayes.py` - PAC Bayes bounds used in reports
+- `case_studies.py` - domain modules and evaluation templates
+- `contracts.py` - canonical paths and required file contracts
 
-## Python Toolkit (`src/human_ai_toolkit`)
-
-- `metrics.py`: CTR/harm, confusion metrics, calibration error, calibration bounds, expected cost
-- `thresholds.py`: threshold sweeps, objective-based thresholding, Neyman-Pearson constrained thresholding
-- `pac_bayes.py`: Bernoulli KL, McAllester and Seeger-style PAC-Bayes bounds
-- `case_studies.py`: domain modules and quantitative evaluation for healthcare, education, elections, autonomy, cybersecurity, hiring/HR, biometric ID, and autonomous vehicles
-- `contracts.py`: canonical paths and required-file contracts used by tools
-
-## Code Tools (`tools/`)
-
-- `run_worked_examples.py`: generates quantitative worked examples and domain case-study tables
-- `generate_notebook_walkthrough.py`: generates full code-level walkthrough markdown files for each notebook cell
-- `check_notebook_contract.py`: validates canonical notebook structure and execution contract
-- `check_canonical_artifacts.py`: validates canonical outputs and generated analysis artifacts
-
-## Generated Walkthrough Docs
-
-- `docs/notebooks/index.md`
-- `docs/notebooks/*_cell_walkthrough.md`
-
-These files map each notebook cell to a code-level summary for learning and review.
-
-## Tests
-
-Unit tests live under `tests/` and cover metrics, thresholding, PAC-Bayes math, and case-study integrity.
+## Tools and tests
+- `code/tools/` contains validators and generators. See `code/tools/README.md`.
+- `code/tests/` contains unit tests for metrics and contracts.
 
 Run tests:
-
 ```bash
 PYTHONPATH=code/src python3 -m unittest discover -s code/tests -p 'test_*.py'
 ```
 
-## Build and Check Entry Points
-
-- `make notebook`: execute canonical notebook, sync canonical artifacts, build worked examples, and regenerate notebook walkthrough docs
-- `make code_artifacts`: regenerate only code-generated analysis and walkthrough outputs
-- `make code_check`: run notebook/artifact contract checks plus unit tests
-
 ## Requirements
-
 - `requirements/base.txt`
 - `requirements/advanced.txt`
 
-## Archive
-
-- `archive/duplicates/` duplicate snapshots
-- `archive/legacy_bundles/` moved bundle folders
-- `archive/manifest.csv` full move manifest
+## Build entry points
+- `make notebook` - execute canonical notebook and regenerate artifacts
+- `make code_artifacts` - regenerate analysis outputs and walkthrough docs
+- `make code_check` - run contract checks and unit tests

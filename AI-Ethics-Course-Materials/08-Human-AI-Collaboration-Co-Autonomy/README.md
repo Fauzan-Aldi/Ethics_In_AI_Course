@@ -1,59 +1,41 @@
 # 08-Human-AI-Collaboration-Co-Autonomy
 
-This repository is organized for reproducible notebook execution and report generation while preserving legacy artifacts in structured archives.
+This topic is a large, reproducible research package on human AI interaction using the WellBeingFeed simulation. It evaluates how objectives, interface design, and oversight policy jointly shape engagement, autonomy, safety, and cognitive outcomes.
+
+## What this project covers
+- Human in the loop, human on the loop, and no review architectures
+- Persuasion mechanics and interface risk (social proof, scarcity, infinite scroll)
+- Algorithm objective trade offs (engagement vs well being)
+- Cognitive offloading and trust calibration
+- Governance requirements: release gates, monitoring, incident response
 
 ## Layout
+- `code/notebooks/human_ai/` - active notebooks (assignment and research)
+- `code/artifacts/human_ai/canonical/` - canonical notebook outputs and analysis
+- `code/src/human_ai_toolkit/` - reusable metrics, thresholds, PAC Bayes, case studies
+- `code/tools/` - notebook and artifact validators and generators
+- `code/tests/` - unit tests for metrics and contract checks
+- `code/docs/notebooks/` - full notebook cell walkthroughs
+- `report/canonical/ieee_human_ai/` - canonical IEEE report source and output
+- `report/active/` - long form, ICML style, and generative AI report tracks
+- `report/archive/` - archived duplicates and legacy bundles
+- `scripts/` - build and validation scripts
 
-- `code/notebooks/human_ai/` active notebooks (canonical + supplemental)
-- `code/artifacts/human_ai/canonical/` canonical notebook outputs
-- `code/src/human_ai_toolkit/` reusable evaluation + thresholding + PAC-Bayes + case-study modules
-- `code/tools/` notebook/artifact validators and reproducibility generators
-- `code/tests/` unit tests for code-level contracts
-- `code/docs/notebooks/` full notebook cell walkthroughs for learning
-- `code/requirements/` dependency files
-- `code/archive/` archived duplicates and legacy bundles with manifest
-- `report/canonical/ieee_human_ai/` canonical IEEE report source/build/output
-- `report/active/` active long-form, ICML-style, and generative report tracks
-- `report/archive/` archived duplicates and legacy bundles with manifest
-- `scripts/` build and validation scripts
-
-## One-command pipeline
-
+## One command pipeline
 Run everything:
-
 ```bash
 make all
 ```
 
-Optional override for notebook timeout (seconds):
-
-```bash
-NB_TIMEOUT_SECONDS=600 make notebook
-```
-
-Build only code-generated analysis and walkthroughs:
-
-```bash
-make code_artifacts
-```
-
-Pipeline order:
-
-1. `make notebook` executes the canonical notebook, synchronizes canonical artifacts, generates quantitative worked examples, and regenerates notebook cell walkthrough docs.
-2. `make report` builds the canonical IEEE PDF.
-3. `make check` validates structure, duplicate policy, manifests, PDF rendering, notebook/artifact contracts, and code unit tests.
-
-Run only code checks:
-
-```bash
-make code_check
-```
-
 ## Key outputs
-
 - Executed notebook:
-  `code/artifacts/human_ai/canonical/run/human_ai_interaction_paperready_v4.executed.ipynb`
-- Code analysis outputs:
-  `code/artifacts/human_ai/canonical/analysis/`
+  - `code/artifacts/human_ai/canonical/run/human_ai_interaction_paperready_v4.executed.ipynb`
 - Canonical IEEE PDF:
-  `report/canonical/ieee_human_ai/output/human_ai_interaction_ieee.pdf`
+  - `report/canonical/ieee_human_ai/output/human_ai_interaction_ieee.pdf`
+- Long form report:
+  - `report/active/human_ai_longform/human_ai_interaction_full_report.pdf`
+
+## Usage
+- See `code/README.md` for notebook and artifact contracts.
+- See `report/README.md` for report build instructions.
+- See `code/tools/README.md` for validation and artifact generation utilities.
