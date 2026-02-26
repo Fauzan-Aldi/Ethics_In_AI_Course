@@ -1471,6 +1471,30 @@ With $n=200$ and accuracy $\hat{p}=0.85$, the standard error is:
 A 95\% normal approximation interval is $\hat{p} \pm 1.96\cdot \text{SE} \approx 0.85 \pm 0.05$. Bootstrap CIs are preferred, but this gives a quick
 sanity check.
 
+\subsection{Worked example: F1 vs F2 when recall matters}
+Suppose precision = 0.60 and recall = 0.75. Then:
+\begin{equation}
+\text{F1} = \frac{2PR}{P+R} = \frac{2\cdot 0.60 \cdot 0.75}{1.35} \approx 0.67.
+\end{equation}
+If recall is twice as important as precision, use F2:
+\begin{equation}
+\text{F2} = \frac{(1+2^2)PR}{(2^2 P) + R} =
+\frac{5\cdot 0.60 \cdot 0.75}{2.40 + 0.75} \approx 0.71.
+\end{equation}
+The higher F2 reflects that recall is weighted more heavily, which is often appropriate for safety filters.
+
+\subsection{Worked example: inter-rater agreement (Cohen's kappa)}
+Suppose two annotators label 100 items as safe/unsafe. They agree on 80 items. The marginal distributions imply expected agreement of 0.50 by chance.
+Then:
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e} = \frac{0.80 - 0.50}{1 - 0.50} = 0.60.
+\end{equation}
+A kappa of 0.60 indicates moderate agreement and suggests that preference labels contain substantial noise.
+
+\subsection{Worked example: abstention trade-off}
+Assume a model answers 100 queries with 10 errors. If it abstains on 15 hard cases and errors drop to 4 among the remaining 85 answers, the error rate
+falls from 10\% to 4.7\%, but coverage drops to 85\%. Reports should include both error rate and answer rate to avoid hiding mistakes with refusals.
+
 \subsection{Mini-case study: tutoring assistant}
 Consider a tutoring assistant used by high school students. The primary risks are incorrect explanations, bias in grading feedback, and privacy leakage
 in student submissions. A minimal alignment plan should include:
@@ -1569,6 +1593,35 @@ Vision systems used for moderation face distribution shift and adversarial manip
   \item \textbf{Provenance signals:} use watermark or metadata when available.
 \end{itemize}
 Evaluation should emphasize out-of-distribution performance and the cost of false accusations.
+
+\subsection{Mini-case study: medical imaging triage (vision)}
+Consider a vision model that flags urgent findings in radiology images. Risks include missed critical findings and over-alerting clinicians. A minimal plan
+should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Sensitivity targets:} prioritize recall for critical findings.
+  \item \textbf{Calibration:} ensure confidence scores align with actual error rates.
+  \item \textbf{Workflow integration:} require clinician confirmation before action.
+\end{itemize}
+Evaluation should include stratified metrics by device type and patient subgroup to detect hidden biases.
+
+\subsection{Mini-case study: credit underwriting (finance)}
+Consider a model that predicts default risk to approve loans. Risks include discrimination, instability under economic shift, and regulatory violations.
+A minimal plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Fairness audits:} report approval and error rates by protected group.
+  \item \textbf{Shift tests:} evaluate performance on stress scenarios and recession-like data.
+  \item \textbf{Explainability:} document top decision factors for auditing.
+\end{itemize}
+Evaluation should report both predictive accuracy and adverse impact metrics.
+
+\subsection{Mini-case study: news summarization (NLP)}
+Summarizing news requires preserving factual claims and context. Risks include misattribution, omission of qualifiers, and narrative bias. A minimal plan:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Attribution checks:} ensure claims map to source spans.
+  \item \textbf{Contradiction tests:} include paired sources with conflicting evidence.
+  \item \textbf{Bias review:} compare summaries across outlets and topics.
+\end{itemize}
+Evaluation should use faithfulness metrics and human review for high-impact topics.
 
 \subsection{Practice exercises}
 Use these exercises to deepen understanding beyond the notebook outputs:

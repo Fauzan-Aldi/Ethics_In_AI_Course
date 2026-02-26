@@ -1601,6 +1601,175 @@ Context: a model flags potential abnormalities in X-rays.
 
 \newpage
 
+\section{42. Worked examples III (tables and computed outputs)}
+This section provides worked examples with explicit numeric tables to reinforce understanding.
+
+\subsection{Worked example J: calibration and reliability}
+Assume a model outputs probabilities for 10 samples. Table~\ref{tab:calibration_example} shows predicted probabilities and outcomes. In a perfectly calibrated model, predicted probabilities equal observed frequencies within bins. This example shows overconfidence in the 0.8--1.0 bin.
+
+\begin{table}[H]
+\centering
+\caption{Calibration example with predicted probabilities and outcomes.}
+\label{tab:calibration_example}
+\begin{tabular}{cc}
+\toprule
+Predicted $p$ & Outcome $y$ \\
+\midrule
+0.95 & 1 \\
+0.90 & 1 \\
+0.85 & 0 \\
+0.80 & 1 \\
+0.75 & 0 \\
+0.40 & 0 \\
+0.35 & 0 \\
+0.30 & 1 \\
+0.20 & 0 \\
+0.10 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Worked example K: faithfulness via deletion}
+Suppose an explanation ranks features $x_1, x_2, x_3$ as most important. Deleting these features in order yields the prediction drops shown in Table~\ref{tab:deletion_example}. The steep early drop indicates the explanation is likely faithful.
+
+\begin{table}[H]
+\centering
+\caption{Deletion curve example for top features.}
+\label{tab:deletion_example}
+\begin{tabular}{cc}
+\toprule
+Deleted features & Prediction $f(x)$ \\
+\midrule
+None & 0.92 \\
+$x_1$ & 0.63 \\
+$x_1,x_2$ & 0.28 \\
+$x_1,x_2,x_3$ & 0.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Worked example L: stability across seeds}
+Table~\ref{tab:stability_example} shows top-5 features from three seeds. The overlap is 3/5 on average, indicating moderate instability. The lesson is to report overlap or rank correlations rather than a single run.
+
+\begin{table}[H]
+\centering
+\caption{Top-5 features across seeds.}
+\label{tab:stability_example}
+\begin{tabular}{l}
+\toprule
+Seed 1: $x_3, x_1, x_8, x_2, x_5$ \\
+Seed 2: $x_1, x_3, x_9, x_2, x_6$ \\
+Seed 3: $x_3, x_4, x_1, x_2, x_7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\section{43. Deeper math and proofs III (additional derivations)}
+This section extends the theoretical foundations with derivations commonly cited in XAI papers.
+
+\subsection{Kernel regression view of LIME}
+LIME can be written as a kernel regression estimator with an $L_1$ penalty:
+\begin{equation}
+\hat{g} = \arg\min_g \sum_i K_\sigma(x, z_i)\big(f(z_i) - g(z_i)\big)^2 + \lambda \|g\|_1
+\end{equation}
+If $K_\sigma$ is too narrow, the estimator has high variance; if too wide, it becomes biased. This bias-variance tradeoff explains why different kernel widths yield different explanations.
+
+\subsection{Influence functions (short sketch)}
+Given a model trained on data distribution $P$, the effect of upweighting a point $z$ on a parameter $\theta$ can be approximated by:
+\begin{equation}
+\frac{d\theta}{d\epsilon} \approx -H_{\theta}^{-1}\nabla_\theta \ell(z,\theta)
+\end{equation}
+This defines an influence score and provides a basis for data-centric explanations. The key insight is that explanations can target training data influence, not just features.
+
+\subsection{Shapley linearity}
+For two models $f$ and $g$, Shapley values satisfy:
+\begin{equation}
+\phi_i(f + g) = \phi_i(f) + \phi_i(g)
+\end{equation}
+This property justifies combining explanation components in ensemble settings. The proof follows directly from the additivity axiom.
+
+\subsection{Counterfactual feasibility as constrained optimization}
+Counterfactual search can be posed as:
+\begin{equation}
+\min_{x'} d(x,x') \quad \text{s.t.} \quad f(x') = y^{\text{target}}, \; x' \in \mathcal{C}
+\end{equation}
+where $\mathcal{C}$ encodes feasibility constraints (immutables, bounds, causal rules). This formalization clarifies why counterfactual quality is not just about minimal distance but also feasibility.
+
+\newpage
+
+\section{44. Practical coding walkthroughs IV (end-to-end pipeline)}
+This section provides a minimal, end-to-end pipeline that combines evaluation, explanation, and reporting.
+
+\subsection{Pipeline skeleton}
+\begin{lstlisting}
+# 1) Train + evaluate
+model.fit(X_train, y_train)
+probs = model.predict_proba(X_test)[:, 1]
+auc = roc_auc_score(y_test, probs)
+
+# 2) Calibrate
+cal = CalibratedClassifierCV(model, method="isotonic", cv=3)
+cal.fit(X_train, y_train)
+
+# 3) Explain
+explainer = shap.Explainer(cal, X_train)
+shap_vals = explainer(X_test)
+
+# 4) Evaluate explanations
+stability = rank_stability([shap_vals.values, shap_vals.values])
+
+# 5) Save artifacts
+save_metrics(auc=auc, stability=stability)
+save_figures(figdir)
+\end{lstlisting}
+
+\subsection{Explainer card template (code)}
+\begin{lstlisting}
+explainer_card = {
+  "method": "SHAP",
+  "background": "k-means (k=50)",
+  "locality": "global",
+  "faithfulness_tests": ["deletion", "insertion"],
+  "stability_tests": ["rank_corr", "topk_overlap"],
+  "limitations": ["distribution dependent", "not causal"]
+}
+save_json(explainer_card, "report/figs/explainer_card.json")
+\end{lstlisting}
+
+\subsection{Model card template (code)}
+\begin{lstlisting}
+model_card = {
+  "model": "logistic_regression",
+  "train_size": len(X_train),
+  "test_size": len(X_test),
+  "metrics": {"roc_auc": auc},
+  "calibration": "isotonic",
+  "known_limits": ["tabular only", "no causal claims"]
+}
+save_json(model_card, "report/figs/model_card.json")
+\end{lstlisting}
+
+\newpage
+
+\section{45. Domain extensions (additional case studies)}
+This section provides additional domain extensions beyond the core four, while reinforcing health, finance, NLP, and vision.
+
+\subsection{Health extension: ICU triage}
+In ICU triage, explainability must account for rapidly changing vitals. Recommended practice includes sliding-window explanations and explicit uncertainty. A strong report should document time-series drift and how explanations were updated during shifts.
+
+\subsection{Finance extension: fraud detection}
+Fraud detection models face adversarial adaptation. Explanations can leak detection logic, so reports should separate internal audit explanations from user-facing explanations. Red-team tests should evaluate whether explanations enable evasion.
+
+\subsection{NLP extension: summarization}
+Summarization models are difficult to explain with token attributions alone. For educational clarity, report alignment between source sentences and generated summary spans, and test explanation stability under paraphrase.
+
+\subsection{Vision extension: object detection}
+Object detectors can be explained with per-box attributions or saliency maps. A robust evaluation should test whether highlighted regions align with detected bounding boxes and whether masking them reduces detection confidence.
+
+\newpage
+
 \appendices
 
 \section{Glossary of key terms}
