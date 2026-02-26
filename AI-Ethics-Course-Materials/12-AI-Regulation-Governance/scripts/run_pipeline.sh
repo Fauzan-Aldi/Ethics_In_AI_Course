@@ -42,4 +42,9 @@ PYTHON_EXEC="$(pick_python)"
   --fig-out code/outputs/figures \
   --table-out code/outputs/tables \
   --metrics-out code/outputs/metrics/results_summary.json \
+  --domain-data code/data/domain_governance_profiles.csv \
+  --case-data code/data/case_studies_extended.csv \
+  --extended-fig-out code/outputs/figures/extended \
+  --extended-table-out code/outputs/tables/extended \
+  --extended-metrics-out code/outputs/metrics/extended_results_summary.json \
   --seed 42
