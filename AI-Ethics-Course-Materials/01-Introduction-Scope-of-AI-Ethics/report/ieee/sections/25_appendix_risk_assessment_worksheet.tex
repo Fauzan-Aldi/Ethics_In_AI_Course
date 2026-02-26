@@ -1,0 +1,29 @@
+\section{Appendix J: Risk assessment worksheet}
+% ============================================================
+
+This worksheet expands the Part 8 risk assessment into a structured template for repeated use.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Risk assessment worksheet (sample rows).}
+\label{tab:risk_worksheet}
+\begin{tabular}{p{3.0cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Risk category} & \textbf{Risk description} & \textbf{Mitigation and evidence} \\
+\midrule
+Data quality & Missing or biased data reduces validity & Datasheet, representativeness audit \\
+Label error & Systematic labeling bias & Label QA process and inter-annotator agreement \\
+Fairness & Disparate error rates across groups & Subgroup metrics, threshold policy \cite{hardt2016} \\
+Calibration & Overconfident probabilities & Reliability plots, temperature scaling \cite{guo2017} \\
+Shift & Deployment data differs from training & Drift monitoring, reweighting \cite{dataset_shift2009} \\
+Security & Adversarial inputs cause failure & Threat model, adversarial testing \cite{goodfellow2014} \\
+Privacy & Leakage of sensitive data & Differential privacy, access control \cite{dwork2006} \\
+Governance & Unclear accountability & RACI matrix, audit trail \cite{nist_rmf} \\
+Human factors & Over-trust or misuse & Training, UI warnings, recourse process \\
+Monitoring & No incident response & Incident runbook and escalation plan \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
