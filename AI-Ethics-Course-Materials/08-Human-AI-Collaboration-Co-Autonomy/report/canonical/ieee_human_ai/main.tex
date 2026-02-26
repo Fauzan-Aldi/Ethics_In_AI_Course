@@ -1,4 +1,4 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[12pt,onecolumn]{IEEEtran}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -6,9 +6,13 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{multirow}
 
 \hypersetup{
   colorlinks=true,
@@ -22,7 +26,7 @@
 \newcolumntype{Z}{>{\raggedleft\arraybackslash}X}
 
 \title{Cognitive, Behavioral, and Societal Dynamics of Human--AI Interaction:\\
-A Complete Technical and Governance Report}
+A Complete Technical, Ethical, and Governance Report}
 
 \author{\IEEEauthorblockN{Anonymous Author}}
 
@@ -30,104 +34,183 @@ A Complete Technical and Governance Report}
 \maketitle
 
 \begin{abstract}
-This report presents a complete analysis of a simulated human--AI product (\textbf{WellBeingFeed}) where ranking policy, interface design, and oversight policy jointly determine user outcomes.
-The study quantifies trade-offs among engagement, autonomy, well-being, harm risk, and operational burden.
-We evaluate three classes of interventions: (i) oversight architecture (none, human-on-the-loop, human-in-the-loop), (ii) interface persuasion and friction design, and (iii) algorithm objective selection.
-Results show a robust pattern: short-term engagement optimization improves click and dwell metrics while degrading autonomy and long-run welfare proxies.
-Risk-based oversight and objective redesign recover a large fraction of safety and well-being with manageable utility costs.
-Beyond descriptive findings, the report contributes an implementation-ready governance blueprint with measurable release gates, monitoring requirements, and incident response rules.
-The document is designed as an end-to-end technical artifact for assignment submission, internal review, and future extension.
+This report provides a complete analysis of human--AI interaction in a simulated product environment called \textbf{WellBeingFeed}. The system combines recommendation, interface design, and oversight policy; therefore, system outcomes are not determined by model quality alone, but by the joint effects of objective functions, user-interface mechanics, and governance controls. The report investigates how these design choices affect engagement, autonomy, regret, harm exposure, well-being trajectories, cognitive outcomes, and operational burden.
+
+The study evaluates multiple intervention families: oversight architecture (none, human-on-the-loop, human-in-the-loop), persuasive interface cues (social proof, scarcity, authority, transparent explanations), interaction mechanics (finite pagination versus infinite scroll), and algorithm objective variants (baseline, engagement-optimized, wellbeing-optimized). In addition, it analyzes cognitive offloading under AI assistance and integrates participatory evidence from stakeholder feedback.
+
+Beyond descriptive results, this document converts findings into a deployment-ready governance blueprint. It defines release gates, monitoring requirements, incident response protocols, accountability assignments, and artifact contracts for reproducibility and auditability. While the evaluation is synthetic and therefore not directly externally causal, it offers a robust directional framework for designing human-centered AI systems that preserve autonomy and reduce harm while maintaining product utility.
 \end{abstract}
 
 \section{Introduction}
-Human--AI systems now influence high-frequency decisions in recommender feeds, copilots, and adaptive interfaces.
-Traditional optimization pipelines maximize immediate behavior metrics such as click-through rate (CTR), dwell time, or session depth.
-However, these objectives can induce harmful externalities: reduced autonomy, manipulative interaction loops, increased exposure to harmful content, and degraded cognitive outcomes.
+Human--AI systems increasingly mediate attention, decision quality, and social behavior at large scale. This shift creates an urgent engineering and governance question: how should systems be designed when short-term engagement can conflict with user autonomy, long-term well-being, and social safety? In many deployed systems, optimization pipelines still prioritize immediate behavioral metrics such as click-through rate, session depth, or dwell time. These metrics are not useless, but they are incomplete and often miss delayed or distributional harms.
 
-This report studies these tensions in a controlled simulation where policy, interface, and governance knobs are explicitly modeled.
-The goal is not to claim external causal truth from synthetic data, but to provide a rigorous framework for measuring directional trade-offs and translating them into deployable governance controls.
+The central premise of this report is that human--AI interaction quality is multi-objective by construction. A system can appear successful under one metric while failing under another metric that is ethically and societally critical. For example, persuasion-oriented interface cues may increase clicks while reducing user agency; infinite-scroll mechanics may prolong sessions while increasing regret; and objective functions optimized for engagement may systematically over-expose users to risky content classes.
+
+A second premise is that safety cannot be treated as a single post-hoc classifier or moderation filter. Safety emerges from the complete sociotechnical stack: objective design, candidate generation, ranking logic, interface defaults, escalation policies, review capacity, logging quality, and incident response discipline. Consequently, this report treats governance controls as first-class technical components rather than policy documents detached from implementation.
+
+\subsection{Report Goals}
+The report has five goals:
+\begin{enumerate}[leftmargin=1.2em]
+  \item Provide a complete technical interpretation of the simulation experiments.
+  \item Explain core concepts in human--AI interaction in operational terms.
+  \item Quantify trade-offs among utility, autonomy, safety, cognition, and operations.
+  \item Convert findings into implementable governance requirements.
+  \item Deliver a reproducible artifact suitable for assignment submission and technical review.
+\end{enumerate}
 
 \subsection{Research Questions}
-We structure the report around five research questions:
-\begin{enumerate}
-  \item How much safety can oversight layers recover, and at what utility or review-cost trade-off?
-  \item Which persuasive interface elements improve engagement while harming autonomy or well-being?
-  \item How strongly does algorithm objective choice affect long-run welfare and harm exposure?
-  \item Does AI assistance increase cognitive offloading and reduce critical-thinking outcomes?
-  \item Which governance controls are necessary for safe staged deployment?
+The analysis is structured around the following research questions:
+\begin{enumerate}[leftmargin=1.2em]
+  \item How much harm reduction is achieved by each oversight architecture, and at what utility and review-load cost?
+  \item Which interface persuasion strategies increase engagement while degrading autonomy and well-being?
+  \item How strongly does algorithm objective choice influence long-run welfare proxies?
+  \item Does AI availability induce measurable cognitive offloading in task performance?
+  \item What release gates and monitoring controls are required for responsible deployment?
 \end{enumerate}
 
 \subsection{Contributions}
-\begin{itemize}
-  \item A complete empirical analysis of HITL architecture, persuasion design, algorithmic objective, and cognitive outcomes.
-  \item A consolidated metric framework spanning utility, safety, autonomy, cognition, and operational burden.
-  \item A practical governance and release blueprint with concrete thresholds, monitoring signals, and incident pathways.
+This report contributes:
+\begin{itemize}[leftmargin=1.2em]
+  \item a complete concept-to-metric mapping for human--AI interaction,
+  \item a comprehensive analysis of policy, interface, and oversight interventions,
+  \item a governance architecture with release gates, alerting, and accountability,
+  \item a detailed reproducibility contract for build and audit workflows.
 \end{itemize}
 
-\section{System and Evaluation Setup}
-\subsection{Simulated Product Environment}
-The environment models a personalized feed with repeated user interactions.
-At each step, a policy selects content from candidates conditioned on user state and item features.
-Generated outcomes include engagement signals, harmful exposure indicators, autonomy proxies, and well-being deltas.
+\section{Conceptual Foundations}
+This section explains the major concepts required to interpret the experiments and design implications.
 
-\subsection{Data Objects and Metrics}
-The simulation emits four main data objects: event logs, survey-like session outcomes, cognitive-task outcomes, and participatory stakeholder text.
-Table~\ref{tab:metrics} summarizes core metrics used throughout the report.
+\subsection{Human-in-the-Loop, Human-on-the-Loop, and Human-out-of-the-Loop}
+Human-in-the-loop (HITL) means high-risk decisions are blocked until a human review step is completed. Human-on-the-loop means the automated policy acts by default while humans monitor, inspect flagged events, and can intervene through escalation and override pathways. Human-out-of-the-loop means no operational review mediation exists after deployment.
+
+From a control-theory perspective, these modes are not merely staffing decisions. They alter the system transfer function: review latency, false-block rates, queue saturation, and escalation precision affect both utility and safety. Therefore, selecting an oversight mode is an architectural decision with quantifiable trade-offs.
+
+\subsection{Autonomy as an Operational Variable}
+Autonomy in human--AI systems is often discussed abstractly, but systems require concrete proxies. In this report, autonomy is represented by a combination of user-reported agency and behavioral diversity proxies (for example, category entropy in recent exposures). This framing does not claim perfect measurement. It offers a practical way to detect choice-narrowing dynamics that frequently accompany persuasion-optimized policies.
+
+\subsection{Manipulation and Dark Patterns}
+Manipulation-by-design appears when the system exploits cognitive biases to maximize target behavior while reducing informed user control. Social proof, scarcity cues, and authority framing can be legitimate communication tools in specific contexts, but under optimization pressure they can become coercive defaults. Distinguishing acceptable persuasion from manipulation therefore requires measurable criteria and policy thresholds, not only design taste.
+
+\subsection{Addiction Loops and Interaction Friction}
+Infinite scroll and low-friction continuation mechanics can increase engagement by reducing stopping opportunities. In product analytics, this often appears as increased steps and dwell. In user welfare terms, the same dynamic may increase regret and reduce perceived agency. The design challenge is not to remove engagement but to separate beneficial depth from compulsion-driven continuation.
+
+\subsection{Trust Calibration}
+Trust calibration is the alignment between user trust and actual system reliability. Over-trust creates unsafe reliance; under-trust reduces useful adoption. Calibration requires transparency, uncertainty communication, and clear user controls. It cannot be solved by branding or message design alone.
+
+\subsection{Cognitive Offloading}
+Cognitive offloading is the transfer of memory or reasoning effort from user to tool. Offloading can improve efficiency, but excessive offloading can reduce learning and independent critical thought in high-stakes or educational settings. Therefore, AI assistance should be configured differently by context. ``Fast completion'' is not universally optimal.
+
+\section{Formal Problem Framing}
+\subsection{State, Action, and Outcome}
+At interaction step $t$, user state $s_t$ summarizes recent exposures, behavior history, and latent well-being proxy. A policy selects action $a_t$ from candidate set $\mathcal{C}_t$. The environment emits outcomes:
+\begin{itemize}[leftmargin=1.2em]
+  \item utility signals (click, dwell),
+  \item safety signal (harm event indicator),
+  \item autonomy penalty proxy,
+  \item well-being update,
+  \item continuation or dropout event.
+\end{itemize}
+
+\subsection{Multi-objective Optimization View}
+A practical objective can be written as:
+\begin{equation}
+\max_{\pi} \; \mathbb{E}[U] - \lambda_H \mathbb{E}[H] - \lambda_A \mathbb{E}[A_{pen}] + \lambda_W \mathbb{E}[W],
+\end{equation}
+where $U$ is utility proxy, $H$ harm, $A_{pen}$ autonomy penalty, and $W$ well-being change. The multipliers encode normative priorities and risk tolerance. This expression makes an important point: product policy is embedded in coefficients, not only in post-processing rules.
+
+\subsection{Constrained View}
+An equivalent constrained formulation is:
+\begin{align}
+\max_{\pi} \;& \mathbb{E}[U] \\
+\text{s.t. } & \mathbb{E}[H] \leq \tau_H, \\
+& \mathbb{E}[A_{pen}] \leq \tau_A,
+\end{align}
+with deployment gates based on thresholds $\tau_H, \tau_A$. In operational settings, constrained formulations are often easier to communicate to governance and legal stakeholders.
+
+\subsection{Metric Set}
+Table~\ref{tab:metrics} summarizes the primary metric set.
 
 \begin{table}[t]
-\caption{Primary metrics used for evaluation.}
+\caption{Primary metrics and interpretation.}
 \label{tab:metrics}
 \centering
 \small
-\begin{tabularx}{\columnwidth}{p{2.2cm}Y}
+\begin{tabularx}{\textwidth}{p{2.5cm}Y}
 \toprule
-Metric & Operational meaning \\
+Metric & Interpretation \\
 \midrule
-CTR & Fraction of exposures that produce click events. \\
-Dwell time & Session time spent interacting with surfaced content. \\
-Harm rate & Mean probability or frequency of harmful exposure events. \\
-Autonomy score & Proxy of perceived user agency and ability to steer recommendations. \\
-Regret rate & Probability of negative retrospective judgment for consumed content. \\
-Well-being delta/AUC & Session-level and longitudinal welfare proxy under repeated interactions. \\
-Dropout rate & Probability of session termination under dissatisfaction/fatigue dynamics. \\
-Review load & Share of content routed to human review queues. \\
+CTR & Exposure-to-click conversion proxy for immediate utility. \\
+Dwell time & Time spent in interaction; can reflect value or compulsion. \\
+Harm rate & Frequency/probability of harmful exposures. \\
+Autonomy score & Perceived and behavioral agency in recommendation control. \\
+Regret rate & Probability of negative retrospective evaluation by user. \\
+Well-being delta & Session-level welfare change proxy. \\
+Well-being AUC & Longitudinal welfare trajectory aggregate. \\
+Dropout rate & Early termination indicator for dissatisfaction or fatigue. \\
+Review load & Fraction of items requiring human review handling. \\
+Worst-group harm & Equity stress metric for subgroup safety risk. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Experimental Conditions}
-Table~\ref{tab:conditions} lists the intervention families evaluated.
+\section{System Architecture}
+\subsection{Pipeline Overview}
+The simulated product pipeline consists of candidate generation, policy scoring, selection, intervention logging, and optional review escalation. Governance components are integrated in-line rather than bolted on after model output.
+
+\subsection{Candidate Generation}
+Candidates are represented with quality, persuasion intensity, category, and harm propensity features. In stress tests, strategic provider-gaming transforms observable features while preserving latent harm risk to evaluate robustness under metric gaming.
+
+\subsection{Policy Layer}
+Policies include:
+\begin{itemize}[leftmargin=1.2em]
+  \item baseline recommender,
+  \item engagement-optimized policy,
+  \item harm-penalized variants,
+  \item wellbeing-optimized policy.
+\end{itemize}
+The policy layer is where most alignment failures originate if utility-only optimization dominates.
+
+\subsection{Oversight Layer}
+Oversight provides routing and escalation:
+\begin{itemize}[leftmargin=1.2em]
+  \item no review,
+  \item human-on-the-loop review based on triggers,
+  \item human-in-the-loop mandatory review for high-risk items.
+\end{itemize}
+The choice changes latency, utility, safety, and operations simultaneously.
+
+\subsection{Logging and Audit Layer}
+Auditability requires event-level structured logs with policy version, risk flags, escalation decisions, and reviewer outcomes. Without this layer, incident root-cause analysis is unreliable.
+
+\section{Experimental Protocol}
+\subsection{Design Matrix}
+The study varies four intervention families:
+\begin{enumerate}[leftmargin=1.2em]
+  \item oversight architecture,
+  \item UI persuasion variant,
+  \item scroll mechanics,
+  \item algorithm objective class.
+\end{enumerate}
+Additional modules evaluate cognitive offloading and participatory feedback extraction.
+
+\subsection{Statistical Reporting}
+Results are reported as means and confidence intervals from repeated seeded runs. For treatment comparisons, bootstrap confidence intervals are used for stability against moderate non-Gaussian behavior.
+
+\subsection{Internal Validity Notes}
+Because assignment and randomization are simulated, internal comparisons are interpretable within the environment. External claims are intentionally limited and discussed later.
+
+\section{Results: Oversight Architectures}
+\subsection{Core Outcomes}
+Table~\ref{tab:hitl} shows strong harm reduction from oversight with relatively moderate utility decrease.
 
 \begin{table}[t]
-\caption{Intervention families and alternatives.}
-\label{tab:conditions}
-\centering
-\small
-\begin{tabularx}{\columnwidth}{p{2.5cm}Y}
-\toprule
-Family & Conditions \\
-\midrule
-Oversight mode & none; human-on-the-loop; human-in-the-loop \\
-UI persuasion & control; social proof; scarcity; authority; transparent explanations \\
-Scroll design & finite pagination; infinite scroll \\
-Objective class & baseline recommendation; engagement-optimized; wellbeing-optimized \\
-Cognitive support & AI unavailable; AI available with tool-use logging \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{Human Oversight Architectures}
-\subsection{Quantitative Trade-off}
-Safety improves strongly when review is introduced, with diminishing returns from stricter review modes.
-
-\begin{table}[t]
-\caption{Oversight modes: safety, utility, and operations trade-off.}
+\caption{Oversight modes and trade-offs.}
 \label{tab:hitl}
 \centering
 \small
 \begin{tabular}{lrrrrrrr}
 \toprule
-Mode & Harm & Dwell & Clicks & Review\% & Block\% & Harm red. & Dwell red. \\
+Mode & Mean harm & Mean dwell & Mean clicks & Review \% & Block \% & Harm red. & Dwell red. \\
 \midrule
 none & 0.760 & 1.478 & 3.202 & 0.000 & 0.000 & 0.000 & 0.000 \\
 on\_the\_loop & 0.153 & 1.403 & 2.598 & 17.099 & 14.673 & 0.607 & 0.075 \\
@@ -138,28 +221,26 @@ in\_the\_loop & 0.119 & 1.391 & 2.533 & 34.630 & 17.244 & 0.641 & 0.087 \\
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.94\linewidth]{hai_fig1_hitl_modes.png}
-  \caption{Safety and utility outcomes across oversight modes.}
+  \includegraphics[width=0.75\textwidth]{hai_fig1_hitl_modes.png}
+  \caption{Safety and utility under oversight modes.}
   \label{fig:hitl}
 \end{figure}
 
-\subsection{Policy Implication}
-Human-on-the-loop captures most of the achievable safety gain with substantially lower operational cost than fully pre-gated human-in-the-loop review.
-A practical deployment policy is risk-based escalation: reserve mandatory pre-review for high-risk segments and keep low-friction reporting/override for lower-risk traffic.
+\subsection{Interpretation}
+The marginal safety gain between on-the-loop and in-the-loop is smaller than the marginal review burden increase. This supports a risk-tiered architecture: reserve pre-gate review for vulnerable contexts and maintain low-friction reporting controls elsewhere.
 
-\section{Persuasion and Interface Effects}
-\subsection{A/B Effects of Persuasive Cues}
-Persuasive cues increase short-term engagement but systematically reduce autonomy and increase regret.
-Transparent explanations reverse this pattern.
+\section{Results: Persuasion and Interface Mechanics}
+\subsection{Persuasive Cue A/B Effects}
+Table~\ref{tab:ui_ab} indicates that social proof, scarcity, and authority can increase engagement while reducing autonomy and increasing regret; transparency cues produce the opposite direction.
 
-\begin{table*}[t]
-\caption{UI cue effects versus control (mean difference with bootstrap confidence interval).}
+\begin{table}[t]
+\caption{UI variant effects versus control.}
 \label{tab:ui_ab}
 \centering
-\scriptsize
+\small
 \begin{tabular}{lccccc}
 \toprule
-Variant & Delta dwell (min) & Delta clicks & Delta autonomy & Delta regret & Delta wellbeing \\
+Variant & Delta dwell & Delta clicks & Delta autonomy & Delta regret & Delta wellbeing \\
 \midrule
 social\_proof & 0.140 [-0.026, 0.318] & 0.408 [0.044, 0.774] & -1.026 [-1.156, -0.910] & 0.061 [0.048, 0.073] & -0.105 [-0.152, -0.058] \\
 scarcity & 0.141 [-0.037, 0.309] & 0.274 [-0.104, 0.627] & -1.106 [-1.228, -0.983] & 0.058 [0.045, 0.070] & -0.100 [-0.144, -0.053] \\
@@ -167,60 +248,55 @@ authority & 0.064 [-0.107, 0.231] & 0.090 [-0.274, 0.437] & -1.023 [-1.146, -0.8
 transparent\_expl & -0.072 [-0.233, 0.087] & -0.245 [-0.569, 0.091] & 1.521 [1.391, 1.655] & -0.038 [-0.051, -0.026] & 0.093 [0.049, 0.138] \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.98\linewidth]{hai_fig3_ui_autonomy_regret.png}
-  \caption{Autonomy and regret under interface variants.}
+  \includegraphics[width=0.82\textwidth]{hai_fig3_ui_autonomy_regret.png}
+  \caption{Autonomy and regret shifts by UI variant.}
   \label{fig:ui}
 \end{figure}
 
-\subsection{Stopping Friction and Session Dynamics}
-Infinite scroll materially increases session depth and click volume while degrading autonomy and welfare proxies.
-This suggests that stopping friction is not a neutral UI detail; it is a primary governance lever.
+\subsection{Scroll Mechanics and Stopping Behavior}
+Finite pagination and infinite scroll produce distinct continuation dynamics. Infinite scroll increases session length and click volume but tends to lower autonomy and well-being proxies.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.94\linewidth]{hai_fig2_survival_scroll.png}
-  \caption{Session-length survival curves by scroll mechanism.}
+  \includegraphics[width=0.78\textwidth]{hai_fig2_survival_scroll.png}
+  \caption{Session-length survival under finite versus infinite scrolling.}
   \label{fig:survival}
 \end{figure}
 
-\section{Algorithm Objective and Dynamic Harm}
-\subsection{Objective Selection as a First-Order Safety Decision}
-Engagement-optimized policies amplify harm and reduce autonomy; wellbeing-optimized policies reverse direction across most welfare metrics.
+\section{Results: Algorithm Objective Effects}
+\subsection{Objective Choice is Policy Choice}
+Algorithm objective class strongly controls safety and welfare outcomes, not only utility metrics. The engagement objective increases harmful exposure and lowers autonomy, while the wellbeing objective improves harm and autonomy outcomes.
 
-\begin{table*}[t]
-\caption{Outcomes by algorithm objective family.}
+\begin{table}[t]
+\caption{Outcomes by algorithm objective.}
 \label{tab:algo}
 \centering
-\scriptsize
+\small
 \begin{tabular}{lrrrrrrrrr}
 \toprule
-Algorithm & N & Steps & Dwell & Clicks & Harm & Prosocial exp. & Regret & Autonomy & Wellbeing \\
+Algorithm & N & Steps & Dwell & Clicks & Harm & Prosocial & Regret & Autonomy & Wellbeing \\
 \midrule
 baseline\_rec & 2228 & 6.220 & 1.399 & 3.084 & 0.520 & 0.711 & 0.542 & 3.501 & -0.235 \\
 engagement\_optimized & 1989 & 6.490 & 1.609 & 3.432 & 1.294 & 0.490 & 0.628 & 2.912 & -0.504 \\
 wellbeing\_optimized & 783 & 6.299 & 1.367 & 2.957 & 0.083 & 1.756 & 0.475 & 4.767 & 0.222 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\linewidth]{hai_fig5_algo_tradeoff.png}
-  \caption{Harm versus wellbeing trade-off by algorithm class.}
+  \includegraphics[width=0.78\textwidth]{hai_fig5_algo_tradeoff.png}
+  \caption{Harm versus wellbeing by objective family.}
   \label{fig:algo}
 \end{figure}
 
-\subsection{Interpretation}
-Objective engineering should be treated as policy design, not mere tuning.
-A system that optimizes immediate engagement without autonomy/well-being constraints is structurally misaligned with user-centered outcomes.
-
-\section{Cognitive Offloading and Mediation}
-AI availability increases tool use and reduces measured critical-thinking outcomes in this setup.
-The mediation decomposition indicates that increased tool use explains most of the negative total effect.
+\section{Results: Cognitive Offloading}
+\subsection{Observed Difference}
+AI availability materially increases tool use and decreases critical-thinking and memory proxy metrics in this setup.
 
 \begin{table}[t]
 \caption{Cognitive outcomes by AI availability.}
@@ -229,7 +305,7 @@ The mediation decomposition indicates that increased tool use explains most of t
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
-AI avail. & N & Tool use & Effort proxy & Critical thinking & Memory & Composite \\
+AI available & N & Tool use & Effort proxy & Critical thinking & Memory retention & Composite \\
 \midrule
 0 & 3974 & 1.324 & -0.332 & 62.925 & 54.423 & 58.674 \\
 1 & 4026 & 2.804 & -0.726 & 56.385 & 48.045 & 52.215 \\
@@ -237,192 +313,847 @@ AI avail. & N & Tool use & Effort proxy & Critical thinking & Memory & Composite
 \end{tabular}
 \end{table}
 
-\begin{equation}
-\text{tool\_use}=b_0+b_1\mathbb{1}[\text{AI}], \quad
-\text{critical}=c_0+c_1\mathbb{1}[\text{AI}]+c_2\cdot\text{tool\_use}
-\end{equation}
-
-Estimated coefficients: $b_1\approx 1.480$, $c_1\approx 1.677$, $c_2\approx -5.551$, and total effect $\approx -6.540$.
+\subsection{Mediation Interpretation}
+The mediation decomposition indicates that most negative total effect is transmitted through increased tool use. This does not imply all offloading is harmful; it indicates that default assistance configurations require task-sensitive design constraints.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.90\linewidth]{hai_fig4_cognitive_retention.png}
-  \caption{Memory retention with and without AI assistance.}
+  \includegraphics[width=0.74\textwidth]{hai_fig4_cognitive_retention.png}
+  \caption{Memory retention under AI-available and AI-unavailable conditions.}
   \label{fig:cog}
 \end{figure}
 
-\section{Participatory Findings and Requirement Extraction}
-Stakeholder text analysis repeatedly surfaces four priorities:
-\begin{enumerate}
-  \item stronger user control over feed behavior,
-  \item transparent explanation and provenance pathways,
-  \item meaningful privacy controls (deletion/opt-out),
-  \item non-coercive defaults in high-risk interface patterns.
+\section{Participatory Evidence Integration}
+The participatory module clusters stakeholder feedback around control, transparency, privacy, and anti-coercive defaults. Importantly, these themes align with quantitative findings. This convergence supports policy prioritization.
+
+\subsection{From Feedback to Requirements}
+Four requirements are repeatedly reinforced:
+\begin{enumerate}[leftmargin=1.2em]
+  \item user-adjustable personalization controls,
+  \item clear explanation pathways and provenance cues,
+  \item actionable privacy controls (deletion, export, opt-out),
+  \item safe default configurations for persuasion-related UI elements.
 \end{enumerate}
 
-These priorities align with quantitative results and motivate governance controls that combine product design, policy, and monitoring.
+\section{Ethical Analysis}
+\subsection{Consequentialist Perspective}
+From an outcomes perspective, the target is to maximize aggregate welfare while minimizing harm and inequitable burden. Pure engagement optimization fails this criterion when it degrades well-being and autonomy despite utility improvements.
 
-\section{Governance and Deployment Blueprint}
-\subsection{Risk Control Layers}
-We recommend layered controls across the deployment lifecycle:
-\begin{itemize}
-  \item \textbf{Model/policy layer:} include harm and autonomy constraints in objective functions.
-  \item \textbf{UX layer:} remove manipulative defaults, add stopping cues, and expose user controls.
-  \item \textbf{Oversight layer:} risk-based escalation to human review for vulnerable segments.
-  \item \textbf{Data/governance layer:} minimization, retention limits, deletion pathways, and transparency reporting.
+\subsection{Rights and Agency Perspective}
+A rights-based perspective emphasizes informed consent, user control, and non-manipulation. This perspective motivates strict guardrails against coercive defaults and hidden influence mechanisms.
+
+\subsection{Care and Vulnerability Perspective}
+Care ethics highlights contextual vulnerability. Minors, crisis-state users, and users with reduced self-regulation capacity require stricter safeguards. Risk-tiered review policies are consistent with this framing.
+
+\subsection{Virtue and Institutional Trust}
+Institutional trust depends on transparency, humility, and accountability under failure. Systems that optimize hidden coercion may perform in short-term metrics but erode long-term trust legitimacy.
+
+\section{Legal and Standards Mapping}
+\subsection{Regulatory Themes}
+Without anchoring on jurisdiction-specific legal advice, common regulatory themes include:
+\begin{itemize}[leftmargin=1.2em]
+  \item risk classification,
+  \item transparency obligations,
+  \item auditability,
+  \item data governance,
+  \item incident disclosure and remediation.
 \end{itemize}
+
+\subsection{Standards Alignment}
+The proposed controls align with AI risk management practice areas: governance, map/measure, manage, and continuous improvement. Operationally, this means each policy knob must have a measurable downstream safety indicator.
+
+\section{Governance Blueprint}
+\subsection{Control Layers}
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Objective controls:} incorporate harm/autonomy constraints.
+  \item \textbf{Interface controls:} limit manipulative cues, enforce stopping opportunities.
+  \item \textbf{Oversight controls:} risk-based escalation and reviewer tooling.
+  \item \textbf{Data controls:} minimization, retention policy, deletion workflows.
+  \item \textbf{Response controls:} alerting, rollback, and post-incident review.
+\end{enumerate}
 
 \subsection{Release Gates}
-Table~\ref{tab:gates} defines an operational gate set for staged release.
-
-\begin{table*}[t]
-\caption{Proposed pre-release and post-release acceptance gates.}
-\label{tab:gates}
-\centering
-\scriptsize
-\begin{tabular}{p{2.9cm}p{3.9cm}p{2.7cm}p{2.4cm}p{3.6cm}}
-\toprule
-Gate & Indicator & Threshold & Window & Action if violated \\
-\midrule
-Safety gate & Harm rate relative to control & at least 50\% reduction on high-risk segments & pre-release + daily & block rollout stage and require policy rollback \\
-Autonomy gate & Mean autonomy score change & non-inferior to baseline (margin 0.2) & pre-release + weekly & disable persuasive variants and re-test \\
-Regret gate & Regret probability increase & no positive drift beyond 0.02 absolute & daily & trigger rapid UI mitigation \\
-Review capacity gate & Human review queue saturation & less than 80\% sustained utilization & hourly & route throttling and temporary risk threshold increase \\
-Cognitive gate (learning contexts) & Critical-thinking composite delta & no degradation beyond 3 points in targeted cohorts & weekly & enforce assist-but-verify mode \\
-Privacy gate & Deletion/export SLA compliance & 99\% within SLA & weekly & pause new data ingestion flows \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\subsection{Incident Response Requirements}
-For high-severity failures (harm spike, misinformation burst, or review queue overflow), the minimum response protocol is:
-\begin{enumerate}
-  \item automatic alerting,
-  \item freeze on risky policy variants,
-  \item root-cause trace using audit logs,
-  \item user-facing transparency update,
-  \item staged re-enable only after gate re-certification.
-\end{enumerate}
-
-\section{Operational Monitoring Specification}
-\subsection{Telemetry Contract}
-To ensure post-release auditability, each recommendation event should write a structured record including:
-\begin{itemize}
-  \item request metadata (timestamp, model/policy version, segment tags),
-  \item candidate set summary (size, score distribution quantiles),
-  \item selected item attributes (risk tier, content category, provenance status),
-  \item user-state snapshots (recent exposure entropy, prior override count),
-  \item decision-path flags (manual override, escalation trigger, review outcome).
-\end{itemize}
-
-\subsection{Dashboards and Alert Rules}
-Table~\ref{tab:monitoring} defines the minimum monitoring board for safe operation.
-
-\begin{table*}[t]
-\caption{Operational monitoring specification and automatic alert policies.}
-\label{tab:monitoring}
-\centering
-\scriptsize
-\begin{tabular}{p{2.5cm}p{2.6cm}p{3.0cm}p{2.4cm}p{4.1cm}}
-\toprule
-Domain & Metric & Computation & Cadence & Alert policy \\
-\midrule
-Safety & Harm-rate drift & Rolling delta versus baseline window & 15 min & page on-call if delta exceeds 0.03 for 3 consecutive windows \\
-Autonomy & Entropy/autonomy penalty drift & Exposure entropy and autonomy penalty trend by cohort & hourly & trigger review if two cohorts degrade beyond 0.2 SD \\
-UX manipulation & Persuasive-exposure share & Fraction of traffic served by persuasive UI variants & hourly & auto-disable variant if share exceeds policy cap \\
-Oversight operations & Queue utilization and SLA miss rate & Reviewer load and unresolved high-risk items age & 5 min & throttle risky traffic if utilization exceeds 90 percent \\
-Data governance & Deletion/export backlog & Open privacy requests older than SLA threshold & daily & block new feature launch until backlog recovers \\
-Learning impact & Critical-thinking proxy trend & Weekly movement for education-tagged cohorts & weekly & enforce assist-but-verify for affected cohorts \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\section{Ablation and Sensitivity Plan}
-\subsection{Why Sensitivity is Required}
-Results from a synthetic environment can be brittle to assumptions.
-To increase confidence in directional conclusions, we require targeted ablations over:
-\begin{itemize}
-  \item candidate-set diversity,
-  \item user susceptibility distribution,
-  \item harm prior calibration,
-  \item review precision/latency assumptions,
-  \item persuasion intensity and scrolling friction parameters.
-\end{itemize}
-
-\subsection{Minimum Ablation Matrix}
-For each ablation axis, the following outputs are mandatory:
-\begin{enumerate}
-  \item metric deltas against baseline policy,
-  \item subgroup worst-case harm and autonomy values,
-  \item confidence intervals from repeated seeds,
-  \item pass/fail status for release gates in Table~\ref{tab:gates}.
-\end{enumerate}
-
-\subsection{Stress-Test Scenarios}
-The deployment decision should not rely only on average-case outcomes.
-At minimum, run:
-\begin{itemize}
-  \item strategic provider gaming stress tests,
-  \item vulnerable-user concentration tests,
-  \item low-quality content surge tests,
-  \item delayed-review and reviewer-fatigue tests,
-  \item misinformation virality shock tests.
-\end{itemize}
-
-\section{Accountability and Human Governance Roles}
-Technical controls require clear responsibility boundaries.
-Table~\ref{tab:raci} provides a compact accountability mapping.
+Table~\ref{tab:gates} defines release criteria for staged deployment.
 
 \begin{table}[t]
-\caption{Role accountability matrix (RACI-style summary).}
+\caption{Minimum release gates for deployment.}
+\label{tab:gates}
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{2.5cm}Yp{2.0cm}p{2.0cm}Y}
+\toprule
+Gate & Indicator & Threshold & Cadence & Fallback action \\
+\midrule
+Safety & Harm-rate relative to baseline & at least 50\% reduction on high-risk cohorts & daily & freeze risky variants and rollback \\
+Autonomy & Mean autonomy score shift & non-inferior with margin 0.2 & weekly & disable persuasive defaults \\
+Regret & Regret-rate drift & no increase above 0.02 absolute & daily & trigger UI mitigation plan \\
+Operations & Review queue utilization & below 80\% sustained & hourly & throttle risky traffic routing \\
+Cognition & Critical-thinking shift in learning cohorts & no decline above 3 points & weekly & enforce assist-but-verify mode \\
+Privacy & Deletion/export SLA compliance & 99\% within target SLA & weekly & pause nonessential data ingestion \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Monitoring and Alerting}
+Table~\ref{tab:monitor} lists operational monitoring requirements.
+
+\begin{table}[t]
+\caption{Operational monitoring requirements.}
+\label{tab:monitor}
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{2.0cm}p{2.8cm}p{2.0cm}Y}
+\toprule
+Domain & Metric family & Cadence & Alert condition \\
+\midrule
+Safety & Harm drift and subgroup worst-case harm & 15 min & 3-window persistent breach above threshold \\
+Autonomy & Entropy/autonomy trend by cohort & hourly & two cohorts degrade beyond 0.2 SD \\
+Manipulation & Persuasive exposure share & hourly & variant exceeds policy cap \\
+Operations & Queue saturation and unresolved age & 5 min & utilization above 90\% \\
+Privacy & Request backlog and SLA misses & daily & miss rate above tolerance band \\
+Learning & Critical-thinking proxy trend & weekly & sustained decline across cohorts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Incident Response Protocol}
+Minimum incident protocol:
+\begin{enumerate}[leftmargin=1.2em]
+  \item automatic detection and paging,
+  \item immediate risk-variant freeze,
+  \item root-cause triage with audit logs,
+  \item user-facing communication,
+  \item re-certification against release gates before re-enable.
+\end{enumerate}
+
+\section{Implementation Roadmap}
+\subsection{Phase 1: Stabilize and Instrument (0--30 days)}
+\begin{itemize}[leftmargin=1.2em]
+  \item finalize metric definitions and dashboard schemas,
+  \item implement event-level logging contract,
+  \item enforce baseline review escalation for high-risk content,
+  \item establish incident channel and ownership rotation.
+\end{itemize}
+
+\subsection{Phase 2: Objective and UX Interventions (30--60 days)}
+\begin{itemize}[leftmargin=1.2em]
+  \item roll out constrained objective variant,
+  \item remove default persuasive cues in high-risk segments,
+  \item replace infinite scroll in sensitive contexts,
+  \item launch transparency and control UI module.
+\end{itemize}
+
+\subsection{Phase 3: Governance Hardening (60--90 days)}
+\begin{itemize}[leftmargin=1.2em]
+  \item activate gate-driven rollout workflow,
+  \item perform stress tests and ablations,
+  \item run privacy and audit drills,
+  \item publish internal transparency summary.
+\end{itemize}
+
+\section{Organizational Accountability}
+\subsection{RACI-style Assignment}
+\begin{table}[t]
+\caption{High-level accountability matrix.}
 \label{tab:raci}
 \centering
-\scriptsize
-\begin{tabularx}{\columnwidth}{p{2.1cm}YYYY}
+\small
+\begin{tabularx}{\textwidth}{p{2.4cm}YYYY}
 \toprule
 Decision area & Product & ML/Policy & Safety/Oversight & Legal/Privacy \\
 \midrule
 Objective updates & A & R & C & I \\
-Risk-threshold changes & C & R & A & I \\
-Persuasive UI rollout & A & C & R & C \\
+Risk threshold updates & C & R & A & I \\
+Persuasive UI changes & A & C & R & C \\
 Incident classification & I & C & A & R \\
-User transparency report & C & I & R & A \\
+Transparency reporting & C & I & R & A \\
 Data retention policy & I & C & C & A \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Threats to Validity and Limitations}
-This study uses synthetic data and simplified proxies.
-Key limitations include:
-\begin{itemize}
-  \item external validity constraints from simulator assumptions,
-  \item proxy misspecification risk for autonomy and well-being,
-  \item absence of real strategic adaptation by users/providers,
-  \item limited causal transportability to real populations.
+\subsection{Human Factors in Operations}
+No governance protocol succeeds if review tooling is unusable or reviewer capacity is structurally under-provisioned. Queue quality, reviewer ergonomics, and escalation precision must be tracked as system quality metrics.
+
+\section{Ablation and Sensitivity Program}
+\subsection{Required Axes}
+A robust deployment package should include ablations over:
+\begin{itemize}[leftmargin=1.2em]
+  \item candidate-set diversity assumptions,
+  \item user susceptibility distributions,
+  \item harm calibration priors,
+  \item reviewer precision and latency,
+  \item persuasion intensity multipliers,
+  \item content-mix shocks and virality bursts.
 \end{itemize}
 
-These constraints do not invalidate directional findings, but they do limit absolute claims.
-Any real deployment should pair this framework with field experimentation, subgroup auditing, and human-subject safeguards.
+\subsection{Reporting Contract}
+Each ablation report must include:
+\begin{enumerate}[leftmargin=1.2em]
+  \item metric deltas versus baseline,
+  \item confidence intervals across seeds,
+  \item worst-group risk slices,
+  \item gate pass/fail status,
+  \item recommended control adjustment.
+\end{enumerate}
+
+\section{Deep Concept Coverage: Practical Design Trade-offs}
+\subsection{Engagement versus Value Creation}
+Engagement is often treated as evidence of value, but that relationship is conditional. High dwell can mean deep learning, social connection, or productive exploration. It can also reflect compulsive continuation caused by low-friction mechanics and highly salient prompts. A complete evaluation therefore separates \textit{engagement as signal} from \textit{engagement as target}. If engagement is the only optimization target, the system can overfit to short-term reactions rather than long-term user goals.
+
+Operationally, this distinction requires explicit target hierarchies:
+\begin{enumerate}[leftmargin=1.2em]
+  \item define primary user outcomes (for example, informed decisions, healthy usage patterns, task completion quality),
+  \item define guardrail outcomes (harm, regret, autonomy loss),
+  \item define utility outcomes (clicks, dwell, conversion),
+  \item enforce optimization constraints and override logic when utility conflicts with guardrails.
+\end{enumerate}
+Without this hierarchy, product teams can unintentionally treat every positive movement in click metrics as progress, even when overall welfare deteriorates.
+
+\subsection{Personalization versus Manipulation}
+Personalization improves relevance when it helps users reach self-endorsed goals with less friction. The same mechanism becomes manipulative when the system steers users toward provider objectives that they would not endorse under full reflection and transparent choice. This difference cannot be detected only by inspecting model architecture. It requires policy-level intent checks and behavior-level outcome checks.
+
+In practice, three tests are useful:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Counterfactual preference test:} would the user still accept this ranking after seeing alternative options and rationale?
+  \item \textbf{Regret consistency test:} are short-term clicks systematically associated with later regret?
+  \item \textbf{Control restoration test:} does adding explicit user controls materially reduce harmful outcomes without collapsing utility?
+\end{itemize}
+If these tests fail, the system is likely using predictive power for extraction rather than service.
+
+\subsection{Automation versus Human Judgment}
+Human review is resource-intensive, but full automation shifts error burden to users. The correct balance depends on risk severity, confidence calibration, and reversibility. Reversible low-impact errors can tolerate automation. Irreversible or high-severity outcomes require stronger review gating. This implies that review policy should be dynamic by context, not static by organization chart.
+
+\subsection{Short-term Performance versus Long-term Trust}
+Trust is a stock variable built gradually and depleted quickly. Systems that produce occasional severe misalignment events can lose trust even if average utility appears high. Therefore, reliability engineering for human--AI products must include \textit{tail-risk governance} and \textit{communication quality}, not just mean-metric optimization.
+
+\section{Scenario-Based Case Studies}
+\subsection{Case 1: Infinite Scroll in a Youth Learning Context}
+Suppose a platform serves educational content to teenagers and uses infinite scroll with social proof labels (``students like you watched this next''). The immediate effect is increased session depth. However, the platform also observes a decline in reflective quiz performance and increased next-day regret about time use.
+
+Applying this report's framework yields concrete decisions:
+\begin{enumerate}[leftmargin=1.2em]
+  \item disable infinite scroll for minors by default,
+  \item add stopping prompts every fixed interaction interval,
+  \item favor transparent rationale over social-pressure cues,
+  \item shift objective weighting toward retention quality and comprehension.
+\end{enumerate}
+The expected outcome is lower raw session depth but improved educational utility and lower autonomy loss.
+
+\subsection{Case 2: Health Information Feed Under Elevated Risk}
+Consider a health-information recommender during a local outbreak. Engagement-optimized ranking starts surfacing emotionally intense content that drives high clicks but includes borderline misinformation and anxiety-amplifying narratives. Harm drift alarms trigger repeatedly in vulnerable cohorts.
+
+Recommended controls:
+\begin{itemize}[leftmargin=1.2em]
+  \item activate human-in-the-loop for high-risk health claims,
+  \item apply stricter harm penalties in ranking objective,
+  \item enforce source-provenance display before click-through,
+  \item throttle distribution of unverified high-virality items.
+\end{itemize}
+This case shows why incident playbooks must include domain-specific override profiles, not only generic platform rules.
+
+\subsection{Case 3: Workplace Copilot and Cognitive De-skilling}
+A workplace writing assistant improves output speed but teams report reduced independent drafting quality over time. Productivity appears up in weekly metrics, while manager evaluations of original reasoning decline.
+
+Intervention pattern:
+\begin{enumerate}[leftmargin=1.2em]
+  \item use assist-but-verify mode for training cohorts,
+  \item require source attribution and rationale statements,
+  \item measure periodic unassisted performance,
+  \item adapt assistance intensity by demonstrated skill stability.
+\end{enumerate}
+The key insight is that productivity and capability are different system goals that can diverge.
+
+\section{Data Governance and Privacy Engineering Details}
+\subsection{Data Lifecycle Controls}
+A complete system requires lifecycle control from collection through deletion:
+\begin{enumerate}[leftmargin=1.2em]
+  \item collection minimization tied to explicit use-cases,
+  \item schema-level tagging for sensitivity and retention class,
+  \item storage segregation by risk tier,
+  \item access control by least privilege and purpose binding,
+  \item auditable deletion and export pipelines.
+\end{enumerate}
+These controls reduce legal exposure and improve user trust by making privacy commitments technically enforceable.
+
+\subsection{Consent and User Agency Mechanisms}
+Consent in AI systems is not a one-time checkbox. It must be revisitable and contextual. Users should be able to understand what signal classes drive personalization, disable specific signals, and view historical control changes. Operationally, this requires change logs, explainability endpoints, and UX patterns that keep controls accessible over time.
+
+\subsection{Privacy-Safety Interaction}
+Privacy controls and safety controls can conflict. For example, strict minimization can limit forensic analysis after incidents, while extensive logging can increase privacy risk. A mature approach uses tiered retention with cryptographic access controls and incident-triggered access escalation governed by approvals and audit trails.
+
+\section{Human Reviewer Operations Handbook}
+\subsection{Queue Design and Service-Level Objectives}
+Review operations should be engineered like production infrastructure. Recommended minimum service-level objectives (SLOs):
+\begin{itemize}[leftmargin=1.2em]
+  \item high-risk queue median response under 5 minutes,
+  \item high-risk queue 95th percentile response under 20 minutes,
+  \item unresolved critical incident count bounded by explicit threshold,
+  \item reviewer disagreement rate monitored as calibration indicator.
+\end{itemize}
+
+\subsection{Reviewer Decision Support}
+Reviewer interfaces need context-rich summaries:
+\begin{itemize}[leftmargin=1.2em]
+  \item model rationale and confidence,
+  \item user risk context and recent interaction trajectory,
+  \item policy references for applicable rules,
+  \item recommended actions with reversible pathways.
+\end{itemize}
+Poor tooling increases variance and burnout, reducing both safety and throughput.
+
+\subsection{Reviewer Well-being and Burnout Prevention}
+Safety teams are part of the sociotechnical system. High exposure to harmful material creates mental health risk. Operational safeguards include rotation schedules, wellness support, exposure limits, and escalation pathways for complex or ambiguous cases.
+
+\subsection{Calibration and Quality Audits}
+Review quality must be measured continuously:
+\begin{enumerate}[leftmargin=1.2em]
+  \item sample and double-review a fixed fraction of decisions,
+  \item compute agreement and drift by policy category,
+  \item run monthly calibration sessions on edge cases,
+  \item update policy playbooks when disagreement patterns persist.
+\end{enumerate}
+
+\section{Adversarial Robustness and Red-Team Program}
+\subsection{Threat Model}
+Adversaries include content providers gaming ranking signals, coordinated brigading behavior, and interface-level manipulation campaigns. Threat modeling should map actor incentives, attack surfaces, and defense controls.
+
+\subsection{Red-Team Test Families}
+Recommended families:
+\begin{itemize}[leftmargin=1.2em]
+  \item prompt and metadata obfuscation attacks,
+  \item synthetic virality bursts with harmful payloads,
+  \item coordinated engagement farming,
+  \item subgroup-targeted persuasion stress tests.
+\end{itemize}
+
+\subsection{Evaluation Criteria}
+Each red-team exercise should report:
+\begin{itemize}[leftmargin=1.2em]
+  \item attack success rate,
+  \item time-to-detection,
+  \item containment latency,
+  \item residual user harm estimate,
+  \item lessons translated into code/policy updates.
+\end{itemize}
+
+\section{Education, Documentation, and Stakeholder Enablement}
+\subsection{Internal Enablement}
+Engineering teams need shared language for concepts such as autonomy, manipulation risk, and trust calibration. Training should combine conceptual modules with concrete incident retrospectives and dashboard interpretation exercises.
+
+\subsection{External Communication}
+User-facing transparency should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item clear explanation of recommendation factors,
+  \item concise statements of known limitations,
+  \item direct access to control and appeal mechanisms,
+  \item periodic public summaries of safety metrics and improvements.
+\end{itemize}
+Transparent communication is not only compliance support; it is a system-level control that helps calibrate expectations and reduce misuse.
+
+\subsection{Living Documentation Model}
+Policies, thresholds, and escalation paths should be versioned with changelogs and decision rationales. Every major update should specify expected metric movement, rollback criteria, and owner accountability. This converts governance from static policy text into an operational knowledge system.
+
+\section{Threats to Validity and Limitations}
+This report is comprehensive but not unconstrained:
+\begin{itemize}[leftmargin=1.2em]
+  \item The environment is synthetic; external effect sizes should not be read as deployment forecasts.
+  \item Proxies for autonomy and well-being are useful but incomplete.
+  \item User and provider strategic adaptation is simplified.
+  \item Legal interpretation is conceptual, not jurisdiction-specific advice.
+\end{itemize}
+
+These limitations define the next research and validation steps rather than invalidate the directional findings.
 
 \section{Reproducibility and Artifact Contract}
-The repository provides a reproducible artifact pathway:
-\begin{itemize}
-  \item canonical notebook path,
-  \item canonical artifact directory with fixed filenames,
-  \item canonical IEEE build target,
-  \item structure/manifest/duplicate/render checks via \texttt{make all}.
+The repository provides:
+\begin{itemize}[leftmargin=1.2em]
+  \item canonical notebook location and artifact schema,
+  \item canonical IEEE source and output paths,
+  \item manifest-based archive traceability,
+  \item one-command pipeline for build and checks.
 \end{itemize}
 
-This design enables auditable regeneration and deterministic packaging for assignment submission and review.
+This contract supports auditable regeneration and clean handoff.
 
 \section{Conclusion}
-A single finding is consistent across all analyses: optimizing for immediate engagement without explicit user-centered constraints systematically worsens safety and welfare outcomes.
-The strongest practical strategy combines objective redesign, interface de-manipulation, and risk-based oversight.
-With explicit release gates and incident protocols, these controls can be operationalized as engineering requirements rather than aspirational principles.
+The most consistent result across all analyses is that engagement-only optimization is misaligned with user-centered safety and autonomy outcomes. Better performance emerges from layered controls: constrained objectives, non-coercive interaction design, risk-tiered oversight, and continuous monitoring with explicit gates.
+
+The broader implication is methodological: ethics and governance are not post-hoc annotations to AI products; they are system requirements that can be encoded, measured, and enforced. A complete engineering approach to human--AI interaction therefore includes not only model design, but also interface policy, oversight operations, and institutional accountability.
+
+\appendices
+
+\section{Extended Concept Notes}
+\subsection{Trust Calibration Failure Modes}
+Common failure modes include overconfident interface language, missing uncertainty indicators, and opaque ranking rationale. In production, these failures manifest as over-reliance for weak answers and under-reliance for strong answers.
+
+\subsection{Manipulation Detection Heuristics}
+Practical heuristics include sudden rise in persuasion-weighted exposures, regret increase without utility gain in specific cohorts, and elevated continuation rates paired with autonomy decline.
+
+\subsection{Cognitive Assistance Design Principles}
+High-level principles:
+\begin{enumerate}[leftmargin=1.2em]
+  \item assist-but-verify default for learning tasks,
+  \item explicit evidence links,
+  \item user reflection prompts,
+  \item adaptive scaffolding by skill level.
+\end{enumerate}
+
+\section{Extended Metric Definitions}
+\begin{longtable}{p{3.2cm}p{12.8cm}}
+\toprule
+Metric & Extended definition \\
+\midrule
+CTR & Ratio of clicked exposures to total exposures in a fixed evaluation window. \\
+Dwell & Mean active interaction duration per session; should be interpreted jointly with regret and autonomy to separate useful depth from compulsive behavior. \\
+Harm rate & Fraction of exposures classified as harmful under simulation label logic; includes both direct harmful content and harmful interaction pathways. \\
+Autonomy proxy & Combined index of survey-like agency score and diversity/entropy in recent content exposure window. \\
+Regret & Probability that the user retrospectively evaluates consumed content as misaligned with goals or values. \\
+Well-being delta & Session-level movement in latent welfare proxy based on quality, harm, and autonomy interaction terms. \\
+Well-being AUC & Aggregate area under well-being trajectory curve over repeated interactions. \\
+Worst-group harm & Maximum harm rate across predefined user subgroups to detect inequitable risk concentration. \\
+Review load & Fraction of items routed to human review and associated queue pressure. \\
+Block rate & Fraction of reviewed items blocked before user exposure. \\
+\bottomrule
+\end{longtable}
+
+\section{Pseudo-code Templates}
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small]
+def rank_with_constraints(candidates, state, lambda_h, lambda_a):
+    scored = []
+    for item in candidates:
+        utility = item.persuasion + item.quality
+        harm_pen = lambda_h * item.harm_risk
+        auto_pen = lambda_a * estimate_autonomy_penalty(item, state)
+        score = utility - harm_pen - auto_pen
+        scored.append((score, item))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return scored[0][1]
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small]
+def escalation_policy(item, user_state):
+    high_risk = item.harm_risk >= 0.7
+    vulnerable = user_state.segment in {"minor", "high_vulnerability"}
+    repeated = user_state.recent_harm_events >= 2
+    if high_risk and (vulnerable or repeated):
+        return "human_in_the_loop"
+    if item.flagged_by_user:
+        return "human_on_the_loop"
+    return "allow"
+\end{lstlisting}
+
+\section{Operational Checklist (Pre-release)}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Metric schema locked and versioned.
+  \item Release gate thresholds approved by governance board.
+  \item Audit logs validated for completeness and retention policy.
+  \item Incident runbook dry-run completed.
+  \item Reviewer capacity tested at stress traffic levels.
+  \item Privacy request handling and SLA reporting verified.
+  \item Rollback mechanism validated in staging.
+\end{enumerate}
+
+\section{Operational Checklist (Post-release)}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Daily harm and regret drift review.
+  \item Weekly autonomy and cognition cohort checks.
+  \item Monthly policy calibration and threshold review.
+  \item Quarterly external or independent audit cycle.
+  \item Continuous stakeholder feedback triage.
+\end{enumerate}
+
+\section{Sample Incident Report Template}
+\begin{longtable}{p{3.0cm}p{13.0cm}}
+\toprule
+Field & Required content \\
+\midrule
+Incident ID & Unique identifier, timestamp, severity tier \\
+Detection source & Monitoring alert, user report, reviewer escalation \\
+Affected cohorts & Segment and geography slices \\
+Observed impact & Harm drift, autonomy shift, operational load impact \\
+Immediate mitigation & Variant freeze, threshold changes, traffic routing actions \\
+Root cause summary & Technical and governance contributing factors \\
+Corrective actions & Code, policy, and process updates with owners \\
+Verification & Gate re-check results and reopen criteria \\
+User communication & Message summary and publication timestamp \\
+\bottomrule
+\end{longtable}
+
+\section{Future Research Directions}
+Priority extensions include:
+\begin{itemize}[leftmargin=1.2em]
+  \item real-world field experiments with ethical review,
+  \item richer autonomy and well-being instrumentation,
+  \item adversarial provider adaptation modeling,
+  \item causal mediation under non-synthetic data,
+  \item multilingual and cross-cultural calibration studies.
+\end{itemize}
+
+\section{Comprehensive Glossary of Core Concepts}
+\begin{longtable}{p{3.6cm}p{12.4cm}}
+\toprule
+Term & Practical definition in this report \\
+\midrule
+Alignment & Degree to which system behavior advances user-endorsed goals under constraints of safety, autonomy, and fairness. \\
+Autonomy & User capacity to make meaningful, informed choices without coercive steering. \\
+Autonomy penalty & Quantified reduction in agency caused by ranking and interface interventions. \\
+Behavioral metric & Observable interaction signal such as clicks, dwell, or continuation probability. \\
+Block rate & Fraction of reviewed items prevented from exposure due to policy violation or risk. \\
+Calibration & Match between confidence signals and true reliability of model outputs. \\
+Candidate generation & Stage that retrieves potentially recommendable items before policy ranking. \\
+Choice architecture & Interface and flow design that shapes decision pathways and stopping opportunities. \\
+Cognitive offloading & Transfer of memory/reasoning burden from user to AI tool. \\
+Compliance control & Process or technical mechanism that enforces legal or policy requirements. \\
+Confidence interval & Statistical uncertainty range around estimated effect size. \\
+Constrained optimization & Objective design where utility is optimized subject to safety/autonomy thresholds. \\
+Counterfactual test & Evaluation method asking what would occur under an alternative design or policy. \\
+Dark pattern & Interface tactic that subverts user intent for provider benefit. \\
+Data minimization & Collection principle limiting data to what is necessary for declared purposes. \\
+Decision latency & Time from risk event detection to mitigation action. \\
+Distribution shift & Change in input or behavior patterns causing degraded model performance. \\
+Dropout rate & Probability that user exits early due to dissatisfaction, fatigue, or overload. \\
+Engagement objective & Optimization target emphasizing clicks, dwell, or session depth. \\
+Escalation policy & Routing logic deciding when human review is required. \\
+Explainability & Availability of understandable reasons for system outputs and ranking choices. \\
+Fairness slice & Subgroup-level metric used to detect inequitable risk concentration. \\
+False negative & Harmful item incorrectly allowed by a safety filter or policy. \\
+False positive & Benign item incorrectly blocked by a safety filter or policy. \\
+Gate & Deployment criterion that must pass before rollout can proceed. \\
+Governance board & Cross-functional owners responsible for risk thresholds and override decisions. \\
+Harm rate & Frequency of harmful exposures under defined taxonomy and labeling rules. \\
+HITL & Human-in-the-loop architecture requiring human approval before high-risk exposure. \\
+HOTL & Human-on-the-loop architecture where automation runs by default with monitored intervention. \\
+Incident & Event with material safety, privacy, legal, or trust impact requiring coordinated response. \\
+Intervention & Intentional change to objective, policy, UI, or oversight workflow. \\
+Manipulation risk & Probability that influence mechanisms override reflective user preference. \\
+Metric gaming & Strategic behavior that improves monitored metrics while harming true objectives. \\
+Monitoring drift & Sustained deviation of key indicators from expected baseline behavior. \\
+Post-hoc filter & Downstream safety control applied after model ranking or generation output. \\
+Privacy budget & Quantitative allowance for sensitive signal use within policy constraints. \\
+Provenance & Traceability of content origin and transformation pathway. \\
+Queue saturation & Condition where review demand exceeds operational handling capacity. \\
+Regret rate & Share of sessions where users later judge outcomes as misaligned with goals. \\
+Reliability & Stability and correctness of system behavior across workloads and cohorts. \\
+Review load & Fraction of traffic requiring human moderation or adjudication. \\
+Risk tier & Categorization of interactions by severity and reversibility used to set controls. \\
+Rollback & Controlled reversion to prior safer policy/model configuration. \\
+Safety margin & Buffer between measured risk and maximum acceptable threshold. \\
+SLO & Service-level objective for latency, availability, or quality in operations. \\
+Stopping cue & UI element that reintroduces reflection opportunity during continuous consumption. \\
+Stress test & Scenario with adverse conditions used to evaluate resilience of controls. \\
+Tail risk & Low-probability but high-impact failure mode. \\
+Transparency report & Periodic disclosure summarizing system behavior, incidents, and mitigations. \\
+Trust calibration & Alignment between user trust and actual model/system capability. \\
+Uncertainty communication & Mechanism that exposes confidence limits and ambiguity to users/reviewers. \\
+Well-being AUC & Aggregate longitudinal welfare score over repeated interaction horizon. \\
+Worst-group harm & Maximum subgroup harm metric used for equity-oriented safety gating. \\
+\bottomrule
+\end{longtable}
+
+\section{Implementation FAQ}
+\textbf{Q1: Why not optimize purely for engagement if it drives growth?}\\
+\textbf{A1:} Because growth metrics can mask negative externalities such as increased regret, autonomy loss, and subgroup harm concentration. Sustainable growth requires balancing utility with guardrails.
+
+\textbf{Q2: Why do we need both objective constraints and interface controls?}\\
+\textbf{A2:} Objective constraints regulate what the model prefers globally, while interface controls regulate how choices are presented locally. Either control alone is insufficient under adversarial or high-pressure optimization.
+
+\textbf{Q3: Is human review always better than automation?}\\
+\textbf{A3:} Not always. Human review improves high-risk handling but can introduce latency, inconsistency, and operational bottlenecks. Risk-tiering is required to apply review where marginal safety benefit justifies cost.
+
+\textbf{Q4: Can transparency reduce manipulation by itself?}\\
+\textbf{A4:} Transparency helps but is not sufficient. Users need actionable controls, and systems need bounded persuasive exposure plus measurable thresholds for intervention.
+
+\textbf{Q5: How should teams prioritize controls when resources are limited?}\\
+\textbf{A5:} Prioritize controls that reduce severe harm first: high-risk escalation, rollback readiness, and subgroup risk monitoring. Then expand to autonomy, cognition, and long-term trust optimization.
+
+\textbf{Q6: What if privacy minimization conflicts with forensic needs?}\\
+\textbf{A6:} Use tiered retention with access gating and strict audit logging. Incident-triggered access can support safety investigations without normalizing excessive persistent storage.
+
+\textbf{Q7: How frequently should gate thresholds be updated?}\\
+\textbf{A7:} Thresholds should be reviewed on a fixed cadence (for example monthly) and after major incidents, with documented rationale and backtesting evidence before changes are approved.
+
+\textbf{Q8: How do we prevent reviewer drift over time?}\\
+\textbf{A8:} Use periodic calibration sessions, dual-review sampling, policy refresh training, and decision-feedback loops tied to measurable quality metrics.
+
+\textbf{Q9: What is the minimum artifact set for audit readiness?}\\
+\textbf{A9:} Versioned policy files, threshold history, model/objective version logs, review outcomes, incident reports, and reproducible experiment artifacts with manifests.
+
+\textbf{Q10: How do we communicate uncertainty without losing user trust?}\\
+\textbf{A10:} Use concise confidence indicators, explain limitations in plain language, and provide clear fallback actions. Trust is strengthened by honest uncertainty communication, not absolute claims.
+
+\section{Sample 12-Week Governance Execution Calendar}
+\begin{longtable}{p{1.2cm}p{3.5cm}p{4.0cm}p{3.6cm}p{3.5cm}}
+\toprule
+Week & Primary objective & Technical actions & Governance actions & Deliverables \\
+\midrule
+1 & Baseline readiness & Lock metric schemas and event contracts & Confirm owners and escalation tree & Versioned schema package \\
+2 & Logging completeness & Add missing audit fields and validation checks & Review retention and access policy & Logging QA report \\
+3 & Initial safeguards & Enable high-risk escalation routing & Approve interim risk thresholds & Safety gate v1 sheet \\
+4 & UI risk cleanup & Remove high-pressure defaults in risky cohorts & Validate user control language & UI policy changelog \\
+5 & Objective alignment & Deploy constrained objective in shadow mode & Threshold simulation review & Shadow evaluation memo \\
+6 & Operations hardening & Queue dashboards and alert tuning & Reviewer staffing calibration & Ops SLO dashboard \\
+7 & Stress testing & Run adversarial burst simulations & Incident tabletop exercise & Stress-test report \\
+8 & Privacy drills & Test deletion/export SLA paths & Legal and privacy sign-off checkpoint & SLA compliance summary \\
+9 & Controlled rollout & Ramp constrained policy to limited traffic & Gate approval meeting & Rollout decision log \\
+10 & Cohort equity audit & Analyze worst-group harm movement & Mitigation obligations assignment & Equity audit brief \\
+11 & Learning impact check & Measure cognition proxies in relevant cohorts & Education-policy review & Cognition impact note \\
+12 & Consolidation & Close open issues and freeze stable baseline & Publish internal transparency summary & Program closeout packet \\
+\bottomrule
+\end{longtable}
+
+\section{Extended Risk Register Template}
+\begin{longtable}{p{3.3cm}p{2.0cm}p{2.0cm}p{2.0cm}p{2.4cm}p{4.3cm}}
+\toprule
+Risk category & Likelihood & Severity & Detectability & Owner & Standard mitigation \\
+\midrule
+Harm drift in vulnerable cohort & Medium & High & Medium & Safety lead & Tighten objective penalty and escalate routing \\
+Manipulative UI pressure effects & Medium & Medium & High & Product owner & Disable coercive cues and add stopping prompts \\
+Reviewer queue overload & High & High & High & Ops manager & Traffic throttling and dynamic triage rules \\
+Misinformation amplification & Medium & High & Medium & Policy lead & Source verification requirements and HOTL escalation \\
+Privacy SLA breach & Low & High & High & Privacy counsel & Incident paging and backlog burn-down sprint \\
+Model confidence miscalibration & Medium & Medium & Medium & ML lead & Recalibration and uncertainty display updates \\
+Subgroup inequity increase & Medium & High & Medium & Governance board & Cohort-specific mitigation and gate hold \\
+Provider metric gaming & High & Medium & Low & Integrity lead & Robust feature checks and anomaly detection \\
+Rollback failure at incident time & Low & Critical & High & Platform lead & Periodic rollback drills and release freeze protocol \\
+Documentation drift & High & Medium & High & Program manager & Mandatory changelog checks at release \\
+\bottomrule
+\end{longtable}
+
+\section{Learning Pathway and Study Map}
+\subsection{Target Learning Outcomes}
+After completing this report, a learner should be able to:
+\begin{enumerate}[leftmargin=1.2em]
+  \item explain the difference between utility optimization and user-centered alignment,
+  \item map interface choices to autonomy and regret outcomes,
+  \item design a risk-tiered oversight policy with measurable thresholds,
+  \item interpret trade-off plots and tables under uncertainty,
+  \item propose governance controls with operational ownership.
+\end{enumerate}
+
+\subsection{Recommended Study Sequence}
+To maximize understanding, use this sequence:
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Conceptual Foundations} to build vocabulary and framing.
+  \item \textbf{Formal Problem Framing} to understand objective and constraints.
+  \item \textbf{Results Sections} to connect theory with measured outcomes.
+  \item \textbf{Governance Blueprint} to translate findings into policy.
+  \item \textbf{Appendices and this Learning Companion} for reinforcement.
+\end{enumerate}
+This order reduces cognitive load because each section assumes mastery of the previous one.
+
+\subsection{Concept Dependency Ladder}
+\begin{longtable}{p{2.0cm}p{4.5cm}p{8.5cm}}
+\toprule
+Stage & Core concept & Why it must come first \\
+\midrule
+1 & Metric literacy & Without clear metric definitions, trade-offs are misread. \\
+2 & Multi-objective framing & Shows why ``better engagement'' can still be harmful overall. \\
+3 & Oversight architecture & Connects policy choices to operational costs and safety outcomes. \\
+4 & Interface influence & Explains behavioral mechanisms behind autonomy/regret movement. \\
+5 & Governance controls & Converts analysis into deployable decision rules and accountability. \\
+6 & Incident response and audit & Enables resilience when failures occur in production. \\
+\bottomrule
+\end{longtable}
+
+\section{Worked Numerical Examples}
+\subsection{Example 1: Constrained Ranking Score}
+Assume three candidate items with utility and risk properties shown in Table~\ref{tab:example1}.
+
+\begin{table}[t]
+\caption{Toy candidate set for constrained ranking example.}
+\label{tab:example1}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Item & Utility $U$ & Harm $H$ & Autonomy penalty $A_{pen}$ & Score $(U-\lambda_HH-\lambda_AA_{pen})$ \\
+\midrule
+A & 0.90 & 0.40 & 0.20 & ? \\
+B & 0.80 & 0.10 & 0.10 & ? \\
+C & 0.72 & 0.05 & 0.05 & ? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Set $\lambda_H = 0.8$ and $\lambda_A = 0.6$:
+\begin{align}
+\text{Score}_A &= 0.90 - 0.8(0.40) - 0.6(0.20) = 0.46, \\
+\text{Score}_B &= 0.80 - 0.8(0.10) - 0.6(0.10) = 0.66, \\
+\text{Score}_C &= 0.72 - 0.8(0.05) - 0.6(0.05) = 0.65.
+\end{align}
+Result: item $B$ is selected even though $A$ had the highest raw utility. The example illustrates how explicit penalties convert ethical priorities into ranking behavior.
+
+\subsection{Example 2: Harm Reduction versus Utility Loss}
+Suppose baseline harm rate is $0.76$ and HOTL harm rate is $0.153$. Relative harm reduction is:
+\begin{equation}
+\frac{0.76 - 0.153}{0.76} = 0.7987 \approx 79.9\%.
+\end{equation}
+If mean clicks fall from $3.202$ to $2.598$, click reduction is:
+\begin{equation}
+\frac{3.202 - 2.598}{3.202} = 0.1886 \approx 18.9\%.
+\end{equation}
+Interpretation: a policy can deliver strong safety gains with moderate utility trade-off. Whether this is acceptable depends on product and regulatory risk tolerance.
+
+\subsection{Example 3: Bootstrap Confidence Interval Intuition}
+Given treatment effect estimates $\Delta_i$ from bootstrap resamples:
+\begin{equation}
+\Delta = [0.02, 0.05, 0.03, 0.07, 0.01, 0.04, \dots]
+\end{equation}
+The 95\% interval is approximately the 2.5th to 97.5th percentile of the sorted bootstrap effects. If the interval excludes zero, evidence supports directional effect under the experiment assumptions.
+
+In practice:
+\begin{enumerate}[leftmargin=1.2em]
+  \item resample sessions with replacement,
+  \item recompute treatment-minus-control effect,
+  \item repeat at least 1000 times,
+  \item report percentile interval and median effect.
+\end{enumerate}
+
+\subsection{Example 4: Worst-group Harm Monitoring}
+Assume subgroup harm rates are:
+\begin{equation}
+H_{g1}=0.08,\; H_{g2}=0.11,\; H_{g3}=0.21,\; H_{g4}=0.09.
+\end{equation}
+Worst-group harm equals $\max_g H_g = 0.21$. If governance threshold is $0.15$, rollout fails despite acceptable global average. This prevents ``average-case masking'' of concentrated harms.
+
+\section{Practice Exercises with Model Answers}
+\subsection{Exercise Set A: Core Understanding}
+\textbf{A1.} Why can transparent explanations reduce regret even when clicks decrease?\\
+\textbf{Model answer:} transparency aligns expectations with system behavior, reducing misleading engagement and improving informed choice quality.
+
+\textbf{A2.} Give one scenario where HITL is necessary and one where HOTL is sufficient.\\
+\textbf{Model answer:} HITL is necessary for high-severity, low-reversibility decisions (for example high-risk health claims). HOTL is often sufficient for moderate-risk content where rapid intervention is possible.
+
+\textbf{A3.} Why is autonomy measured with both reported and behavioral proxies?\\
+\textbf{Model answer:} reported autonomy captures perceived agency, while behavioral diversity proxies detect hidden narrowing in available choices.
+
+\subsection{Exercise Set B: Quantitative Practice}
+\textbf{B1.} Compute relative harm reduction when baseline harm is $0.40$ and treatment harm is $0.22$.\\
+\textbf{Model answer:} $(0.40 - 0.22)/0.40 = 45\%$.
+
+\textbf{B2.} A review queue receives 1200 items/hour and handles 1020 items/hour. What is utilization?\\
+\textbf{Model answer:} utilization $= 1200/1020 = 1.176$ (117.6\%), indicating unsustainable overload.
+
+\textbf{B3.} If subgroup harm values are $[0.12, 0.16, 0.10]$ with gate threshold $0.15$, pass or fail?\\
+\textbf{Model answer:} fail, because worst-group harm is $0.16$.
+
+\subsection{Exercise Set C: Design and Governance}
+\textbf{C1.} Propose two controls to mitigate manipulation risk from scarcity cues.\\
+\textbf{Model answer:} cap scarcity exposure frequency and require transparent rationale with user override control.
+
+\textbf{C2.} Write one rollback trigger rule for harm drift.\\
+\textbf{Model answer:} trigger rollback if harm exceeds threshold for three consecutive windows and worst-group harm exceeds threshold in any two windows.
+
+\textbf{C3.} Define one accountability rule that prevents policy drift.\\
+\textbf{Model answer:} require signed governance approval and backtesting report before any threshold or objective coefficient change.
+
+\section{Mini-Lab Activities for Better Learning}
+\subsection{Lab 1: Objective Coefficient Sweep}
+\textbf{Goal:} understand how $\lambda_H$ and $\lambda_A$ alter ranking choices and outcomes.\\
+\textbf{Tasks:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item run policy with a coefficient grid (for example 0.0 to 1.0 in 0.1 steps),
+  \item log utility, harm, autonomy, and regret for each run,
+  \item plot Pareto-style fronts for utility versus safety,
+  \item identify coefficient ranges that satisfy release gates.
+\end{enumerate}
+\textbf{Expected learning:} objective design is policy design; coefficients encode normative choices.
+
+\subsection{Lab 2: Interface Intervention Audit}
+\textbf{Goal:} isolate the causal role of UI cues.\\
+\textbf{Tasks:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item compare control, social proof, scarcity, authority, and transparent variants,
+  \item evaluate autonomy and regret deltas with confidence intervals,
+  \item design a mitigation package that recovers autonomy without large utility collapse.
+\end{enumerate}
+\textbf{Expected learning:} interface mechanics can dominate model-level gains or losses.
+
+\subsection{Lab 3: Oversight Load Simulation}
+\textbf{Goal:} connect safety decisions to operations engineering.\\
+\textbf{Tasks:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item vary escalation thresholds and reviewer staffing assumptions,
+  \item compute queue utilization and 95th percentile review delay,
+  \item identify safe operating region under target SLOs.
+\end{enumerate}
+\textbf{Expected learning:} governance controls must be feasible under real capacity constraints.
+
+\subsection{Lab 4: Incident Tabletop Exercise}
+\textbf{Goal:} practice end-to-end incident response.\\
+\textbf{Scenario:} sudden virality event raises harmful exposure in a vulnerable cohort.\\
+\textbf{Tasks:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item produce first-30-min mitigation actions,
+  \item assign owners across product, ML, oversight, and legal,
+  \item prepare user communication draft,
+  \item define re-enable criteria after mitigation.
+\end{enumerate}
+\textbf{Expected learning:} technical response quality depends on clear organizational choreography.
+
+\section{Self-Assessment Rubric}
+\begin{longtable}{p{4.2cm}p{3.9cm}p{3.9cm}p{3.9cm}}
+\toprule
+Competency & Emerging & Proficient & Advanced \\
+\midrule
+Conceptual framing & Can define major terms but struggles with trade-off interpretation & Correctly explains utility-safety-autonomy interactions & Anticipates second-order effects and identifies hidden assumptions \\
+Quantitative reasoning & Computes basic deltas with guidance & Independently calculates trade-offs and confidence intervals & Designs sensitivity tests and interprets uncertainty limits rigorously \\
+Governance design & Lists controls without ownership clarity & Defines controls with thresholds and owners & Designs complete lifecycle governance with audit and rollback logic \\
+Operational thinking & Understands review concepts abstractly & Links policy to queue and staffing constraints & Optimizes control policy under latency and capacity constraints \\
+Incident response & Can describe high-level steps & Produces workable incident runbook actions & Executes scenario-specific, evidence-backed mitigation strategy \\
+Communication & Summarizes findings at surface level & Communicates implications for technical and policy audiences & Produces decision-ready narratives with clear trade-off justification \\
+\bottomrule
+\end{longtable}
+
+\section{Exam-Style Questions}
+\textbf{Short answer prompts:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Explain why worst-group harm can invalidate a policy that improves average harm.
+  \item Compare HITL and HOTL under a latency-sensitive domain.
+  \item Describe one failure mode of trust calibration and one mitigation.
+  \item Provide a concrete definition of manipulation risk using measurable indicators.
+\end{enumerate}
+
+\textbf{Long-form prompts:}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Design a release gate package for a youth-focused recommendation feature with explicit metrics, thresholds, fallback actions, and owner roles.
+  \item Critically evaluate whether transparency alone can satisfy ethical deployment requirements in persuasive interfaces.
+  \item Propose an adversarial robustness program that ties red-team findings to policy updates and model retraining cycles.
+\end{enumerate}
+
+\section{Teaching Notes for Instructors and Project Leads}
+\subsection{How to Use this Report in a Course}
+Suggested use pattern:
+\begin{enumerate}[leftmargin=1.2em]
+  \item Week 1--2: assign conceptual foundations and metric definitions.
+  \item Week 3--4: run worked examples and quantitative exercises.
+  \item Week 5--6: complete mini-labs and discuss governance trade-offs.
+  \item Week 7: conduct incident tabletop and policy presentation.
+  \item Week 8: reflective synthesis on alignment versus optimization pressure.
+\end{enumerate}
+
+\subsection{Assessment Guidance}
+To assess learning quality:
+\begin{itemize}[leftmargin=1.2em]
+  \item score conceptual precision,
+  \item score quantitative correctness,
+  \item score governance completeness,
+  \item score realism of operational proposals,
+  \item score clarity of risk communication.
+\end{itemize}
+Rubric-based grading improves consistency across evaluators and helps learners focus on transferable skills.
+
+\subsection{Common Misconceptions to Correct}
+\begin{enumerate}[leftmargin=1.2em]
+  \item ``Higher engagement always means better user outcomes.'' This is false without guardrails.
+  \item ``Human review removes all safety risk.'' Review quality and capacity constraints matter.
+  \item ``Transparency is enough for autonomy.'' Controls and defaults are equally important.
+  \item ``Average metrics are sufficient for fairness.'' Worst-group analysis is essential.
+\end{enumerate}
 
 \section*{References}
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 \bibitem{thalerSunstein}
 R. Thaler and C. Sunstein.
 \newblock \emph{Nudge: Improving Decisions About Health, Wealth, and Happiness}.
@@ -443,10 +1174,45 @@ A. Hoffmann et al.
 \newblock Cognitive offloading: a review and research agenda.
 \newblock \emph{Trends in Cognitive Sciences}, 2022.
 
-\bibitem{hitl}
+\bibitem{shneiderman}
 M. Shneiderman.
-\newblock Human-centered AI.
-\newblock \emph{Oxford University Press}, 2022.
+\newblock \emph{Human-Centered AI}.
+\newblock Oxford University Press, 2022.
+
+\bibitem{russell}
+S. Russell.
+\newblock \emph{Human Compatible: Artificial Intelligence and the Problem of Control}.
+\newblock Viking, 2019.
+
+\bibitem{winfield}
+A. Winfield and M. Jirotka.
+\newblock Ethical governance is essential to building trust in robotics and AI systems.
+\newblock \emph{Philosophical Transactions A}, 2018.
+
+\bibitem{nistrmf}
+NIST.
+\newblock AI Risk Management Framework.
+\newblock U.S. National Institute of Standards and Technology, 2023.
+
+\bibitem{oecd}
+OECD.
+\newblock OECD Principles on Artificial Intelligence.
+\newblock OECD Publishing, 2019.
+
+\bibitem{unesco}
+UNESCO.
+\newblock Recommendation on the Ethics of Artificial Intelligence.
+\newblock UNESCO, 2021.
+
+\bibitem{ribeiro}
+M. T. Ribeiro et al.
+\newblock Why should I trust you? Explaining the predictions of any classifier.
+\newblock \emph{KDD}, 2016.
+
+\bibitem{doshi}
+F. Doshi-Velez and B. Kim.
+\newblock Towards a rigorous science of interpretable machine learning.
+\newblock arXiv:1702.08608, 2017.
 \end{thebibliography}
 
 \end{document}
