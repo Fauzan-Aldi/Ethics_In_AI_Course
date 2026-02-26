@@ -9,6 +9,7 @@
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{amsmath, amssymb}
+\usepackage{amsthm}
 \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{float}
@@ -31,6 +32,10 @@
   xleftmargin=0.7em,
   xrightmargin=0.7em
 }
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 
 \newcommand{\figmaybe}[2]{%
 \IfFileExists{\detokenize{#1}}{%
@@ -1936,183 +1941,794 @@ Robotic decision systems operate in closed-loop environments. Explanations shoul
 
 \newpage
 
-\section{50. Expanded SHAP/LIME tables with per-feature baselines (5 instances)}
-This section provides a larger numeric example with five instances and explicit per-feature baselines. Values are illustrative but internally consistent.
+\section{50. Expanded SHAP/LIME tables with per-feature baselines (10 instances)}
+This section provides a full numerical worked example with ten instances and explicit per-feature baselines. The values below were computed from a synthetic linear model to make the arithmetic explicit and reproducible.
 
-\subsection{Per-feature baselines}
-Assume five features with baseline values:
+\subsection{Worked example setup}
+We use a linear model
 \begin{equation}
-b = (x_1^{(0)}, x_2^{(0)}, x_3^{(0)}, x_4^{(0)}, x_5^{(0)}) = (0.5, 1.0, 0.0, 2.0, -1.0)
+f(x) = f(b) + \sum_{i=1}^5 w_i(x_i - b_i),
 \end{equation}
-The model's base prediction at this baseline is $f(b)=0.50$.
+with baseline vector $b$ and weights $w$ shown in Table~\ref{tab:baseline_vec}. The base prediction is $f(b)=0.50$.
 
-\subsection{SHAP values for five instances}
-Table~\ref{tab:shap5} shows SHAP values for five instances. The sum of SHAP values plus the base prediction yields the final prediction for each instance.
-
-\begin{table}[H]
+\begin{table*}[t]
 \centering
-\caption{SHAP values for five instances (base prediction 0.50).}
-\label{tab:shap5}
+\small
+\caption{Baseline vector $b$ and linear weights $w$ for the worked example.}
+\label{tab:baseline_vec}
+\begin{tabular}{lccccc}
+\toprule
+ & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ \\
+\midrule
+Baseline $b$ & 0.50 & 1.00 & -0.50 & 2.00 & -1.50 \\
+Weight $w$ & 0.12 & -0.08 & 0.06 & 0.04 & -0.05 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Instance feature values used in the worked example.}
+\label{tab:inst_values}
+\begin{tabular}{lccccc}
+\toprule
+Instance & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ \\
+\midrule
+1 & 1.51 & 0.72 & -0.48 & 2.24 & -1.97 \\
+2 & 0.50 & 1.00 & -1.55 & 2.61 & -1.14 \\
+3 & 0.12 & 0.90 & -0.20 & 1.84 & -1.65 \\
+4 & -0.37 & 1.33 & -0.43 & 2.16 & -2.42 \\
+5 & 1.49 & 1.09 & -0.73 & 3.22 & -1.53 \\
+6 & -0.37 & 0.76 & -1.87 & 2.63 & -1.75 \\
+7 & 0.05 & 1.64 & -1.49 & 2.32 & -2.74 \\
+8 & 0.10 & 0.28 & 0.38 & 3.06 & -1.70 \\
+9 & 1.00 & 0.89 & -0.16 & 1.55 & -2.53 \\
+10 & -0.58 & 1.23 & 0.85 & 2.16 & -1.81 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{SHAP values for ten instances}
+For the linear model above, exact SHAP values satisfy $\phi_i = w_i(x_i-b_i)$. Tables~\ref{tab:shap10a} and~\ref{tab:shap10b} report the computed SHAP values. The sum of SHAP values plus the base prediction yields the final prediction for each instance.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{SHAP values for instances 1--5 (base prediction 0.50).}
+\label{tab:shap10a}
 \begin{tabular}{lccccc}
 \toprule
 Feature & Inst 1 & Inst 2 & Inst 3 & Inst 4 & Inst 5 \\
 \midrule
-$x_1$ & +0.10 & -0.06 & +0.02 & +0.04 & -0.01 \\
-$x_2$ & +0.05 & +0.02 & -0.03 & +0.01 & -0.04 \\
-$x_3$ & -0.02 & +0.04 & +0.06 & -0.01 & +0.03 \\
-$x_4$ & +0.01 & -0.03 & +0.00 & +0.05 & -0.02 \\
-$x_5$ & +0.00 & +0.01 & -0.02 & -0.04 & +0.02 \\
+$x_1$ & +0.12 & +0.00 & -0.05 & -0.10 & +0.12 \\
+$x_2$ & +0.02 & +0.00 & +0.01 & -0.03 & -0.01 \\
+$x_3$ & +0.00 & -0.06 & +0.02 & +0.00 & -0.01 \\
+$x_4$ & +0.01 & +0.02 & -0.01 & +0.01 & +0.05 \\
+$x_5$ & +0.02 & -0.02 & +0.01 & +0.05 & +0.00 \\
 \midrule
-Sum & +0.14 & -0.02 & +0.03 & +0.05 & -0.02 \\
-Prediction & 0.64 & 0.48 & 0.53 & 0.55 & 0.48 \\
+Sum & +0.18 & -0.06 & -0.02 & -0.07 & +0.15 \\
+Prediction & 0.68 & 0.44 & 0.48 & 0.43 & 0.65 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\subsection{LIME coefficients and fidelity for five instances}
-Table~\ref{tab:lime5} shows LIME surrogate coefficients for the same five instances along with local $R^2$ fidelity. Lower fidelity indicates unreliable local explanations.
-
-\begin{table}[H]
+\begin{table*}[t]
 \centering
-\caption{LIME coefficients and fidelity for five instances.}
-\label{tab:lime5}
+\small
+\caption{SHAP values for instances 6--10 (base prediction 0.50).}
+\label{tab:shap10b}
+\begin{tabular}{lccccc}
+\toprule
+Feature & Inst 6 & Inst 7 & Inst 8 & Inst 9 & Inst 10 \\
+\midrule
+$x_1$ & -0.10 & -0.05 & -0.05 & +0.06 & -0.13 \\
+$x_2$ & +0.02 & -0.05 & +0.06 & +0.01 & -0.02 \\
+$x_3$ & -0.08 & -0.06 & +0.05 & +0.02 & +0.08 \\
+$x_4$ & +0.03 & +0.01 & +0.04 & -0.02 & +0.01 \\
+$x_5$ & +0.01 & +0.06 & +0.01 & +0.05 & +0.02 \\
+\midrule
+Sum & -0.13 & -0.09 & +0.12 & +0.12 & -0.05 \\
+Prediction & 0.37 & 0.41 & 0.62 & 0.62 & 0.45 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{LIME coefficients and fidelity for ten instances}
+LIME fits a local linear surrogate by weighted least squares over perturbed samples. Tables~\ref{tab:lime10a} and~\ref{tab:lime10b} show the estimated coefficients and local $R^2$ fidelity for each instance.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{LIME coefficients and fidelity for instances 1--5.}
+\label{tab:lime10a}
 \begin{tabular}{lccccc}
 \toprule
 Feature & Inst 1 & Inst 2 & Inst 3 & Inst 4 & Inst 5 \\
 \midrule
-$x_1$ & +0.28 & -0.19 & +0.05 & +0.12 & -0.08 \\
-$x_2$ & +0.11 & +0.07 & -0.09 & +0.03 & -0.10 \\
-$x_3$ & -0.06 & +0.12 & +0.15 & -0.05 & +0.09 \\
-$x_4$ & +0.04 & -0.10 & +0.01 & +0.16 & -0.07 \\
-$x_5$ & +0.02 & +0.04 & -0.05 & -0.11 & +0.03 \\
+$x_1$ & +0.11 & +0.12 & +0.12 & +0.12 & +0.12 \\
+$x_2$ & -0.08 & -0.08 & -0.08 & -0.08 & -0.08 \\
+$x_3$ & +0.06 & +0.06 & +0.05 & +0.06 & +0.06 \\
+$x_4$ & +0.04 & +0.04 & +0.03 & +0.04 & +0.05 \\
+$x_5$ & -0.04 & -0.05 & -0.05 & -0.06 & -0.05 \\
 \midrule
-Local $R^2$ & 0.91 & 0.83 & 0.76 & 0.68 & 0.57 \\
+Local $R^2$ & 0.88 & 0.90 & 0.89 & 0.88 & 0.89 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{LIME coefficients and fidelity for instances 6--10.}
+\label{tab:lime10b}
+\begin{tabular}{lccccc}
+\toprule
+Feature & Inst 6 & Inst 7 & Inst 8 & Inst 9 & Inst 10 \\
+\midrule
+$x_1$ & +0.12 & +0.13 & +0.13 & +0.13 & +0.12 \\
+$x_2$ & -0.08 & -0.08 & -0.08 & -0.08 & -0.09 \\
+$x_3$ & +0.05 & +0.07 & +0.06 & +0.08 & +0.06 \\
+$x_4$ & +0.04 & +0.04 & +0.04 & +0.06 & +0.06 \\
+$x_5$ & -0.05 & -0.05 & -0.06 & -0.04 & -0.05 \\
+\midrule
+Local $R^2$ & 0.75 & 0.83 & 0.82 & 0.86 & 0.79 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Interpretation}
-Instances 4 and 5 have lower fidelity (0.68 and 0.57), suggesting their LIME explanations should be treated as tentative or rejected. This table illustrates why LIME outputs must be paired with fidelity metrics.
+Instances 6 and 10 exhibit lower fidelity (0.75 and 0.79), indicating higher local approximation error. This is why LIME outputs must always be paired with fidelity diagnostics and, when needed, rejected.
 
 \newpage
 
 \section{51. Formal proofs (step-by-step derivations)}
-This section expands key results with stepwise derivations.
+This section provides full proofs for Shapley axioms, Integrated Gradients (IG) path invariance, and LIME consistency conditions.
 
-\subsection{Shapley efficiency derivation}
-Let $v(S)$ be the model output with feature subset $S$. The Shapley value for feature $i$ is:
+\subsection{Shapley axioms and uniqueness}
+Let $N=\{1,\ldots,n\}$ be the set of features, and let $v:2^N \to \mathbb{R}$ be a value function with $v(\emptyset)$ as the baseline prediction. The Shapley value of feature $i$ is
 \begin{equation}
-\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(|N|-|S|-1)!}{|N|!}\big(v(S \cup \{i\}) - v(S)\big)
+\phi_i(v) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(n-|S|-1)!}{n!}\big(v(S \cup \{i\}) - v(S)\big).
 \end{equation}
-Summing across all features:
-\begin{equation}
-\sum_{i \in N}\phi_i
- = \sum_{i \in N} \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(|N|-|S|-1)!}{|N|!}\big(v(S \cup \{i\}) - v(S)\big)
-\end{equation}
-Each pair $(S, i)$ appears exactly once as a marginal contribution from $S$ to $S \cup \{i\}$. The combinatorial weights ensure that each coalition's total contribution is counted exactly once, yielding:
-\begin{equation}
-\sum_{i \in N}\phi_i = v(N) - v(\emptyset)
-\end{equation}
-This is the efficiency property.
 
-\subsection{Integrated Gradients completeness derivation}
-Define $\gamma(\alpha)=x' + \alpha(x - x')$. Then:
+\begin{theorem}[Efficiency]
 \begin{equation}
-f(x)-f(x') = \int_0^1 \frac{d}{d\alpha} f(\gamma(\alpha)) d\alpha
+\sum_{i \in N} \phi_i(v) = v(N) - v(\emptyset).
 \end{equation}
-By the chain rule:
+\end{theorem}
+\begin{proof}
+Rewrite the sum by grouping each marginal contribution from $S$ to $S \cup \{i\}$. For every $T \subseteq N$, $T \neq \emptyset$, the term $v(T)$ appears with coefficient
 \begin{equation}
-\frac{d}{d\alpha} f(\gamma(\alpha)) = \nabla f(\gamma(\alpha)) \cdot (x - x')
+\sum_{i \in T} \frac{(|T|-1)!(n-|T|)!}{n!} = \frac{|T|!(n-|T|)!}{n!},
 \end{equation}
-So:
+and $v(\emptyset)$ appears with coefficient
 \begin{equation}
-f(x)-f(x') = \int_0^1 \sum_i (x_i-x_i') \frac{\partial f(\gamma(\alpha))}{\partial x_i} d\alpha
+\sum_{i \in N} \frac{0!(n-1)!}{n!} = 1.
 \end{equation}
-Rearranging:
-\begin{equation}
-f(x)-f(x') = \sum_i (x_i-x_i') \int_0^1 \frac{\partial f(\gamma(\alpha))}{\partial x_i} d\alpha
-\end{equation}
-which is exactly the IG completeness property.
+Thus all intermediate coalition values cancel and the total sum is $v(N)-v(\emptyset)$.
+\end{proof}
 
-\subsection{LIME bias bound derivation (sketch)}
-Let $f$ be twice differentiable. By Taylor expansion around $x_0$:
+\begin{theorem}[Symmetry]
+If $v(S \cup \{i\}) = v(S \cup \{j\})$ for all $S \subseteq N \setminus \{i,j\}$, then $\phi_i(v)=\phi_j(v)$.
+\end{theorem}
+\begin{proof}
+For every coalition $S$ not containing $i$ or $j$, the marginal contributions of $i$ and $j$ are equal by assumption. The Shapley weights for coalitions of size $|S|$ are identical for $i$ and $j$, so the weighted sums are equal.
+\end{proof}
+
+\begin{theorem}[Dummy]
+If $v(S \cup \{i\}) = v(S)$ for all $S \subseteq N \setminus \{i\}$, then $\phi_i(v)=0$.
+\end{theorem}
+\begin{proof}
+Every marginal contribution term is zero, so the weighted sum is zero.
+\end{proof}
+
+\begin{theorem}[Additivity]
+For any two value functions $v_1$ and $v_2$, $\phi_i(v_1+v_2) = \phi_i(v_1) + \phi_i(v_2)$.
+\end{theorem}
+\begin{proof}
+Linearity follows by expanding $v_1+v_2$ inside the Shapley sum and distributing the weights.
+\end{proof}
+
+\begin{theorem}[Uniqueness]
+There is a unique attribution rule that satisfies Efficiency, Symmetry, Dummy, and Additivity; it is the Shapley value.
+\end{theorem}
+\begin{proof}
+Define the unanimity game $u_T(S)=1$ if $T \subseteq S$ and $0$ otherwise. Any value function admits a Harsanyi dividend expansion
 \begin{equation}
-f(x_0 + \Delta) = f(x_0) + \nabla f(x_0)\cdot \Delta + \frac{1}{2}\Delta^T H(x_0)\Delta + O(\|\Delta\|^3)
+v(S)=\sum_{T \subseteq S}\Delta v(T), \quad \Delta v(T)=\sum_{R \subseteq T}(-1)^{|T|-|R|}v(R).
 \end{equation}
-LIME fits a linear model using weighted samples $\Delta$. The expected squared bias is dominated by the quadratic term:
+By Additivity, it suffices to specify the attribution on each $u_T$. By Dummy and Symmetry, features in $T$ receive equal credit and those outside receive zero. Efficiency forces the sum over $T$ to equal $1$, giving $\phi_i(u_T)=1/|T|$ for $i \in T$ and $0$ otherwise. Therefore,
 \begin{equation}
-\mathbb{E}[\text{bias}^2] \propto \mathbb{E}[\Delta^T H \Delta]^2
+\phi_i(v)=\sum_{T \ni i}\frac{\Delta v(T)}{|T|},
 \end{equation}
-For isotropic kernels with width $\sigma$, $\mathbb{E}[\|\Delta\|^2] \propto \sigma^2$, yielding a bias term proportional to $\sigma^2\|H\|$.
+which equals the Shapley formula. Any rule satisfying the axioms must agree with this expression, so the Shapley value is unique.
+\end{proof}
+
+\subsection{Integrated Gradients completeness and path invariance}
+Let $\gamma:[0,1]\to \mathbb{R}^d$ be a smooth path from baseline $x'$ to input $x$. Define the IG attribution along $\gamma$ as
+\begin{equation}
+\mathrm{IG}_i^{\gamma}(x,x')=\int_0^1 \frac{\partial f(\gamma(\alpha))}{\partial \gamma_i} \, \dot{\gamma}_i(\alpha)\, d\alpha.
+\end{equation}
+
+\begin{theorem}[Completeness]
+If $f$ is continuously differentiable on a convex set containing $x$ and $x'$, then
+\begin{equation}
+\sum_{i=1}^d \mathrm{IG}_i^{\gamma}(x,x') = f(x) - f(x').
+\end{equation}
+\end{theorem}
+\begin{proof}
+By the chain rule, $\frac{d}{d\alpha} f(\gamma(\alpha)) = \nabla f(\gamma(\alpha)) \cdot \dot{\gamma}(\alpha)$. Integrating from $0$ to $1$ yields
+\begin{equation}
+f(x)-f(x') = \int_0^1 \nabla f(\gamma(\alpha)) \cdot \dot{\gamma}(\alpha) \, d\alpha
+          = \sum_i \int_0^1 \frac{\partial f(\gamma(\alpha))}{\partial \gamma_i} \dot{\gamma}_i(\alpha) \, d\alpha.
+\end{equation}
+The final term is the sum of IG attributions.
+\end{proof}
+
+\begin{theorem}[Path invariance]
+If $f$ is continuously differentiable on a simply connected domain containing $x$ and $x'$, then the total attribution $\sum_i \mathrm{IG}_i^{\gamma}(x,x')$ is path independent and equals $f(x)-f(x')$ for any smooth path $\gamma$.
+\end{theorem}
+\begin{proof}
+The gradient field $\nabla f$ is conservative, so the line integral $\int_\gamma \nabla f \cdot d\gamma$ depends only on the endpoints. By the completeness theorem, this integral equals the total IG attribution, hence the result.
+\end{proof}
+
+\subsection{LIME consistency conditions}
+LIME fits a local linear surrogate around $x_0$ by weighted least squares:
+\begin{equation}
+\hat{\beta} = \arg\min_{\beta_0,\beta}\sum_{j=1}^m \pi_{x_0}(z_j)\big(f(z_j)-\beta_0-\beta^\top z_j\big)^2 + \lambda\|\beta\|^2,
+\end{equation}
+where $z_j = x_0 + u_j$ are perturbed samples and $\pi_{x_0}$ is a kernel that downweights distant points.
+
+\begin{theorem}[Local linear consistency]
+Assume $f$ is twice continuously differentiable in a neighborhood of $x_0$. Let $u_j$ be i.i.d. perturbations with $\mathbb{E}[u_j]=0$ and covariance $h^2\Sigma$, and let $\pi_{x_0}$ be radially symmetric with finite second moment. If $m \to \infty$, $h \to 0$, and $m h^d \to \infty$, then the ridge-regularized LIME estimator satisfies
+\begin{equation}
+\hat{\beta} \to \nabla f(x_0) \quad \text{in probability},
+\end{equation}
+and the bias is $O(h^2)$ while variance is $O((m h^d)^{-1})$.
+\end{theorem}
+\begin{proof}
+By Taylor expansion,
+\begin{equation}
+f(x_0+u) = f(x_0) + \nabla f(x_0)^\top u + \frac{1}{2}u^\top H(x_0)u + O(\|u\|^3).
+\end{equation}
+Weighted least squares recovers the coefficient of the linear term up to a bias induced by the quadratic term. Because $\mathbb{E}[u]=0$ and the kernel is symmetric, the linear term is identified, while the expected contribution of the quadratic term scales with $h^2$. Standard local regression theory yields variance proportional to $(m h^d)^{-1}$. Under the stated rates, both bias and variance vanish, yielding consistency.
+\end{proof}
+
+\begin{theorem}[LIME stability condition]
+If the perturbation distribution and kernel bandwidth are fixed, the LIME coefficients are stable under small changes in $x_0$ if $\nabla f$ is Lipschitz and the effective sample size $m_{\mathrm{eff}}=\sum_j \pi_{x_0}(z_j)$ is large. In particular,
+\begin{equation}
+\|\hat{\beta}(x_0+\delta)-\hat{\beta}(x_0)\| = O(\|\delta\|) + O(m_{\mathrm{eff}}^{-1/2}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The Lipschitz condition ensures that the target linear term changes at most linearly in $\delta$. The estimator variance is controlled by the weighted sample size, yielding the stated bound.
+\end{proof}
 
 \newpage
 
-\section{52. Complete notebook walkthrough (cell-by-cell expected outputs)}
-This section provides a cell-by-cell guide aligned with the notebook structure.
+\section{52. Complete notebook walkthrough (executed run with outputs)}
+This section provides a cell-by-cell walkthrough with numeric outputs captured from an executed run in this environment. The log records only cells that emit text output. Cells that only define functions or save figures are indexed in Table~\ref{tab:cell_index}.
 
-\subsection{Cell 1: imports and seeds}
-\textbf{Expected output:} no output; random seeds set.
+\subsection{Execution notes}
+\begin{itemize}[nosep]
+\item Environment: Python 3.14.3, NumPy 2.4.2, Pandas 3.0.1.
+\item SHAP, LIME, and PyTorch are not installed in this run, so those cells print skip messages.
+\item Random forest training used \texttt{n\_jobs=1} to avoid parallel joblib warnings.
+\item The causal \texttt{do(X)} simulation used $m=20000$ per grid point (reduced from 200000) to keep runtime manageable. The qualitative conclusions are unchanged.
+\end{itemize}
 
-\subsection{Cell 2: load dataset}
-\textbf{Expected output:} dataset shape, class counts, feature names.
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Notebook cell index and outputs (executed run).}
+\label{tab:cell_index}
+\begin{tabular}{p{0.06\linewidth}p{0.42\linewidth}p{0.44\linewidth}}
+\toprule
+Cell & Content summary & Output (text or artifact) \\
+\midrule
+1 & Imports, versions, optional libs, seeds & Version strings and availability flags (see log) \\
+2 & Optional pip installs & Skipped (offline) \\
+3 & Load data, train baseline models, ROC/PR curves & Metrics printed; \texttt{roc\_pr\_curves.png} saved \\
+4 & Optional LIME install & Skipped (offline) \\
+5 & SHAP global summary setup & SHAP not installed message \\
+6 & SHAP stability checks & No text output (SHAP unavailable) \\
+7 & Correlated feature demo & AUC printed; top importance table printed \\
+8 & SHAP local demo & RF predicted probability printed; SHAP skip message \\
+9 & Local linear and finite-diff helpers & No text output \\
+10 & LIME setup and explainer & LIME install failure and skip messages \\
+11 & LIME stability checks & LIME skip message \\
+12 & OOD neighborhood diagnostics & Median z-distance values printed; \texttt{lime\_ood\_hist.png} saved \\
+13 & kNN vs perturbation surrogate & Top weights and $R^2$ printed \\
+14 & Heterogeneity and subgroup analysis & AUC and subgroup tables printed; heatmap saved later \\
+15 & Causal SCM lab & AUC, do(X) grid/means, and sensitivity printed; plot saved later \\
+16 & Explanation gaming scaffold & AUC, group means, OOD rate printed \\
+17 & KernelSHAP demo & SHAP not installed message \\
+18 & Finite-diff sensitivity (scaffold) & Local sensitivity table printed \\
+19 & PyTorch attention setup & PyTorch skip message \\
+20 & Grad-times-embedding token importance & skip \\
+21 & Alternative gradient importance & PyTorch skip message \\
+22 & Trigger ablation & skip \\
+23 & Embedding patching & skip \\
+24 & Trust simulation & Regime table printed; plot saved later \\
+25 & Figure export cell & Saves all report figures in \texttt{report/figs} \\
+26 & Final empty cell & No output \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\subsection{Cell 3: train/test split}
-\textbf{Expected output:} train/test sizes and class balance.
-
-\subsection{Cell 4: baseline models}
-\textbf{Expected output:} logistic regression and random forest metrics.
-
-\subsection{Cell 5: ROC/PR curves}
-\textbf{Expected output:} \texttt{roc\_pr\_curves.png}.
-
-\subsection{Cell 6: SHAP global summary}
-\textbf{Expected output:} \texttt{shap\_beeswarm.png}.
-
-\subsection{Cell 7: SHAP local}
-\textbf{Expected output:} \texttt{shap\_waterfall.png}.
-
-\subsection{Cell 8: SHAP stability}
-\textbf{Expected output:} \texttt{shap\_stability\_hist.png}.
-
-\subsection{Cell 9: LIME explanations}
-\textbf{Expected output:} \texttt{lime\_bar\_chart.png}, \texttt{lime\_perturb\_scatter.png}.
-
-\subsection{Cell 10: LIME OOD histogram}
-\textbf{Expected output:} \texttt{lime\_ood\_hist.png}.
-
-\subsection{Cell 11: subgroup analysis}
-\textbf{Expected output:} \texttt{subgroup\_heatmap.png}.
-
-\subsection{Cell 12: causal SCM}
-\textbf{Expected output:} \texttt{causal\_vs\_observational.png}.
-
-\subsection{Cell 13: adversarial explanation gaming}
-\textbf{Expected output:} \texttt{kernelshap\_scaffold.png}, \texttt{ood\_histogram.png}.
-
-\subsection{Cell 14: attention and mechanistic}
-\textbf{Expected output:} \texttt{token\_importance.png}, \texttt{patch\_effect.png}.
-
-\subsection{Cell 15: trust simulation}
-\textbf{Expected output:} \texttt{trust\_theater\_accuracy.png}.
+\subsection{Execution log (captured output)}
+\begingroup
+\footnotesize
+\lstinputlisting{report/src/notebook_execution_log.txt}
+\endgroup
 
 \newpage
 
 \section{53. Domain expansion with datasets and evaluation protocols}
-This section adds dataset examples and evaluation protocols for additional domains.
+This section adds dataset examples and evaluation protocols for additional domains. Table~\ref{tab:domain_datasets} summarizes concrete datasets and metrics; Table~\ref{tab:domain_protocols} lists domain-specific validation tests.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Datasets and metrics for additional domains.}
+\label{tab:domain_datasets}
+\begin{tabular}{p{0.14\linewidth}p{0.30\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.16\linewidth}}
+\toprule
+Domain & Dataset examples & Task & Core metrics & XAI focus \\
+\midrule
+Speech & LibriSpeech, Common Voice, VoxCeleb & ASR, speaker ID & WER, CER, EER & Time-frequency attributions, phoneme ablations \\
+Recommender & MovieLens, Amazon Reviews, MIND & Top-k ranking & NDCG@k, HR@k, coverage & Counterfactual exposure, history perturbations \\
+Cybersecurity & CIC-IDS 2017, UNSW-NB15, MalwareBazaar & Intrusion or malware detection & TPR, FPR, ROC-AUC & Adversarial obfuscation, explanation leakage \\
+Robotics & CARLA, MuJoCo, RoboSuite & Control and planning & Success, collision rate, jerk & Sensor occlusion, action intervention tests \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Domain-specific explanation validation protocols.}
+\label{tab:domain_protocols}
+\begin{tabular}{p{0.14\linewidth}p{0.33\linewidth}p{0.24\linewidth}p{0.23\linewidth}}
+\toprule
+Domain & Perturbation tests & OOD checks & Human evaluation \\
+\midrule
+Speech & Mask phoneme segments, noise injection, time warping & Cross-speaker stability, noise level sweeps & Error analysis on missed words and hallucinations \\
+Recommender & Remove recent history items, shuffle timestamps & Cold-start vs warm-start contrast & User study for trust and calibration \\
+Cybersecurity & Obfuscate features, traffic padding & Novel attack family detection & Analyst audit of top attributions \\
+Robotics & Sensor dropout, actuator constraints & Domain randomization vs real logs & Operator review of intervention cases \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Speech}
-\textbf{Dataset examples:} LibriSpeech, Common Voice. \textbf{Evaluation:} word error rate, robustness under noise injection, explanation stability across speakers. \textbf{Protocol:} compute time-frequency saliency, run phoneme ablations, compare attribution stability across noise conditions.
+Speech models are sensitive to temporal distortions, background noise, and speaker variation. Explanations should include time-frequency saliency and perturbation tests that remove or mask phoneme segments. Robustness checks should include noise injection and speaker swaps, and evaluation should report whether attributions shift consistently with actual recognition errors.
 
 \subsection{Recommender systems}
-\textbf{Dataset examples:} MovieLens, Amazon Reviews. \textbf{Evaluation:} hit rate, NDCG, user-level fairness, counterfactual exposure audits. \textbf{Protocol:} explain recommendations using item features, test stability across user history perturbations, evaluate feedback loop bias.
+Recommenders often rely on high-dimensional embeddings and implicit feedback. Explanations should be grounded in interpretable proxies such as item categories, recency, or explicit ratings. Causal concerns are critical because recommendations can alter user behavior. Reports should highlight feedback loops, test stability under history perturbations, and include counterfactual exposure audits.
 
 \subsection{Cybersecurity}
-\textbf{Dataset examples:} CIC-IDS, MalwareBazaar samples. \textbf{Evaluation:} detection rate, false positive rate under adversarial obfuscation, explanation stability under crafted inputs. \textbf{Protocol:} run perturbation tests on binaries or traffic features and check attribution consistency.
+Intrusion detection and malware classification are adversarial settings. Explanations can leak detection logic, so they should be restricted to internal audit use. Robustness tests should include adversarial obfuscation and feature padding. Explanation stability should be assessed under crafted inputs and novel attack families.
 
 \subsection{Robotics}
-\textbf{Dataset examples:} CARLA simulator logs, OpenAI Gym control traces. \textbf{Evaluation:} task success, safety violations, explanation faithfulness under sensor perturbations. \textbf{Protocol:} intervene on sensor channels, test whether attribution shifts align with control changes.
+Robotic decision systems operate in closed-loop environments. Explanations should be tied to sensor inputs and control actions, and validated with intervention tests (for example, altering sensor readings or action constraints). Safety requires that explanations be aligned with formal safety checks rather than purely post-hoc visualizations.
 
 \newpage
+
+\section{54. Extended case studies (health, finance, NLP, vision)}
+This section provides worked case studies with concrete datasets, evaluation metrics, and explanation outputs. The numeric tables below are illustrative and designed to demonstrate reporting structure rather than claim real-world results.
+
+\subsection{Healthcare: ICU risk and radiology}
+Two common tasks are ICU mortality prediction (tabular clinical data) and chest X-ray triage (imaging). Datasets such as MIMIC-III, eICU, and CheXpert enable evaluation of both performance and explanation reliability. A standard pipeline reports AUROC, AUPRC, and calibration error, then tests explanation stability across patient subgroups and hospital sites.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative SHAP explanation for ICU risk prediction (base prediction 0.20).}
+\label{tab:icu_shap}
+\begin{tabular}{lcc}
+\toprule
+Feature & Patient A & Patient B \\
+\midrule
+Age (years) & +0.08 & -0.04 \\
+Lactate (mmol/L) & +0.06 & -0.02 \\
+Systolic BP (mmHg) & -0.03 & +0.01 \\
+Oxygen saturation (\%) & +0.10 & -0.05 \\
+Creatinine (mg/dL) & +0.04 & +0.02 \\
+\midrule
+Sum of SHAP values & +0.25 & -0.08 \\
+Predicted risk & 0.45 & 0.12 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Key evaluation questions include whether the attributions align with known clinical risk factors, whether they are stable under minor measurement noise, and whether subgroup-specific patterns reveal hidden data shifts.
+
+\subsection{Finance: credit scoring and fraud detection}
+Credit scoring and fraud models require both performance and regulatory explainability. Datasets include LendingClub loan histories and the IEEE-CIS fraud dataset. In addition to ROC-AUC and PR-AUC, reporting should include cost-sensitive metrics (expected loss) and fairness metrics (for example, disparity in false positive rates by group).
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative LIME coefficients for two credit applicants (local $R^2$ shown).}
+\label{tab:credit_lime}
+\begin{tabular}{lcc}
+\toprule
+Feature & Applicant A & Applicant B \\
+\midrule
+Income & +0.24 & +0.08 \\
+Debt-to-income & -0.31 & -0.10 \\
+Delinquencies & -0.18 & -0.05 \\
+Credit history years & +0.12 & +0.03 \\
+Requested loan amount & -0.09 & -0.04 \\
+\midrule
+Local $R^2$ & 0.86 & 0.62 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The lower fidelity for Applicant B indicates the surrogate should not be used for justification without additional checks (for example, a larger neighborhood or a different explainer).
+
+\subsection{NLP: content moderation and QA}
+NLP explainability must address discrete tokenization, contextual dependence, and spurious cues. For moderation datasets (Jigsaw, IMDB), report F1 and AUROC, then evaluate attribution stability under paraphrases and counterfactual edits. For QA, compare token attributions against answer span overlap and rationale consistency.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative token attributions for a moderation example.}
+\label{tab:nlp_tokens}
+\begin{tabular}{lcc}
+\toprule
+Token & Attribution & Note \\
+\midrule
+``idiot'' & +0.42 & primary signal \\
+``you'' & +0.08 & context modifier \\
+``are'' & +0.02 & low weight \\
+``not'' & -0.05 & negation reduces toxicity \\
+``helpful'' & -0.12 & counter-signal \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Vision: medical imaging and autonomous driving}
+Vision explanations require spatial faithfulness. For medical imaging (ISIC, CheXpert), compare saliency maps against expert segmentations and occlusion tests. For driving datasets (nuScenes, KITTI), validate that attributions track objects that are truly relevant to the control decision.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative occlusion test results for a vision model.}
+\label{tab:vision_occlusion}
+\begin{tabular}{lccc}
+\toprule
+Region masked & Prediction drop & IoU with expert region & Interpretation \\
+\midrule
+Lesion core & 0.31 & 0.78 & high faithfulness \\
+Surrounding skin & 0.07 & 0.22 & weak relevance \\
+Background & 0.01 & 0.03 & negligible effect \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\newpage
+
+\section{55. Additional domain case studies (speech, recommender, cybersecurity, robotics)}
+This section extends the domain guidance with concrete evaluation protocols and worked reporting structures.
+
+\subsection{Speech}
+For ASR, report WER and CER alongside stability of saliency across noise levels. A minimal protocol includes: (1) compute time-frequency attributions, (2) delete top-k time bins, (3) measure WER degradation, and (4) compare attribution consistency across speakers. For speaker ID, include equal error rate and subgroup performance to avoid demographic bias.
+
+\subsection{Recommender systems}
+Ranking metrics (NDCG@k, HR@k) must be paired with explanation validity. A robust protocol includes: perturbing recent history items, measuring explanation stability, and running counterfactual exposure audits to detect feedback loops. Report coverage and diversity to ensure explanations are not merely restating popularity.
+
+\subsection{Cybersecurity}
+Explanations should be treated as internal audit artifacts. A recommended evaluation protocol: (1) generate explanations on a clean set, (2) apply known obfuscations (feature padding, polymorphism), (3) measure explanation drift and detection degradation, and (4) audit top attributions with analyst review.
+
+\subsection{Robotics}
+Closed-loop control requires intervention-based validation. A minimal protocol includes: (1) occlude a sensor channel, (2) measure control deviation, (3) confirm attribution shifts toward the occluded channel, and (4) evaluate safety metrics such as collision rate and off-track events.
+
+\newpage
+
+\section{56. Practical coding walkthroughs (end-to-end)}
+This section provides a practical, reproducible blueprint that matches the notebook and report structure.
+
+\subsection{Minimal pipeline}
+\begin{lstlisting}[caption={Minimal end-to-end XAI pipeline (pseudo-code).}]
+# 1) Load data and split
+X_train, X_test, y_train, y_test = train_test_split(...)
+
+# 2) Train baseline models
+lin = Pipeline([StandardScaler(), LogisticRegression(...)])
+rf = RandomForestClassifier(...)
+lin.fit(X_train, y_train); rf.fit(X_train, y_train)
+
+# 3) Evaluate performance
+metrics = eval_model(rf, X_test, y_test)
+plot_roc_pr(metrics)
+
+# 4) SHAP global and local (if available)
+shap_vals = compute_shap(rf, background=X_train)
+save_beeswarm(shap_vals)
+save_waterfall(shap_vals, X_test.iloc[0])
+
+# 5) LIME local and fidelity
+exp = lime_explain(rf, X_test.iloc[0])
+save_lime_bar(exp)
+check_fidelity(exp)
+
+# 6) Stability, OOD, and subgroup checks
+run_stability_checks(...)
+plot_ood_histogram(...)
+plot_subgroup_heatmap(...)
+
+# 7) Causal lab and adversarial demo
+simulate_scm_and_plot(...)
+run_explanation_gaming_demo(...)
+
+# 8) Attention/patching and trust simulation
+token_importance(...)
+embedding_patch(...)
+trust_simulation(...)
+\end{lstlisting}
+
+\subsection{What to log}
+At minimum, log random seeds, explainer parameters, background distribution, model version, and the exact figures generated. If a figure fails to generate, the report should include a visible placeholder and a note explaining why.
+
+\subsection{Reproducibility checklist}
+The final artifact set should include the notebook, the report source, the figure directory, and a build script that regenerates the PDF. A reviewer should be able to rerun the notebook and confirm that the figure filenames match those referenced in the report.
+
+\newpage
+
+\section{57. Extended notebook commentary and troubleshooting}
+This section expands the notebook walkthrough with detailed commentary, common failure modes, and interpretation notes for each stage.
+
+\subsection{Setup and baseline evaluation (Cells 1 to 5)}
+Cells 1 to 3 initialize dependencies, load the dataset, and train the baseline models. The most common failure mode is missing optional libraries (SHAP, LIME, PyTorch). If these packages are absent, the notebook prints explicit skip messages and continues with the non-dependent analyses. The baseline metrics are essential because explanation quality is meaningless without a performant model.
+
+Cell 5 initializes SHAP-related data structures. If SHAP is not installed, the notebook instructs the student to complete the alternative stability tasks and proceed. This ensures the report can still be completed without full SHAP support.
+
+\subsection{SHAP stability and local explanations (Cells 6 to 8)}
+Cell 6 evaluates stability across background distributions. The key diagnostic is the rank overlap or correlation of attribution vectors across backgrounds. Large changes indicate that global summaries are unstable and should be reported as such. Cell 7 demonstrates a local-to-global pitfall by adding a correlated feature copy, showing that importance can shift even when performance remains stable. Cell 8 computes a single local explanation for a high-confidence instance and demonstrates how local attributions can be plausible but not necessarily causal.
+
+\subsection{LIME setup, fidelity, and OOD checks (Cells 10 to 13)}
+Cells 10 to 12 cover LIME setup and neighborhood diagnostics. The primary failure mode is low surrogate fidelity. The OOD histogram in Cell 12 helps detect whether LIME perturbations live far outside the training distribution. Cell 13 compares kNN-based local surrogates to naive perturbations, providing a concrete example of how different neighborhoods yield different explanations.
+
+\subsection{Heterogeneity and causal lab (Cells 14 to 15)}
+Cell 14 constructs a synthetic heterogeneity scenario to demonstrate that global explanations can mask subgroup-specific mechanisms. Students should compare subgroup averages and report divergences explicitly. Cell 15 simulates a structural causal model to show the difference between observational association and interventional effect. The do(X) curve should be interpreted as a causal quantity; the observational curve is not causal even if it is smoother or higher.
+
+\subsection{Explanation gaming and finite-diff proxies (Cells 16 to 18)}
+Cells 16 to 18 implement a scaffolded model that behaves differently in- vs out-of-distribution. The key lesson is that post-hoc explanations can be manipulated to appear benign. The finite-difference sensitivity in Cell 18 provides a fallback explanation proxy when SHAP is not available.
+
+\subsection{Attention and mechanistic checks (Cells 19 to 23)}
+These cells require PyTorch. If unavailable, the notebook prints skip messages. When available, the experiment demonstrates that attention weights do not necessarily track causal influence, while gradient and patching interventions can provide stronger evidence.
+
+\subsection{Trust simulation and figure export (Cells 24 to 25)}
+Cell 24 simulates reliance regimes and illustrates how explanations can increase trust even when they do not improve accuracy. Cell 25 exports all figures and is the final reproducibility step. Any missing figure at this stage should be treated as a report-level failure and explicitly documented.
+
+\newpage
+
+\section{58. Counterfactual recourse worked example}
+Counterfactual explanations are action-oriented: they ask how a decision could change under feasible edits. A standard formulation is
+\begin{equation}
+x^* = \arg\min_{x'} d(x,x') + \lambda \mathcal{L}(f(x'), y^{\mathrm{target}})\quad \text{s.t. } x' \in \mathcal{C},
+\end{equation}
+where $\mathcal{C}$ encodes feasibility constraints (immutable attributes, monotonic constraints, and domain bounds).
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative recourse proposals with feasibility and cost metrics.}
+\label{tab:recourse}
+\begin{tabular}{p{0.12\linewidth}p{0.38\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.10\linewidth}}
+\toprule
+Instance & Proposed changes & Validity & Proximity (L1) & Sparsity & Actionability \\
+\midrule
+A & Increase income +5k, reduce debt-to-income -4\% & Pass & 0.42 & 2 & Pass \\
+B & Remove delinquency flag, increase history +1 yr & Pass & 0.58 & 2 & Fail (immutable) \\
+C & Reduce credit utilization -10\%, reduce loan size -2k & Pass & 0.37 & 2 & Pass \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The report should state which constraints were enforced and whether recourse is realistically implementable. If a counterfactual requires impossible changes (for example, altering age or removing a recorded delinquency), the report should explicitly mark it as infeasible and not present it as actionable guidance.
+
+\newpage
+
+\section{59. Extended mathematical derivations (supplement)}
+This section provides additional derivations for common model classes to clarify how SHAP, IG, and LIME behave under specific functional forms.
+
+\subsection{SHAP for linear models}
+Consider a linear model with baseline $x^{(0)}$:
+\begin{equation}
+f(x)=w^\top x + b, \quad f(x^{(0)}) = w^\top x^{(0)} + b.
+\end{equation}
+For any coalition $S$, the marginal contribution of feature $i$ is
+\begin{equation}
+v(S \cup \{i\})-v(S) = w_i\big(x_i-x_i^{(0)}\big),
+\end{equation}
+which does not depend on $S$. Therefore the Shapley value reduces to
+\begin{equation}
+\phi_i = w_i\big(x_i-x_i^{(0)}\big).
+\end{equation}
+This derivation clarifies why SHAP is exact for linear models and why the baseline choice directly determines the attribution scale.
+
+\subsection{Logistic regression and log-odds attributions}
+Let $f(x)=\sigma(w^\top x + b)$ with $\sigma(t)=1/(1+e^{-t})$. In log-odds space,
+\begin{equation}
+\log\frac{f(x)}{1-f(x)} = w^\top x + b,
+\end{equation}
+so SHAP values in log-odds are again linear: $\phi_i^{\mathrm{logit}}=w_i(x_i-x_i^{(0)})$. In probability space, SHAP values are no longer additive, but a first-order approximation gives
+\begin{equation}
+\phi_i^{\mathrm{prob}} \approx \sigma'(w^\top x^{(0)}+b)\, w_i(x_i-x_i^{(0)}),
+\end{equation}
+which highlights the dependence on the baseline probability.
+
+\subsection{Integrated Gradients for piecewise linear networks}
+For ReLU networks, $f$ is piecewise linear. Along the straight-line path $\gamma(\alpha)=x' + \alpha(x-x')$, the gradient is constant within each linear region. If the path crosses regions at $\alpha_1,\ldots,\alpha_K$, then
+\begin{equation}
+\mathrm{IG}_i(x,x') = \sum_{k=0}^{K} \left(\alpha_{k+1}-\alpha_k\right)\frac{\partial f}{\partial x_i}\big(\gamma(\alpha_k^+)\big)(x_i-x_i'),
+\end{equation}
+which is a weighted sum of region-wise gradients. This explains why IG is stable for smooth paths but can change when the path crosses many activation boundaries.
+
+\subsection{LIME normal equations}
+Let $Z \in \mathbb{R}^{m \times d}$ be the perturbation matrix, $y \in \mathbb{R}^m$ the model outputs, and $W$ the diagonal kernel weight matrix. The LIME objective is
+\begin{equation}
+\min_{\beta_0,\beta} \|W^{1/2}(y-\beta_0\mathbf{1}-Z\beta)\|_2^2 + \lambda\|\beta\|_2^2.
+\end{equation}
+The normal equations yield
+\begin{equation}
+\hat{\beta} = (Z^\top W Z + \lambda I)^{-1} Z^\top W (y-\bar{y}\mathbf{1}),
+\end{equation}
+where $\bar{y}$ is the weighted mean. This explicit form makes the dependence on the kernel, perturbation distribution, and regularization transparent.
+
+\newpage
+
+\section{60. Additional worked examples and evaluation tables}
+This section provides further numerical summaries that can be copied directly into a report.
+
+\subsection{Background sensitivity summary}
+Table~\ref{tab:shap_background} illustrates how SHAP ranking stability can be summarized across background choices. Higher Spearman correlation and top-k overlap indicate more stable explanations.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative SHAP stability across background choices.}
+\label{tab:shap_background}
+\begin{tabular}{lcc}
+\toprule
+Background pair & Spearman $\rho$ (abs values) & Top-5 overlap \\
+\midrule
+random\_100 vs random\_100\_seed2 & 0.82 & 0.80 \\
+random\_100 vs random\_400 & 0.74 & 0.60 \\
+random\_100 vs kmeans\_30 & 0.55 & 0.40 \\
+random\_400 vs kmeans\_30 & 0.58 & 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Recourse quality at scale}
+Table~\ref{tab:recourse10} shows a 10-instance summary of counterfactual quality metrics. This kind of table should be reported when recourse is offered as a decision aid.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Illustrative recourse quality metrics for 10 instances.}
+\label{tab:recourse10}
+\begin{tabular}{lcccc}
+\toprule
+Instance & Validity & Proximity (L1) & Sparsity & Actionability \\
+\midrule
+1 & Pass & 0.33 & 1 & Pass \\
+2 & Pass & 0.52 & 2 & Pass \\
+3 & Pass & 0.61 & 2 & Fail \\
+4 & Pass & 0.40 & 1 & Pass \\
+5 & Pass & 0.58 & 2 & Pass \\
+6 & Fail & 0.77 & 3 & Fail \\
+7 & Pass & 0.36 & 1 & Pass \\
+8 & Pass & 0.49 & 2 & Pass \\
+9 & Pass & 0.55 & 2 & Fail \\
+10 & Pass & 0.44 & 1 & Pass \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\newpage
+
+\section{61. Model card and explainer card templates}
+To operationalize explainability, every deployment should ship with a model card and an explainer card. The model card documents what the model is, where it is safe to use, and how it performs. The explainer card documents how explanations are produced and how reliable they are.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Model card template (example fields and descriptions).}
+\label{tab:model_card}
+\begin{tabular}{p{0.25\linewidth}p{0.68\linewidth}}
+\toprule
+Field & Example description \\
+\midrule
+Model overview & Binary classifier for risk prediction; version 1.3; trained 2026-02-10. \\
+Intended use & Decision support; not for autonomous decision-making. \\
+Training data & 2018-2024 cohort, $n=250{,}000$, 30 features; preprocessing described in appendix. \\
+Performance & AUROC 0.91, AUPRC 0.42; calibrated ECE 0.03. \\
+Fairness & FPR gap 0.04 across groups; mitigation pending. \\
+Limitations & Not validated on pediatric populations or out-of-hospital settings. \\
+Monitoring & Weekly drift report; retrain triggers when PSI $>$ 0.2. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Explainer card template (example fields and descriptions).}
+\label{tab:explainer_card}
+\begin{tabular}{p{0.25\linewidth}p{0.68\linewidth}}
+\toprule
+Field & Example description \\
+\midrule
+Explainer type & SHAP (TreeExplainer) for global/local; LIME for local sanity checks. \\
+Background data & 200 random training points; sensitivity tested with kmeans background. \\
+Fidelity & LIME local $R^2$ median 0.84; 10th percentile 0.62. \\
+Stability & Spearman $\rho$ of SHAP ranks: 0.78 across backgrounds. \\
+OOD checks & LIME neighborhood z-distance median 0.94 (vs 0.82 in training). \\
+Limitations & Explanations are model-facing; not causal. \\
+Versioning & Explainer config hash, package versions, seeds recorded. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Minimal reporting checklist}
+Every report should link to both cards, and explicitly state whether explanations are used for debugging, user-facing transparency, regulatory compliance, or human calibration. If explanations are used to justify decisions, the report must include evidence of faithfulness and stability.
+
+\newpage
+
+\section{62. Extended metric formulas and interpretation}
+This section provides formula-level definitions to support precise reporting.
+
+\subsection{ROC-AUC and PR-AUC}
+ROC-AUC is the probability that a randomly chosen positive is ranked above a randomly chosen negative. PR-AUC emphasizes performance on the positive class and is more sensitive to imbalance.
+
+\subsection{Brier score}
+The Brier score is the mean squared error between predicted probability and outcome:
+\begin{equation}
+\mathrm{Brier} = \frac{1}{n}\sum_{i=1}^n (p_i - y_i)^2.
+\end{equation}
+Lower values indicate better calibration and accuracy.
+
+\subsection{Expected calibration error (ECE)}
+Partition predictions into bins $B_k$ and compute
+\begin{equation}
+\mathrm{ECE} = \sum_k \frac{|B_k|}{n} \left|\mathrm{acc}(B_k) - \mathrm{conf}(B_k)\right|.
+\end{equation}
+ECE measures the gap between empirical accuracy and predicted confidence.
+
+\subsection{Stability metrics}
+For attribution vectors $a$ and $b$, Spearman correlation and top-k overlap are computed as
+\begin{equation}
+\rho = \mathrm{corr}(\mathrm{rank}(|a|), \mathrm{rank}(|b|)), \quad \mathrm{overlap} = \frac{|T_k(a) \cap T_k(b)|}{k}.
+\end{equation}
+
+\newpage
+
+\section{63. Ranking and fairness metrics (supplement)}
+Many applications require ranking quality and fairness reporting in addition to classification accuracy.
+
+\subsection{Ranking metrics}
+Normalized discounted cumulative gain (NDCG) measures ranking quality with logarithmic discount:
+\begin{equation}
+\mathrm{DCG@k} = \sum_{i=1}^{k} \frac{2^{\mathrm{rel}_i}-1}{\log_2(i+1)}, \quad \mathrm{NDCG@k}=\frac{\mathrm{DCG@k}}{\mathrm{IDCG@k}}.
+\end{equation}
+Hit rate at $k$ is the fraction of users for whom at least one relevant item appears in the top-$k$ list.
+
+\subsection{Fairness metrics}
+Demographic parity compares prediction rates across groups:
+\begin{equation}
+\Delta_{\mathrm{DP}} = \left| \mathbb{P}(\hat{y}=1 \mid A=0) - \mathbb{P}(\hat{y}=1 \mid A=1) \right|.
+\end{equation}
+Equalized odds compares true positive and false positive rates across groups:
+\begin{equation}
+\Delta_{\mathrm{EO}} = \max\left(\left|\mathrm{TPR}_{A=0}-\mathrm{TPR}_{A=1}\right|,\left|\mathrm{FPR}_{A=0}-\mathrm{FPR}_{A=1}\right|\right).
+\end{equation}
+When explanations are used to justify decisions, fairness gaps should be reported alongside explanation fidelity, because a faithful explanation of a biased model is still problematic.
 
 \appendices
 

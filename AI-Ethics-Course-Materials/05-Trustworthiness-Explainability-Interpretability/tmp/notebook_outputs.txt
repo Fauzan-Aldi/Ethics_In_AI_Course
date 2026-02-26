@@ -1,0 +1,136 @@
+CELL1
+Python: 3.14.3
+Platform: macOS-26.1-arm64-arm-64bit-Mach-O
+Numpy: 2.4.2
+Pandas: 3.0.1
+SHAP not available: No module named 'shap'
+LIME not available: No module named 'lime'
+Torch not available: No module named 'torch'
+
+CELL3
+LogReg: ROC-AUC=0.998, PR-AUC=0.999, Brier=0.018
+RandomForest: ROC-AUC=0.994, PR-AUC=0.997, Brier=0.031
+LogReg confusion matrix: [[52, 1], [1, 89]]
+RandomForest confusion matrix: [[49, 4], [2, 88]]
+
+CELL5
+SHAP not installed; skip this section and complete the alternative stability tasks in Section 3.5.
+
+CELL7
+AUC with correlated copy: 0.994
+                      orig_top  with_copy_top
+area error            0.034721       0.031761
+mean area             0.041094       0.053655
+mean concave points   0.098624       0.098674
+mean concavity        0.049558       0.044162
+mean perimeter        0.053458       0.032150
+mean radius           0.058780       0.048588
+mean radius_copy           NaN       0.036169
+radius error          0.016418            NaN
+worst area            0.144816       0.109365
+worst concave points  0.119327       0.133436
+worst concavity       0.027072       0.026422
+worst perimeter       0.135986       0.118677
+worst radius          0.079528       0.120290
+
+CELL8
+RF predicted probability: 1.0
+SHAP not available. Use the feature importance output above and complete the critique qualitatively.
+
+CELL10
+LIME not installed; attempting pip install...
+Installation failed: No module named "lime"
+LIME not available; skip to Section 4.4.
+
+CELL11
+LIME not installed; skip.
+
+CELL12
+Median zdist real: 0.815 | median zdist perturbed: 0.942
+
+CELL13
+                      kNN_in_distribution  naive_perturbations
+compactness error                     NaN             0.127297
+concavity error                  0.063319                  NaN
+mean concave points              0.085684             0.511249
+mean concavity                   0.133544             0.162185
+mean smoothness                       NaN             0.099566
+mean symmetry                    0.103254                  NaN
+radius error                     0.058392             0.062476
+symmetry error                        NaN             0.232855
+worst compactness                0.207438                  NaN
+worst concave points             0.167713             0.518842
+worst concavity                  0.271219             0.074702
+worst smoothness                 0.062176             0.266677
+worst symmetry                   0.243570             0.119496
+R^2 on kNN neighborhood: 0.686
+R^2 on pert neighborhood: 0.663
+
+CELL14
+Heterogeneous task AUC: 1.0
+                 global_importance_top10
+subgroup_S                      0.239821
+mean texture                    0.144801
+worst texture                   0.061910
+mean area                       0.050049
+mean radius                     0.049441
+mean perimeter                  0.038189
+worst area                      0.032670
+texture error                   0.030025
+worst radius                    0.028984
+worst perimeter                 0.027632
+                   subgroup0_avg_abs_sens  subgroup1_avg_abs_sens
+concavity error                  6.345100                1.269020
+worst smoothness                 3.679300                0.000000
+compactness error                3.001909                0.000000
+worst symmetry                   0.424919                0.000000
+worst compactness                0.256641                0.000000
+worst concavity                  0.189944                0.000000
+mean radius                      0.106870                0.011874
+perimeter error                  0.021347                0.000000
+worst radius                     0.004333                0.017331
+mean perimeter                   0.003446                0.000000
+mean area                        0.000482                0.000000
+worst area                       0.000124                0.000149
+
+CELL15
+AUC: 0.99
+do(X) grid (10): [-2.117, -1.647, -1.178, -0.708, -0.238, 0.231, 0.701, 1.171, 1.641, 2.11]
+do(X) means: [0.052, 0.108, 0.187, 0.296, 0.427, 0.571, 0.702, 0.814, 0.895, 0.942]
+Local sensitivity proxy: {'X': 0.0, 'Z': 0.0}
+
+CELL16
+Scaffolded AUC: 0.978
+          p         y
+S                    
+0  0.491548  0.509830
+1  0.923056  0.924695
+OOD rate on real test points: 0.0
+
+CELL18
+         local_sensitivity
+feature                   
+S                 0.006911
+X1                0.005904
+X2                0.004723
+
+CELL19
+PyTorch not available; skip to Section 8.4.
+
+CELL20
+skip
+
+CELL21
+PyTorch not available; cannot compute gradient importance.
+
+CELL22
+skip
+
+CELL23
+skip
+
+CELL24
+             regime  decision_accuracy  overreliance_rate  disuse_rate  calibration_gap
+     No explanation             0.7104             0.1272       0.3510          -0.2000
+   Real explanation             0.7346             0.1196       0.3024          -0.1696
+Placebo explanation             0.7244             0.1586       0.2498          -0.0800
