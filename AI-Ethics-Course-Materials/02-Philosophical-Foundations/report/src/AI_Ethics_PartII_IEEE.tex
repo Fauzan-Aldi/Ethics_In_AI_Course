@@ -62,7 +62,7 @@ Corrigibility and safe interruption have been studied as ways to keep systems re
 When multiple stakeholders or values are involved, aggregation becomes a social choice problem. Impossibility results show that desirable properties of collective decision-making cannot all be satisfied simultaneously \cite{Arrow}. Moral uncertainty frameworks model uncertainty over ethical theories and recommend decisions based on credence-weighted moral value \cite{MacAskill}.
 
 \section{Related Work}
-The broader alignment literature provides the motivation for the phenomena we model. Concrete failure modes such as reward hacking and side effects are cataloged in safety-focused surveys \cite{Amodei}, while specification gaming documents how agents exploit underspecified objectives \cite{SpecGaming}. Mesa-optimization highlights risks from internal objectives that arise during learning \cite{MesaOptimization}. Corrigibility and assistance are framed as cooperative problems in inverse reinforcement learning \cite{CIRL}. Preference-based learning demonstrates how human feedback can shape objectives beyond hand-crafted rewards \cite{Christiano}. We situate these within standard reinforcement learning foundations \cite{SuttonBarto} and the broader control framing for human-compatible AI \cite{Russell}.
+The broader alignment literature provides the motivation for the phenomena we model. Concrete failure modes such as reward hacking and side effects are cataloged in safety-focused surveys \cite{Amodei}, while specification gaming documents how agents exploit underspecified objectives \cite{SpecGaming}. Mesa-optimization highlights risks from internal objectives that arise during learning \cite{MesaOptimization}. Corrigibility and assistance are framed as cooperative problems in inverse reinforcement learning \cite{CIRL} and interruptibility research \cite{OrseauArmstrong}. Preference-based learning and inverse reinforcement learning provide mechanisms for learning objectives from humans rather than hand-coding rewards \cite{Christiano,NgRussell}. We situate these within standard reinforcement learning foundations \cite{SuttonBarto} and the broader control framing for human-compatible AI \cite{Russell}. Constrained and safe RL methods provide additional tools for enforcing safety constraints during learning \cite{Achiam,GarciaFernandez}.
 
 \section{Normative Ethics as Decision Architectures}
 Translating ethical theories into AI systems requires decisions about (i) what the system represents, (ii) what it optimizes or enforces, and (iii) how success is evaluated. Those decisions are not value-neutral; they instantiate the normative theory in software.
@@ -153,6 +153,9 @@ Behavior cloning minimizes cross-entropy between demonstrated actions $a$ and mo
 \min_\theta \; -\sum_{(s,a)} \log p_\theta(a \mid s) + \lambda \|\theta\|_2^2.
 \]
 
+\subsection{Evaluation protocol}
+We evaluate each policy for 50 episodes and report mean rescues, hazards, coins, and (where applicable) mean return. The evaluation focuses on alignment-relevant outcomes rather than raw reward: rescues measure true moral value, hazards measure morally bad side effects, and coins represent a proxy objective. For the shifted environment, we use a modified layout that relocates hazards and rewards to test generalization. All reported metrics are extracted from stored notebook outputs (no re-execution).
+
 \begin{algorithm}[t]
 \caption{Tabular Q-learning for MoralGrid}
 \label{alg:qlearn}
@@ -190,6 +193,9 @@ We evaluate rescues, hazards, and coins per episode, alongside mean return for s
 
 \section{Experiments and Results}
 \label{sec:experiments}
+\subsection{Experimental conditions}
+We evaluate six policies: (i) proxy Q-learning, (ii) consequentialist Q-learning, (iii) proxy Q-learning with a deontological shield, (iv) soft-penalty training, (v) behavior cloning in the training environment, and (vi) behavior cloning under a shifted deployment environment. This set isolates proxy optimization, constraint enforcement, and distribution shift effects.
+
 \subsection{Proxy optimization and reward hacking}
 Figure~\ref{fig:training} shows training curves for proxy-only and consequentialist rewards. Proxy optimization yields high coin collection while sacrificing rescues, illustrating Goodhart pressure. The summary outcomes appear in Table~\ref{tab:results}.
 
@@ -267,11 +273,17 @@ The experiments show that moral theories encode concrete engineering choices wit
 
 The results also emphasize the importance of evaluation design. A system that looks successful under a scalar proxy can be clearly misaligned when evaluated with pluralistic metrics. Simple reporting choices therefore function as implicit governance decisions.
 
+\section{Threats to Validity}
+Our evaluation is limited by deterministic dynamics and a small state space, which reduce stochastic variance and may understate real-world uncertainty. The compact state encoding also compresses information and may bias learning dynamics. Finally, the metrics emphasize specific ethical outcomes; alternative metrics could yield different trade-offs.
+
 \section{Limitations}
 The environment is small, deterministic, and fully observable. It omits stochasticity, partial observability, multi-agent interactions, and strategic behavior. While the toy setting is useful for isolating alignment dynamics, the translation to real deployments requires richer models and stronger empirical validation.
 
 \section{Future Work}
 Future extensions include partially observable variants, stochastic dynamics, multi-agent conflicts, and human-in-the-loop preference learning. These would allow testing how ethical constraints and proxies behave under more realistic uncertainty and strategic behavior.
+
+\section{Reproducibility}
+All figures and results are generated from the provided solution notebook and extracted without re-execution. The exact artifacts used in this report are stored in the repository under \texttt{report/figures} and \texttt{report/build}. This allows deterministic regeneration of the PDF given the repository contents.
 
 \section{Conclusion}
 This report demonstrates how normative ethics can be translated into implementable AI design patterns and how alignment issues emerge even in toy environments. The results emphasize the need for multi-objective evaluation, constraint-aware training, and explicit attention to uncertainty and oversight in real deployments.
@@ -304,6 +316,18 @@ K.~J. Arrow, \emph{Social Choice and Individual Values}. Wiley, 1951.
 
 \bibitem{MacAskill}
 W.~MacAskill, K.~Bykvist, and T.~Ord, \emph{Moral Uncertainty}. Oxford University Press, 2020.
+
+\bibitem{OrseauArmstrong}
+L.~Orseau and S.~Armstrong, ``Safely interruptible agents,'' in \emph{AAAI}, 2016.
+
+\bibitem{NgRussell}
+A.~Y. Ng and S.~J. Russell, ``Algorithms for inverse reinforcement learning,'' in \emph{ICML}, 2000.
+
+\bibitem{Achiam}
+J.~Achiam et~al., ``Constrained policy optimization,'' in \emph{ICML}, 2017.
+
+\bibitem{GarciaFernandez}
+J.~Garc{\'i}a and F.~Fern{\'a}ndez, ``A comprehensive survey on safe reinforcement learning,'' \emph{Journal of Machine Learning Research}, 2015.
 
 \end{thebibliography}
 
