@@ -1,38 +1,56 @@
 # Code
 
-This folder contains notebooks and supporting assets for the topic.
+This folder contains the executable notebooks and a small, reproducible pipeline used by the report and assignment.
 
-## Structure
-- `notebooks/` - Jupyter notebooks
-- `data/` - local datasets (downloaded by notebooks)
-- `outputs/` - figures, tables, and derived artifacts
-- `src/` - reusable Python utilities (data, metrics, calibration, shift)
-- `src/plots.py` - plotting utilities for calibration and risk-coverage
-- `src/thresholds.py` - threshold sweeps and cost-sensitive selection
-- `src/fairness.py` - fairness summaries and demographic parity metrics
-- `src/statistics.py` - bootstrap CIs, permutation tests, and effect sizes
-- `src/ranking.py` - ranking metrics and exposure summaries
-- `src/monitoring.py` - drift reports and rolling window snapshots
-- `src/audit.py` - audit log and decision memo helpers
-- `experiments/` - runnable analysis scripts (fairness, calibration, shift)
-- `run_pipeline.py` - end-to-end evaluation runner
-- `requirements.txt` - Python dependencies
+## What is here
+- `notebooks/Foundations_AI_Failure_Assignment.ipynb`
+  - The core assignment notebook. Covers socio technical framing, definitions of intelligence, COMPAS style fairness metrics, calibration, and decision trade offs.
+- `notebooks/Foundations_AI_Failure_Advanced_Research_Notebook.ipynb`
+  - Advanced notebook with stress tests, dataset shift, robustness, and extended analysis modules.
+- `run_pipeline.py`
+  - End to end pipeline that loads a COMPAS style dataset (or generates a synthetic one), trains a baseline model, computes metrics, and exports outputs.
+- `src/`
+  - Reusable utilities:
+    - `data.py` synthetic data generator and loader
+    - `metrics.py` group and overall metrics
+    - `calibration.py` calibration error and binning
+    - `shift.py` dataset shift utilities
+    - `reporting.py` CSV and model card export helpers
+- `requirements.txt`
+  - Python dependencies for the notebooks and pipeline.
 
-## Usage
-1. Create and activate a Python environment.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. Launch Jupyter from the `code/` directory with `jupyter lab`.
-4. Open notebooks in `notebooks/`.
-5. Run the pipeline with `python run_pipeline.py --out outputs`.
-6. Disable plots with `python run_pipeline.py --no-plots` if needed.
-7. Run experiment scripts from `experiments/` to generate extra reports.
-8. Example experiments:
-9. `python experiments/09_subgroup_calibration.py`
-10. `python experiments/10_ranking_simulation.py`
-11. `python experiments/11_abstention_policy.py`
-12. `python experiments/12_group_thresholds.py`
-13. `python experiments/13_monitoring_dashboard.py`
-14. `python experiments/14_fairness_summary.py`
-15. `python experiments/15_audit_artifacts.py`
+## Setup
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-Notebooks are configured to read and write data under `data/` and `outputs/`.
+## Run the notebooks
+```bash
+cd code
+jupyter lab
+```
+
+## Run the pipeline
+Default (synthetic data fallback if COMPAS CSV is not provided):
+```bash
+python run_pipeline.py --out outputs
+```
+
+If you have a COMPAS style CSV with columns
+`age`, `priors_count`, `juv_fel_count`, `two_year_recid`, `race`:
+```bash
+python run_pipeline.py --data /path/to/compas.csv --out outputs
+```
+
+## Outputs
+The pipeline writes to `code/outputs/`:
+- `group_metrics.csv`
+- `overall_metrics.csv`
+- `risk_coverage.csv`
+- `ece_summary.csv`
+- `model_card.json`
+- optional plots (calibration, risk coverage, group metric bars)
+
+These outputs are used as reference artifacts for the report.
