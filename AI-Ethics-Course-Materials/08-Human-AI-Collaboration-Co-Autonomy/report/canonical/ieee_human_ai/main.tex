@@ -1423,6 +1423,282 @@ Rubric-based grading improves consistency across evaluators and helps learners f
   \item ``Average metrics are sufficient for fairness.'' Worst-group analysis is essential.
 \end{enumerate}
 
+\section{Advanced Domain Case Portfolio}
+\subsection{Healthcare Case Pack: Clinical Decision Support in Chronic Care}
+A chronic-care assistant recommends care-plan adjustments between physician visits. Utility metrics improve when the assistant nudges strict adherence actions. However, high-frequency prompts increase patient anxiety and reduce adherence for specific populations with unstable access to care.
+
+Recommended framework application:
+\begin{enumerate}[leftmargin=1.2em]
+  \item define clinical harm taxonomies separate from engagement outcomes,
+  \item require HITL override for recommendations above severity threshold,
+  \item monitor subgroup-level false-negative and false-alarm rates,
+  \item include patient-reported burden and trust as governance gates.
+\end{enumerate}
+This healthcare case demonstrates that safety and trust can fail silently even when adherence clicks rise.
+
+\subsection{Healthcare Case Pack: Antibiotic Stewardship Recommender}
+An assistant suggests antibiotic escalation based on symptom text and recent history. The model performs well on average but over-prescribes in uncertain cases during peak season, increasing resistance risk.
+
+Control design priorities:
+\begin{itemize}[leftmargin=1.2em]
+  \item uncertainty-aware recommendation tiers,
+  \item hard constraints on escalation unless supporting evidence exists,
+  \item post-deployment audit against resistance and recurrence indicators,
+  \item periodic recalibration with clinician committee review.
+\end{itemize}
+The main lesson is that medium-term externalities (resistance) must be part of objective and governance design.
+
+\subsection{Education Case Pack: Automated Essay Feedback}
+An essay feedback model improves turnaround and student satisfaction but starts over-rewarding formulaic structure. Students optimize for model-friendly patterns and show lower originality in later assignments.
+
+Mitigation approach:
+\begin{enumerate}[leftmargin=1.2em]
+  \item score multiple dimensions (clarity, evidence, originality, reasoning),
+  \item include teacher moderation for high-impact assessments,
+  \item track longitudinal growth indicators instead of single-task scores,
+  \item disclose model limitations to students and educators.
+\end{enumerate}
+Educational alignment requires preserving genuine learning trajectories, not only instant feedback speed.
+
+\subsection{Education Case Pack: Proctoring and Integrity Risk}
+An AI proctoring system flags suspicious behavior from webcam and keystroke signals. False positives concentrate in low-bandwidth regions and among students with accessibility accommodations.
+
+Controls should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item no automatic punitive action without human adjudication,
+  \item accessibility-aware risk calibration,
+  \item appeal pathways with clear evidence packets,
+  \item periodic fairness audits across infrastructure conditions.
+\end{itemize}
+This case illustrates the operational necessity of due-process controls in educational AI systems.
+
+\subsection{Elections Case Pack: Candidate Information Panels}
+An election information module summarizes candidate policy positions. Engagement optimization pushes sensational excerpts while reducing policy completeness. Users read more but learn less.
+
+Governance response:
+\begin{enumerate}[leftmargin=1.2em]
+  \item completeness and source diversity constraints in ranking,
+  \item provenance requirements for all policy claims,
+  \item election-window governance board reviews with daily drift reports,
+  \item public changelog for moderation and ranking policy updates.
+\end{enumerate}
+
+\subsection{Elections Case Pack: Deepfake Response Workflow}
+During a campaign, rapidly spreading synthetic media creates verification bottlenecks. Delay in intervention undermines trust even when eventual corrections are issued.
+
+Operational safeguards:
+\begin{itemize}[leftmargin=1.2em]
+  \item dedicated high-priority detection queue for election windows,
+  \item pre-approved emergency escalation and freeze criteria,
+  \item rapid user notice templates with confidence disclosure,
+  \item post-event transparency reports with timing metrics.
+\end{itemize}
+
+\subsection{Autonomy Case Pack: Industrial Cobot Safety}
+A collaborative robot assistant in warehousing provides movement recommendations to human operators. Productivity increases, but near-miss events rise under sensor occlusion due to over-trust in confident prompts.
+
+Necessary controls:
+\begin{enumerate}[leftmargin=1.2em]
+  \item conservative fail-safe defaults under low sensor confidence,
+  \item mandatory handoff prompts in degraded environments,
+  \item near-miss logging with weekly root-cause review,
+  \item operator training on boundary conditions and manual override.
+\end{enumerate}
+
+\subsection{Autonomy Case Pack: Last-mile Delivery Routing}
+An autonomous delivery planner re-optimizes routes in real time. It reduces average delivery latency but increases risky maneuvers in dense zones during peak demand periods.
+
+Mitigation package:
+\begin{itemize}[leftmargin=1.2em]
+  \item safety envelope constraints that dominate speed objectives,
+  \item geofenced conservative policy in high-risk contexts,
+  \item incident-weighted objective penalties,
+  \item periodic policy replay audits under stress scenarios.
+\end{itemize}
+Autonomy systems must treat rare severe events as first-class optimization constraints.
+
+\section{Advanced Quantitative Worked Examples}
+\subsection{Example 11: Prevalence Shift and Predictive Value}
+Assume a detector with sensitivity $0.90$ and specificity $0.95$.
+If prevalence is $p=0.05$, positive predictive value (PPV) is:
+\begin{equation}
+\text{PPV} = \frac{0.90p}{0.90p + (1-0.95)(1-p)} = \frac{0.045}{0.045 + 0.0475} = 0.486.
+\end{equation}
+If prevalence rises to $p=0.20$, then:
+\begin{equation}
+\text{PPV} = \frac{0.18}{0.18 + 0.04} = 0.818.
+\end{equation}
+Interpretation: threshold policy and review load planning must account for prevalence shifts, not only static model AUC.
+
+\subsection{Example 12: Equalized Odds Gap Calculation}
+Suppose group-level rates for a harm classifier are:
+\begin{equation}
+\text{TPR}_A=0.88,\; \text{TPR}_B=0.79,\; \text{FPR}_A=0.10,\; \text{FPR}_B=0.16.
+\end{equation}
+Equalized-odds gaps:
+\begin{align}
+\Delta_{TPR} &= |\text{TPR}_A-\text{TPR}_B| = 0.09, \\
+\Delta_{FPR} &= |\text{FPR}_A-\text{FPR}_B| = 0.06.
+\end{align}
+If governance limits are $\Delta_{TPR}\le0.05$ and $\Delta_{FPR}\le0.05$, deployment fails on both dimensions.
+
+\subsection{Example 13: Threshold Choice with Utility-Safety Frontier}
+Assume three policy thresholds with estimated outcomes:
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Threshold & Utility index & Harm rate & Review load \\
+\midrule
+T1 & 0.84 & 0.18 & 0.12 \\
+T2 & 0.80 & 0.12 & 0.21 \\
+T3 & 0.76 & 0.09 & 0.34 \\
+\bottomrule
+\end{tabular}
+\end{center}
+With gate constraints harm $\le 0.12$ and review load $\le 0.25$, only T2 is feasible. This is a constrained-selection problem, not a maximum-utility problem.
+
+\subsection{Example 14: Rolling Alert Logic}
+Let a 3-window rolling harm average be:
+\begin{equation}
+\bar{H}_t = \frac{H_t + H_{t-1} + H_{t-2}}{3}.
+\end{equation}
+If policy alert threshold is $0.14$ and observed values are:
+\begin{equation}
+H_{t-2}=0.11,\; H_{t-1}=0.15,\; H_t=0.18,
+\end{equation}
+then:
+\begin{equation}
+\bar{H}_t = \frac{0.44}{3} = 0.1467,
+\end{equation}
+which breaches threshold and should trigger intervention even if current-point volatility is high.
+
+\subsection{Example 15: SLA Compliance Rate and Confidence Bound}
+Suppose 970 of 1000 privacy requests meet SLA.
+\begin{equation}
+\hat{p}=0.97.
+\end{equation}
+Approximate 95\% Wald confidence interval:
+\begin{equation}
+\hat{p} \pm 1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}} = 0.97 \pm 0.0105.
+\end{equation}
+Thus the interval is approximately $[0.9595, 0.9805]$. If policy minimum is 0.99, process is non-compliant despite apparently high pass rate.
+
+\subsection{Example 16: Composite Governance Risk Score}
+Define weighted risk score:
+\begin{equation}
+R = 0.4H + 0.2\Delta A + 0.2\Delta R + 0.2Q,
+\end{equation}
+where $H$ is normalized harm, $\Delta A$ autonomy degradation, $\Delta R$ regret increase, and $Q$ queue saturation index.
+If $(H,\Delta A,\Delta R,Q)=(0.30,0.40,0.25,0.35)$:
+\begin{equation}
+R=0.4(0.30)+0.2(0.40)+0.2(0.25)+0.2(0.35)=0.32.
+\end{equation}
+If governance thresholds are green below 0.20, yellow in $[0.20,0.30)$, and red at least 0.30, this state is red and requires immediate mitigation.
+
+\section{Governance Appendix D: Audit Artifact Templates}
+\subsection{Template 1: Model Change Record}
+\begin{longtable}{p{3.8cm}p{11.8cm}}
+\toprule
+Field & Required content \\
+\midrule
+Change ID & Immutable identifier linked to commit and release tag \\
+Change type & Objective update, data pipeline change, model architecture change, calibration update \\
+Rationale & Problem statement and expected metric movement \\
+Risk assessment & Affected cohorts, severity estimate, reversibility notes \\
+Evaluation evidence & Offline metrics, confidence intervals, subgroup slices, ablation summary \\
+Approval chain & Sign-off by product, ML, oversight, privacy/legal as applicable \\
+Rollback plan & Trigger conditions, rollback owner, expected recovery time \\
+Post-release checks & Mandatory monitoring windows and success criteria \\
+\bottomrule
+\end{longtable}
+
+\subsection{Template 2: Policy Threshold Revision Form}
+\begin{longtable}{p{3.8cm}p{11.8cm}}
+\toprule
+Field & Required content \\
+\midrule
+Policy control ID & Reference to formal control library \\
+Current threshold & Existing value and historical context \\
+Proposed threshold & New value and justification \\
+Backtesting summary & Historical replay performance under proposed value \\
+Operational impact & Expected review load and latency movement \\
+Equity impact & Worst-group and disparity effects \\
+Decision outcome & Approved, approved with condition, or rejected \\
+Effective date & Rollout schedule and monitoring owner \\
+\bottomrule
+\end{longtable}
+
+\subsection{Template 3: Incident Postmortem Packet}
+\begin{longtable}{p{3.8cm}p{11.8cm}}
+\toprule
+Field & Required content \\
+\midrule
+Incident window & Detection time, peak impact period, closure time \\
+User impact & Exposure counts, affected cohorts, severity assessment \\
+Technical root cause & Model, data, policy, UI, or operations failure contribution \\
+Governance root cause & Threshold, approval, or escalation process gaps \\
+Containment actions & Immediate measures and completion timestamps \\
+Corrective actions & Long-term fixes with owners and due dates \\
+Verification evidence & Post-fix gate results and residual-risk statement \\
+External communication & Public/user notices and publication timing \\
+\bottomrule
+\end{longtable}
+
+\section{Governance Appendix E: Compliance Workflow Extensions}
+\subsection{Workflow Matrix with Ownership and Artifacts}
+\begin{longtable}{p{3.0cm}p{2.5cm}p{3.3cm}p{3.0cm}p{3.2cm}}
+\toprule
+Workflow stage & Primary owner & Input artifacts & Output artifacts & SLA \\
+\midrule
+Pre-release risk review & Governance chair & Evaluation ledger, policy sheet, model record & Go/no-go memo with conditions & 2 business days \\
+Shadow deployment review & ML lead & Shadow metrics, drift report, subgroup slices & Ramp decision note & 24 hours \\
+High-risk incident triage & Incident commander & Alert payload, logs, exposure analysis & Containment order and ticket set & 15 minutes \\
+Privacy request audit & Privacy lead & SLA logs, ticket history, propagation checks & Monthly compliance report & monthly cycle \\
+Threshold recalibration & Oversight lead & False-positive/false-negative trend reports & Threshold revision form & 5 business days \\
+Post-release audit & Internal audit owner & Full evidence package & Audit finding register & quarterly \\
+\bottomrule
+\end{longtable}
+
+\subsection{Evidence-to-Decision Traceability Rule}
+Each governance decision must include:
+\begin{enumerate}[leftmargin=1.2em]
+  \item explicit decision statement,
+  \item linked evidence artifact IDs,
+  \item owner and approver signatures,
+  \item expiry date for re-evaluation,
+  \item rollback or corrective trigger criteria.
+\end{enumerate}
+This rule prevents informal decision drift and improves post-incident accountability.
+
+\section{Governance Appendix F: Extended Standards Mapping Notes}
+\subsection{Multi-framework Mapping Guidance}
+To reduce duplication, organizations can maintain one control library and map controls to multiple standards and regulatory expectations. A practical mapping set includes:
+\begin{itemize}[leftmargin=1.2em]
+  \item NIST AI RMF functions (Govern, Map, Measure, Manage),
+  \item ISO/IEC-style management-system controls for AI governance,
+  \item sector-specific safety and quality obligations,
+  \item privacy and data-governance obligations by jurisdiction.
+\end{itemize}
+
+\subsection{Mapping Validation Checklist}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Every external requirement maps to at least one internal control ID.
+  \item Every internal control has at least one measurable indicator.
+  \item Every indicator has an owner and reporting cadence.
+  \item Every high-risk control has tested incident and rollback procedures.
+  \item Every mapping row points to auditable evidence artifacts.
+\end{enumerate}
+
+\subsection{Compliance Workflow Failure Modes}
+Common failure patterns:
+\begin{itemize}[leftmargin=1.2em]
+  \item evidence exists but is not linked to decisions,
+  \item policies are approved but not enforced in runtime systems,
+  \item monitoring dashboards exist without clear alert ownership,
+  \item external reporting omits subgroup and tail-risk behavior.
+\end{itemize}
+Addressing these patterns is often higher impact than adding new policy text.
+
 \section*{References}
 \begin{thebibliography}{12}
 \bibitem{thalerSunstein}
