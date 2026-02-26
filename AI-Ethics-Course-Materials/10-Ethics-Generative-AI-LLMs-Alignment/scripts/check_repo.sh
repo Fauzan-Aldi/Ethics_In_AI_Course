@@ -54,6 +54,7 @@ required_files=(
   "report/sections/95_appendix_policy_catalog.tex"
   "report/sections/96_appendix_alignment_eval_catalog.tex"
   "report/sections/97_appendix_literature_matrix.tex"
+  "report/sections/98_appendix_extended_tables.tex"
   "report/sections/99_references.tex"
   "report/archive/generative_ai_alignment_methods_harms_governance.pdf"
   "scripts/build_report.sh"
@@ -92,6 +93,13 @@ required_figures=(
   "fig_G2_eval_coverage_matrix.png"
   "fig_H1_policy_stack.png"
   "fig_I1_case_study_outcomes.png"
+  "fig_J1_readiness_index.png"
+  "fig_J2_policy_capacity_radar.png"
+  "fig_K1_value_flow_bars.png"
+  "fig_K2_capture_scatter.png"
+  "fig_L1_monte_carlo_gdp.png"
+  "fig_L2_sensitivity_tornado.png"
+  "fig_M1_risk_register_heatmap.png"
 )
 
 required_tables=(
@@ -103,6 +111,11 @@ required_tables=(
   "tab_G1_alignment_methods.tex"
   "tab_H1_policy_matrix.tex"
   "tab_I1_case_study_metrics.tex"
+  "tab_J1_readiness_index.tex"
+  "tab_K1_value_flow.tex"
+  "tab_L1_monte_carlo_summary.tex"
+  "tab_L2_sensitivity_inputs.tex"
+  "tab_M1_risk_register.tex"
   "tab_simulation_runs.tex"
   "tab_policy_catalog.tex"
   "tab_alignment_eval_catalog.tex"
