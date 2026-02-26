@@ -1594,7 +1594,7 @@ Since each $r_k \in [0,1]$ and $w_k \ge 0$, we have $0 \le w_k r_k \le w_k$. Sum
 \begin{equation}
 0 \le \sum_k w_k r_k \le \sum_k w_k = 1.
 \end{equation}
-Hence $0 \le G(\mathbf{r}) \le 1$. \hfill$\square$
+Hence $0 \le G(\mathbf{r}) \le 1$. \hfill\textit{QED}.
 
 \subsection{Monotonicity Under Control Improvement}
 Assume control hardening reduces residual risk componentwise from $\mathbf{r}$ to $\mathbf{r'}$ such that $r'_k \le r_k$ for all $k$.
@@ -1607,7 +1607,7 @@ For each $k$, $w_k r'_k \le w_k r_k$ because $w_k \ge 0$. Summing preserves ineq
 \begin{equation}
 \sum_k w_k r'_k \le \sum_k w_k r_k.
 \end{equation}
-Thus $G(\mathbf{r'}) \le G(\mathbf{r})$. \hfill$\square$
+Thus $G(\mathbf{r'}) \le G(\mathbf{r})$. \hfill\textit{QED}.
 
 \subsection{Concentration Property of Enforcement Penalty Shares}
 Given nonnegative penalties $p_i$ with total $P = \sum_i p_i > 0$, define shares $\pi_i = p_i/P$ and concentration index
@@ -1625,7 +1625,7 @@ Lower bound follows from Cauchy-Schwarz:
 \left(\sum_i \pi_i\right)^2 \le n \sum_i \pi_i^2
 \end{equation}
 which yields $1 \le n\,\mathrm{ECI}$ and therefore $\mathrm{ECI} \ge 1/n$.
-Equal shares give $1/n$, and full concentration in one case gives $1$. \hfill$\square$
+Equal shares give $1/n$, and full concentration in one case gives $1$. \hfill\textit{QED}.
 
 \subsection{Threshold Selection Tradeoff in High-Impact Decisions}
 For thresholded decision systems, define expected governance cost:
@@ -1638,7 +1638,7 @@ where $\tau$ is decision threshold, $\mathrm{FN}$ and $\mathrm{FP}$ are error ra
 If $\mathcal{C}(\tau)$ is continuous on compact threshold interval $[\tau_{\min},\tau_{\max}]$, then at least one minimizing threshold $\tau^\star$ exists.
 
 \emph{Proof.}
-By Weierstrass theorem, a continuous function on a compact interval achieves a minimum and maximum. Therefore $\exists\,\tau^\star \in [\tau_{\min},\tau_{\max}]$ such that $\mathcal{C}(\tau^\star)\le \mathcal{C}(\tau)$ for all admissible $\tau$. \hfill$\square$
+By Weierstrass theorem, a continuous function on a compact interval achieves a minimum and maximum. Therefore $\exists\,\tau^\star \in [\tau_{\min},\tau_{\max}]$ such that $\mathcal{C}(\tau^\star)\le \mathcal{C}(\tau)$ for all admissible $\tau$. \hfill\textit{QED}.
 
 This result formalizes why threshold governance should be explicit: policy priorities are encoded as weights, and different institutions may select different $\tau^\star$ under legitimate but distinct risk preferences.
 
