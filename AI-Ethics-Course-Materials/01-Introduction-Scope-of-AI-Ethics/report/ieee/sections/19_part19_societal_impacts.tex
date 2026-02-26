@@ -1,0 +1,37 @@
+\section{Part 19 --- Socio-economic impacts and power}
+% ============================================================
+
+Ethical evaluation requires attention to who benefits, who bears risk, and how power shifts when AI is introduced. This section expands the analysis from individual harms to structural impacts that unfold over time.
+
+\subsection{Labor and work redesign}
+AI often changes job roles rather than eliminating them outright. Automation can deskill work, increase monitoring, or intensify production targets. Responsible deployment includes retraining plans, clear role definitions, and workload impact analysis. These considerations align with international principles emphasizing inclusive growth and human well-being \cite{oecd_ai_principles,unesco_ai_ethics_2021}.
+
+\subsection{Access, inclusion, and distribution of benefits}
+Models trained on data from dominant populations can under-serve minority languages, geographies, or accessibility needs. Mitigation requires representative data, inclusive design testing, and monitoring of disparate impacts across groups. Where high-risk uses are regulated, risk classification and documentation become mandatory \cite{eu_ai_act_2024}.
+
+\subsection{Public sector and civic context}
+When AI is used in social services, immigration, public safety, or education, errors can undermine trust in institutions. Transparency and contestability are essential in these settings, and documentation artifacts such as model cards and datasheets should be public whenever feasible \cite{model_cards2018,datasheets2018}.
+
+\subsection{Environmental and infrastructure costs}
+Large-scale training and deployment consume energy and compute resources. Even when the model is accurate, high energy costs can impose externalities that conflict with sustainability goals. Responsible teams should track compute usage, optimize for efficiency, and justify high-cost training runs relative to societal benefit.
+
+\subsection{Stakeholder mapping}
+\begin{table*}[t]
+\centering
+\small
+\caption{Stakeholder impact mapping (example).}
+\label{tab:stakeholder_mapping}
+\begin{tabular}{p{3.0cm}p{5.4cm}p{5.4cm}p{3.0cm}}
+\toprule
+\textbf{Stakeholder} & \textbf{Potential benefits} & \textbf{Potential harms} & \textbf{Accountability channel} \\
+\midrule
+End users & Faster service, consistent decisions & Denial errors, reduced agency & Appeals process \\
+Operators & Decision support, workload triage & Automation bias, blame transfer & Training and oversight \\
+Communities & Resource allocation insights & Disparate impact, surveillance & Public reporting \\
+Organizations & Efficiency, risk reduction & Legal exposure, reputational harm & Governance board \\
+Regulators & Standardized evidence & Insufficient transparency & Compliance audits \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
