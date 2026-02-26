@@ -21,6 +21,12 @@ Run everything:
 make all
 ```
 
+Optional override for notebook timeout (seconds):
+
+```bash
+NB_TIMEOUT_SECONDS=600 make notebook
+```
+
 Pipeline order:
 
 1. `make notebook` executes the canonical notebook and synchronizes canonical artifacts.

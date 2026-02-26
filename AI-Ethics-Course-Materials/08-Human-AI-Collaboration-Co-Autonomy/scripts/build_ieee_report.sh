@@ -25,5 +25,6 @@ latexmk \
 popd >/dev/null
 
 cp "$BUILD_DIR/main.pdf" "$OUTPUT_PDF"
+rm -f "$BUILD_DIR/main.pdf"
 
 echo "IEEE report built: $OUTPUT_PDF"

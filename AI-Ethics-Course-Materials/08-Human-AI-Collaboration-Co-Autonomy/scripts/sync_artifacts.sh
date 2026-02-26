@@ -28,7 +28,9 @@ for artifact in "${required[@]}"; do
   copied=0
   for src in "${sources[@]}"; do
     if [ -f "$src/$artifact" ]; then
-      cp "$src/$artifact" "$DEST/$artifact"
+      if [ "$src/$artifact" != "$DEST/$artifact" ]; then
+        cp "$src/$artifact" "$DEST/$artifact"
+      fi
       copied=1
       break
     fi
