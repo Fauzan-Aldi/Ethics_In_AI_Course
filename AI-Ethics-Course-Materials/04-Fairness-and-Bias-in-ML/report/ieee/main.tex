@@ -429,13 +429,33 @@ Deployment can change the data that future models see. Decisions influence who i
 
 In credit settings, base rate differences may reflect structural inequality rather than individual risk. Audits should consider how labels are generated (defaults are only observed for approved loans) and how policies interact with selection effects. A fairness constraint that equalizes error rates can still yield unequal access to credit if base rates differ substantially.
 
+Selective labels are central: if defaults are only observed for approved applicants, then the observed label distribution is conditional on past policy. Naive parity checks on approved loans can therefore misestimate true risk for denied applicants. Practical audits often include reject inference experiments, targeted manual reviews, or randomized audits to reduce this bias.
+
+Lending decisions also interact with regulatory obligations such as adverse action notices and equal credit opportunity requirements. A complete audit should connect the chosen fairness constraint to a policy objective (access, default risk, portfolio stability) and document how the constraint affects approval rates and harm distributions across groups.
+
 \subsection{Hiring and employment}
 
 Automated employment decision tools are subject to legal requirements for bias audits and transparency. Here, selection rate disparities can have direct disparate impact consequences. In addition, proxies such as educational background or employment history may encode historical disadvantage and should be audited for proxy bias.
 
+Because hiring pipelines often include multiple stages (resume screening, interview selection, final offer), a single metric at the final stage can mask cumulative disparities. Audits should therefore report stage-wise selection rates and error patterns, and should evaluate whether any screening criteria are job-related and validated for the role.
+
 \subsection{Health and public services}
 
 In health or welfare systems, labels often reflect access to care rather than underlying need. Audits should therefore emphasize measurement bias and data completeness, and consider whether the decision objective is aligned with public health goals or resource constraints.
+
+Risk models trained on utilization or cost can under-estimate need for under-served groups. For triage or care management, equal opportunity for high-need patients and calibration by group are often more defensible targets than demographic parity. Health audits should also check missingness by group, sensitivity to data quality, and the effect of downstream interventions on future data collection.
+
+\subsection{NLP content moderation}
+
+Content moderation and toxicity detection systems are sensitive to annotation bias, dialect variation, and context. Group-specific false positive rates can disproportionately flag dialects or identity terms. Audits should therefore evaluate error rates across dialects and demographic markers, and include targeted tests that separate reclaimed identity language from abusive usage.
+
+For generative systems, evaluation must consider prompt sensitivity, safety filter thresholds, and the harm of false negatives (missed abuse) versus false positives (suppressed speech). Practical audits often combine automatic metrics with human review and red-teaming to capture context that labels alone miss.
+
+\subsection{Computer vision and biometrics}
+
+Vision systems are sensitive to dataset composition, sensor quality, and domain shift. Biometric identification systems in particular require careful evaluation of false match rates across skin tone, gender presentation, and lighting conditions. Even small false match gaps can translate into large downstream harms in surveillance or access control settings.
+
+Audits should include open-set evaluation (ability to reject unknown identities), stress tests across image quality, and explicit documentation of operating thresholds. Where consent or legal authorization is ambiguous, the most appropriate intervention may be non-deployment rather than model tuning.
 
 \section{Common pitfalls and failure modes}
 
@@ -480,6 +500,34 @@ which directly trades off utility against parity.
 
 For group-conditional thresholds $(t_0, t_1)$, the policy can be chosen to satisfy parity constraints while minimizing loss. The feasible set is constrained by the ROC curves of each group. The notebook's threshold search is an empirical approximation to this optimization, and its results illustrate how parity constraints can shift error burdens between groups.
 
+\subsection{Bayes-optimal decision rule derivation}
+
+Let the score be $r(x)=P(Y=1\mid X=x)$ and let the loss of a false positive be $c_{FP}$ and the loss of a false negative be $c_{FN}$. Predict $\hat{Y}=1$ when:
+\begin{equation}
+c_{FP}(1-r) \leq c_{FN} r.
+\end{equation}
+Solving yields the cost-sensitive threshold:
+\begin{equation}
+t^\star = \frac{c_{FP}}{c_{FP}+c_{FN}}.
+\end{equation}
+This makes explicit that ``optimal'' thresholds depend on policy costs. If costs or constraints differ across groups or contexts, a single global threshold is not necessarily optimal.
+
+\subsection{Predictive parity depends on base rates}
+
+The positive predictive value can be written as:
+\begin{equation}
+\text{PPV}_a = \frac{\text{TPR}_a\,\pi_a}{\text{TPR}_a\,\pi_a + \text{FPR}_a(1-\pi_a)},
+\end{equation}
+where $\pi_a=P(Y=1\mid A=a)$. Even if equalized odds holds ($\text{TPR}_a$ and $\text{FPR}_a$ are equal across groups), PPV still varies with $\pi_a$. This explains why predictive parity and error parity often conflict when base rates differ.
+
+\subsection{Randomized policies and convexity}
+
+Each threshold corresponds to a point on a group's ROC curve. By randomizing between two thresholds, a policy can achieve any convex combination of those points. If policy 1 yields $(\text{FPR}_1,\text{TPR}_1)$ and policy 2 yields $(\text{FPR}_2,\text{TPR}_2)$, then randomizing with probability $\lambda$ yields:
+\begin{equation}
+(\text{FPR},\text{TPR}) = \lambda(\text{FPR}_1,\text{TPR}_1) + (1-\lambda)(\text{FPR}_2,\text{TPR}_2).
+\end{equation}
+This is the geometric basis for equalized-odds post-processing: randomized policies can hit parity targets that deterministic thresholds cannot.
+
 \section{Additional worked examples}
 
 \subsection{Worked example: equalized odds gap}
@@ -502,6 +550,29 @@ Suppose PPV for $A=0$ is $0.70$ and PPV for $A=1$ is $0.55$. The predictive pari
 \subsection{Worked example: calibration bins}
 
 Consider a calibration bin where scores are between 0.6 and 0.7. If the observed positive rate is 0.65 for $A=0$ but 0.50 for $A=1$, then the calibration error in that bin is $|0.65-0.50|=0.15$. This indicates that the score has different meanings across groups and can mislead decision-makers.
+
+\subsection{Worked example: confusion matrix metrics}
+
+Suppose the confusion matrices for two groups are:
+\begin{itemize}[leftmargin=*]
+\item $A=0$: TP $=60$, FP $=20$, FN $=40$, TN $=80$ (total $200$).
+\item $A=1$: TP $=50$, FP $=30$, FN $=50$, TN $=70$ (total $200$).
+\end{itemize}
+Then selection rates are both $0.40$, but $\text{TPR}_0=0.60$ and $\text{TPR}_1=0.50$, while $\text{FPR}_0=0.20$ and $\text{FPR}_1=0.30$. Equalized odds is violated even though demographic parity holds.
+
+\subsection{Worked example: cost-sensitive threshold}
+
+Let $c_{FN}=5$ and $c_{FP}=1$. The Bayes-optimal threshold is $t^\star = 1/(1+5) \approx 0.167$. A score of 0.20 should be classified positive even if it would be negative under a 0.50 threshold. This example shows how policy costs can move the decision boundary and change parity outcomes.
+
+\subsection{Worked example: selective labels}
+
+Suppose a lender approves only the top 30\% of applicants by score. Among approved applicants, the observed default rate is 10\% for $A=0$ and 8\% for $A=1$, suggesting better performance for $A=1$. If the denied applicants were observed, however, the default rates might be 20\% and 30\% respectively, reversing the conclusion. Selective labels can therefore make a model appear fairer than it is.
+
+\subsection{Worked example: intersectional subgroup}
+
+Consider two protected attributes $A$ and $B$ with selection rates:
+$(A=0,B=0)=0.55$, $(A=0,B=1)=0.52$, $(A=1,B=0)=0.50$, $(A=1,B=1)=0.30$.
+A single-axis audit on $A$ would report a moderate gap, but the intersectional subgroup $(A=1,B=1)$ experiences a much larger disparity that would be missed without a subgroup audit.
 
 \section{Practical coding walkthroughs}
 
@@ -551,6 +622,53 @@ for b in range(len(bins)-1):
     idx = (scores >= bins[b]) & (scores < bins[b+1])
     conf = scores[idx].mean()
     acc = y_true[idx].mean()
+\end{verbatim}
+
+\subsection{End-to-end audit pipeline}
+\begin{verbatim}
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+Xtr, Xte, ytr, yte, atr, ate = train_test_split(
+    X, y, A, test_size=0.25, stratify=y, random_state=0
+)
+scaler = StandardScaler().fit(Xtr)
+Xtr = scaler.transform(Xtr)
+Xte = scaler.transform(Xte)
+model = LogisticRegression().fit(Xtr, ytr)
+scores = model.predict_proba(Xte)[:, 1]
+\end{verbatim}
+
+\subsection{Group-conditioned threshold search with constraints}
+\begin{verbatim}
+best = None
+for t0 in grid:
+    for t1 in grid:
+        yhat = np.zeros_like(scores)
+        yhat[(A==0) & (scores>=t0)] = 1
+        yhat[(A==1) & (scores>=t1)] = 1
+        tpr0, fpr0 = rates(yhat, y_true, A, g=0)
+        tpr1, fpr1 = rates(yhat, y_true, A, g=1)
+        gap = max(abs(tpr0-tpr1), abs(fpr0-fpr1))
+        if gap <= eps:
+            keep best by accuracy
+\end{verbatim}
+
+\subsection{Intersectional evaluation}
+\begin{verbatim}
+# A and B are protected attributes
+group_id = A.astype(int) * 10 + B.astype(int)
+for g in np.unique(group_id):
+    idx = (group_id == g)
+    compute metrics on idx
+\end{verbatim}
+
+\subsection{Export audit artifacts}
+\begin{verbatim}
+metrics = {"t": t, "acc": acc, "dp": dp, "eod": eod}
+with open("audit_metrics.json", "w") as f:
+    json.dump(metrics, f, indent=2)
 \end{verbatim}
 
 \section{Domain-specific considerations}
