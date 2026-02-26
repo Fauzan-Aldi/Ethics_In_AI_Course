@@ -109,3 +109,26 @@ def ks_statistic(x, y):
             cdf_y = j / m
         d = max(d, abs(cdf_x - cdf_y))
     return d
+\end{lstlisting}
+
+\subsection{Example threshold policy table}
+\begin{table*}[t]
+\caption{Illustrative thresholds by risk tier}
+\label{tab:thresholds}
+\centering
+\footnotesize
+\begin{tabular}{p{3.4cm} p{3.2cm} p{3.2cm} p{3.2cm}}
+\toprule
+Metric & Low risk & High risk & Critical \\
+\midrule
+DI ratio & > 0.75 & > 0.85 & > 0.90 \\
+PSI drift & < 0.25 & < 0.20 & < 0.10 \\
+ECE & < 0.10 & < 0.05 & < 0.03 \\
+FNR gap & < 0.10 & < 0.05 & < 0.03 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Notes on threshold governance}
+Thresholds should be validated with domain owners and revisited after incidents or regulatory changes. They should be
+set in policy documents and referenced by monitoring jobs and release gates.

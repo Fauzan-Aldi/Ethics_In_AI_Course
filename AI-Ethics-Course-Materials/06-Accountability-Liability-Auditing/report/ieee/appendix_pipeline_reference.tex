@@ -1,0 +1,72 @@
+\section{End-to-End Accountability Pipeline (Reference Implementation)}
+This appendix provides a reference implementation for an accountability pipeline. The examples are modular and can be
+adapted to local MLOps tooling. The emphasis is on traceability, reproducibility, and evidence generation.
+
+\subsection{Repository structure}
+\begin{lstlisting}[language=Python]
+project/
+  configs/
+    pipeline.yaml
+  data/
+    raw/
+    processed/
+  models/
+  reports/
+  output/
+  src/
+    ingest.py
+    validate.py
+    train.py
+    evaluate.py
+    fairness.py
+    package.py
+    release_gate.py
+    monitor.py
+    incident.py
+\end{lstlisting}
+
+\subsection{Pipeline configuration}
+\begin{lstlisting}[language=Python]
+# configs/pipeline.yaml
+system_id: credit_underwriting_v2
+risk_tier: high
+training:
+  seed: 42
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  features:
+    - dti
+    - delinquencies
+    - credit_age
+  label: defaulted
+thresholds:
+  di_min: 0.85
+  psi_max: 0.20
+  ece_max: 0.05
+monitoring:
+  cadence_days: 7
+  owners:
+    - ml_lead
+    - compliance
+\end{lstlisting}
+
+\subsection{Data ingestion}
+\begin{lstlisting}[language=Python]
+# src/ingest.py
+import pandas as pd
+from pathlib import Path
+
+RAW = Path("data/raw/credit.csv")
+OUT = Path("data/processed/credit.parquet")
+
+# Basic ingestion with schema enforcement
+required = ["id", "dti", "delinquencies", "credit_age", "defaulted", "group"]
+
+raw = pd.read_csv(RAW)
+missing = [c for c in required if c not in raw.columns]
+if missing:
+    raise ValueError(f"Missing columns: {missing}")
+
+raw.to_parquet(OUT, index=False)

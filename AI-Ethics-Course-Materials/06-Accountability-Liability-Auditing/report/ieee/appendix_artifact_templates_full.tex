@@ -1,0 +1,92 @@
+\section{Full Artifact Templates and Fields}
+This appendix provides expanded templates suitable for direct adoption. Teams should tailor field requirements to their
+risk tier and domain.
+
+\subsection{Algorithmic Impact Assessment (AIA)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{System identification:} system name, version, owner, release date, deployment context.
+  \item \textbf{Decision context:} decision type, impact scope, affected populations, appeals process.
+  \item \textbf{Risk tiering:} risk classification rationale, applicable regulations, scope boundaries.
+  \item \textbf{Data sources:} dataset list, provenance, consent basis, retention policy.
+  \item \textbf{Model description:} architecture, features, training objective, constraints.
+  \item \textbf{Evaluation summary:} key metrics, subgroup results, calibration, robustness tests.
+  \item \textbf{Mitigations:} pre-processing, in-processing, post-processing, human oversight.
+  \item \textbf{Monitoring plan:} metrics, thresholds, alert owners, cadence.
+  \item \textbf{Residual risk:} remaining harms, accepted tradeoffs, sign-off authority.
+  \item \textbf{Change history:} links to previous versions and change requests.
+\end{itemize}
+
+\subsection{Model card}
+\begin{itemize}[leftmargin=*]
+  \item Model name, version, owner, and intended use.
+  \item Training data summary and known limitations.
+  \item Performance metrics (overall and subgroup).
+  \item Calibration results and threshold policy.
+  \item Ethical considerations and prohibited uses.
+  \item Update frequency and monitoring notes.
+\end{itemize}
+
+\subsection{Datasheet for datasets}
+\begin{itemize}[leftmargin=*]
+  \item Motivation and intended use.
+  \item Composition, size, sampling strategy.
+  \item Collection process and consent.
+  \item Labeling process and quality checks.
+  \item Known biases and gaps.
+  \item Data retention and access controls.
+\end{itemize}
+
+\subsection{Evaluation report}
+\begin{itemize}[leftmargin=*]
+  \item Dataset versions used for evaluation.
+  \item Metrics table (overall and subgroup).
+  \item Threshold analysis and cost tradeoffs.
+  \item Stress and robustness tests.
+  \item Explainability artifacts (feature importance, example cases).
+  \item Conclusion and release recommendation.
+\end{itemize}
+
+\subsection{Monitoring plan}
+\begin{itemize}[leftmargin=*]
+  \item Metrics and thresholds by risk tier.
+  \item Data drift and concept drift checks.
+  \item Alerting configuration and escalation path.
+  \item Review cadence and audit schedule.
+  \item Rollback criteria and verification steps.
+\end{itemize}
+
+\subsection{Incident report}
+\begin{itemize}[leftmargin=*]
+  \item Incident ID, severity, detection time, and reporter.
+  \item Impact assessment (population, duration, magnitude).
+  \item Root cause analysis and contributing factors.
+  \item Remediation actions and timeline.
+  \item Evidence updates (new evaluations, updated model card).
+  \item Preventive controls and follow-up tasks.
+\end{itemize}
+
+\subsection{Risk register template}
+\begin{itemize}[leftmargin=*]
+  \item Risk ID, description, harm category.
+  \item Likelihood, severity, detectability scores.
+  \item Mitigations, residual risk, acceptance authority.
+  \item Review frequency and last reviewed date.
+  \item Links to evidence and incidents.
+\end{itemize}
+
+\subsection{Change request template}
+\begin{itemize}[leftmargin=*]
+  \item Change description, rationale, and impact scope.
+  \item Affected artifacts and dependencies.
+  \item Updated evaluations and risk assessments.
+  \item Approvals required and sign-off record.
+\end{itemize}
+
+\subsection{Audit report template}
+\begin{itemize}[leftmargin=*]
+  \item Audit scope, period, and systems covered.
+  \item Evidence review summary.
+  \item Findings and severity ratings.
+  \item Remediation plan and timeline.
+  \item Closure criteria and verification plan.
+\end{itemize}
