@@ -1,0 +1,11 @@
+{
+  "age_band_selection_gap": 0.0,
+  "age_band_tpr_gap": 1.3100631690576847e-14,
+  "age_band_fpr_gap": 1.2434497875801753e-13,
+  "eth_group_selection_gap": 0.0,
+  "eth_group_tpr_gap": 4.773959005888173e-15,
+  "eth_group_fpr_gap": 6.006306563222097e-14,
+  "gender_selection_gap": 0.0,
+  "gender_tpr_gap": 2.298161660974074e-14,
+  "gender_fpr_gap": 1.8629542353210127e-13
+}

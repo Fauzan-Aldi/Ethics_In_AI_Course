@@ -1,0 +1,9 @@
+{
+  "incident_id": "INC-TEMPLATE",
+  "severity": "S2",
+  "status": "open",
+  "containment": [],
+  "root_cause_hypothesis": "",
+  "corrective_actions": [],
+  "verification_required": true
+}

@@ -1,0 +1,10 @@
+{
+  "decision": "no_go",
+  "conditions": {
+    "performance_gate": true,
+    "calibration_gate": true,
+    "fairness_gate": true,
+    "monitoring_gate": false
+  },
+  "rationale": "Automated release recommendation. Final decision remains human-governed."
+}

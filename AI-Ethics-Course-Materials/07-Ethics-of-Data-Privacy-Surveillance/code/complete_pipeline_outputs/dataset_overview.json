@@ -1,0 +1,14 @@
+{
+  "n_rows": 10000,
+  "split": {
+    "train": 6999,
+    "val": 1500,
+    "test": 1501
+  },
+  "target_positive_rate": 0.9108,
+  "protected_groups": [
+    "gender",
+    "age_band",
+    "eth_group"
+  ]
+}
