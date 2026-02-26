@@ -1,20 +1,18 @@
 # Outputs
 
-Generated figures and tables used by the report.
+This directory stores generated artifacts consumed by the report.
 
 ## Figures
-- Stored in `code/outputs/figures/`.
-- All figures are referenced by the IEEE report via `\graphicspath`.
+- `code/outputs/figures/` contains report ready PNGs created by the notebook.
+- The report includes them via LaTeX `\graphicspath`.
 
 ## Tables
-- Stored in `code/outputs/tables/`.
-- Tables are exported as LaTeX fragments and included with `\input{}`.
+If tables are produced by the notebook or scripts, they should be placed in `code/outputs/tables/` and included with LaTeX `\input{}`.
 
 ## Regeneration
 Run:
-
 ```bash
 make notebook
 ```
 
-This will recreate figures and tables deterministically.
+This reruns the notebook pipeline and recreates all figures and tables deterministically.
