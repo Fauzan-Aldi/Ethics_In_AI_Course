@@ -11,6 +11,7 @@ required_dirs=(
   "code/outputs/figures"
   "code/outputs/tables"
   "report"
+  "report/appendices"
   "report/archive"
   "scripts"
 )

@@ -23,6 +23,12 @@ Complete and reproducible project for AI societal and environmental impacts with
 |   |-- README.md
 |   |-- AI_at_Scale_Report.tex
 |   |-- AI_at_Scale_Report.pdf
+|   |-- appendices/
+|   |   |-- appendix_concept_handbook.tex
+|   |   |-- appendix_case_studies.tex
+|   |   |-- appendix_policy_toolkit.tex
+|   |   |-- appendix_kpi_dictionary.tex
+|   |   `-- appendix_learning_workbook.tex
 |   `-- archive/
 `-- scripts/
     |-- build_report.sh
@@ -42,3 +48,4 @@ Complete and reproducible project for AI societal and environmental impacts with
 - Primary source report content is preserved under `report/archive/`.
 - Regulatory framework report is retained under `report/archive/`.
 - Canonical report contract: source is `report/AI_at_Scale_Report.tex` and artifact is `report/AI_at_Scale_Report.pdf`.
+- The canonical report is enforced to build at a minimum of 20 pages and includes structured learning appendices.
