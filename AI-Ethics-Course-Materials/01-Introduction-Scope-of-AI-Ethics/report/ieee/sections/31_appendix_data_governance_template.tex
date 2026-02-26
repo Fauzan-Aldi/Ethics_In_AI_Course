@@ -1,0 +1,27 @@
+\section{Appendix P: Data governance worksheet}
+% ============================================================
+
+This worksheet supports structured review of dataset governance before model training or deployment.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Data governance worksheet (sample fields).}
+\label{tab:data_governance_worksheet}
+\begin{tabular}{p{4.0cm}p{5.8cm}p{5.4cm}}
+\toprule
+\textbf{Field} & \textbf{Description} & \textbf{Evidence / Artifact} \\
+\midrule
+Dataset name and version & Unique identifier for traceability & Dataset registry \\
+Source and collection period & Where data came from and when & Datasheet \cite{datasheets2018} \\
+Consent and legal basis & Why data collection is lawful & Consent log, DPIA \cite{gdpr2016} \\
+Labeling process & Who labeled data and how & Labeling guide, QA report \\
+Known limitations & Missing groups, bias risks & Bias assessment memo \\
+Access controls & Who can read or modify data & IAM policy, audit logs \\
+Retention and deletion & When data is removed or archived & Retention policy, deletion log \\
+Sharing and reuse & External sharing constraints & Data use agreement \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

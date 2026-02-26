@@ -1,0 +1,29 @@
+\section{Appendix Q: Ethical impact assessment template}
+% ============================================================
+
+An ethical impact assessment (EIA) structures the analysis of benefits, harms, and mitigation options before deployment. The template below can be used as a lightweight EIA for course projects or early-stage deployments.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Ethical impact assessment template.}
+\label{tab:eia_template}
+\begin{tabular}{p{3.2cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Step} & \textbf{Key questions} & \textbf{Evidence / Artifact} \\
+\midrule
+Scope & What decision is automated? Who is impacted? & Scope statement \\
+Stakeholders & Who benefits and who bears risk? & Stakeholder map \\
+Benefits & What measurable benefits are expected? & Benefit hypothesis, metrics \\
+Harms & What harms are plausible and severe? & Risk register, case analysis \\
+Fairness & Which groups are at risk of disparate impact? & Subgroup metrics \cite{hardt2016} \\
+Privacy & Is data use proportional and lawful? & DPIA, consent log \cite{gdpr2016} \\
+Security & What abuse paths exist? & Threat model, red-team report \cite{nist_rmf} \\
+Mitigation & Which controls reduce the highest risks? & Mitigation plan, owners \\
+Monitoring & How will harms be detected in the wild? & Monitoring dashboard \\
+Decision & Who approves deployment and on what basis? & Approval memo, sign-off \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

@@ -1,0 +1,38 @@
+\section{Part 21 --- Data governance and measurement quality}
+% ============================================================
+
+Data quality and measurement validity are foundational to ethical AI. Many failures originate upstream in data collection and labeling rather than in model architecture. This section details governance practices that protect data integrity and reduce downstream harms.
+
+\subsection{Lifecycle stewardship}
+Data governance spans acquisition, labeling, storage, access, and deletion. Each stage must have an owner, a documented policy, and a review cadence. Datasheets provide a baseline for documenting provenance, consent, and intended uses \cite{datasheets2018}. Without these artifacts, audits devolve into informal assumptions.
+
+\subsection{Measurement error and label validity}
+Labels are measurements, not ground truth. Measurement error can encode bias when labels reflect historic discrimination or inconsistent human judgment. Quality assurance should track inter-annotator agreement, adjudication rates, and systematic error patterns. These metrics should be reported alongside model performance.
+
+\subsection{Sampling and representativeness}
+Sampling strategies should be aligned with deployment populations. If sampling differs, errors will be amplified by distribution shift \cite{dataset_shift2009}. For high-impact decisions, base rates should be reported by group and used to evaluate the feasibility of fairness constraints.
+
+\subsection{Retention, deletion, and legal compliance}
+Data retention policies should be explicit and enforceable. Regulations such as GDPR require data minimization and the ability to erase personal data when appropriate \cite{gdpr2016}. Governance programs should also define access controls and audit logging for sensitive data.
+
+\subsection{Data lifecycle risk mapping}
+\begin{table*}[t]
+\centering
+\small
+\caption{Data lifecycle risks and controls.}
+\label{tab:data_lifecycle_risks}
+\begin{tabular}{p{3.0cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Stage} & \textbf{Risk} & \textbf{Control and evidence} \\
+\midrule
+Collection & Consent not valid or outdated & Consent log, legal review \\
+Labeling & Inconsistent or biased labels & QA protocol, agreement metrics \\
+Storage & Unauthorized access or leakage & Access control, audit logs \\
+Use & Out-of-scope usage & Usage policy, monitoring \\
+Retention & Data kept beyond policy & Retention schedule, deletion audits \\
+Sharing & Third-party misuse & Data sharing agreements \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
