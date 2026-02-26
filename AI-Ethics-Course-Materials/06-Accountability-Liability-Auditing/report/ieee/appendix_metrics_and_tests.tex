@@ -1,0 +1,88 @@
+\section{Metrics, Tests, and Thresholds Reference}
+This appendix provides a consolidated reference for evaluation metrics, statistical tests, and thresholding strategies
+used in accountability programs. Teams should select a subset appropriate to the domain and document their rationale.
+
+\subsection{Classification metrics}
+Let TP, FP, FN, TN be confusion matrix counts.
+\begin{align}
+\mathrm{Accuracy} &= \frac{TP + TN}{TP + FP + FN + TN}, \\
+\mathrm{Precision} &= \frac{TP}{TP + FP}, \\
+\mathrm{Recall} &= \frac{TP}{TP + FN}, \\
+\mathrm{F1} &= 2\frac{\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}, \\
+\mathrm{Balanced\ Accuracy} &= \frac{1}{2}(\mathrm{TPR}+\mathrm{TNR}).
+\end{align}
+
+\subsection{Regression metrics}
+For continuous targets $y$ and predictions $\hat{y}$:
+\begin{align}
+\mathrm{MAE} &= \frac{1}{N}\sum_{i=1}^N |y_i - \hat{y}_i|, \\
+\mathrm{RMSE} &= \sqrt{\frac{1}{N}\sum_{i=1}^N (y_i-\hat{y}_i)^2}, \\
+\mathrm{R^2} &= 1 - \frac{\sum (y_i-\hat{y}_i)^2}{\sum (y_i-\bar{y})^2}.
+\end{align}
+
+\subsection{Calibration metrics}
+Brier score and ECE quantify calibration error. Calibration plots should be included for high-impact systems and
+reviewed at each major release.
+
+\subsection{Fairness metrics}
+Common criteria include:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Disparate impact (DI):} ratio of selection rates between groups.
+  \item \textbf{Equal opportunity:} equal TPR across groups.
+  \item \textbf{Equalized odds:} equal TPR and FPR across groups.
+  \item \textbf{Calibration:} predicted probabilities align with empirical frequencies per group.
+\end{itemize}
+
+\subsection{Uncertainty and abstention}
+Abstention reduces risk by deferring uncertain cases to human review. A simple abstain rule uses a confidence
+interval or conformal threshold. Monitoring should track abstention rate and manual review outcomes.
+
+\subsection{Drift detection}
+Drift metrics compare training and production distributions:
+\begin{itemize}[leftmargin=*]
+  \item PSI (population stability index)
+  \item KS statistic (supremum distance between CDFs)
+  \item JS divergence (symmetrized KL divergence)
+  \item MMD (kernel-based divergence)
+\end{itemize}
+
+\subsection{Privacy and data protection checks}
+Data protection checks include k-anonymity, l-diversity, and differential privacy budgets. For sensitive domains,
+privacy risk should be evaluated alongside model performance.
+
+\subsection{Threshold selection}
+Thresholds should be chosen using expected cost or policy constraints. Document cost assumptions, acceptable false
+positive and false negative rates, and any regulatory requirements.
+
+\subsection{Bootstrap confidence intervals}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def bootstrap_ci(values, n_boot=1000, alpha=0.05):
+    values = np.asarray(values)
+    stats = []
+    for _ in range(n_boot):
+        sample = np.random.choice(values, size=len(values), replace=True)
+        stats.append(sample.mean())
+    lo = np.percentile(stats, 100 * (alpha / 2))
+    hi = np.percentile(stats, 100 * (1 - alpha / 2))
+    return lo, hi
+\end{lstlisting}
+
+\subsection{Permutation test for fairness gaps}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def perm_test_gap(metric_a, metric_b, n_perm=1000):
+    metric_a = np.asarray(metric_a)
+    metric_b = np.asarray(metric_b)
+    observed = metric_a.mean() - metric_b.mean()
+    combined = np.concatenate([metric_a, metric_b])
+    count = 0
+    for _ in range(n_perm):
+        np.random.shuffle(combined)
+        a = combined[: len(metric_a)]
+        b = combined[len(metric_a) :]
+        if abs(a.mean() - b.mean()) >= abs(observed):
+            count += 1
+    return count / n_perm
