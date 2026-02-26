@@ -675,19 +675,27 @@ with open("audit_metrics.json", "w") as f:
 
 \subsection{Health}
 
-Health data often encode access to care rather than true need. Labels such as ``diagnosis'' or ``treatment'' can reflect institutional bias. Fairness audits should therefore emphasize measurement bias, missingness, and whether the decision objective aligns with health outcomes rather than utilization.
+Health data often encode access to care rather than true need. Labels such as diagnosis, utilization, or cost reflect institutional patterns and can under-count need for under-served groups. When models predict these labels, equalizing error rates can entrench disparities rather than reduce them. Audits should therefore test whether the outcome aligns with clinical need, and should separate measurement bias (missingness, coding differences) from true prevalence differences.
+
+In triage or care management, calibration by group is critical because scores are used to allocate scarce resources. Equal opportunity for high-need patients is often a more defensible target than demographic parity. Practical checks include subgroup calibration plots, sensitivity to missing data mechanisms, and audits for systematic under-diagnosis.
 
 \subsection{Finance and credit}
 
-Financial data often include proxies for socioeconomic status (credit history, zip code). These can embed historical disadvantage. Audits should consider disparate impact metrics, sensitivity to proxy removal, and the policy implications of equalizing error rates versus equalizing access.
+Financial data often include proxies for socioeconomic status (credit history, zip code), embedding historical disadvantage. Audits should consider disparate impact metrics, sensitivity to proxy removal, and the policy implications of equalizing error rates versus equalizing access.
+
+Selective labels are common: defaults are observed only for approved loans. Fairness metrics computed on the approved subset can therefore mislead. Practical audits often include reject inference, targeted manual review, or randomized approvals to reduce selection bias. Documentation should connect threshold choices to portfolio risk, access goals, and regulatory obligations such as adverse action notices.
 
 \subsection{Natural language processing}
 
 NLP systems can encode demographic and dialect biases. Labels derived from human annotation may reflect annotator bias or normative assumptions. Fairness audits should test model performance across dialects, topics, and demographic indicators, and should evaluate how errors affect downstream decisions.
 
+In content moderation, false positives can suppress speech while false negatives can allow harm. Audits should therefore report both types of errors by group, evaluate counterfactual substitutions (e.g., identity terms in neutral contexts), and include human review or red-teaming for context-sensitive cases. For generative models, prompt sensitivity and safety filter thresholds are part of the audit surface.
+
 \subsection{Computer vision}
 
-Vision models are sensitive to dataset composition. Under-representation of certain skin tones or contexts can produce systematic errors. Fairness audits should include stratified evaluation by demographic attributes, domain shift tests, and sensitivity to lighting or sensor conditions.
+Vision models are sensitive to dataset composition. Under-representation of certain skin tones, ages, or contexts can produce systematic errors. Fairness audits should include stratified evaluation by demographic attributes, domain shift tests, and sensitivity to lighting or sensor conditions.
+
+For biometric identification, false match rates and false non-match rates should be reported across groups, along with open-set rejection performance. Threshold selection is a policy decision that can trade off security and harm; audits should document the chosen operating point and test robustness under realistic image quality conditions.
 
 
 \appendices
