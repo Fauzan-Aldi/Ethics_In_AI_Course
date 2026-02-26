@@ -1,38 +1,31 @@
 # 02-Philosophical-Foundations
 
-**Topic description:** Consequentialism, deontology, virtue ethics; trolley problem; alignment problem
+## Purpose
+This topic bridges normative ethics and alignment by treating ethical theories as decision architectures that can be implemented and stress tested. It translates consequentialism, deontology, and virtue ethics into concrete reward or constraint design choices and examines their failure modes.
 
-## Structure
+## What this topic covers
+- Consequentialism, deontology, and virtue ethics as AI design patterns
+- The alignment problem framed as proxy control and specification risk
+- Moral uncertainty and value pluralism as multi objective decision making
+- Corrigibility and off switch incentives
+- Distribution shift and brittleness of ethical constraints
 
-This folder contains topic-specific material organized as follows:
+## Folder structure
+- `code/` - student and solution notebooks plus figure extraction utilities
+- `report/` - IEEE report sources, generated figures, and legacy archives
 
-- `code/` – notebooks and helper scripts for assignments and experiments
-- `report/` – IEEE report sources, figures, build outputs, and archived legacy reports
+## Where to start
+1. Read the IEEE report PDF at `report/build/AI_Ethics_PartII_IEEE.pdf`.
+2. Work through the assignment notebook in `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_student.ipynb`.
+3. Compare with the solution notebook if needed.
+
+## Key artifacts
+- `report/build/AI_Ethics_PartII_IEEE.pdf`
+- `report/src/AI_Ethics_PartII_IEEE.tex`
+- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_student.ipynb`
+- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_solution.ipynb`
+- `code/scripts/extract_notebook_outputs.py`
 
 ## Usage
-
-Run notebooks interactively from `code/`. To build the IEEE report:
-
-1. Extract figures from the solution notebook (no execution):
-   - `python3 code/scripts/extract_notebook_outputs.py`
-2. Compile the IEEE report (run twice):
-   - `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=report/build report/src/AI_Ethics_PartII_IEEE.tex`
-
-## Notes
-
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_solution.ipynb`
-- `code/notebooks/AI_Ethics_Assignment_PartII_Alignment_student.ipynb`
-- `code/scripts/extract_notebook_outputs.py`
-- `code/requirements.txt`
-
-### Report directory
-- `report/src/AI_Ethics_PartII_IEEE.tex`
-- `report/figures/` (generated plots)
-- `report/build/AI_Ethics_PartII_IEEE.pdf`
-- `report/archive/` (legacy PDFs and LaTeX sources)
+- See `code/README.md` for notebook details and dependencies.
+- See `report/README.md` for figure extraction and LaTeX build steps.
