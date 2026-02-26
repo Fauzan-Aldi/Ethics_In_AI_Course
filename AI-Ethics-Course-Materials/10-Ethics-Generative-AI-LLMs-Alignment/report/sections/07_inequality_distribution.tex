@@ -51,5 +51,29 @@ Figure~\ref{fig:within_between} compares normalized within- and between-country 
 \input{../code/outputs/tables/tab_C1_inequality_decomposition.tex}
 \end{table}
 
+\subsection{Value creation and capture}
+To proxy global value flows, we group countries into readiness clusters and simulate the share of value captured locally. Figure~\ref{fig:value_flow_main} summarizes the gap between value created and captured, while Figure~\ref{fig:capture_scatter_main} shows how capture rates scale with readiness.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_K1_value_flow_bars.png}
+\caption{Value creation vs capture by readiness cluster (synthetic).}
+\label{fig:value_flow_main}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_K2_capture_scatter.png}
+\caption{Capture rate vs readiness index (synthetic).}
+\label{fig:capture_scatter_main}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Value creation and capture by cluster (synthetic).}
+\label{tab:value_flow_main}
+\input{../code/outputs/tables/tab_K1_value_flow.tex}
+\end{table}
+
 \subsection{Interpretation}
 The distributional picture is ambiguous by construction: the same adoption trajectory can raise or lower wage dispersion depending on task reallocation, but it almost always raises the importance of capital ownership unless explicitly countered. The policy implication is to broaden participation in AI rents via taxation, profit sharing, or public ownership stakes. \cite{todo_ineq_04}

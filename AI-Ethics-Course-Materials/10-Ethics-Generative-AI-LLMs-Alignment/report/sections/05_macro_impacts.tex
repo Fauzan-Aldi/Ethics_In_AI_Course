@@ -34,5 +34,39 @@ To make the macro channel explicit, we decompose adoption-driven gains into synt
 \label{fig:prod_decomp}
 \end{figure}
 
+\subsection{Uncertainty and Monte Carlo outcomes}
+Macro gains are uncertain even under fixed adoption assumptions. Figure~\ref{fig:mc_gdp} shows a Monte Carlo distribution of global growth outcomes under the baseline parameterization. Table~\ref{tab:mc_summary} reports summary statistics used in the report narrative.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_L1_monte_carlo_gdp.png}
+\caption{Monte Carlo global GDP growth distribution (synthetic).}
+\label{fig:mc_gdp}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Monte Carlo growth summary (synthetic).}
+\label{tab:mc_summary}
+\input{../code/outputs/tables/tab_L1_monte_carlo_summary.tex}
+\end{table}
+
+\subsection{Sensitivity to key parameters}
+Figure~\ref{fig:mc_tornado} shows a tornado-style sensitivity analysis for the mean growth rate, highlighting which parameters most strongly shift the expected macro outcome.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_L2_sensitivity_tornado.png}
+\caption{Sensitivity of mean growth to parameter shifts (synthetic).}
+\label{fig:mc_tornado}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity inputs and effects (synthetic).}
+\label{tab:mc_sensitivity}
+\input{../code/outputs/tables/tab_L2_sensitivity_inputs.tex}
+\end{table}
+
 \subsection{Interpretation}
 The primary macro lesson is conditionality: strong gains require rapid diffusion, broad adoption, and a high pass-through of cost savings to output. If adoption is slower or if rents dominate, gains are smaller and more concentrated. This motivates the scenario analysis in Section~\ref{sec:scenarios}.
