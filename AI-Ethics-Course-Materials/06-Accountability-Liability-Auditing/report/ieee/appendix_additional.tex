@@ -1,0 +1,82 @@
+\section{Additional Operational References}
+
+\subsection{Risk Scenario Catalog (Illustrative)}
+\begin{itemize}[leftmargin=*]
+  \item Model recommends unsafe actions in edge cases, causing physical harm.
+  \item Training data encodes historical bias leading to disparate outcomes.
+  \item Data shift reduces performance for a protected subgroup.
+  \item Model outputs sensitive personal information through memorization.
+  \item Prompt injection alters system behavior or bypasses safety filters.
+  \item Label leakage inflates validation performance and masks failure modes.
+  \item Evaluation excludes high-risk populations, creating blind spots.
+  \item Monitoring thresholds are set too high to detect early drift.
+  \item Human reviewers override model outputs inconsistently.
+  \item Deployed model differs from evaluated model due to configuration drift.
+  \item Vendor updates a foundation model without notification.
+  \item Incident response is delayed due to unclear ownership.
+  \item Audit evidence cannot be reconstructed after staff turnover.
+  \item Output explanations are misleading or inconsistent with model behavior.
+  \item Data retention exceeds policy or jurisdictional limits.
+  \item Security testing fails to identify jailbreak or adversarial prompts.
+  \item Logging omits critical context needed for dispute resolution.
+  \item Appeals process lacks visibility or response timelines.
+  \item Performance degradation is not reported to stakeholders.
+  \item Model deployment in a new jurisdiction violates local requirements.
+\end{itemize}
+
+\subsection{Fairness Test Plan Example}
+\begin{enumerate}[leftmargin=*]
+  \item Define protected attributes and groups for evaluation.
+  \item Select fairness metrics appropriate to the decision context.
+  \item Establish baseline performance and subgroup parity thresholds.
+  \item Run subgroup analysis on validation and recent production data.
+  \item Document observed gaps and conduct error analysis.
+  \item Apply mitigation strategies if thresholds are violated.
+  \item Re-evaluate after mitigation and record residual risk.
+  \item Include fairness results in the release gate package.
+\end{enumerate}
+
+\subsection{Monitoring Dashboard Fields}
+\begin{itemize}[leftmargin=*]
+  \item Current model version and deployment timestamp.
+  \item Overall accuracy and calibration trend over time.
+  \item Subgroup parity metrics and thresholds.
+  \item Input drift indicators (PSI, KL, JS divergence).
+  \item Incident count and time since last incident.
+  \item Open remediation tasks and owner assignments.
+\end{itemize}
+
+\subsection{Legal Discovery Preparation Checklist}
+\begin{itemize}[leftmargin=*]
+  \item Maintain immutable copies of evaluation reports per release.
+  \item Ensure retention of logs necessary to reconstruct decisions.
+  \item Document sign-offs and residual risk acceptance.
+  \item Preserve monitoring reports and incident postmortems.
+  \item Ensure vendor contracts allow access to necessary evidence.
+\end{itemize}
+
+\subsection{Change Management Log Template}
+\begin{itemize}[leftmargin=*]
+  \item Change ID, date, and owner.
+  \item Description of change and rationale.
+  \item Affected datasets, models, and downstream systems.
+  \item Evaluation results after change.
+  \item Approvals and sign-off records.
+\end{itemize}
+
+\subsection{Stakeholder Communication Plan}
+\begin{itemize}[leftmargin=*]
+  \item Internal stakeholders: engineering, compliance, legal, product.
+  \item External stakeholders: regulators, customers, affected individuals.
+  \item Communication timelines for incidents and material updates.
+  \item Templates for notices, press statements, and user alerts.
+\end{itemize}
+
+\subsection{Public Transparency Report Outline}
+\begin{itemize}[leftmargin=*]
+  \item Purpose and scope of the AI system.
+  \item Summary of datasets and evaluation methodology.
+  \item Key risks identified and mitigation measures.
+  \item Monitoring results and incident history (high level).
+  \item Contact information for inquiries or appeals.
+\end{itemize}
