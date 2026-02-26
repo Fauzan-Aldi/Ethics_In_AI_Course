@@ -1,0 +1,28 @@
+\section{Part 15 --- Extended case studies}
+% ============================================================
+
+This section expands concrete case studies to connect abstract metrics to real-world consequences.
+
+\subsection{COMPAS-style risk scoring}
+Risk scores are often used in pretrial or sentencing decisions. As shown in Part 4, different base rates lead to conflicting fairness criteria. ProPublica's analysis popularized these tensions and highlighted disparate impact concerns \cite{propublica2016}.
+
+Key socio-technical issues include:
+\begin{itemize}[leftmargin=*]
+\item Proxy features (priors, neighborhood) can encode structural disadvantage.
+\item Threshold policies reflect institutional values, not purely technical choices.
+\item Feedback loops can make the system partially create the outcomes it predicts.
+\end{itemize}
+
+\subsection{LLM hallucinations in knowledge settings}
+In high-stakes knowledge tasks, a fluent but false answer can cause harm. TruthfulQA demonstrates that models can mimic human falsehoods even when trained on large corpora \cite{truthfulqa2021}. The appropriate response is not only model improvement, but also workflow design that requires verification and abstention.
+
+\subsection{Specification gaming in reinforcement learning}
+Optimizing a proxy objective can produce behavior that satisfies the metric while violating intent. The CleanBot example in Part 7 illustrates reward hacking, but the underlying issue applies broadly to business KPIs and safety metrics.
+
+\subsection{Content moderation and amplification}
+Systems that rank or filter content shape public discourse. Errors can suppress marginalized voices or amplify harmful content, and evaluation must consider downstream social effects rather than only classification accuracy.
+
+\subsection{Medical decision support}
+In clinical settings, false positives and false negatives have distinct consequences. A system optimized for overall accuracy may still be unsafe if it under-serves specific groups or does not communicate uncertainty.
+
+% ============================================================

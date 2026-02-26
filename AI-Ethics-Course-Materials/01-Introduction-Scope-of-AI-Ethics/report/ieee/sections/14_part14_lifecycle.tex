@@ -1,0 +1,48 @@
+\section{Part 14 --- Lifecycle engineering and monitoring}
+% ============================================================
+
+Ethical performance depends on the full system lifecycle, not just the model. This section outlines the end-to-end pipeline and the controls needed at each stage.
+
+\subsection{Lifecycle stages}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Problem framing:} define stakeholders, objectives, and acceptable trade-offs.
+\item \textbf{Data collection and labeling:} document sources, consent, and representativeness.
+\item \textbf{Model training:} ensure reproducibility, versioning, and data lineage.
+\item \textbf{Evaluation:} measure performance across groups and under stress tests.
+\item \textbf{Deployment:} integrate with workflows, provide oversight and recourse.
+\item \textbf{Monitoring:} detect drift, incidents, and emergent harms post-launch.
+\end{enumerate}
+
+NIST AI RMF emphasizes continuous governance across the lifecycle rather than a one-time audit \cite{nist_rmf}.
+
+\subsection{Technical debt and operational risk}
+Machine learning systems can accumulate hidden technical debt through data dependencies, feedback loops, and brittle pipelines \cite{sculley2015}. Ethical risk grows when monitoring and documentation are weak.
+
+\subsection{Operational controls}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Versioning:} track model, data, and feature versions for traceability.
+\item \textbf{Drift monitoring:} alert on shifts in input distributions and subgroup metrics.
+\item \textbf{Incident response:} define escalation paths and rollback procedures.
+\item \textbf{Human oversight:} ensure that high-stakes decisions remain contestable.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Lifecycle controls mapped to ethical risks.}
+\label{tab:lifecycle_controls}
+\begin{tabular}{p{3.2cm}p{6.4cm}p{5.8cm}}
+\toprule
+\textbf{Stage} & \textbf{Control} & \textbf{Risk addressed} \\
+\midrule
+Framing & Stakeholder review & Misaligned objectives, hidden harms \\
+Data & Datasheets, audits & Sampling bias, label error \cite{datasheets2018} \\
+Modeling & Reproducible training & Unverifiable results, drift \\
+Evaluation & Subgroup metrics & Hidden disparities \cite{hardt2016} \\
+Deployment & Human-in-the-loop & Over-trust, automation bias \\
+Monitoring & Drift + incident logs & Post-deployment harm \cite{nist_rmf} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

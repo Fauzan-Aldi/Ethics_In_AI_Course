@@ -1,0 +1,29 @@
+\section{Part 16 --- Evaluation protocols and evidence quality}
+% ============================================================
+
+Ethical claims about system performance depend on the quality of evaluation. This section outlines evidence standards for model assessment.
+
+\subsection{Internal validity}
+Internal validity requires that training and evaluation pipelines are reproducible, leakage-free, and properly stratified. Cross-validation and held-out splits are necessary but not sufficient in high-stakes settings.
+
+\subsection{External validity}
+External validity asks whether results transfer to deployment contexts. Dataset shift is common in real-world use \cite{dataset_shift2009}. Stress tests, out-of-distribution evaluation, and subgroup analyses help assess external validity.
+
+\subsection{Evidence tiers}
+A pragmatic evidence hierarchy:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Benchmark performance}: internal validation only.
+\item \textbf{Field simulation}: test under realistic constraints and user workflows.
+\item \textbf{Pilot deployment}: limited rollout with monitoring and safeguards.
+\item \textbf{Post-deployment monitoring}: continuous assessment and incident response.
+\end{enumerate}
+
+\subsection{Evaluation checklist}
+\begin{itemize}[leftmargin=*]
+\item Report subgroup metrics and confidence intervals.
+\item Document dataset sources and representativeness.
+\item Include robustness checks and sensitivity analyses.
+\item Provide an explicit risk-benefit justification for deployment.
+\end{itemize}
+
+% ============================================================
