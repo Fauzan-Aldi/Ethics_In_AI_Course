@@ -56,3 +56,4 @@ This checklist defines what "complete" means for this repository.
 - Generate manifest: `make manifest`
 - Validate project: `make validate`
 - Run full pipeline: `make build-all`
+- CI workflow: `.github/workflows/quality.yml`

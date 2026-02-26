@@ -36,6 +36,12 @@ make validate-content
 make build-all
 ```
 
+## 5.1 CI Validation (GitHub Actions)
+
+Quality gates are also automated in:
+
+- `.github/workflows/quality.yml`
+
 ## 6. Expected Final Outputs
 
 - `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
