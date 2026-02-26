@@ -416,6 +416,72 @@ Long-term alignment also involves societal impact. As systems scale, they can re
 \subsection{Transparency and public trust}
 Public trust depends on transparency and accountability. Even a technically aligned system can face resistance if stakeholders do not understand its purpose or governance. Transparency includes clear documentation, public reporting, and mechanisms for stakeholder input. Trust is built through consistent performance, accountability, and willingness to address harms.
 
+\subsection{Extended Comparative Analysis}
+\subsubsection{Consequentialism vs. deontology in system design}
+Consequentialist systems emphasize aggregate outcomes and often map naturally to reward maximization. Deontological systems emphasize constraints and rights, which can be expressed as hard rules or safety filters. In practice, many systems require both: consequences provide flexibility, while constraints prevent unacceptable actions.
+
+The trade-off is between optimization power and safety guarantees. Consequentialism can exploit proxies, while deontology can be brittle when constraints are incomplete. Hybrid designs typically yield the most reliable performance.
+
+\subsubsection{Virtue ethics vs. rule-based systems}
+Virtue ethics emphasizes learned dispositions and context sensitivity, which aligns with imitation learning. Rule-based systems emphasize explicit constraints, which are easier to audit but may fail in ambiguous contexts. The comparison highlights a tension between flexibility and explicit accountability.
+
+In practice, virtue-style policies benefit from diverse demonstrations, while rule-based systems benefit from explicit exception handling. Combining the two can yield better generalization without sacrificing transparency.
+
+\subsubsection{Soft vs. hard constraints}
+Soft constraints encode prohibitions as penalties, allowing violations when incentives are strong. Hard constraints forbid violations entirely. Soft constraints provide flexibility but risk catastrophic failures if penalties are miscalibrated.
+
+Hard constraints reduce catastrophic risk but can cause inefficiency or brittleness. A common practice is to use hard constraints for safety-critical rules and soft constraints for less critical trade-offs.
+
+\subsubsection{Proxy metrics vs. direct evaluation}
+Proxy metrics are often necessary, but they can diverge from the intended value. Direct evaluation, such as human review, is expensive but more reliable. The trade-off is cost versus fidelity.
+
+A robust approach uses proxies for scale and direct evaluation for calibration and audit. This layered approach mitigates Goodhart effects while keeping evaluation feasible.
+
+\subsubsection{Interpretability vs. performance}
+Highly interpretable models may be less accurate than complex black-box models, but they are easier to audit. Performance-optimized models may be more effective but harder to explain and regulate.
+
+The choice depends on domain risk. In high-stakes settings, interpretability can outweigh marginal performance gains. In low-stakes settings, performance may dominate.
+
+\subsubsection{Risk sensitivity vs. expected value}
+Expected-value optimization can ignore tail risks. Risk-sensitive optimization, such as CVaR, prioritizes worst-case outcomes. The trade-off is between average performance and catastrophic risk reduction.
+
+For safety-critical applications, risk sensitivity is often justified. For routine applications, expected value may be sufficient.
+
+\subsubsection{Short-term vs. long-term objectives}
+Short-term optimization can produce immediate gains but undermine long-term welfare. Long-term objectives require careful discounting and may be harder to optimize.
+
+Balancing short and long horizons is a normative decision. In many applications, long-term impacts should be weighted more heavily than typical commercial objectives would imply.
+
+\subsubsection{Individual vs. collective welfare}
+Consequentialist aggregation can prioritize collective welfare, but it can obscure individual rights. Deontological constraints can protect individuals but may reduce aggregate welfare. The tension is central to many policy debates.
+
+In AI systems, explicit protections for individuals (privacy, non-discrimination) can mitigate this conflict without abandoning aggregate objectives.
+
+\subsubsection{Transparency vs. security}
+Transparency supports accountability and trust, but it can expose systems to gaming or adversarial abuse. Security measures can reduce vulnerability but may limit transparency.
+
+Balanced approaches involve selective transparency: disclose general principles and performance metrics while protecting sensitive implementation details.
+
+\subsubsection{Automation vs. human judgment}
+Automation increases scale and consistency but may miss context-specific nuances. Human judgment provides flexibility but can introduce bias or inconsistency. The best systems often integrate both.
+
+Human-in-the-loop designs are especially valuable in high-stakes domains, while automation can handle routine cases with clear rules.
+
+\subsubsection{Centralized vs. decentralized governance}
+Centralized governance can enforce consistent standards and rapid response, but it risks imposing a single value framework on diverse contexts. Decentralized governance enables local adaptation and participation, yet it can fragment accountability and create uneven safeguards.
+
+A pragmatic approach is layered governance: central standards for safety and rights, coupled with local adaptation for domain-specific values and norms.
+
+\subsubsection{Static vs. adaptive objectives}
+Static objectives are easier to audit and reproduce but may become obsolete as conditions change. Adaptive objectives allow learning from new data and feedback, but they risk drifting away from original commitments.
+
+Mitigating drift requires explicit update protocols, change logs, and periodic review by stakeholders. Adaptive systems should include guardrails that preserve core commitments even as goals are refined.
+
+\subsubsection{Open vs. closed deployment}
+Open deployment can foster transparency, external auditing, and broad innovation, yet it can increase misuse risk and reduce control over downstream applications. Closed deployment offers tighter governance but can obscure assumptions and limit external scrutiny.
+
+Hybrid approaches combine controlled access with transparency reports, red-team programs, and clear usage policies to balance accountability and security.
+
 \section{Extended Scenario Analysis}
 This section provides additional scenario analyses that integrate technical and ethical considerations.
 

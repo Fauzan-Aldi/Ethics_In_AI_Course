@@ -1,0 +1,41 @@
+\section{Part 18 --- Security, abuse, and adversarial ML}
+% ============================================================
+
+Security failures are ethical failures when they expose people to harm or enable misuse. AI systems introduce new attack surfaces: training data, model parameters, inference APIs, and downstream integrations. This section summarizes common threats and practical controls.
+
+\subsection{Threat surface overview}
+Threats include data poisoning, model stealing, prompt injection, input manipulation, and misuse of outputs. Many attacks exploit the gap between training and deployment. A comprehensive threat model should enumerate assets, adversaries, and worst-case outcomes, then map them to controls and monitoring signals \cite{nist_rmf}.
+
+\subsection{Adversarial examples and robustness}
+Small, targeted perturbations can cause misclassification in high-dimensional models \cite{goodfellow2014}. Robustness testing should include adversarial evaluation, stress tests under realistic noise, and checks for spurious correlations. In practice, robustness is not a single metric but a portfolio of evaluations aligned to the deployment context.
+
+\subsection{Data poisoning and supply chain risks}
+If training data can be influenced by adversaries, models may be steered toward unsafe behaviors. Supply chain risk extends to third-party datasets, pre-trained models, and open-source dependencies. Mitigations include provenance tracking, data validation, and reproducible training pipelines with integrity checks.
+
+\subsection{Privacy attacks and leakage}
+Models can reveal sensitive information through memorization, membership inference, or inversion attacks. Differential privacy provides a formal framework for limiting leakage at the cost of accuracy \cite{dwork2006}. Compliance obligations such as GDPR require lawful processing, data minimization, and impact assessments \cite{gdpr2016}.
+
+\subsection{Abuse testing and red teaming}
+Security is a continuous process. Red teaming explores abuse paths, while blue teaming implements monitoring and response. Evidence of control maturity includes incident runbooks, logging, and rollback procedures \cite{nist_rmf}. These artifacts should be reviewed regularly as the system evolves.
+
+\subsection{Threat-control mapping}
+\begin{table*}[t]
+\centering
+\small
+\caption{Security threat categories and controls.}
+\label{tab:security_controls}
+\begin{tabular}{p{3.4cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Threat} & \textbf{Failure mode} & \textbf{Control and evidence} \\
+\midrule
+Adversarial inputs & Targeted perturbations induce errors & Adversarial evaluation, robustness tests \cite{goodfellow2014} \\
+Data poisoning & Training data corruption shifts behavior & Data validation, provenance checks, pipeline integrity \\
+Model extraction & API misuse reveals model behavior & Rate limits, watermarking, access control \\
+Privacy leakage & Sensitive data inferred from outputs & Differential privacy, access logging \cite{dwork2006} \\
+Prompt injection & Instruction hijacking in LLM workflows & Input filtering, tool scoping, guardrails \\
+Supply chain risk & Compromised dependencies or models & Dependency audits, signed artifacts, reproducible builds \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

@@ -968,6 +968,138 @@ Documentation drift & High & Medium & High & Program manager & Mandatory changel
 \bottomrule
 \end{longtable}
 
+\section{Governance Appendix A: Audit Artifact Inventory}
+\subsection{Minimum Evidence Package}
+Every release should produce a structured evidence package that can be reviewed independently of the engineering team that performed the deployment. Table~\ref{tab:audit_artifacts} defines a practical minimum.
+
+\begin{longtable}{p{3.3cm}p{4.2cm}p{2.1cm}p{2.2cm}p{2.1cm}p{2.1cm}}
+\caption{Audit artifact inventory and stewardship requirements.}
+\label{tab:audit_artifacts}\\
+\toprule
+Artifact & Required fields & Owner & Cadence & Retention & Access tier \\
+\midrule
+\endfirsthead
+\toprule
+Artifact & Required fields & Owner & Cadence & Retention & Access tier \\
+\midrule
+\endhead
+Model registry snapshot & Model ID, objective weights, training data window, eval commit hash & ML lead & Per release & 24 months & Internal restricted \\
+Policy threshold sheet & Gate values, rationale, approval signatures, effective date & Governance chair & Per change & 36 months & Internal restricted \\
+Experiment run ledger & Seed list, metrics, confidence intervals, ablation notes & Research lead & Per experiment & 24 months & Internal standard \\
+UI intervention changelog & Variant IDs, target cohorts, expected effect, rollback trigger & Product lead & Per release & 24 months & Internal standard \\
+Reviewer calibration report & Agreement scores, drift slices, corrective actions & Oversight lead & Monthly & 24 months & Internal restricted \\
+Incident report packet & Timeline, impact estimate, mitigations, owner actions & Incident commander & Per incident & 60 months & Internal restricted \\
+Data governance report & Collection classes, retention map, deletion/export SLA outcomes & Privacy lead & Monthly & 36 months & Internal restricted \\
+User communication archive & Public notices, in-product alerts, FAQ updates & Comms owner & Per incident/release & 24 months & Internal standard \\
+Audit log integrity proof & Log coverage checks, tamper-evidence checksums, gap analysis & Platform lead & Weekly & 24 months & Internal restricted \\
+Rollback verification record & Rollback test date, elapsed time, failure points, fixes & SRE lead & Quarterly & 24 months & Internal restricted \\
+\bottomrule
+\end{longtable}
+
+\subsection{Artifact Quality Rules}
+Artifacts should follow three quality constraints:
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Completeness:} no critical field omissions for any release decision.
+  \item \textbf{Traceability:} each artifact links to immutable commit IDs and version tags.
+  \item \textbf{Reviewability:} non-author reviewers can reproduce key claims within bounded time.
+\end{enumerate}
+
+\section{Governance Appendix B: Standards and Control Mapping}
+\subsection{Crosswalk Method}
+Controls are mapped to widely used governance frameworks to reduce compliance fragmentation. Table~\ref{tab:standards_map} shows a practical crosswalk from internal controls to external expectations.
+
+\begin{longtable}{p{1.7cm}p{4.0cm}p{2.0cm}p{2.5cm}p{2.5cm}p{3.3cm}}
+\caption{Illustrative standards mapping from internal controls to external frameworks.}
+\label{tab:standards_map}\\
+\toprule
+Control ID & Internal control statement & NIST AI RMF function & OECD principle & UNESCO theme & Primary audit evidence \\
+\midrule
+\endfirsthead
+\toprule
+Control ID & Internal control statement & NIST AI RMF function & OECD principle & UNESCO theme & Primary audit evidence \\
+\midrule
+\endhead
+C-01 & Explicit harm/autonomy constraints in ranking objective & Measure/Manage & Human-centered values & Human rights and dignity & Model registry snapshot \\
+C-02 & Risk-tiered escalation (HOTL/HITL) for high-severity content & Govern/Manage & Robustness and safety & Accountability and oversight & Policy threshold sheet \\
+C-03 & Worst-group harm gate before production expansion & Measure/Manage & Fairness & Non-discrimination & Experiment run ledger \\
+C-04 & Transparency and provenance display for high-impact items & Govern/Map & Transparency and explainability & Transparency and explainability & UI intervention changelog \\
+C-05 & Incident paging and rollback readiness requirement & Manage & Accountability & Responsibility and remedy & Incident report packet \\
+C-06 & Reviewer calibration and drift monitoring program & Measure/Manage & Robustness and safety & Human oversight & Reviewer calibration report \\
+C-07 & Data minimization and deletion/export SLA controls & Govern/Map & Privacy and security & Data governance & Data governance report \\
+C-08 & Release approval with cross-functional signatures & Govern & Accountability & Multi-stakeholder governance & Approval records \\
+C-09 & Periodic adversarial stress testing & Measure/Manage & Robustness and safety & Risk prevention & Red-team reports \\
+C-10 & Public-facing change and limitation communication & Govern & Transparency and accountability & Public awareness and literacy & User communication archive \\
+\bottomrule
+\end{longtable}
+
+\subsection{Control Maturity Levels}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Level 1 (Documented):} policy exists but evidence is inconsistent.
+  \item \textbf{Level 2 (Operational):} policy executes on a defined cadence with owners.
+  \item \textbf{Level 3 (Assured):} policy has audit-grade evidence and tested failure response.
+\end{itemize}
+Maturity tracking helps prioritize compliance investment where residual risk is highest.
+
+\section{Governance Appendix C: Compliance Workflow Playbooks}
+\subsection{Workflow 1: Pre-release Certification}
+\begin{enumerate}[leftmargin=1.2em]
+  \item Compile release evidence package (model, policy, UI, operations artifacts).
+  \item Validate gate metrics and uncertainty bounds.
+  \item Confirm reviewer capacity and rollback readiness.
+  \item Obtain approvals from product, ML, oversight, and privacy/legal owners.
+  \item Record decision, version IDs, and fallback plan in release ledger.
+\end{enumerate}
+
+\subsection{Workflow 2: Controlled Change Management}
+Any change to objectives, thresholds, or high-impact UI requires:
+\begin{enumerate}[leftmargin=1.2em]
+  \item change request with rationale and expected metric movement,
+  \item staged deployment plan with rollback trigger definitions,
+  \item shadow or limited-traffic evaluation,
+  \item sign-off by governance owner before full rollout.
+\end{enumerate}
+
+\subsection{Workflow 3: Incident Detection to Closure}
+\begin{enumerate}[leftmargin=1.2em]
+  \item alert trigger and severity classification,
+  \item immediate containment (freeze variant, route to stricter oversight),
+  \item impact scoping by cohort and worst-group slices,
+  \item root-cause analysis with traceable evidence,
+  \item corrective action tracking with completion deadlines,
+  \item re-certification before re-enablement.
+\end{enumerate}
+
+\subsection{Workflow 4: Data Rights and Privacy Requests}
+For deletion/export/consent updates:
+\begin{enumerate}[leftmargin=1.2em]
+  \item authenticate requester and validate request scope,
+  \item execute automated workflow with ticket ID linkage,
+  \item verify downstream system propagation and log completion,
+  \item report SLA adherence in periodic governance review.
+\end{enumerate}
+
+\subsection{Compliance SLA Table}
+\begin{longtable}{p{3.5cm}p{3.0cm}p{3.0cm}p{2.4cm}p{4.1cm}}
+\toprule
+Workflow event & Target SLA & Breach trigger & Owner & Escalation path \\
+\midrule
+Critical harm alert triage & 15 minutes & first missed acknowledgment & Incident commander & Safety lead then executive on-call \\
+High-severity variant freeze & 30 minutes & action not completed in window & Platform on-call & SRE manager \\
+Rollback execution test & 24 hours from trigger & rollback verification fails & SRE lead & Governance board \\
+Deletion request completion & policy-defined window & any missed SLA batch & Privacy lead & Legal and program manager \\
+Release evidence finalization & before go/no-go meeting & missing mandatory artifact & Program manager & Block release until resolved \\
+\bottomrule
+\end{longtable}
+
+\subsection{Compliance Workflow Anti-patterns}
+\begin{itemize}[leftmargin=1.2em]
+  \item approvals without traceable evidence links,
+  \item threshold updates without backtesting,
+  \item incident closure without user-facing communication where warranted,
+  \item privacy SLA reporting without downstream verification.
+\end{itemize}
+Explicit anti-pattern tracking reduces ``paper compliance'' and promotes operational integrity.
+
 \section{Learning Pathway and Study Map}
 \subsection{Target Learning Outcomes}
 After completing this report, a learner should be able to:
