@@ -1,0 +1,132 @@
+\section{Extended Audit Questionnaire}
+The following questions are designed for internal or third-party audits. They are grouped by lifecycle stage and can be
+used as a structured interview guide.
+
+\subsection{Governance and policy}
+\begin{itemize}[leftmargin=*]
+  \item Is there a documented AI policy that defines scope, prohibited uses, and accountability roles?
+  \item Are high-impact systems explicitly identified and tracked in a registry?
+  \item Is there a documented escalation path for ethical or legal concerns?
+  \item Are staff trained on accountability requirements and evidence standards?
+  \item Is there executive sponsorship for accountability decisions and risk acceptance?
+\end{itemize}
+
+\subsection{Data governance}
+\begin{itemize}[leftmargin=*]
+  \item Are data sources documented with provenance and legal basis?
+  \item Is consent or authorization documented for all data types used?
+  \item Are sensitive attributes handled according to policy and law?
+  \item Are data quality checks performed and recorded?
+  \item Are retention and deletion procedures enforced consistently?
+\end{itemize}
+
+\subsection{Model development}
+\begin{itemize}[leftmargin=*]
+  \item Is training reproducible with logged seeds and environment snapshots?
+  \item Are model changes tracked in a versioned registry?
+  \item Are training logs and hyperparameters recorded for each release?
+  \item Is feature engineering documented with rationale and risk analysis?
+  \item Are external components or foundation models documented and reviewed?
+\end{itemize}
+
+\subsection{Evaluation and testing}
+\begin{itemize}[leftmargin=*]
+  \item Are evaluation datasets documented and versioned?
+  \item Are fairness metrics selected based on decision context and justified?
+  \item Are robustness and security tests performed and recorded?
+  \item Are known limitations documented in the model card?
+  \item Are evaluation thresholds tied to release gate criteria?
+\end{itemize}
+
+\subsection{Deployment and monitoring}
+\begin{itemize}[leftmargin=*]
+  \item Are monitoring metrics defined with alert thresholds and owners?
+  \item Are runtime logs sufficient to reconstruct a decision context?
+  \item Is a rollback plan documented and tested?
+  \item Are drift or bias alerts investigated within defined SLAs?
+  \item Are monitoring dashboards reviewed on a regular cadence?
+\end{itemize}
+
+\subsection{Incident response}
+\begin{itemize}[leftmargin=*]
+  \item Is there a written incident response playbook for AI failures?
+  \item Are severity levels defined and aligned with notification obligations?
+  \item Are incidents recorded with root cause analysis and corrective actions?
+  \item Is postmortem learning incorporated into updates or training?
+  \item Are regulators or impacted individuals notified when required?
+\end{itemize}
+
+\subsection{Vendor and supplier governance}
+\begin{itemize}[leftmargin=*]
+  \item Do contracts require documentation and change notifications?
+  \item Are audit rights and evidence access included in supplier agreements?
+  \item Is vendor incident history reviewed and documented?
+  \item Are vendor evaluation methodologies documented and assessed?
+  \item Are data usage and retention commitments contractually enforced?
+\end{itemize}
+
+\section{Release Gate Checklist (Detailed)}
+\begin{itemize}[leftmargin=*]
+  \item AIA completed, reviewed, and signed by accountable owners.
+  \item Model card completed with intended use, limitations, and monitoring plan.
+  \item Datasheet completed with provenance and legal basis.
+  \item Evaluation report meets performance and fairness thresholds.
+  \item Robustness and security tests completed.
+  \item Monitoring dashboards configured with alert thresholds.
+  \item Rollback plan documented and tested.
+  \item Incident response on-call coverage confirmed.
+\end{itemize}
+
+\section{Monitoring Metrics Catalog}
+\begin{itemize}[leftmargin=*]
+  \item Accuracy and calibration drift over time.
+  \item Subgroup parity metrics (disparate impact, equal opportunity gaps).
+  \item Distribution shift metrics (PSI, KL divergence, JS divergence).
+  \item Input anomaly detection rates.
+  \item Output toxicity or unsafe content rates for GenAI.
+  \item User complaint and appeal volume.
+  \item Time to detect and time to remediate incidents.
+\end{itemize}
+
+\section{Procurement Due Diligence Checklist}
+\begin{itemize}[leftmargin=*]
+  \item Vendor provides model card, evaluation report, and datasheet.
+  \item Vendor discloses training data policy and use of personal data.
+  \item Vendor documents update cadence and change notification process.
+  \item Vendor provides incident response workflow and past incident history.
+  \item Vendor confirms logging support for traceability.
+  \item Vendor provides access to audit evidence when required.
+\end{itemize}
+
+\section{Human Oversight Playbook}
+\begin{itemize}[leftmargin=*]
+  \item Define human review thresholds and escalation triggers.
+  \item Provide training for reviewers on decision context and biases.
+  \item Require second-level review for high-risk decisions.
+  \item Ensure reviewers can override automated recommendations.
+  \item Log human decisions and reasons for overrides.
+\end{itemize}
+
+\section{Glossary (Extended)}
+\begin{description}[leftmargin=!,labelwidth=4.2cm]
+  \item[Accountability] The capacity to explain, justify, and remedy AI outcomes based on evidence and governance.
+  \item[Audit readiness] The ability to provide complete evidence for a system's lifecycle on demand.
+  \item[Artifact bundle] The collection of records that demonstrate due care across the ML lifecycle.
+  \item[Bias audit] Structured assessment of performance disparities across groups.
+  \item[Change control] Formal process to approve and track model or data updates.
+  \item[Contestability] Mechanism enabling affected users to challenge a decision.
+  \item[Datasheet] Documentation of dataset provenance, composition, and limitations.
+  \item[Drift] Changes in input or outcome distributions that degrade performance or fairness.
+  \item[Evidence index] A structured listing of artifacts for each model release.
+  \item[Human oversight] Operational controls ensuring meaningful human review in high-impact decisions.
+  \item[Impact assessment] Structured analysis of risks, mitigations, and monitoring plans.
+  \item[Incident] A failure or anomaly that triggers escalation and investigation.
+  \item[Model card] Documentation of model behavior, intended use, and limitations.
+  \item[Monitoring plan] Documented metrics, thresholds, and response procedures.
+  \item[Postmortem] Analysis of incident root causes and corrective actions.
+  \item[Residual risk] Risk remaining after mitigation, accepted with explicit sign-off.
+  \item[Risk register] Log of identified risks, owners, and mitigation status.
+  \item[Traceability] Ability to reconstruct how a specific decision was produced.
+  \item[Transparency notice] User-facing disclosure of AI involvement in decisions.
+  \item[Vendor governance] Contractual and operational controls for third-party AI systems.
+\end{description}
