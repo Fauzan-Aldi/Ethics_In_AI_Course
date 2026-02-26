@@ -1,0 +1,404 @@
+\section{Replication and Methods Companion: Data, Assumptions, and Extension Protocols}
+
+This appendix documents a full replication-oriented methods layer.
+It is designed to help students and practitioners understand what is reproducible in this repository,
+what is illustrative,
+and how to extend the pipeline responsibly.
+
+\subsection{Purpose and scope}
+
+The repository includes deterministic synthetic artifacts for educational reproducibility.
+These artifacts support transparent reasoning about policy dashboards,
+scenario comparison,
+and reporting workflows.
+They are not substitutes for official statistics or validated causal estimates.
+
+\subsection{Reproducibility contract}
+
+The reproducibility contract has four parts:
+\begin{enumerate}
+\item deterministic synthetic data generation,
+\item stable output paths for figures and tables,
+\item scripted report build with explicit assertions,
+\item scripted structural checks for repository completeness.
+\end{enumerate}
+
+This contract ensures that a new user can rebuild the same artifact structure
+without manual hidden steps.
+
+\subsection{Data-generation design principles}
+
+The synthetic data pipeline should follow three principles:
+\begin{itemize}
+\item \textbf{Determinism:} fixed random seed and explicit parameter values.
+\item \textbf{Traceability:} clear schema and transformation steps.
+\item \textbf{Pedagogical realism:} plausible relationships without claiming empirical truth.
+\end{itemize}
+
+\subsection{Core schema and semantic meaning}
+
+The generated panel dataset uses stable columns including:
+\begin{itemize}
+\item country,
+\item year,
+\item GDP proxy,
+\item AI adoption proxy,
+\item inequality proxy,
+\item energy/emissions proxy variables.
+\end{itemize}
+
+Each variable is intentionally interpretable.
+The purpose is to teach analytic workflow,
+not maximize statistical sophistication.
+
+\subsection{Variable dictionary and educational interpretation}
+
+\paragraph{Country.}
+Represents a panel unit.
+In synthetic settings,
+country identifiers are placeholders for comparative analysis logic.
+
+\paragraph{Year.}
+Provides temporal ordering.
+Users can test trend decomposition,
+lag structures,
+and dashboard construction.
+
+\paragraph{GDP proxy.}
+A synthetic productivity/economic output indicator.
+Useful for demonstrating growth decomposition and scenario comparison.
+
+\paragraph{AI adoption proxy.}
+Represents relative diffusion of AI-enabled workflows.
+Can be used for simple exposure analyses.
+
+\paragraph{Inequality proxy.}
+Represents distribution outcomes.
+Supports educational exercises on pass-through and concentration narratives.
+
+\paragraph{Energy/emissions proxies.}
+Represents deployment intensity and ecological pressure channels.
+Supports rebound and intensity analysis.
+
+\subsection{Data-generation workflow (conceptual)}
+
+A standard generation cycle includes:
+\begin{enumerate}
+\item define baseline country profiles,
+\item simulate adoption trajectories,
+\item map adoption to productivity and distribution proxies,
+\item map deployment to energy/emissions proxies,
+\item export panel CSV,
+\item generate figures and LaTeX table fragments.
+\end{enumerate}
+
+\subsection{Assumption ledger}
+
+A methods appendix should keep an explicit assumption ledger,
+including:
+\begin{itemize}
+\item diffusion-speed assumptions,
+\item elasticity assumptions,
+\item pass-through assumptions,
+\item ecological-intensity assumptions,
+\item noise and variance settings.
+\end{itemize}
+
+When users change one assumption,
+all affected outputs should be traceable.
+
+\subsection{Sensitivity-analysis protocol}
+
+To avoid overconfidence,
+users should run sensitivity sweeps across key parameters.
+A minimal protocol includes:
+\begin{enumerate}
+\item define baseline parameter set,
+\item vary one parameter at a time,
+\item run combined stress scenarios,
+\item compare directional stability of conclusions,
+\item document which claims remain robust.
+\end{enumerate}
+
+\subsection{Scenario templates for educational use}
+
+\subsubsection{Template A: broad diffusion scenario}
+
+Assume moderate-fast adoption across sectors,
+moderate concentration,
+and partial pass-through.
+Expected pattern: rising productivity,
+mixed labor outcomes,
+and manageable ecological pressure if clean power expands.
+
+\subsubsection{Template B: concentrated acceleration scenario}
+
+Assume fast frontier gains,
+slow SME diffusion,
+and low pass-through.
+Expected pattern: visible output gains with higher inequality pressure,
+entry-path stress,
+and stronger concentration concerns.
+
+\subsubsection{Template C: constrained transition scenario}
+
+Assume adoption bottlenecks,
+skills mismatch,
+and energy constraints.
+Expected pattern: uneven gains,
+regional divergence,
+and policy pressure on capacity building.
+
+\subsection{Figure-generation guidance}
+
+Figures should prioritize interpretability over visual complexity.
+Recommended design rules:
+\begin{itemize}
+\item consistent axis labels and units,
+\item explicit scenario legend,
+\item readable typography for report embedding,
+\item no decorative styling that obscures interpretation,
+\item stable filenames for reproducible references.
+\end{itemize}
+
+\subsection{Table-fragment generation guidance}
+
+LaTeX table fragments should:
+\begin{itemize}
+\item avoid hardcoded report-specific assumptions,
+\item use consistent precision conventions,
+\item include concise but informative labels,
+\item support direct inclusion in IEEE report templates.
+\end{itemize}
+
+\subsection{Quality gates and automated checks}
+
+Automated checks should verify:
+\begin{enumerate}
+\item required directories and files exist,
+\item canonical report naming and structure,
+\item appendix inclusion in main source,
+\item minimum page-length requirement,
+\item successful report build artifact generation.
+\end{enumerate}
+
+Quality gates reduce silent drift in project structure over time.
+
+\subsection{Replication checklist for new contributors}
+
+A contributor should be able to:
+\begin{enumerate}
+\item set up environment,
+\item regenerate artifacts,
+\item build report,
+\item run structural checks,
+\item verify key outputs match expected locations.
+\end{enumerate}
+
+If any step requires undocumented manual intervention,
+reproducibility is incomplete.
+
+\subsection{Common reproducibility failure modes}
+
+\subsubsection{Failure mode 1: hidden environment assumptions}
+
+Examples include implicit Python version,
+missing package pins,
+or untracked local paths.
+Mitigation: explicit requirements and scripted setup.
+
+\subsubsection{Failure mode 2: unstable output filenames}
+
+If script outputs vary across runs,
+report references break.
+Mitigation: fixed naming conventions and assertions.
+
+\subsubsection{Failure mode 3: notebook-only logic}
+
+Critical logic embedded only in notebooks can reduce reproducibility.
+Mitigation: script-first artifact generation with notebook as exploratory layer.
+
+\subsubsection{Failure mode 4: untracked assumptions}
+
+Undocumented parameter changes can invalidate comparisons.
+Mitigation: assumption ledger and change log.
+
+\subsection{Extension protocol for advanced users}
+
+Advanced users can extend the pipeline in stages:
+\begin{enumerate}
+\item add new synthetic variables with documented semantics,
+\item add new scenario families and parameter sets,
+\item add sector/country modules,
+\item add robustness diagnostics,
+\item add export interfaces for downstream notebooks.
+\end{enumerate}
+
+Each extension should preserve deterministic baseline behavior.
+
+\subsection{Bridging synthetic and empirical data}
+
+When moving toward empirical analysis,
+users should follow a staged approach:
+\begin{enumerate}
+\item retain synthetic pipeline for debugging and teaching,
+\item introduce empirical datasets with documented provenance,
+\item define cleaning and harmonization procedures,
+\item separate descriptive analysis from causal claims,
+\item add data governance and legal compliance checks.
+\end{enumerate}
+
+\subsection{Evidence-quality guardrails for interpretation}
+
+Reproducibility does not guarantee empirical truth.
+Users should guard against:
+\begin{itemize}
+\item over-interpreting synthetic correlations,
+\item treating scenario outputs as forecasts,
+\item conflating model consistency with real-world validity.
+\end{itemize}
+
+Educational outputs should explicitly communicate these limits.
+
+\subsection{Methods for uncertainty communication}
+
+A robust report should communicate uncertainty using:
+\begin{itemize}
+\item ranges rather than point certainty,
+\item scenario comparison tables,
+\item confidence tiers for claims,
+\item clear distinction between observed evidence and hypothesis.
+\end{itemize}
+
+\subsection{Model governance for code changes}
+
+Code governance practices should include:
+\begin{itemize}
+\item semantic versioning for major pipeline changes,
+\item changelog entries for parameter updates,
+\item test outputs or snapshots for key artifacts,
+\item review checklist for interpretation implications.
+\end{itemize}
+
+\subsection{Documentation standards for methods transparency}
+
+High-quality documentation should answer:
+\begin{enumerate}
+\item What does each script do?
+\item What assumptions are encoded?
+\item Which outputs are canonical?
+\item How can results be regenerated?
+\item What limitations should readers know before interpretation?
+\end{enumerate}
+
+\subsection{Educational lab modules using this pipeline}
+
+\subsubsection{Lab 1: Baseline rebuild}
+
+Objective: run full pipeline and map artifact outputs.
+Deliverable: short report explaining data flow and contracts.
+
+\subsubsection{Lab 2: Sensitivity sweep}
+
+Objective: vary one parameter family and assess directional stability.
+Deliverable: scenario comparison memo with robustness notes.
+
+\subsubsection{Lab 3: Dashboard design}
+
+Objective: design an indicator dashboard using generated outputs.
+Deliverable: dashboard table with interpretation and policy triggers.
+
+\subsubsection{Lab 4: Policy stress-test}
+
+Objective: test a policy package under multiple synthetic scenarios.
+Deliverable: policy brief with trigger-based update plan.
+
+\subsection{Template for reproducible policy experiments}
+
+A reproducible policy experiment note should include:
+\begin{itemize}
+\item experiment objective,
+\item parameter configuration,
+\item expected directional effect,
+\item resulting output files,
+\item interpretation limits,
+\item next-step extension.
+\end{itemize}
+
+\subsection{Long-form example: end-to-end experiment narrative}
+
+Example narrative:
+A user tests whether higher adoption with weak pass-through
+can generate simultaneous productivity gains and inequality pressure.
+They increase adoption trajectory parameters,
+hold labor mobility constant,
+and reduce pass-through assumptions.
+Outputs show stronger GDP proxy growth and higher inequality proxy levels.
+Interpretation: the result illustrates a plausible channel,
+not a forecast.
+Policy implication: pair adoption support with competition and transition instruments.
+
+This narrative structure teaches disciplined interpretation under uncertainty.
+
+\subsection{Data ethics and governance in educational pipelines}
+
+Even synthetic pipelines should model responsible data practice.
+Teams should document:
+\begin{itemize}
+\item intended use and misuse boundaries,
+\item fairness considerations in variable design,
+\item transparency obligations in reporting,
+\item limitations and non-claims.
+\end{itemize}
+
+Responsible pedagogy reduces the risk of false precision and misuse.
+
+\paragraph{Advanced extension ideas.}
+
+Future extensions may include:
+\begin{itemize}
+\item Monte Carlo scenario envelopes,
+\item region-specific energy-intensity modules,
+\item labor-transition microsimulation stubs,
+\item concentration index decomposition,
+\item policy optimization under budget constraints.
+\end{itemize}
+
+Extensions should remain auditable and interpretable for students.
+
+\subsection{Replication readiness rubric}
+
+\begin{table*}[!t]
+\centering
+\caption{Replication Readiness Rubric for Educational Policy Repositories.}
+\label{tab:replication_readiness_rubric}
+\begin{tabular}{p{0.20\textwidth} p{0.24\textwidth} p{0.24\textwidth} p{0.22\textwidth}}
+\toprule
+Dimension & Basic level & Strong level & Advanced level \\
+\midrule
+Environment setup & Partial instructions; manual fixes needed & Scripted setup with pinned dependencies & Automated validation and cross-platform notes \\
+\addlinespace
+Data generation & Some outputs reproducible & Deterministic baseline with stable schema & Parameterized scenario modules with assumption ledger \\
+\addlinespace
+Artifact outputs & Outputs generated but naming inconsistent & Stable output paths and naming conventions & Output assertions and snapshot checks \\
+\addlinespace
+Report build & Manual compilation only & Scripted two-pass build with assertions & Build checks integrated with full quality gates \\
+\addlinespace
+Documentation quality & Descriptive but incomplete & Clear role-based documentation & Interpretation limits and extension protocols documented \\
+\addlinespace
+Evaluation discipline & Limited uncertainty discussion & Scenario-based interpretation and caveats & Robustness and evidence-tier framing embedded \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Synthesis.}
+
+A complete repository is not only a collection of files.
+It is a reproducible argument structure with clear contracts,
+transparent assumptions,
+and disciplined interpretation rules.
+
+This methods companion provides the operational backbone for that standard,
+so students and practitioners can learn,
+replicate,
+and extend the work with technical and analytical integrity.

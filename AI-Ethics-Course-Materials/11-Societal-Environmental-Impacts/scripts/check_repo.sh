@@ -29,10 +29,19 @@ required_files=(
   "report/AI_at_Scale_Report.tex"
   "report/AI_at_Scale_Report.pdf"
   "report/appendices/appendix_concept_handbook.tex"
+  "report/appendices/appendix_macro_labor_foundations.tex"
   "report/appendices/appendix_case_studies.tex"
+  "report/appendices/appendix_sectoral_playbooks.tex"
+  "report/appendices/appendix_country_pathways.tex"
   "report/appendices/appendix_policy_toolkit.tex"
   "report/appendices/appendix_kpi_dictionary.tex"
+  "report/appendices/appendix_data_methods_replication.tex"
   "report/appendices/appendix_learning_workbook.tex"
+  "report/appendices/appendix_teaching_companion.tex"
+  "report/appendices/appendix_casebook_simulations.tex"
+  "report/appendices/appendix_instrument_encyclopedia.tex"
+  "report/appendices/appendix_research_frontiers.tex"
+  "report/appendices/appendix_annotated_reading_notes.tex"
   "report/archive/ai_regulatory_frameworks_report.tex"
   "report/archive/ai_regulatory_frameworks_report.pdf"
   "report/archive/AI_at_Scale_Full_Report_legacy.tex"
@@ -103,10 +112,19 @@ fi
 
 for appendix in \
   "appendices/appendix_concept_handbook" \
+  "appendices/appendix_macro_labor_foundations" \
   "appendices/appendix_case_studies" \
+  "appendices/appendix_sectoral_playbooks" \
+  "appendices/appendix_country_pathways" \
   "appendices/appendix_policy_toolkit" \
   "appendices/appendix_kpi_dictionary" \
-  "appendices/appendix_learning_workbook"; do
+  "appendices/appendix_data_methods_replication" \
+  "appendices/appendix_learning_workbook" \
+  "appendices/appendix_teaching_companion" \
+  "appendices/appendix_casebook_simulations" \
+  "appendices/appendix_instrument_encyclopedia" \
+  "appendices/appendix_research_frontiers" \
+  "appendices/appendix_annotated_reading_notes"; do
   if ! rg -nF "\\input{$appendix}" report/AI_at_Scale_Report.tex >/dev/null; then
     echo "Missing appendix include in canonical report: $appendix"
     exit 1
@@ -119,8 +137,8 @@ if command -v pdfinfo >/dev/null 2>&1; then
     echo "Could not determine page count for report/AI_at_Scale_Report.pdf"
     exit 1
   fi
-  if (( page_count < 20 )); then
-    echo "Canonical report must be at least 20 pages. Current: $page_count"
+  if (( page_count < 50 )); then
+    echo "Canonical report must be at least 50 pages. Current: $page_count"
     exit 1
   fi
 fi

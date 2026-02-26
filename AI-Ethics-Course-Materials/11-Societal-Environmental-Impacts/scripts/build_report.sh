@@ -26,8 +26,8 @@ if command -v pdfinfo >/dev/null 2>&1; then
     echo "Error: could not determine page count for '$REPORT_PDF'."
     exit 1
   fi
-  if (( page_count < 20 )); then
-    echo "Error: '$REPORT_PDF' is $page_count pages; minimum required is 20 pages."
+  if (( page_count < 50 )); then
+    echo "Error: '$REPORT_PDF' is $page_count pages; minimum required is 50 pages."
     exit 1
   fi
 fi
