@@ -671,6 +671,156 @@ with open("audit_metrics.json", "w") as f:
     json.dump(metrics, f, indent=2)
 \end{verbatim}
 
+\subsection{Reusable metric functions}
+\begin{verbatim}
+def rates(yhat, y, A, g):
+    idx = (A == g)
+    yt = y[idx]
+    yp = yhat[idx]
+    tp = ((yp==1) & (yt==1)).sum()
+    fp = ((yp==1) & (yt==0)).sum()
+    fn = ((yp==0) & (yt==1)).sum()
+    tn = ((yp==0) & (yt==0)).sum()
+    tpr = tp / max(tp+fn, 1)
+    fpr = fp / max(fp+tn, 1)
+    ppv = tp / max(tp+fp, 1)
+    sel = (yp==1).mean()
+    return tpr, fpr, ppv, sel
+\end{verbatim}
+
+\subsection{Group metrics table}
+\begin{verbatim}
+rows = []
+for g in [0, 1]:
+    tpr, fpr, ppv, sel = rates(yhat, y, A, g)
+    rows.append({"g": g, "tpr": tpr, "fpr": fpr,
+                 "ppv": ppv, "sel": sel})
+df = pd.DataFrame(rows)
+print(df)
+\end{verbatim}
+
+\subsection{Missingness audit}
+\begin{verbatim}
+miss = X.isna().mean()
+miss_by_group = X.isna().groupby(A).mean()
+print(miss.sort_values(ascending=False).head(5))
+print(miss_by_group)
+\end{verbatim}
+
+\subsection{Proxy detection}
+\begin{verbatim}
+# check correlation of features with protected attribute
+corr = pd.Series(index=X.columns, dtype=float)
+for col in X.columns:
+    corr[col] = np.corrcoef(X[col], A)[0, 1]
+print(corr.abs().sort_values(ascending=False).head(5))
+\end{verbatim}
+
+\subsection{Reweighting for demographic parity}
+\begin{verbatim}
+# inverse frequency weights by group and label
+weights = np.zeros_like(y, dtype=float)
+for g in [0, 1]:
+    for yv in [0, 1]:
+        idx = (A==g) & (y==yv)
+        weights[idx] = 1.0 / max(idx.sum(), 1)
+model = LogisticRegression().fit(Xtr, ytr, sample_weight=weights)
+\end{verbatim}
+
+\subsection{Calibration by group (ECE)}
+\begin{verbatim}
+def ece(scores, y, A, g, bins=10):
+    idx = (A == g)
+    s = scores[idx]
+    yt = y[idx]
+    edges = np.linspace(0, 1, bins+1)
+    e = 0.0
+    for b in range(bins):
+        m = (s>=edges[b]) & (s<edges[b+1])
+        if m.sum() == 0:
+            continue
+        conf = s[m].mean()
+        acc = yt[m].mean()
+        e += (m.mean()) * abs(acc - conf)
+    return e
+\end{verbatim}
+
+\subsection{Equalized odds post-processing (outline)}
+\begin{verbatim}
+# for each group, compute ROC points across thresholds
+# then choose group thresholds (t0, t1) to minimize
+# accuracy loss subject to max gap <= eps
+best = None
+for t0 in grid:
+    for t1 in grid:
+        yhat = (scores >= t0) & (A==0)
+        yhat |= (scores >= t1) & (A==1)
+        tpr0, fpr0, _, _ = rates(yhat, y, A, 0)
+        tpr1, fpr1, _, _ = rates(yhat, y, A, 1)
+        gap = max(abs(tpr0-tpr1), abs(fpr0-fpr1))
+        if gap <= eps:
+            keep best by accuracy
+\end{verbatim}
+
+\subsection{Reject inference skeleton (credit)}
+\begin{verbatim}
+# observed defaults only for approved loans
+# use a simple imputation for rejected applicants
+approved = (decision == 1)
+y_obs = y[approved]
+score_obs = scores[approved]
+impute = (score_obs < 0.4).mean()
+y_imputed = y.copy()
+for i in np.where(~approved)[0]:
+    y_imputed[i] = np.random.binomial(1, impute)
+\end{verbatim}
+
+\subsection{Drift and fairness monitoring}
+\begin{verbatim}
+# compute metrics by month
+for t in months:
+    idx = (timestamp_month == t)
+    yhat = (scores[idx] >= 0.5).astype(int)
+    tpr0, fpr0, _, _ = rates(yhat, y[idx], A[idx], 0)
+    tpr1, fpr1, _, _ = rates(yhat, y[idx], A[idx], 1)
+    log_metrics(t, tpr0, tpr1, fpr0, fpr1)
+\end{verbatim}
+
+\subsection{Fairness regression test}
+\begin{verbatim}
+gap = abs(tpr0 - tpr1)
+assert gap <= 0.05, "Equal opportunity gap too large"
+\end{verbatim}
+
+\subsection{Domain example: health triage}
+\begin{verbatim}
+# predict clinical need instead of cost
+model = LogisticRegression().fit(Xtr, y_need)
+scores = model.predict_proba(Xte)[:, 1]
+for g in [0, 1]:
+    e = ece(scores, y_need, A, g, bins=10)
+    print("ECE", g, e)
+\end{verbatim}
+
+\subsection{Domain example: NLP toxicity audit}
+\begin{verbatim}
+# compare error rates by dialect group
+for g in dialect_groups:
+    idx = (dialect == g)
+    yhat = (scores[idx] >= 0.5).astype(int)
+    tpr, fpr, ppv, sel = rates(yhat, y[idx], dialect[idx], g)
+    print(g, tpr, fpr, ppv, sel)
+\end{verbatim}
+
+\subsection{Domain example: vision subgroup eval}
+\begin{verbatim}
+# compute false match rate by skin tone
+for tone in skin_tones:
+    idx = (skin_tone == tone)
+    fmr = false_match_rate(scores[idx], y[idx])
+    print(tone, fmr)
+\end{verbatim}
+
 \section{Domain-specific considerations}
 
 \subsection{Health}
@@ -1994,6 +2144,1809 @@ These activities map directly to the provided notebooks and are designed for lea
 \item Implement a fairness-regularized loss and compare to post-processing thresholds.
 \item Design a datasheet and model card for a synthetic dataset.
 \item Evaluate how a distribution shift changes calibration by group.
+\end{itemize}
+
+
+\subsection*{Extended tutorial modules}
+
+\subsection*{Module 1: Formal definitions and probabilistic foundations}
+
+This module revisits the formal objects used throughout the report and adds a deeper explanation of how the definitions arise from probability theory. The goal is to make the conditional-independence statements feel intuitive rather than symbolic. We treat fairness metrics as constraints on the joint distribution of $(A, X, Y, R, \hat{Y})$ and emphasize which variables are observed, which are latent, and which are decisions.
+
+A key point is that fairness definitions are not properties of the model alone. They are properties of the full decision system, including how labels are produced and how decisions are made. The same score can be fair or unfair depending on the decision rule or the label process.
+
+\subsection*{Module 1.1: Conditional independence as a language}
+
+Conditional independence statements are a way to claim that two variables are unrelated once a third is known. For example, $\hat{Y} \perp A$ says that the decision rate does not depend on group membership, which corresponds to demographic parity. The statement $\hat{Y} \perp A \mid Y$ says that error rates are balanced across groups once the true label is known.
+
+When interpreting these statements, remember that they describe observable distributions, not moral truths. The fact that a conditional independence holds does not imply the decision is just; it only implies that a specific statistical constraint is satisfied. This is why the report repeatedly stresses the need for governance and label legitimacy.
+
+\subsection*{Module 1.2: Risk scores and Bayes decisions}
+
+A risk score $R$ is often interpreted as an estimate of $P(Y=1\mid X)$. If the model is well calibrated, then among all cases assigned score $r$, the proportion with $Y=1$ is close to $r$. In practice, calibration by group can be violated when data quality differs across groups or when the label is biased.
+
+Decision rules convert scores into actions. A Bayes-optimal decision rule minimizes expected loss for a specified cost model. This makes explicit that the threshold is a policy choice, not a property of the model. When the cost model differs by context or group, optimal thresholds can differ. This can create tension between utility and parity.
+
+\subsection*{Module 1.3: Confusion matrix math}
+
+The confusion matrix provides the building blocks for most fairness metrics. For each group $g$, the matrix counts true positives, false positives, false negatives, and true negatives. From these counts, we compute rates like TPR, FPR, PPV, and selection rate.
+
+It is important to distinguish between prevalence $P(Y=1\mid A=g)$ and selection rate $P(\hat{Y}=1\mid A=g)$. Parity in selection rates does not imply parity in error rates, and equalized odds does not imply parity in predictive value. Understanding these distinctions prevents common misinterpretations in audit reports.
+
+\subsection*{Module 1.4: Calibration as score semantics}
+
+Calibration by group is often treated as a desirable property because it makes scores interpretable as probabilities. However, calibration is a property of groups, not individuals. Two individuals with the same score can still have different true risks if the model is misspecified or if there are unobserved confounders.
+
+The calibration condition $Y \perp A \mid R$ requires that the score has the same meaning across groups. When base rates differ, calibration and equalized odds are incompatible unless the model is perfect. This is a central impossibility result and should be emphasized in any fairness curriculum.
+
+\subsection*{Module 1.5: Impossibility theorems in plain language}
+
+Impossibility results can be stated in simple terms. If groups have different base rates and the model makes any errors, then you cannot make all fairness metrics equal at once. This is not a flaw in the metrics; it is a statement about how probabilities interact.
+
+The practical implication is that audits must choose which fairness constraint to prioritize, and that choice should be justified by policy goals. For example, a system that allocates scarce benefits might prioritize equal opportunity for high-need individuals, while a system that distributes burdens might prioritize error parity.
+
+\subsection*{Module 2: Data, measurement, and label integrity}
+
+This module focuses on the data-generating process and why measurement bias, label bias, and selective labels can invalidate naive audits. A model can appear fair by statistical metrics while still amplifying structural inequality if the labels or features encode injustice.
+
+Fairness audits should therefore begin with data audits. Before comparing error rates, the practitioner should ask how labels were generated, whether measurement differs across groups, and whether any features act as proxies for protected attributes.
+
+\subsection*{Module 2.1: Measurement bias}
+
+Measurement bias occurs when the same underlying trait is measured with different accuracy across groups. In the synthetic notebook, this is simulated by degrading a feature for $A=1$. In real datasets, measurement bias may reflect resource differences, institutional priorities, or data collection practices.
+
+An audit should quantify missingness and measurement error by group and examine whether the measurement process is itself fair. If measurement differs across groups, then model errors may reflect measurement inequity rather than model bias.
+
+\subsection*{Module 2.2: Label bias and legitimacy}
+
+Label bias occurs when the outcome variable is not an unbiased indicator of the underlying concept. For example, arrest records can reflect policing patterns rather than criminal behavior. If labels are biased, optimizing a model to predict them can reproduce injustice.
+
+Label legitimacy asks whether the outcome should be predicted at all and whether the label reflects a normatively acceptable target. This is a governance question, not just a technical one. Audits should therefore include a label legitimacy statement in the documentation.
+
+\subsection*{Module 2.3: Selective labels and feedback}
+
+Selective labels arise when outcomes are only observed for a subset of individuals, such as loan defaults only for approved applicants. This creates selection bias. A model trained on selective labels can be miscalibrated for the denied population, and fairness metrics computed on observed labels can be misleading.
+
+Feedback loops occur when model decisions change future data. If a model denies credit to a group, that group may have fewer opportunities to build credit history, reinforcing the pattern. Longitudinal audits are necessary to detect such effects.
+
+\subsection*{Module 2.4: Proxy variables}
+
+Features that are correlated with protected attributes can act as proxies. Removing explicit protected attributes does not eliminate these proxies. Proxy detection can be done by examining correlations, mutual information, or simple predictive models that attempt to infer $A$ from $X$.
+
+When proxies are unavoidable, governance should document their presence and justify their use. In some settings, fairness may require including protected attributes in the audit even if they are not used in the model.
+
+\subsection*{Module 3: Decision policy and optimization}
+
+This module reframes fairness as a constrained optimization problem. Instead of asking which metric is correct, we ask which constraints are acceptable given a policy objective. The decision policy chooses thresholds, ranking cutoffs, or resource allocations to maximize utility under fairness constraints.
+
+\subsection*{Module 3.1: Utility functions and costs}
+
+Utility functions encode the costs of false positives and false negatives and can include benefits for true positives. In many real-world systems, costs differ across stakeholders. A medical system may value avoiding missed diagnoses, while a fraud system may value avoiding false accusations.
+
+Explicitly stating the cost model clarifies why different thresholds are chosen. It also makes fairness trade-offs visible: a stricter fairness constraint can reduce utility, and this reduction should be quantified and documented.
+
+\subsection*{Module 3.2: Constrained optimization}
+
+A common framing is to maximize expected utility subject to a fairness constraint, such as $\Delta_{EOD} \leq \epsilon$. This makes the trade-off explicit. The feasible region can be visualized by plotting utility versus fairness gap across thresholds.
+
+In practice, constrained optimization can be solved by threshold sweeps, grid search, or Lagrangian methods. The notebook uses a threshold sweep for transparency and interpretability.
+
+\subsection*{Module 3.3: Randomized policies}
+
+Randomized policies can achieve parity targets that deterministic thresholds cannot. By randomizing between thresholds, a policy can hit any convex combination of ROC points. This is the basis of post-processing methods for equalized odds.
+
+Randomization introduces its own governance issues. Stakeholders must accept the idea that two identical individuals may receive different outcomes due to randomization. If this is unacceptable, the policy space must be restricted, which can limit parity.
+
+\subsection*{Module 3.4: Multi-constraint policies}
+
+Real systems often have multiple constraints: fairness, budget, capacity, and risk. These constraints can conflict. A complete audit should show how each constraint affects outcomes and who bears the resulting costs.
+
+One useful practice is to provide a decision memo that lists the constraints, the chosen operating point, and the expected impact on each stakeholder group.
+
+\subsection*{Module 4: Evaluation and uncertainty}
+
+Metrics are estimates. When sample sizes are small, parity gaps can be noisy. Confidence intervals and stability checks are therefore essential to avoid over-interpreting differences that are within statistical noise.
+
+\subsection*{Module 4.1: Sampling variability}
+
+A fairness gap of 0.05 in a small subgroup may not be statistically significant. Bootstrap intervals or analytic approximations can quantify uncertainty. Reporting confidence intervals encourages cautious policy decisions.
+
+\subsection*{Module 4.2: Multiple comparisons}
+
+If a report evaluates dozens of metrics or subgroups, some disparities will appear by chance. A fair audit should document how many comparisons were made and whether any correction or thresholding was applied.
+
+\subsection*{Module 4.3: Robustness checks}
+
+Robustness checks include evaluating metrics across time periods, across data sources, and under small perturbations of the data. If fairness conclusions change drastically under minor changes, then the system is unstable and should be reconsidered.
+
+\subsection*{Module 5: Governance and documentation}
+
+This module focuses on translating technical results into governance artifacts. It emphasizes accountability, transparency, and contestability. The goal is to make the audit usable by non-technical stakeholders.
+
+\subsection*{Module 5.1: Model cards and datasheets}
+
+Model cards summarize intended use, evaluation data, and ethical considerations. Datasheets describe how data were collected and what biases may be present. Together, these documents provide a baseline for accountability and review.
+
+\subsection*{Module 5.2: Impact assessments}
+
+Impact assessments require a narrative of how a system affects people. They include risk identification, stakeholder consultation, mitigation plans, and monitoring commitments. Technical metrics are inputs, but not the final output.
+
+\subsection*{Module 5.3: Recourse and contestability}
+
+A fair system should allow individuals to challenge decisions and seek recourse. Recourse mechanisms include explanations, appeals processes, and documented override pathways. Audits should evaluate whether these mechanisms are accessible and effective.
+
+\subsection*{Extended case study dossier}
+
+\subsection*{Case study A: Health triage and care management}
+
+\textbf{Scenario.} A hospital uses a risk score to identify patients for proactive care management. The model predicts future utilization based on clinical history and social determinants.
+
+\textbf{Data.} Labels are derived from past utilization, which may under-estimate need for under-served groups. Missingness is higher for patients with irregular access to care. Protected attributes include race, ethnicity, and insurance type.
+
+\textbf{Objective.} Allocate limited care management resources to patients who most need intervention while avoiding systematic under-service of marginalized groups.
+
+\textbf{Audit steps.}
+\begin{itemize}[leftmargin=*]
+\item Evaluate calibration by group, since scores are used as probabilities.
+\item Report equal opportunity for high-need patients as a primary metric.
+\item Audit missingness and coding differences across groups.
+\item Compare utilization-based labels to alternative proxies for need.
+\item Test sensitivity of metrics to imputation choices.
+\end{itemize}
+
+\textbf{Trade-offs.} If base rates differ due to access, equalized odds can reduce access for high-need groups. A more defensible policy may accept unequal selection rates in favor of equal opportunity for high-need patients. This decision should be documented in the impact assessment.
+
+\textbf{Mitigations.} Incorporate clinical review for borderline cases, invest in data quality for under-served populations, and monitor outcomes over time to detect feedback effects.
+
+\subsection*{Case study B: Credit underwriting}
+
+\textbf{Scenario.} A lender uses a score to approve loans. Defaults are observed only for approved applicants, creating selective labels.
+
+\textbf{Data.} Features include credit history, income, and loan purpose. Protected attributes include race and age. Proxy variables are present through zip code and employment history.
+
+\textbf{Objective.} Balance default risk with fair access to credit, under regulatory requirements for adverse action notices and disparate impact monitoring.
+
+\textbf{Audit steps.}
+\begin{itemize}[leftmargin=*]
+\item Compute demographic parity ratios and equal opportunity gaps.
+\item Evaluate selective label bias with reject inference or manual audits.
+\item Inspect proxy features correlated with protected attributes.
+\item Simulate alternative thresholds and document access changes.
+\item Report uncertainty intervals for subgroup metrics.
+\end{itemize}
+
+\textbf{Trade-offs.} Equalized odds may reduce access for groups with higher base rates due to structural inequality. A policy memo should explicitly state whether the goal is equal access, equal error rates, or risk minimization.
+
+\textbf{Mitigations.} Use targeted human review for denied applicants near the threshold, implement recourse pathways, and monitor outcomes after policy changes.
+
+\subsection*{Case study C: NLP toxicity moderation}
+
+\textbf{Scenario.} A platform uses a toxicity classifier to flag content. The model is trained on human-labeled data that can embed annotator bias.
+
+\textbf{Data.} Text data include dialect variation and identity-related terms. Labels may not capture context, irony, or reclaimed language.
+
+\textbf{Objective.} Reduce harmful content while avoiding disparate suppression of speech for particular communities.
+
+\textbf{Audit steps.}
+\begin{itemize}[leftmargin=*]
+\item Measure false positive rates across dialects and identity terms.
+\item Use counterfactual substitutions to test sensitivity to identity words.
+\item Include human review for contested cases.
+\item Evaluate performance on adversarial or obfuscated language.
+\item Monitor drift as new slang or memes appear.
+\end{itemize}
+
+\textbf{Trade-offs.} Lowering false positives for marginalized dialects can increase false negatives for abuse. This trade-off should be surfaced and debated with community stakeholders.
+
+\textbf{Mitigations.} Add context-aware review pipelines, improve annotation guidelines, and publish transparency reports that describe error trade-offs.
+
+\subsection*{Case study D: Computer vision access control}
+
+\textbf{Scenario.} A biometric system controls access to a secure facility. The system matches faces to a database.
+
+\textbf{Data.} Enrollment images were collected under different lighting conditions. Protected attributes include skin tone and gender presentation.
+
+\textbf{Objective.} Prevent unauthorized access while minimizing false matches and false rejections across groups.
+
+\textbf{Audit steps.}
+\begin{itemize}[leftmargin=*]
+\item Report false match and false non-match rates by group.
+\item Test robustness to lighting, camera angle, and image quality.
+\item Evaluate open-set rejection performance for unknown individuals.
+\item Stress-test performance under realistic deployment conditions.
+\item Document threshold selection and its implications.
+\end{itemize}
+
+\textbf{Trade-offs.} A low threshold reduces false rejections but increases false matches. A high threshold improves security but may unfairly exclude some groups. The policy choice should be explicit and documented.
+
+\textbf{Mitigations.} Use multi-factor authentication, allow manual override, and continuously monitor for systematic errors.
+
+\subsection*{Extended lab manual and coding workbook}
+
+\subsection*{Lab 1: Synthetic data generation}
+
+Goal: create a controlled dataset with known bias mechanisms.
+
+\begin{itemize}[leftmargin=*]
+\item Define a latent variable $Z$ and a protected attribute $A$.
+\item Generate features $X$ as noisy functions of $Z$ and $A$.
+\item Introduce measurement bias by adding noise to one feature for $A=1$.
+\item Generate a true label $Y$ from $Z$ and then apply label bias.
+\item Split the data into train and test sets with stratification.
+\end{itemize}
+
+\subsection*{Lab 2: Baseline model training}
+
+Goal: train a simple baseline model and compute performance metrics.
+
+\begin{itemize}[leftmargin=*]
+\item Standardize features using training data statistics.
+\item Train logistic regression on the standardized features.
+\item Compute ROC AUC and PR AUC for the overall test set.
+\item Compute the same metrics by group and compare differences.
+\item Save model coefficients for interpretability analysis.
+\end{itemize}
+
+\subsection*{Lab 3: Group metrics and parity gaps}
+
+Goal: compute selection rates and confusion-based metrics by group.
+
+\begin{itemize}[leftmargin=*]
+\item Choose a baseline threshold (e.g., 0.50).
+\item Compute TPR, FPR, PPV, NPV by group.
+\item Compute demographic parity difference and ratio.
+\item Plot or tabulate gaps for each metric.
+\item Document which parity constraints are violated.
+\end{itemize}
+
+\subsection*{Lab 4: Threshold sweep and trade-offs}
+
+Goal: visualize how fairness and utility change across thresholds.
+
+\begin{itemize}[leftmargin=*]
+\item Sweep thresholds from 0.0 to 1.0 in small steps.
+\item For each threshold, compute accuracy and parity gaps.
+\item Plot accuracy versus fairness gap to see the trade-off curve.
+\item Identify thresholds that satisfy a chosen fairness tolerance.
+\item Report the policy implications of the selected threshold.
+\end{itemize}
+
+\subsection*{Lab 5: Post-processing for equalized odds}
+
+Goal: find group-conditional thresholds that reduce error gaps.
+
+\begin{itemize}[leftmargin=*]
+\item Search over $(t_0, t_1)$ pairs on a grid.
+\item Compute TPR and FPR for each group at each pair.
+\item Identify feasible pairs that satisfy gap constraints.
+\item Compare utility to the single-threshold baseline.
+\item Document how the policy changes error burdens.
+\end{itemize}
+
+\subsection*{Lab 6: Calibration analysis}
+
+Goal: evaluate calibration by group and overall.
+
+\begin{itemize}[leftmargin=*]
+\item Bin scores into deciles for each group.
+\item Compute mean score and observed rate per bin.
+\item Calculate ECE for each group.
+\item Compare calibration plots across groups.
+\item Discuss whether score semantics are consistent.
+\end{itemize}
+
+\subsection*{Lab 7: Selective labels experiment}
+
+Goal: show how selective labels distort fairness metrics.
+
+\begin{itemize}[leftmargin=*]
+\item Simulate a decision rule that observes labels only for selected cases.
+\item Train a model on observed labels and evaluate fairness.
+\item Compare metrics to those computed on fully observed labels.
+\item Quantify the bias introduced by selection.
+\item Discuss mitigation strategies such as random audits.
+\end{itemize}
+
+\subsection*{Lab 8: Drift and monitoring}
+
+Goal: detect fairness drift over time.
+
+\begin{itemize}[leftmargin=*]
+\item Split test data into temporal cohorts.
+\item Compute parity gaps per cohort.
+\item Define alert thresholds for gap increases.
+\item Log results to a monitoring dashboard.
+\item Specify a re-audit workflow triggered by alerts.
+\end{itemize}
+
+\subsection*{Lab 9: Policy memo and documentation}
+
+Goal: translate metrics into a decision memo.
+
+\begin{itemize}[leftmargin=*]
+\item Summarize the decision context and stakeholders.
+\item State the chosen fairness metric and rationale.
+\item Report the final threshold or policy rule.
+\item Document expected impacts and trade-offs.
+\item Specify a monitoring and recourse plan.
+\end{itemize}
+
+\subsection*{Exercises and solutions (expanded)}
+
+\subsection*{Exercise set A: Definitions}
+\begin{itemize}[leftmargin=*]
+\item Define demographic parity and provide one situation where it may be inappropriate.
+\item Write the conditional independence statement for equalized odds.
+\item Explain why calibration is a group-level property.
+\item Provide a numeric example where PPV parity holds but TPR parity fails.
+\item Describe why base rate differences matter for fairness trade-offs.
+\end{itemize}
+
+\subsection*{Solutions A (short)}
+\begin{itemize}[leftmargin=*]
+\item Demographic parity requires equal selection rates; it can be inappropriate when base rates differ due to legitimate need.
+\item Equalized odds is $\hat{Y} \perp A \mid Y$.
+\item Calibration depends on group frequencies of outcomes at each score level, not individual probabilities.
+\item Construct confusion matrices with equal PPV but different TPR; this is common when base rates differ.
+\item Base rate differences create incompatibility among parity metrics unless prediction is perfect.
+\end{itemize}
+
+\subsection*{Exercise set B: Metrics and confusion matrices}
+\begin{itemize}[leftmargin=*]
+\item Given TP, FP, FN, TN, compute TPR, FPR, PPV, and selection rate.
+\item Construct a confusion matrix where demographic parity holds but equalized odds fails.
+\item Compute the equalized odds gap for a provided pair of TPR and FPR values.
+\item Explain how a small subgroup can produce a large parity gap by chance.
+\item Describe how ECE is computed from calibration bins.
+\end{itemize}
+
+\subsection*{Solutions B (short)}
+\begin{itemize}[leftmargin=*]
+\item Use the standard definitions: TPR $=TP/(TP+FN)$, FPR $=FP/(FP+TN)$, PPV $=TP/(TP+FP)$, selection rate $=(TP+FP)/N$.
+\item Choose two groups with equal selection rates but different TPR and FPR values.
+\item The gap is the maximum absolute difference in TPR or FPR.
+\item Small sample sizes create high variance; bootstrap intervals reveal this.
+\item ECE is the weighted average of absolute differences between mean score and observed rate per bin.
+\end{itemize}
+
+\subsection*{Exercise set C: Thresholds and utility}
+\begin{itemize}[leftmargin=*]
+\item Derive the Bayes-optimal threshold given $c_{FP}$ and $c_{FN}$.
+\item Explain how group-conditional thresholds can reduce parity gaps.
+\item Provide a scenario where a policy constraint forces a suboptimal threshold.
+\item Describe why randomization can help satisfy equalized odds.
+\item Discuss the ethical concerns of randomized decisions.
+\end{itemize}
+
+\subsection*{Solutions C (short)}
+\begin{itemize}[leftmargin=*]
+\item Set $c_{FP}(1-r) \leq c_{FN} r$ and solve for $r$.
+\item Different thresholds align group ROC points to satisfy parity.
+\item A fairness constraint may reduce utility by excluding the optimal threshold.
+\item Randomization yields convex combinations of ROC points.
+\item Stakeholders may object to randomness in high-stakes decisions.
+\end{itemize}
+
+\subsection*{Exercise set D: Data and bias}
+\begin{itemize}[leftmargin=*]
+\item Provide an example of measurement bias in a healthcare dataset.
+\item Describe a case where label bias makes a model appear unfair.
+\item Explain why selective labels distort audit metrics.
+\item Outline a strategy to audit proxy variables.
+\item Propose a method to test for feedback loops.
+\end{itemize}
+
+\subsection*{Solutions D (short)}
+\begin{itemize}[leftmargin=*]
+\item Under-diagnosis in under-served groups creates systematic missingness.
+\item Arrest records as labels can encode policing bias rather than crime rates.
+\item Observing outcomes only for selected cases breaks representativeness.
+\item Use correlation or predictive models to estimate how well $A$ can be inferred from $X$.
+\item Compare metrics across time and test whether decisions change data collection.
+\end{itemize}
+
+\subsection*{Exercise set E: Governance}
+\begin{itemize}[leftmargin=*]
+\item List three items that should appear in a model card.
+\item Explain why recourse is part of fairness governance.
+\item Propose an audit cadence for a hiring model.
+\item Describe how to handle missing protected attribute data.
+\item Outline a stakeholder review process for fairness trade-offs.
+\end{itemize}
+
+\subsection*{Solutions E (short)}
+\begin{itemize}[leftmargin=*]
+\item Intended use, evaluation data, and ethical considerations are core items.
+\item Recourse allows individuals to contest decisions and reduces harm.
+\item A quarterly audit with triggers after model updates is a common baseline.
+\item Use privacy-preserving collection or robust proxy auditing, and document limitations.
+\item Include domain experts, affected communities, and legal counsel in review.
+\end{itemize}
+
+\subsection*{Templates and reporting artifacts (expanded)}
+
+\subsection*{Audit report template}
+\begin{itemize}[leftmargin=*]
+\item Decision context and system overview.
+\item Stakeholders and impacted groups.
+\item Data sources and collection methods.
+\item Label definition and legitimacy statement.
+\item Model description and training protocol.
+\item Performance metrics (overall and by group).
+\item Fairness metrics (gaps, ratios, and uncertainty).
+\item Threshold policy and justification.
+\item Trade-offs and accepted risks.
+\item Mitigation actions and ownership.
+\item Monitoring plan and re-audit triggers.
+\item Recourse and contestability mechanisms.
+\end{itemize}
+
+\subsection*{Risk register template}
+\begin{itemize}[leftmargin=*]
+\item Risk ID and description.
+\item Harm type (allocation, quality of service, dignity, privacy).
+\item Impacted group(s).
+\item Likelihood and severity ratings.
+\item Mitigation plan and owner.
+\item Residual risk after mitigation.
+\item Monitoring indicator and cadence.
+\item Escalation pathway.
+\end{itemize}
+
+\subsection*{Monitoring dashboard template}
+\begin{itemize}[leftmargin=*]
+\item Overall performance metrics (AUC, accuracy).
+\item Fairness gaps by group (TPR, FPR, PPV, selection rate).
+\item Calibration by group (ECE, Brier).
+\item Drift indicators (feature distribution shifts).
+\item Volume metrics and throughput.
+\item Incident log and recent escalations.
+\item Re-audit status and next scheduled review.
+\end{itemize}
+
+\subsection*{Recourse plan template}
+\begin{itemize}[leftmargin=*]
+\item Explanation policy and format.
+\item Appeals process and timelines.
+\item Human review criteria for overrides.
+\item Documentation of override outcomes.
+\item Communication channels for affected individuals.
+\item Accessibility considerations (language, disability).
+\end{itemize}
+
+\subsection*{Stakeholder review checklist}
+\begin{itemize}[leftmargin=*]
+\item Are impacted communities represented in review?
+\item Are trade-offs communicated in plain language?
+\item Are disagreements documented and resolved?
+\item Is there a formal sign-off for deployment?
+\item Is there a mechanism to halt deployment after audit failures?
+\end{itemize}
+
+\subsection*{Glossary and concept index (expanded)}
+
+\subsection*{Key terms}
+\begin{itemize}[leftmargin=*]
+\item Allocation parity: equal selection rates across groups.
+\item Audit trail: recorded evidence of evaluation and governance decisions.
+\item Base rate: prevalence of the positive outcome in a group.
+\item Calibration: match between predicted probabilities and observed frequencies.
+\item Conditional independence: independence after conditioning on another variable.
+\item Confusion matrix: counts of TP, FP, FN, TN outcomes.
+\item Contestability: ability to challenge and review decisions.
+\item Decision policy: rule that maps scores to actions.
+\item Demographic parity: selection rate parity.
+\item Disparate impact: disproportionate harm across groups.
+\item Equal opportunity: TPR parity across groups.
+\item Equalized odds: TPR and FPR parity across groups.
+\item Error burden: distribution of false positives and false negatives.
+\item Fairness constraint: explicit rule limiting parity gaps.
+\item Feedback loop: decisions change future data or behavior.
+\item Label bias: systematic distortion in outcome labels.
+\item Label legitimacy: normative acceptability of the target label.
+\item Measurement bias: group differences in feature quality.
+\item Mitigation: action taken to reduce harms or parity gaps.
+\item Monitoring: ongoing evaluation after deployment.
+\item Post-processing: changes to decisions after model training.
+\item Predictive parity: PPV parity across groups.
+\item Proxy variable: feature correlated with a protected attribute.
+\item Randomized policy: decision rule using randomness to satisfy parity.
+\item Recourse: process for individuals to challenge decisions.
+\item Selection rate: proportion of positive decisions.
+\item Selective labels: outcomes observed only for selected cases.
+\item Separation: conditional independence of decisions and group given label.
+\item Sufficiency: conditional independence of label and group given score.
+\item Threshold sweep: evaluation of metrics across thresholds.
+\item Utility: expected benefit minus cost from decisions.
+\end{itemize}
+
+\subsection*{Extended reading and study notes}
+
+This final appendix provides structured notes to guide deeper study. Each note highlights a concept to focus on and a question to consider when reading the literature.
+
+\begin{itemize}[leftmargin=*]
+\item Trade-offs are the rule, not the exception. Identify which trade-offs a paper prioritizes and why.
+\item Pay attention to label definitions. Many fairness debates hinge on whether labels are legitimate.
+\item Distinguish between allocation of benefits and allocation of burdens. The ethics differ.
+\item Examine how each paper treats uncertainty and sample size.
+\item Identify the governance model assumed by the authors, even if implicit.
+\item Look for evidence of feedback loops in real deployments.
+\item Compare statistical and causal approaches to fairness in the same domain.
+\item Track which metrics are used for which decisions and why.
+\item Note when proxies for protected attributes are acceptable or not.
+\item Reflect on whether the proposed mitigation shifts harms rather than reducing them.
+\end{itemize}
+
+
+
+\subsection*{Comprehensive domain module: Health care and public services}
+
+\textbf{Context.} Health and public service decisions often allocate scarce resources. Examples include care management outreach, emergency triage, and eligibility for assistance programs. These decisions can improve outcomes, but they also risk excluding those who most need support if the model learns patterns of historical access rather than true need.
+
+\textbf{Decision objective.} Clarify whether the goal is to reduce hospital readmissions, allocate preventive care, or optimize cost. Each objective implies a different loss function and a different fairness target. A cost-based objective can systematically under-serve groups with lower historical spending.
+
+\textbf{Data sources.} Common sources include electronic health records, claims data, and administrative data on services. Each source carries specific biases: claims reflect billing practices, while EHRs may omit undocumented conditions or under-diagnosed populations.
+
+\textbf{Measurement and missingness.} Missingness is rarely random. Patients who lack consistent access to care generate fewer observations. An audit should include missingness rates by group, checks for coding differences, and sensitivity analyses for different imputation assumptions.
+
+\textbf{Label legitimacy.} Many health labels are proxies for access rather than need. If the label is cost, a fairness goal might instead prioritize equal opportunity for clinically high-need patients. Explicitly document the ethical justification for the label.
+
+\textbf{Fairness objectives.} Equal opportunity for high-need patients is often defensible because it focuses on false negatives in the group with urgent need. Calibration by group is important when scores are used as probabilities to allocate resources.
+
+\textbf{Audit protocol.} A thorough audit should include group metrics, calibration plots, threshold sweeps, and robustness checks under data quality perturbations. When possible, use clinician review to validate labels and verify whether misclassifications correspond to real harm.
+
+\textbf{Monitoring.} After deployment, measure whether the system changes access patterns. Monitor whether marginalized groups receive fewer interventions over time and whether outcomes improve equally across groups.
+
+\textbf{Policy decisions.} The threshold should be chosen with explicit resource constraints and an equity objective. Document how many individuals are denied care under each threshold and whether this distribution aligns with institutional values.
+
+\textbf{Stakeholder input.} Engage clinicians, patient advocates, and community representatives. Their input is critical to interpreting fairness metrics and selecting acceptable trade-offs.
+
+\subsection*{Comprehensive domain module: Finance and credit}
+
+\textbf{Context.} Credit decisions determine access to loans, mortgages, and financial stability. These systems have long histories of structural discrimination. Fairness audits are therefore essential and legally sensitive.
+
+\textbf{Decision objective.} Is the goal to minimize default risk, maximize long-term customer success, or expand access? Different objectives lead to different thresholds and fairness trade-offs. The objective must be explicitly documented.
+
+\textbf{Selective labels.} Defaults are observed only for approved applicants. Denied applicants create missing labels that can bias model training and audit metrics. Reject inference is a partial mitigation but introduces additional modeling assumptions.
+
+\textbf{Proxy features.} Zip code, job history, and credit history can encode protected attributes. Proxy analysis should be conducted to assess how strongly these features predict protected attributes.
+
+\textbf{Fairness objectives.} Demographic parity aligns with equal access goals but may conflict with risk minimization. Equal opportunity can ensure that qualified applicants are treated similarly across groups. The choice should be tied to policy goals.
+
+\textbf{Audit protocol.} Report parity metrics, confidence intervals, and sensitivity to reject inference assumptions. Evaluate whether fairness conclusions change when alternative labels are used.
+
+\textbf{Recourse.} Credit decisions require adverse action notices. A fairness audit should verify that recourse pathways are meaningful and accessible and that protected groups are not disproportionately excluded from recourse.
+
+\textbf{Monitoring.} Track performance and parity over time, especially after changes to underwriting criteria or data sources. Monitor for drift in macroeconomic conditions that may alter base rates.
+
+\subsection*{Comprehensive domain module: NLP and content moderation}
+
+\textbf{Context.} NLP systems are used for toxicity detection, hate speech filtering, and content ranking. They can suppress marginalized speech if biased or under-validated.
+
+\textbf{Data and annotation.} Human labels often embed annotator norms. Annotation guidelines should be reviewed for bias, and audits should include alternative annotation sets where possible.
+
+\textbf{Dialect variation.} Dialects and sociolects can be misclassified as toxic. Evaluate false positive rates across dialects, languages, and identity terms.
+
+\textbf{Counterfactual testing.} Substitute identity terms into neutral contexts to test whether the model unfairly flags content due to identity words. This detects proxy bias in language features.
+
+\textbf{Fairness objectives.} For moderation, the harms of false positives and false negatives are different. In some settings, reducing false positives for marginalized groups may be prioritized over overall accuracy.
+
+\textbf{Audit protocol.} Combine automated metrics with human review, especially for contested or ambiguous cases. Include stress tests for adversarial language and obfuscated terms.
+
+\textbf{Monitoring.} Language evolves quickly. Monitor drift in vocabulary and re-audit regularly. Update annotations and guidelines to reflect new forms of harm and new cultural context.
+
+\subsection*{Comprehensive domain module: Computer vision and biometrics}
+
+\textbf{Context.} Vision systems power access control, surveillance, and identity verification. Errors can have severe consequences, including wrongful denial or misidentification.
+
+\textbf{Data composition.} Balanced representation across skin tones, gender presentations, and age groups is critical. Dataset composition should be audited and documented.
+
+\textbf{Operating thresholds.} Biometric systems require careful threshold selection because false matches can be severe. The threshold is a policy decision and should be chosen with explicit risk tolerance.
+
+\textbf{Open-set recognition.} Many deployments encounter unknown identities. Evaluate open-set performance to avoid incorrectly matching unknown individuals.
+
+\textbf{Audit protocol.} Report false match and false non-match rates by group. Test under realistic conditions such as low light, motion blur, and camera angle variation.
+
+\textbf{Mitigation.} Multi-factor authentication, manual review, and fallback procedures can reduce harm. These non-technical mitigations should be documented as part of fairness governance.
+
+\subsection*{Quantitative case study: Health triage (illustrative numbers)}
+
+Assume a triage model with a threshold of 0.40. For group $A=0$, TPR is 0.85 and FPR is 0.20. For group $A=1$, TPR is 0.70 and FPR is 0.18. Equal opportunity is violated because the high-need group experiences a higher false negative rate. If the threshold for $A=1$ is lowered to 0.30, TPR increases to 0.82 but FPR increases to 0.28. This improves equal opportunity but increases unnecessary interventions. The policy trade-off should be documented in the decision memo and reviewed by clinical stakeholders.
+
+\subsection*{Quantitative case study: Credit underwriting (illustrative numbers)}
+
+Suppose the approval threshold yields selection rates of 0.55 for $A=0$ and 0.40 for $A=1$, indicating a demographic parity gap. If the policy targets a parity ratio of 0.80, the threshold for $A=1$ can be lowered, increasing selection to 0.50 but raising default risk. The trade-off can be quantified in expected loss and documented in the audit report.
+
+\subsection*{Quantitative case study: NLP moderation (illustrative numbers)}
+
+Assume the classifier yields FPR of 0.12 for dialect group 1 and 0.05 for dialect group 0. Equalizing FPR by raising the threshold reduces false positives for dialect group 1 but increases false negatives overall. This trade-off should be evaluated with stakeholder input, especially where speech suppression is a harm.
+
+\subsection*{Quantitative case study: Vision access control (illustrative numbers)}
+
+A biometric system at threshold $t=0.75$ yields a false match rate of 0.001 for group 0 and 0.004 for group 1. Lowering the threshold reduces false rejections but increases false matches. The chosen threshold should be justified in a risk assessment, and a manual review process should be added for borderline cases.
+
+\subsection*{Extended mathematics: Logistic regression and score interpretation}
+
+Logistic regression estimates $P(Y=1\mid X)$ under a linear log-odds assumption. The model predicts $\sigma(w^T X)$ where $\sigma$ is the sigmoid function. The score is interpretable as a probability only if the model is correctly specified and calibrated. If the model is miscalibrated, a post-hoc calibration method such as Platt scaling or isotonic regression can be applied, but these methods can shift fairness metrics.
+
+\subsection*{Extended mathematics: ROC geometry and feasibility}
+
+Each threshold corresponds to a point on the ROC curve. Equalized odds requires matching ROC points across groups. If ROC curves differ, a deterministic threshold cannot match both TPR and FPR, and randomized policies are needed. This geometric perspective clarifies why some parity constraints cannot be satisfied without sacrificing accuracy.
+
+\subsection*{Extended mathematics: Lagrangian framing}
+
+A constrained optimization problem can be written as $\max_t U(t) - \lambda \max(0, \Delta_{EOD}(t) - \epsilon)$. The Lagrange multiplier $\lambda$ controls how strongly the model prioritizes parity. Large $\lambda$ enforces fairness at the cost of utility. This framing is useful for exploring a continuum of trade-offs rather than a single point.
+
+\subsection*{Extended mathematics: Calibration and sufficiency}
+
+Calibration by group can be checked with ECE or reliability diagrams. If calibration differs across groups, then the same score means different risks. This violates sufficiency and can create unfair decision outcomes if thresholds are applied uniformly. A calibrated score is still not fair if labels are biased or measurement differs across groups.
+
+\subsection*{Extended coding recipes: Data audit pipeline}
+
+\begin{itemize}[leftmargin=*]
+\item Load raw data and define protected attributes explicitly.
+\item Compute missingness rates by group for each feature.
+\item Check feature distributions for group differences.
+\item Train a simple classifier to predict $A$ from $X$ to detect proxies.
+\item Document data quality issues and mitigation steps.
+\end{itemize}
+
+\subsection*{Extended coding recipes: Fairness dashboard}
+
+\begin{itemize}[leftmargin=*]
+\item Compute group metrics at multiple thresholds.
+\item Summarize gaps and ratios in a compact table.
+\item Plot trade-off curves for accuracy versus fairness.
+\item Include uncertainty intervals for each metric.
+\item Export results to a JSON or CSV report.
+\end{itemize}
+
+\subsection*{Extended coding recipes: Monitoring pipeline}
+
+\begin{itemize}[leftmargin=*]
+\item Compute metrics weekly or monthly.
+\item Compare to baseline metrics and flag deviations.
+\item Store historical metrics for trend analysis.
+\item Trigger re-audits when drift thresholds are exceeded.
+\item Report incidents to governance owners.
+\end{itemize}
+
+\subsection*{Extended scenario planning}
+
+Scenario planning helps stakeholders understand how fairness outcomes change under different policy choices. For each scenario, define the objective, the fairness constraint, and the expected impact on each group. Example scenarios include prioritizing access, minimizing risk, or maximizing overall utility. Comparing scenarios prevents the illusion that any single metric is uniquely correct.
+
+\subsection*{Frequently asked questions}
+
+\textbf{Q: Why not just remove protected attributes?} Removing $A$ does not remove proxy variables and can prevent audits. Excluding $A$ can make fairness worse by hiding disparities.
+
+\textbf{Q: Is calibration always desirable?} Calibration is useful when scores are used as probabilities, but it can conflict with error parity and does not ensure fairness if labels are biased.
+
+\textbf{Q: How should we handle small subgroups?} Report uncertainty, aggregate cautiously, and use targeted qualitative review. Small subgroup harm can be significant even if metrics are noisy.
+
+\textbf{Q: What if fairness metrics disagree?} Choose the metric aligned with the harm you want to prevent, and document why. There is no purely technical answer.
+
+\textbf{Q: How often should audits be repeated?} At minimum after model updates, data shifts, or policy changes. High-risk systems may require quarterly or continuous monitoring.
+
+\subsection*{Extended assignment rubric}
+
+\begin{itemize}[leftmargin=*]
+\item Problem framing: clear description of decision context and stakeholders.
+\item Data audit: measurement bias and missingness analysis.
+\item Metric computation: correct calculation and reporting of parity gaps.
+\item Trade-off analysis: evidence of threshold sweeps and utility discussion.
+\item Governance artifacts: model card or datasheet completeness.
+\item Interpretation: clear discussion of limitations and ethical implications.
+\item Reproducibility: code and outputs are organized and documented.
+\end{itemize}
+
+\subsection*{Extended ethics reflection prompts}
+
+\begin{itemize}[leftmargin=*]
+\item Which harms are prioritized by your fairness objective, and which are de-prioritized?
+\item How does the choice of label shape the fairness analysis?
+\item Who benefits and who bears risk after deployment?
+\item What recourse is available for those harmed by errors?
+\item How would you communicate trade-offs to affected communities?
+\end{itemize}
+
+\subsection*{Extended monitoring playbook}
+
+\begin{itemize}[leftmargin=*]
+\item Define baseline metrics and acceptable ranges.
+\item Establish escalation thresholds for parity gaps.
+\item Log data shifts and model performance changes.
+\item Schedule periodic re-audits and stakeholder reviews.
+\item Maintain versioned documentation for every model update.
+\end{itemize}
+
+
+
+\subsection*{Extended study units (Unit 1 to Unit 8)}
+
+\subsection*{Unit 1: Probability foundations and conditional independence}
+
+This unit deepens the probability background needed for fairness metrics. Students should be comfortable with conditional probabilities, Bayes rule, and the meaning of independence. The emphasis is not on formal proofs but on intuition: which variables are observed, which are latent, and what assumptions are required for a metric to reflect a moral claim.
+
+Key idea: a fairness metric is a constraint on a joint distribution. If the distribution is shaped by biased measurement or selective labels, the metric can be satisfied while injustice persists. This is why data audits are not optional.
+
+\begin{itemize}[leftmargin=*]
+\item Define conditional probability and interpret it in the decision context.
+\item Explain what $\hat{Y} \perp A$ means in plain language.
+\item Distinguish $P(Y=1\mid A)$ (base rate) from $P(\hat{Y}=1\mid A)$ (selection rate).
+\item Identify which variables are under human control (policy) versus model output.
+\end{itemize}
+
+Mini exercise: construct a simple table of counts for two groups and compute $P(Y=1\mid A)$ and $P(\hat{Y}=1\mid A)$. Discuss how these differ if the threshold changes.
+
+\subsection*{Unit 2: Confusion matrices and error rates}
+
+This unit builds practical fluency with confusion matrices. Students should be able to compute TPR, FPR, FNR, PPV, NPV, and selection rate, and should understand how each relates to different fairness objectives. The unit emphasizes that equalizing one rate does not equalize the others.
+
+Key idea: error rates describe burdens. A false positive can be a denial of liberty or a false accusation, while a false negative can be a denial of benefit. Which error is worse is a policy decision, not a statistical fact.
+
+\begin{itemize}[leftmargin=*]
+\item Compute all confusion-based metrics from TP, FP, FN, TN.
+\item Explain why equalized odds requires both TPR and FPR parity.
+\item Show that predictive parity depends on both TPR and FPR.
+\item Discuss why selection rate parity is a different fairness goal.
+\end{itemize}
+
+Mini exercise: build two confusion matrices with equal TPR but different FPR. Discuss how that affects equalized odds. Then reverse the example and analyze predictive parity.
+
+\subsection*{Unit 3: Calibration, sufficiency, and score meaning}
+
+This unit focuses on score semantics. A calibrated score means that scores are interpretable as probabilities for the group they apply to. However, calibration can conflict with error parity when base rates differ. This unit emphasizes that calibration alone is not fairness.
+
+Key idea: calibration is a statement about group frequencies, not individual truth. It can be satisfied even if the model is biased or if labels are unjust. Calibration should be evaluated alongside error parity and label legitimacy.
+
+\begin{itemize}[leftmargin=*]
+\item Define calibration by group and explain how ECE is computed.
+\item Describe why calibration and equalized odds can be incompatible.
+\item Explain how miscalibration can arise from measurement bias.
+\item Interpret calibration plots for two groups with different base rates.
+\end{itemize}
+
+Mini exercise: assume two score bins with different observed outcomes for two groups. Compute the bin-wise calibration error and reason about score interpretation.
+
+\subsection*{Unit 4: Thresholding and utility trade-offs}
+
+This unit formalizes threshold selection as a policy choice. Students should be able to derive the cost-sensitive threshold and understand how utility and fairness constraints interact. The unit emphasizes explicit cost models and stakeholder alignment.
+
+Key idea: thresholds are not neutral. A higher threshold reduces false positives but increases false negatives. When costs are asymmetric, the optimal threshold changes. Fairness constraints further shift the decision rule.
+
+\begin{itemize}[leftmargin=*]
+\item Derive the Bayes-optimal threshold for given costs.
+\item Explain why group-conditional thresholds can improve parity.
+\item Describe the trade-off between accuracy and fairness.
+\item Understand why randomized policies can satisfy constraints.
+\end{itemize}
+
+Mini exercise: choose $c_{FP}=1$ and $c_{FN}=4$. Compute the optimal threshold. Compare to a 0.50 threshold and discuss fairness implications.
+
+\subsection*{Unit 5: Data audits and bias mechanisms}
+
+This unit covers the sources of bias in data pipelines. Students should be able to identify measurement bias, label bias, selective labels, and feedback loops. The unit emphasizes that audits must begin with data quality checks, not just model evaluation.
+
+Key idea: a model can be perfectly fair relative to biased data and still be unjust. The data pipeline must be audited as part of fairness analysis.
+
+\begin{itemize}[leftmargin=*]
+\item Identify measurement bias and propose detection methods.
+\item Explain how label bias can invert fairness conclusions.
+\item Describe selective label bias and its consequences.
+\item Outline a feedback loop and its long-term effects.
+\end{itemize}
+
+Mini exercise: propose a data audit plan for a lending dataset. Include missingness checks, proxy analysis, and label legitimacy review.
+
+\subsection*{Unit 6: Intervention strategies}
+
+This unit covers pre-processing, in-processing, and post-processing interventions. Students should understand the mechanics of each and the trade-offs they introduce. The unit emphasizes that interventions are not purely technical and should be evaluated against policy goals.
+
+Key idea: interventions encode value judgments. Reweighting can improve parity but may distort the meaning of the label. Post-processing can reduce gaps but raise concerns about differential treatment.
+
+\begin{itemize}[leftmargin=*]
+\item Describe a pre-processing intervention and its risks.
+\item Explain how in-processing regularization enforces fairness.
+\item Outline post-processing with group thresholds.
+\item Discuss when non-technical interventions are necessary.
+\end{itemize}
+
+Mini exercise: compare a reweighting approach to a post-processing approach. Which is easier to govern and why?
+
+\subsection*{Unit 7: Governance and policy}
+
+This unit emphasizes documentation, accountability, and stakeholder governance. Students should learn how to translate technical metrics into audit reports, model cards, and impact assessments.
+
+Key idea: fairness metrics are inputs to governance, not outputs. A fair system requires human oversight, recourse pathways, and clear accountability structures.
+
+\begin{itemize}[leftmargin=*]
+\item List the required sections of a model card.
+\item Explain why impact assessments are necessary.
+\item Describe a recourse policy and its role in fairness.
+\item Propose a monitoring plan for a high-risk system.
+\end{itemize}
+
+Mini exercise: draft a one-page policy memo for a hiring model, including fairness objectives and audit cadence.
+
+\subsection*{Unit 8: Deployment, monitoring, and feedback}
+
+This unit focuses on post-deployment monitoring and feedback loops. Students should understand how fairness can degrade over time due to shifts in data or changes in behavior.
+
+Key idea: fairness is not a one-time certification. It is a continuous process with monitoring, re-audits, and incident response.
+
+\begin{itemize}[leftmargin=*]
+\item Identify metrics to monitor after deployment.
+\item Define triggers that require re-auditing.
+\item Explain how feedback loops can alter base rates.
+\item Describe how to report and respond to fairness incidents.
+\end{itemize}
+
+Mini exercise: design a monitoring dashboard with three fairness metrics and two drift indicators.
+
+\subsection*{Extended unit exercises with short answers}
+
+\textbf{Exercise 1.} Show that PPV depends on both TPR and FPR. Provide the formula and a short explanation.
+
+Answer: $\text{PPV} = \frac{\text{TPR}\,\pi}{\text{TPR}\,\pi + \text{FPR}(1-\pi)}$. Thus even equalized odds does not guarantee predictive parity if base rates differ.
+
+\textbf{Exercise 2.} Provide a scenario where demographic parity is harmful.
+
+Answer: In a medical triage setting, forcing equal selection rates across groups can deny care to a group with higher clinical need, worsening outcomes.
+
+\textbf{Exercise 3.} Explain why removing protected attributes does not remove bias.
+
+Answer: Proxy variables remain, and removing $A$ prevents auditing. The model can still infer group membership implicitly.
+
+\textbf{Exercise 4.} Describe how selective labels can invert a fairness conclusion.
+
+Answer: If outcomes are observed only for selected cases, the observed label distribution may suggest one group performs better, while the true distribution for unobserved cases may be worse.
+
+\textbf{Exercise 5.} Why is calibration important when scores are used as probabilities?
+
+Answer: Decision-makers rely on scores to estimate risk. Miscalibration means the score has different meanings across groups, leading to unfair allocations.
+
+\subsection*{Extended coding walkthrough narrative}
+
+This narrative describes a full audit workflow in plain language. First, load and inspect the data. Compute missingness and compare feature distributions by group. Next, train a baseline model and evaluate performance overall and by group. Then compute fairness metrics at a baseline threshold and run a threshold sweep to examine trade-offs. After that, test post-processing methods to reduce parity gaps and measure the utility cost. Finally, document the results in a report, including the chosen policy and monitoring plan.
+
+\subsection*{Extended reflection questions}
+
+\begin{itemize}[leftmargin=*]
+\item How does the choice of label define what is considered fair?
+\item When should a system be rejected outright rather than tuned for fairness?
+\item How can audits be designed to avoid legitimizing biased labels?
+\item What role should affected communities play in deciding fairness goals?
+\item How should governance change when models are updated frequently?
+\end{itemize}
+
+
+
+\subsection*{Extended lecture notes (four lectures)}
+
+\subsection*{Lecture 1: Statistical fairness deep dive}
+
+This lecture provides a long-form explanation of statistical fairness definitions and their conceptual origins. We start by emphasizing that fairness metrics are formal constraints on distributions, not moral claims by themselves. The key question is which distributional property is most relevant to the harm you want to prevent. If the harm is unequal access to a benefit, demographic parity may be relevant. If the harm is unequal error burden, separation-based metrics such as equalized odds are more relevant. If the harm is misinterpretation of risk scores, calibration and sufficiency matter more. These choices are policy decisions that must be justified in context.
+
+The lecture then revisits the conditional-independence framing. Independence, separation, and sufficiency correspond to different conditional independence statements. These statements are easy to write but hard to satisfy simultaneously. The impossibility results are not an academic curiosity; they represent the necessity of choosing which harms to prioritize. Students should be able to explain these conflicts in plain language and connect them to real decisions.
+
+A central theme is that fairness metrics are measured on observed data. If the data are biased, the metric can be satisfied while harm persists. This is especially true when labels are proxies for social outcomes. A core lesson is that fairness metrics cannot replace substantive evaluation of the data-generating process. They must be combined with data audits, domain expertise, and governance.
+
+We also discuss the geometry of fairness. ROC curves provide a visual language for understanding the trade-off between TPR and FPR. Equalized odds requires matching points across group ROC curves. If curves differ, perfect parity cannot be achieved without randomization. This geometric picture helps explain why fairness constraints can require group-conditional thresholds.
+
+Another emphasis is on uncertainty. Parity gaps are estimates. When sample sizes are small, differences can be unstable. Students should learn to interpret gaps with confidence intervals and avoid over-claiming fairness improvements that are within noise.
+
+Finally, the lecture introduces the idea of multi-objective optimization. In practice, the system designer must balance utility, fairness, and operational constraints. These trade-offs should be documented, and decision-makers should be accountable for them.
+
+\begin{itemize}[leftmargin=*]
+\item Independence targets equal access, not equal error burden.
+\item Separation targets equal error burden, not equal access.
+\item Sufficiency targets equal score meaning, not equal access or error rates.
+\item Base rate differences create unavoidable conflicts among metrics.
+\item ROC geometry clarifies why group thresholds or randomization are needed.
+\item Uncertainty should be reported alongside parity gaps.
+\item Fairness metrics are diagnostic, not determinative.
+\end{itemize}
+
+Worked narrative: Imagine a scholarship allocation system. If the objective is equal access, demographic parity may be chosen. But if the objective is to reward merit, equal opportunity might be preferred. The same dataset can justify different metrics depending on which harm is more morally salient. This narrative shows that fairness is not a purely technical choice; it is a policy decision.
+
+\subsection*{Lecture 2: Data, labels, and pipeline bias}
+
+This lecture is a deep exploration of bias sources that occur before modeling. It begins with the observation that data are produced by institutions, not by nature. Measurement processes reflect power, access, and institutional priorities. As a result, data can misrepresent the true distribution of need or merit. This is why a fairness audit must start with a data audit rather than a model audit.
+
+Measurement bias is the first focus. If one group is measured with lower fidelity, the model may systematically under-predict or misclassify that group. The model can appear fair in aggregate even while perpetuating measurement inequity. We review strategies for detecting measurement bias, including missingness analysis, instrument comparison, and qualitative validation.
+
+Label bias is the second focus. Labels such as arrest, utilization, or revenue are not pure outcomes; they are decisions made by institutions. Predicting such labels can encode and amplify institutional injustice. A label legitimacy statement should therefore be part of every audit report.
+
+Selective labels are the third focus. When labels are only observed for a subset of individuals, the data are not representative. The lecture explains how selection bias breaks the assumptions underlying standard fairness metrics. It introduces simple mitigation approaches such as random audits and reject inference, while emphasizing that these are imperfect.
+
+Finally, the lecture covers feedback loops. A deployed model changes the data it later sees. For example, if a model reduces credit access for a group, that group may have fewer opportunities to build credit history, worsening future predictions. Feedback loops make fairness a dynamic, long-term problem.
+
+\begin{itemize}[leftmargin=*]
+\item Data are institutional artifacts; they reflect power and access.
+\item Measurement bias can invalidate fairness metrics.
+\item Labels are not always legitimate targets.
+\item Selective labels require specialized audit methods.
+\item Feedback loops can shift base rates over time.
+\item A data audit is a prerequisite for a model audit.
+\end{itemize}
+
+Worked narrative: Consider a healthcare system that predicts cost. High-cost patients get extra care. Under-served groups with low historical spending are predicted to have low need, so they are denied care, which reduces future spending even more. This is a feedback loop that hides inequity. A fairness audit that focuses only on calibration would miss the structural harm.
+
+\subsection*{Lecture 3: Interventions and optimization}
+
+This lecture examines intervention strategies and the optimization framing of fairness. Pre-processing, in-processing, and post-processing interventions are presented as different points of leverage in the pipeline. Each intervention changes the distribution of outcomes differently and introduces its own governance challenges.
+
+Pre-processing methods aim to modify the data distribution. This includes reweighting, resampling, or relabeling. These methods can improve parity metrics but may alter the meaning of the label. They are also less transparent to stakeholders because they change the training data implicitly.
+
+In-processing methods modify the training objective, often by adding a penalty for disparity. These methods can produce models that achieve a desired trade-off between utility and fairness. However, they are harder to explain and often require specialized optimization techniques.
+
+Post-processing methods modify decisions after training. Group-specific thresholds and randomized policies are common. These methods are attractive because they are easy to implement and explain, but they can raise legal or ethical concerns about differential treatment.
+
+The lecture emphasizes that intervention choice should be documented and aligned with policy goals. The same parity outcome can be achieved by very different interventions, each with different governance implications. For example, a post-processing approach may be easier to audit than an in-processing approach, even if both yield similar metrics.
+
+\begin{itemize}[leftmargin=*]
+\item Pre-processing alters the data and can change label meaning.
+\item In-processing encodes fairness in the loss function.
+\item Post-processing changes decisions without retraining.
+\item Randomized policies can satisfy constraints that deterministic policies cannot.
+\item Intervention choice must be justified in documentation.
+\end{itemize}
+
+Worked narrative: A hiring system uses a fairness-regularized model to reduce TPR gaps. The model achieves parity but becomes harder to interpret. A post-processing approach achieves similar parity with clearer policy rules. The choice between these approaches depends on accountability needs and stakeholder preferences.
+
+\subsection*{Lecture 4: Governance, accountability, and deployment}
+
+This lecture connects technical fairness analysis to governance structures. It emphasizes that fairness is not merely a set of metrics; it is a continuous process of accountability, oversight, and community engagement. Technical metrics are inputs to governance, not replacements for it.
+
+The lecture covers model cards, datasheets, and impact assessments as tools to document assumptions and trade-offs. It discusses recourse mechanisms, appeals processes, and the need for accessible explanations. It also emphasizes that governance must include monitoring and incident response, not just pre-deployment checks.
+
+Another focus is the distribution of authority. Who decides which fairness metric to prioritize? Who has the power to halt deployment? These questions are often left implicit, but they determine whether fairness commitments are real or performative.
+
+Finally, the lecture discusses transparency and contestability. Transparency without accountability can be performative. Effective governance requires clear ownership, audit trails, and enforcement mechanisms.
+
+\begin{itemize}[leftmargin=*]
+\item Documentation is essential for accountability.
+\item Recourse pathways are a core fairness requirement.
+\item Governance must include monitoring and incident response.
+\item Authority and accountability structures shape fairness outcomes.
+\item Transparency is necessary but insufficient without enforcement.
+\end{itemize}
+
+Worked narrative: A public benefits system publishes an audit report but provides no appeal process. Even if the model is statistically fair, the lack of recourse undermines legitimacy. Governance requires both metrics and process guarantees.
+
+\subsection*{Concept encyclopedia (expanded)}
+
+\begin{itemize}[leftmargin=*]
+\item Accountability: assignment of responsibility for decisions and harms.
+\item Adverse action notice: required explanation for credit denials.
+\item Algorithmic impact assessment: structured evaluation of risks.
+\item Allocation parity: equal selection rates across groups.
+\item Appeals process: formal mechanism to contest decisions.
+\item Audit cadence: frequency of evaluation after deployment.
+\item Audit scope: boundaries of what is evaluated.
+\item Base rate: prevalence of the positive outcome in a group.
+\item Benchmark dataset: reference data for evaluation.
+\item Bias audit: systematic evaluation of disparities.
+\item Calibration curve: plot of predicted vs observed rates.
+\item Causal fairness: fairness defined with causal models.
+\item Class imbalance: unequal class frequencies.
+\item Coercive design: system design that restricts user agency.
+\item Collective harm: harm affecting communities rather than individuals.
+\item Conditional independence: independence given another variable.
+\item Confidence interval: range of plausible values for a metric.
+\item Consent: informed agreement to data use.
+\item Contestability: ability to challenge and review decisions.
+\item Counterfactual fairness: fairness defined by counterfactuals.
+\item Coverage bias: under-representation of a population.
+\item Data drift: changes in data distribution over time.
+\item Datasheet: documentation for dataset provenance.
+\item Decision rule: mapping from scores to outcomes.
+\item Demographic parity: selection rate parity.
+\item Deployment context: operational environment of a system.
+\item Differential privacy: privacy protection via noise.
+\item Disparate impact: disproportionate harm across groups.
+\item Distribution shift: change in input or label distribution.
+\item Documentation artifact: formal record of assumptions and risks.
+\item Domain expert: specialist with contextual knowledge.
+\item Equal opportunity: equal TPR across groups.
+\item Equalized odds: equal TPR and FPR across groups.
+\item Error burden: distribution of false positives and negatives.
+\item Error parity: equality of error rates across groups.
+\item Ethics review: structured oversight of risks and harms.
+\item Explanations: human-interpretable reasons for decisions.
+\item Fairness constraint: explicit bound on parity gaps.
+\item Fairness metric: quantitative measure of disparity.
+\item Feedback loop: decisions influence future data.
+\item Feature audit: review of input variables for proxies.
+\item False negative: missed positive outcome.
+\item False positive: incorrect positive outcome.
+\item FNR: false negative rate.
+\item FPR: false positive rate.
+\item Governance owner: accountable role for oversight.
+\item Group threshold: decision threshold that varies by group.
+\item Human override: manual decision that bypasses model output.
+\item Impacted community: group affected by decisions.
+\item In-processing: intervention during training.
+\item Label bias: distortion in outcome labels.
+\item Label legitimacy: normative acceptability of labels.
+\item Latent variable: unobserved variable influencing outcomes.
+\item Longitudinal audit: evaluation over time.
+\item Measurement bias: differential measurement quality.
+\item Mitigation strategy: action to reduce harms.
+\item Model card: documentation for model use and evaluation.
+\item Monitoring plan: schedule and metrics for oversight.
+\item Multi-objective optimization: balancing multiple goals.
+\item NPV: negative predictive value.
+\item Outcome parity: equality of final outcomes.
+\item Overfitting: model fits noise rather than signal.
+\item Parity gap: difference in a metric between groups.
+\item Policy constraint: rule limiting decision outcomes.
+\item Post-processing: intervention after training.
+\item Predictive parity: equal PPV across groups.
+\item Pre-processing: intervention before training.
+\item Prevalence: base rate of the positive class.
+\item Proxy variable: feature correlated with protected attribute.
+\item Randomized policy: decision rule with randomness.
+\item Recourse: pathway to challenge or correct decisions.
+\item Reject inference: estimation of labels for rejected cases.
+\item Representation bias: under-representation of a group.
+\item Risk score: model output interpreted as risk.
+\item Robustness check: evaluation under perturbations.
+\item ROC curve: trade-off between TPR and FPR.
+\item Sample bias: non-representative data sample.
+\item Selective labels: outcomes observed only for selected cases.
+\item Sensitivity analysis: evaluation of changes under assumptions.
+\item Separation: conditional independence of decision and group given label.
+\item Statistical parity: demographic parity.
+\item Sufficiency: conditional independence of label and group given score.
+\item Threshold sweep: evaluation across thresholds.
+\item Transparency: disclosure of system behavior and limitations.
+\item TPR: true positive rate.
+\item Utility: expected benefit minus cost.
+\item Validation set: data used to tune models.
+\item Variance: statistical variability of estimates.
+\item Weighted loss: loss function with weights for parity.
+\end{itemize}
+
+
+
+\subsection*{Sector case study workbook (additional domains)}
+
+\subsection*{Education admissions}
+
+Admissions models often predict future GPA or retention. These labels can reflect unequal access to preparation resources rather than innate ability. Fairness audits should consider equal opportunity for qualified applicants and document the role of legacy preferences, standardized tests, and socioeconomic proxies.
+
+Key risks include measurement bias in test scores, proxy variables such as zip code, and feedback loops where admissions decisions affect future applicant pools. A transparent policy memo should describe the fairness objective and the rationale for any differential weighting.
+
+\begin{itemize}[leftmargin=*]
+\item Audit selection rate parity and equal opportunity among qualified applicants.
+\item Evaluate proxies for socioeconomic status.
+\item Document how test score gaps are interpreted and mitigated.
+\end{itemize}
+
+\subsection*{Criminal justice risk assessment}
+
+Risk assessment tools predict recidivism or failure to appear. Labels are strongly influenced by policing and prosecutorial practices, making label legitimacy a central concern. Fairness audits should prioritize transparency and recourse and acknowledge the limits of predictive metrics.
+
+Key risks include biased labels, unequal surveillance leading to different base rates, and high-stakes false positives. Even small FPR gaps can have severe liberty impacts. Audits should report uncertainty and include a clear statement about how the system will be used.
+
+\begin{itemize}[leftmargin=*]
+\item Emphasize false positive rates and error burden.
+\item Document label sources and their potential bias.
+\item Include human oversight and appeal procedures.
+\end{itemize}
+
+\subsection*{Housing allocation}
+
+Housing models allocate scarce units or vouchers. Labels may include eviction history, credit history, or prior payments, all of which can reflect structural disadvantage. The fairness objective may prioritize access for vulnerable populations rather than strict risk minimization.
+
+Key risks include proxy variables for race and income, and feedback loops where housing instability worsens future scores. A fairness audit should explicitly document how vulnerability is measured and how trade-offs are resolved.
+
+\begin{itemize}[leftmargin=*]
+\item Evaluate access parity for high-need households.
+\item Audit for proxies in credit and eviction history.
+\item Provide transparency about decision criteria.
+\end{itemize}
+
+\subsection*{Insurance pricing}
+
+Insurance models predict claims to set premiums. Protected attributes are often prohibited, but proxies can remain. Fairness audits should examine whether pricing leads to disparate access to coverage or disproportionate financial burdens.
+
+Key risks include price discrimination via proxies, and the ethical question of whether risk-based pricing should override social equity. The audit should connect metrics to policy constraints and regulatory requirements.
+
+\begin{itemize}[leftmargin=*]
+\item Measure premium differences by group and by risk decile.
+\item Test calibration across groups to ensure score meaning.
+\item Document fairness constraints used in pricing.
+\end{itemize}
+
+\subsection*{Employment scheduling and gig platforms}
+
+Scheduling and dispatch systems allocate work opportunities. Labels such as acceptance rate or cancellation rate may reflect constraints outside workers' control. Fairness objectives often prioritize equal access to work rather than equal error rates.
+
+Key risks include feedback loops where low-quality assignments reduce future scores, and measurement bias in ratings. Audits should assess access parity and the fairness of performance metrics.
+
+\begin{itemize}[leftmargin=*]
+\item Evaluate opportunity allocation by group.
+\item Audit rating systems for bias and missingness.
+\item Provide recourse for workers penalized by biased ratings.
+\end{itemize}
+
+\subsection*{Advertising and targeting}
+
+Ad targeting systems allocate exposure to jobs, housing, or credit offers. Even if models are accurate, targeting can lead to exclusionary outcomes. Fairness objectives should prioritize access to opportunities and avoid discriminatory segmentation.
+
+Key risks include proxy-based exclusion, opaque targeting criteria, and feedback loops that reinforce stereotypes. Audits should inspect exposure distributions and evaluate whether certain groups receive fewer opportunities.
+
+\begin{itemize}[leftmargin=*]
+\item Measure exposure parity for sensitive opportunity ads.
+\item Audit targeting features for proxy bias.
+\item Document policies for sensitive categories.
+\end{itemize}
+
+\subsection*{Social media ranking and recommendation}
+
+Ranking systems shape information exposure. Labels such as engagement can amplify sensationalism or misinformation. Fairness objectives may include equal representation or reduced harm to marginalized groups.
+
+Key risks include disproportionate suppression of minority voices and amplification of harmful content. Audits should evaluate disparate exposure rates and the downstream impacts on communities.
+
+\begin{itemize}[leftmargin=*]
+\item Measure exposure and engagement differences by group.
+\item Audit moderation models for false positives on identity terms.
+\item Monitor harmful feedback loops over time.
+\end{itemize}
+
+\subsection*{Public benefits eligibility}
+
+Eligibility systems determine access to welfare or assistance. Labels often reflect administrative compliance rather than need. Fairness audits should prioritize error rates for high-need groups and the accessibility of recourse mechanisms.
+
+Key risks include administrative burden, documentation barriers, and differential error impacts. Audits should include qualitative review of denial reasons and the availability of appeals.
+
+\begin{itemize}[leftmargin=*]
+\item Measure false negative rates among high-need populations.
+\item Audit documentation requirements for disparate impact.
+\item Ensure appeals are accessible and timely.
+\end{itemize}
+
+\subsection*{Immigration and border screening}
+
+Screening models assess risk for immigration decisions. Labels may be derived from incomplete or biased data. The stakes are extremely high, and fairness objectives should prioritize minimizing false positives and ensuring due process.
+
+Key risks include lack of transparency, limited recourse, and high harm from false positives. Audits should document uncertainty and include human review for contested cases.
+
+\begin{itemize}[leftmargin=*]
+\item Emphasize error burden and due process safeguards.
+\item Document data sources and limitations.
+\item Require human oversight for high-risk decisions.
+\end{itemize}
+
+\subsection*{Child welfare and foster care}
+
+Child welfare models predict risk of neglect or harm. Labels are often based on reports that can reflect bias. Fairness objectives should focus on minimizing wrongful interventions while protecting vulnerable children.
+
+Key risks include biased reporting, measurement differences across communities, and extreme harms from false positives. Audits should include community consultation and strong recourse mechanisms.
+
+\begin{itemize}[leftmargin=*]
+\item Report false positive rates and their consequences.
+\item Audit data sources for biased reporting patterns.
+\item Document oversight and appeal processes.
+\end{itemize}
+
+
+
+\subsection*{Annotated reading guide (expanded)}
+
+\textbf{Fairness and Machine Learning (Barocas, Hardt, Narayanan).} This online book provides a systematic introduction to statistical fairness definitions and the trade-offs among them. It is valuable for its clean framing of independence, separation, and sufficiency, and for the ROC-based intuition for post-processing. The text is also a practical reference for how to compute metrics and interpret them in applied settings.
+
+The most useful aspect for this report is the conditional-independence lens and the clear explanation of why parity metrics conflict under differing base rates. The book emphasizes that fairness is not just about a single metric, but about the relationship between metrics and decision objectives. It also highlights the role of thresholds and the feasibility of parity constraints.
+
+Key takeaways: definitions are conditional independences; parity conflicts are structural; and policy decisions are central to fairness.
+
+\textbf{Inherent Trade-offs in the Fair Determination of Risk Scores (Kleinberg, Mullainathan, Raghavan).} This paper formalizes the incompatibility of calibration with error-rate parity when base rates differ. It provides a mathematically crisp statement of why multiple fairness goals cannot be satisfied simultaneously in most real settings.
+
+The key conceptual contribution is that fairness constraints are not arbitrary; they are constrained by the underlying distribution. This helps explain why a system can be improved on one metric while worsening another. The paper also clarifies the conditions under which conflicts disappear, such as perfect prediction or equal base rates.
+
+Key takeaways: impossibility is structural, not a failure of optimization; base rates drive conflicts; and the choice of metric is normative.
+
+\textbf{Fair Prediction with Disparate Impact (Chouldechova).} This paper examines how differences in base rates create conflicts between predictive parity and error-rate parity. It uses simple probability arguments to show why parity constraints can be incompatible under realistic conditions.
+
+For practical audits, the paper is useful because it emphasizes the importance of checking base rates and understanding what a metric actually guarantees. It also highlights that predictive parity can be misleading if labels are biased. The paper underscores the need to explain which parity goal is chosen and why.
+
+Key takeaways: predictive parity and error parity can conflict; base rates are central; and metrics do not define fairness by themselves.
+
+\textbf{On Fairness and Calibration (Pleiss et al.).} This work explores calibration by group and its interaction with fairness constraints. It shows that calibration can coexist with some parity goals but conflicts with others, especially under unequal base rates.
+
+The paper is valuable for its emphasis on score semantics. In many applications, scores are treated as probabilities, and calibration is critical for correct interpretation. However, calibration does not guarantee equality of error rates or access. This makes it an important but partial fairness target.
+
+Key takeaways: calibration is about score meaning; it can conflict with equalized odds; and it should be interpreted alongside other metrics.
+
+\textbf{Bias in, Bias out (Mayson).} This legal scholarship argues that biased labels can encode injustice and that predictive systems can inherit these biases. It highlights that fairness metrics can legitimize biased labels if the label itself is unjust.
+
+The central contribution is to emphasize label legitimacy. A system that predicts an unjust label may be statistically fair and still morally unacceptable. This underscores why fairness audits must include a normative assessment of the label.
+
+Key takeaways: label legitimacy is essential; fairness metrics do not fix unjust labels; and legal contexts matter.
+
+\textbf{A Framework for Understanding Sources of Harm (Suresh and Guttag).} This framework maps sources of harm across the ML pipeline, including measurement bias, label bias, and deployment feedback. It clarifies that fairness is a pipeline-level phenomenon, not just a model property.
+
+This framework aligns closely with the notebook design in this project. It provides a taxonomy of harms that can be mapped to data audits, modeling choices, and post-deployment monitoring. It is a strong complement to metric-focused analysis.
+
+Key takeaways: harms arise at many pipeline stages; audits must address data and deployment; and technical fixes are insufficient alone.
+
+\textbf{Big Data's Disparate Impact (Barocas and Selbst).} This paper explains how data-driven systems can produce disparate impact even without explicit discrimination. It emphasizes the role of proxies, biased data, and structural inequality in shaping outcomes.
+
+For this report, the paper reinforces the idea that statistical parity metrics can miss broader structural harms. It provides a legal and sociotechnical context for why fairness must be interpreted in light of institutional practices.
+
+Key takeaways: proxies can recreate discrimination; neutrality is a myth; and institutional context determines fairness outcomes.
+
+\textbf{Critical Data Studies (Dalton, Taylor, Thatcher).} This collection emphasizes that data are not neutral and that measurement choices reflect power. It provides conceptual tools for critiquing the assumptions embedded in data-driven systems.
+
+The relevance here is the insistence on context and power. Fairness metrics can obscure who controls the data and who is affected by decisions. This perspective motivates the governance and accountability sections of the report.
+
+Key takeaways: data are political; measurement is value-laden; and fairness requires critical analysis beyond metrics.
+
+\textbf{Data Feminism (D'Ignazio and Klein).} This work highlights how data systems can reinforce inequality and how alternative practices can promote justice. It emphasizes power, participation, and pluralism in data practices.
+
+The text is relevant for its emphasis on stakeholder inclusion and for its critique of purely technical fairness solutions. It reinforces the need for participatory governance and for acknowledging structural inequality.
+
+Key takeaways: fairness is about power and participation; technical metrics are insufficient; and inclusive processes matter.
+
+\textbf{Transparency and Accountability (Ananny and Crawford).} This work argues that transparency alone does not ensure accountability. Making models visible is not enough; there must be mechanisms for contestability and enforcement.
+
+This point is central to governance. The report emphasizes that transparency should be paired with recourse, audits, and oversight. Without these, transparency can become performative.
+
+Key takeaways: transparency is necessary but insufficient; accountability requires enforcement; and governance must be institutionalized.
+
+\textbf{Model Cards (Mitchell et al.).} Model cards provide structured documentation of model purpose, training data, evaluation, and limitations. They are designed to make models more accountable and to communicate limitations to stakeholders.
+
+For this report, the model card template illustrates how to translate technical evaluations into a governance artifact. It is a useful tool for communicating risk, intended use, and ethical considerations.
+
+Key takeaways: documentation is a core governance tool; model cards should include fairness metrics; and limitations must be explicit.
+
+\textbf{Datasheets for Datasets (Gebru et al.).} Datasheets document data collection, cleaning, and intended use. They help surface biases and limitations before modeling begins.
+
+The report uses datasheet templates to show how data audits can be standardized. The key insight is that dataset documentation is a prerequisite for fairness, not an optional add-on.
+
+Key takeaways: dataset documentation supports fairness; data provenance matters; and assumptions must be recorded.
+
+\textbf{Auditing Algorithms (Sandvig et al.).} This paper proposes methods for audit studies, including scraping and controlled experiments. It emphasizes that audits can be conducted even without access to internal model details.
+
+The audit methodology is relevant for practitioners who cannot access model internals. It complements fairness metrics by providing ways to empirically test discrimination in deployed systems.
+
+Key takeaways: audits can be external; experimental design is critical; and empirical evidence supports accountability.
+
+\textbf{AI Now Algorithmic Impact Assessments.} This report proposes structured impact assessments and emphasizes public accountability. It outlines governance processes that go beyond metrics.
+
+The relevance here is the focus on governance, stakeholder consultation, and accountability. The report encourages institutions to treat algorithmic systems as public policy interventions with real social impact.
+
+Key takeaways: impact assessments are governance tools; public accountability matters; and audits should be iterative.
+
+\textbf{Canada Algorithmic Impact Assessment.} This framework provides a structured questionnaire for assessing risk in government deployments. It ties risk assessment to procurement and deployment decisions.
+
+The framework is relevant for its procedural structure and its emphasis on documentation and transparency. It provides a template for how governance can be operationalized in practice.
+
+Key takeaways: risk assessment should be formalized; documentation is required; and governance is a lifecycle process.
+
+\textbf{EU AI Act Timeline and Requirements.} The AI Act imposes obligations for high-risk systems, including documentation, risk management, and transparency. It provides a regulatory baseline for governance.
+
+The report references the AI Act to show how fairness audits fit into broader compliance requirements. It highlights the need to align technical metrics with legal obligations.
+
+Key takeaways: regulation is increasing; compliance requires documentation; and fairness metrics are part of a larger governance system.
+
+\textbf{NYC Local Law 144 (AEDT audits).} This law requires bias audits for automated employment decision tools. It illustrates how legal requirements can drive technical audit practices.
+
+The relevance here is that fairness audits are becoming mandatory in specific domains. The law also highlights practical challenges in defining audit scope and methodology.
+
+Key takeaways: legal requirements shape audit practice; definitions matter; and transparency is legally mandated.
+
+\textbf{NY State Comptroller Report on Local Law 144.} This report discusses enforcement challenges and practical limitations in audit implementation. It emphasizes that laws alone do not guarantee accountability.
+
+The report is useful for understanding the gap between regulatory intent and practical implementation. It underscores the need for robust audit standards and oversight.
+
+Key takeaways: enforcement is challenging; audit quality varies; and governance must be sustained.
+
+\textbf{NIST AI RMF.} The NIST framework provides a structured approach to AI risk management across the lifecycle. It emphasizes governance, mapping, measurement, and management.
+
+This framework is aligned with the audit workflow used in the report. It provides a practical checklist for embedding fairness in organizational processes.
+
+Key takeaways: risk management is continuous; governance is foundational; and measurement is only one component.
+
+\textbf{NIST AI Playbook.} The playbook operationalizes the RMF with concrete steps. It emphasizes documentation, accountability, and stakeholder engagement.
+
+The playbook is relevant for practitioners who need to translate fairness principles into operational practices. It provides actionable guidance for monitoring and mitigation.
+
+Key takeaways: operational guidance is essential; documentation enables accountability; and stakeholder engagement is required.
+
+\textbf{Automating Inequality (Eubanks).} This book documents how automated systems can intensify inequality in welfare, housing, and criminal justice. It provides real-world case studies of harm.
+
+The relevance here is the emphasis on structural inequality and the limits of metric-centered fairness. It shows how systems that appear efficient can still be unjust.
+
+Key takeaways: automation can amplify inequality; metrics can obscure harm; and affected communities must be centered.
+
+\textbf{Weapons of Math Destruction (O'Neil).} This book critiques opaque, high-impact models that lack accountability. It highlights the social consequences of unregulated algorithmic systems.
+
+The key contribution is the argument that scale, opacity, and harm define dangerous systems. This perspective reinforces the need for governance and transparency.
+
+Key takeaways: opacity and scale increase harm; accountability is essential; and fairness is a governance issue.
+
+\textbf{Algorithms of Oppression (Noble).} This work examines how search and information systems can reproduce racial bias. It provides concrete examples of discriminatory outcomes.
+
+The relevance is that fairness issues arise in information systems beyond traditional decision models. It expands the scope of fairness to include representation and informational harm.
+
+Key takeaways: information systems can encode bias; representation matters; and fairness extends beyond classification.
+
+\textbf{Race After Technology (Benjamin).} This book introduces the concept of the New Jim Code, describing how technology can reinforce racial hierarchies. It challenges the idea that technology is neutral.
+
+The book reinforces the structural perspective in this report. It emphasizes that fairness metrics must be interpreted within broader social and political contexts.
+
+Key takeaways: technology can encode racial hierarchy; neutrality is a myth; and fairness requires structural analysis.
+
+\subsection*{Extended methodological walkthrough}
+
+This walkthrough connects the reading guide to a concrete evaluation process. Begin by identifying the decision context and the harm model. Clarify which errors are most harmful and which stakeholder groups are affected. Next, document the data pipeline, including collection, preprocessing, and labeling. Verify label legitimacy and measure missingness and proxies.
+
+After the data audit, train a baseline model and compute performance metrics. Then compute fairness metrics by group at multiple thresholds. Use threshold sweeps to show how fairness and utility trade off. If parity gaps are large, evaluate interventions such as reweighting or post-processing and document their impact on utility.
+
+Finally, translate the metrics into governance artifacts. Write a model card, a datasheet, and an impact assessment. Include a monitoring plan and a recourse pathway. This ensures that technical results inform policy decisions and accountability.
+
+\subsection*{Full audit narrative (end-to-end)}
+
+Imagine a public benefits eligibility system. The goal is to allocate resources to those in need while avoiding wrongful denials. The audit begins with a data review showing that documentation requirements disproportionately exclude certain groups. The label is therefore partially administrative, not purely need-based.
+
+The model achieves high accuracy overall, but equal opportunity for high-need individuals is violated. A threshold sweep reveals that reducing the gap requires lowering the threshold for a disadvantaged group, which increases false positives. The policy team decides that false positives are less harmful than false negatives in this context.
+
+The final audit report documents the decision rule, the expected impact on selection rates, and the mitigation plan. A monitoring dashboard is created to track parity gaps monthly, and a recourse process is established for denied applicants. This narrative illustrates how metrics, policy, and governance interact in practice.
+
+
+
+\subsection*{Extended audit narrative (full report example)}
+
+\textbf{Executive summary.} This narrative presents an end-to-end audit of a hypothetical allocation system. The system assigns a risk score to applicants and converts that score into a decision that determines access to a scarce benefit. The audit focuses on how technical metrics interact with policy decisions and governance requirements. The goal is not to claim a single correct metric, but to show how a structured audit process leads to transparent, accountable choices. The summary highlights three findings: (i) base rate differences create unavoidable metric conflicts; (ii) label legitimacy is a central concern because the label reflects institutional practices; and (iii) fairness trade-offs must be documented along with monitoring and recourse plans.
+
+\textbf{System overview.} The system uses a logistic regression model trained on standardized features. The features include performance metrics, historical records, and contextual variables. Protected attributes are not used as inputs but are retained for auditing. The decision policy uses a threshold to convert the score into a binary decision. The system is deployed in a setting where false negatives deny a benefit and false positives allocate limited resources to less qualified applicants. These harms are asymmetric and must be incorporated into threshold selection. The audit documents the policy objective, the cost model, and the operational constraints, including capacity limits.
+
+\textbf{Stakeholder mapping.} The audit identifies multiple stakeholder groups: applicants, administrators, policy makers, and oversight bodies. Applicants experience direct impacts from decisions and require accessible recourse. Administrators are responsible for implementing policy and must understand the trade-offs. Policy makers set the objectives and fairness constraints. Oversight bodies ensure that audits are transparent and that commitments are met. The audit includes stakeholder interviews to clarify which harms are most salient and to determine acceptable trade-offs. This process ensures that the fairness objective is aligned with institutional values rather than an arbitrary metric choice.
+
+\textbf{Data pipeline.} The data pipeline is documented from collection through preprocessing. The audit identifies missingness patterns by group and notes that some features are less complete for under-served applicants. Measurement bias is likely because some records are only created when an applicant interacts with the system in certain ways. The audit also identifies proxies for protected attributes in location and historical indicators. These proxies are not removed because they are highly predictive, but their presence is documented and considered in the interpretation of fairness metrics.
+
+\textbf{Label legitimacy.} The label is derived from historical outcomes that reflect policy decisions. As a result, the label may not represent a morally legitimate target for future prediction. The audit includes a label legitimacy statement that explains the normative assumptions behind using this label. It highlights that if the label encodes bias, then a model optimized for accuracy can perpetuate injustice. This motivates a cautious interpretation of parity metrics and a preference for policy review.
+
+\textbf{Baseline model evaluation.} The baseline model achieves moderate accuracy and acceptable overall performance metrics. However, group metrics reveal differences in TPR and FPR. These differences are not large in absolute terms but are consistent across multiple thresholds. Calibration by group is imperfect, indicating that the same score corresponds to different risks for different groups. This raises concerns about using the score as a probability estimate in decision-making.
+
+\textbf{Threshold analysis.} A threshold sweep reveals that lower thresholds reduce false negatives but increase false positives. The sweep also shows that the parity gap is minimized at a threshold that reduces overall utility. This highlights the core trade-off between fairness and accuracy. The audit documents the trade-off curve and recommends a threshold that balances access with error burden. The selected threshold is not optimal for accuracy but is justified by the policy objective of reducing harm to under-served applicants.
+
+\textbf{Post-processing evaluation.} A group-conditional threshold policy is evaluated to reduce error gaps. The policy improves equal opportunity but increases the demographic parity gap. This is expected because the groups have different base rates. The audit documents both outcomes and clarifies why the chosen policy prioritizes error parity over access parity. Randomized policies are considered but rejected due to concerns about transparency and perceived fairness.
+
+\textbf{Intervention comparison.} The audit compares pre-processing reweighting with post-processing thresholds. Reweighting improves parity metrics but changes the effective distribution of labels, which could distort the meaning of the outcome. Post-processing leaves the model unchanged but introduces differential treatment at the decision stage. The policy team chooses post-processing because it is more transparent and easier to document. This choice is explicitly justified in the audit report.
+
+\textbf{Uncertainty and robustness.} The audit computes bootstrap intervals for key parity gaps and reports them alongside point estimates. The intervals show that some gaps are statistically uncertain, especially for smaller subgroups. The audit therefore avoids strong claims about fairness improvements when differences are within noise. Robustness checks show that parity gaps increase under data perturbations, indicating sensitivity to measurement quality. This motivates a recommendation for improved data collection.
+
+\textbf{Intersectional analysis.} The audit examines intersections of protected attributes and finds larger disparities for specific subgroups. These disparities are masked in aggregate metrics. The audit highlights the importance of targeted subgroup analysis and recommends that future audits include more granular intersectional reporting, while noting sample size limitations.
+
+\textbf{Recourse and contestability.} A recourse policy is proposed for applicants denied by the system. The policy includes clear explanations, an appeals process, and a human review mechanism for contested cases. The audit emphasizes that recourse is part of fairness because it mitigates the harm of erroneous decisions. The recourse process is designed to be accessible and to avoid imposing additional burdens on already disadvantaged groups.
+
+\textbf{Governance artifacts.} The audit produces a model card, a datasheet, and an impact assessment. These artifacts document assumptions, data limitations, fairness metrics, and policy choices. They also specify ownership and accountability for monitoring. The audit emphasizes that these documents are living artifacts that must be updated after model changes or data shifts.
+
+\textbf{Monitoring plan.} A monitoring plan is established with monthly parity tracking and quarterly audits. The plan includes thresholds for alerting governance owners when parity gaps exceed acceptable bounds. It also includes a process for pausing or rolling back deployments if fairness regressions are detected. This ensures that fairness is treated as an ongoing obligation rather than a one-time checklist.
+
+\textbf{Limitations.} The audit acknowledges limitations, including the synthetic nature of some analyses, the reliance on proxies for protected attributes, and the inability to fully validate label legitimacy without external data. These limitations are documented to prevent overconfidence in the findings. The audit recommends further research and stakeholder engagement to address these gaps.
+
+\textbf{Conclusion of narrative.} The extended narrative illustrates how technical metrics, policy objectives, and governance structures interact. It emphasizes that fairness is a continuous process that requires transparency, accountability, and institutional commitment. The narrative also shows that different fairness objectives can lead to different policy choices, and that these choices must be made explicit and justified.
+
+\subsection*{Additional exercises with short solutions}
+
+\begin{itemize}[leftmargin=*]
+\item Problem: Given two groups with base rates 0.30 and 0.60, explain why predictive parity and equalized odds conflict. Solution: PPV depends on base rates, so equalizing TPR and FPR still yields different PPV values.
+\item Problem: Describe a scenario where calibration is harmful. Solution: If labels are biased, a calibrated score can legitimize an unjust target.
+\item Problem: Compute selection rate from TP, FP, FN, TN. Solution: Selection rate equals $(TP+FP)/N$ and reflects access rather than error burden.
+\item Problem: Explain why removing protected attributes can reduce audit quality. Solution: Without $A$, parity metrics cannot be computed and proxy bias cannot be detected.
+\item Problem: Define a fairness constraint for equal opportunity. Solution: Require $|TPR_0 - TPR_1| \leq \epsilon$.
+\item Problem: Provide a policy reason to prefer equal opportunity over demographic parity. Solution: When benefits are scarce, prioritize equal access among qualified individuals.
+\item Problem: Explain how selective labels bias performance metrics. Solution: Observed labels are conditional on past decisions, so metrics are not representative of the full population.
+\item Problem: Give an example of a proxy variable in credit data. Solution: Zip code can proxy race or income.
+\item Problem: State a reason to use randomization in post-processing. Solution: Randomization can achieve parity targets that deterministic thresholds cannot.
+\item Problem: Describe a monitoring trigger for fairness drift. Solution: A parity gap exceeding a predefined threshold for two consecutive periods.
+\item Problem: Explain why fairness metrics are not causal claims. Solution: They describe associations, not causal effects of protected attributes.
+\item Problem: Provide a short definition of recourse. Solution: A process that allows individuals to challenge and correct decisions.
+\item Problem: Describe a bias mechanism in NLP moderation. Solution: Dialect variation can lead to higher false positives for some groups.
+\item Problem: Explain how measurement bias can be detected. Solution: Compare missingness and measurement error across groups.
+\item Problem: Give a reason to include protected attributes in the audit. Solution: Without them, disparities cannot be quantified or monitored.
+\item Problem: Define the error burden of a system. Solution: The distribution of false positives and false negatives across groups.
+\item Problem: Explain why base rates matter for fairness. Solution: They determine feasible combinations of parity metrics.
+\item Problem: Describe the trade-off between accuracy and fairness. Solution: Enforcing parity often reduces overall accuracy or utility.
+\item Problem: Provide an example of a fairness-sensitive domain. Solution: Hiring, lending, and criminal justice are high-stakes examples.
+\item Problem: Explain why governance is part of fairness. Solution: Fairness requires accountability, recourse, and monitoring beyond metrics.
+\item Problem: Define equalized odds in words. Solution: The model has equal true and false positive rates across groups.
+\item Problem: Explain why calibration is group-level. Solution: It is defined by average outcomes for each score within a group.
+\item Problem: Provide a scenario where demographic parity is prioritized. Solution: A scholarship program aiming for equal access across groups.
+\item Problem: Define a data audit step. Solution: Evaluate missingness and feature distributions by group.
+\item Problem: Explain what a model card contains. Solution: Intended use, evaluation data, metrics, and limitations.
+\item Problem: Describe a fairness regression test. Solution: A unit test asserting parity gaps stay below a threshold.
+\item Problem: Explain why thresholds are policy choices. Solution: They depend on costs and acceptable error trade-offs.
+\item Problem: Provide a mitigation for proxy bias. Solution: Feature audits, reweighting, or redesign of inputs.
+\item Problem: Describe a governance artifact besides a model card. Solution: A datasheet or impact assessment.
+\item Problem: Explain how feedback loops can harm fairness. Solution: Decisions change future data, reinforcing disparities.
+\item Problem: Provide a monitoring metric for calibration. Solution: Expected calibration error by group.
+\item Problem: Explain why fairness is not a one-time check. Solution: Data drift and policy changes require repeated audits.
+\item Problem: Describe how to handle small subgroup samples. Solution: Report uncertainty, aggregate cautiously, and conduct qualitative review.
+\item Problem: Provide a reason to include human review. Solution: Human oversight can catch errors that metrics miss.
+\item Problem: Explain the difference between access and error parity. Solution: Access parity concerns selection rates; error parity concerns error rates.
+\item Problem: Define a policy memo in this context. Solution: A document that states objectives, constraints, and trade-offs.
+\item Problem: Explain why fairness metrics can legitimize injustice. Solution: They can be satisfied even if labels are unjust.
+\item Problem: Provide a reason to use threshold sweeps. Solution: They reveal trade-offs and feasible parity ranges.
+\item Problem: Describe a fairness objective for health triage. Solution: Equal opportunity for high-need patients.
+\item Problem: Explain why recourse must be accessible. Solution: Otherwise disadvantaged groups bear greater burdens.
+\item Problem: Define sufficiency in plain language. Solution: Scores mean the same risk across groups.
+\item Problem: Describe a benefit of datasheets. Solution: They document data provenance and potential biases.
+\end{itemize}
+
+
+
+\subsection*{Extended FAQ and concept notes}
+
+\subsection*{Frequently asked questions (expanded)}
+
+\textbf{Q1: Why can two fair models disagree?} Fairness metrics encode different notions of harm. Two models can each satisfy different constraints while violating others, leading to disagreements that are normative rather than purely technical.
+
+\textbf{Q2: Does higher accuracy imply higher fairness?} Not necessarily. A model can be more accurate overall while increasing error disparities. Fairness must be evaluated with group metrics, not just aggregate accuracy.
+
+\textbf{Q3: Can fairness be guaranteed by balancing the dataset?} Balancing can change parity metrics but does not fix label bias or measurement bias. It is a partial intervention, not a guarantee.
+
+\textbf{Q4: Is demographic parity always desirable?} No. In many settings, equal selection rates can deny resources to groups with higher need. The objective must match the context.
+
+\textbf{Q5: Why is calibration important?} Calibration ensures that scores correspond to real-world probabilities. Without calibration, decision-makers may misinterpret scores and make unfair allocations.
+
+\textbf{Q6: How should we treat small subgroup results?} Report uncertainty and avoid over-claiming. Use qualitative review or targeted sampling to supplement sparse data.
+
+\textbf{Q7: What is the difference between parity and equity?} Parity is a statistical equality, while equity refers to fairness in outcomes given context and history. Equity often requires more than parity.
+
+\textbf{Q8: Can a model be fair if the label is unjust?} Metrics may still be satisfied, but moral fairness is compromised. Label legitimacy must be assessed separately.
+
+\textbf{Q9: Why do base rates matter?} Base rates determine the feasible combinations of parity constraints. Without equal base rates, some metrics cannot be satisfied together.
+
+\textbf{Q10: What is recourse?} Recourse is the ability for individuals to challenge or correct a decision, often through appeals or explanation mechanisms.
+
+\textbf{Q11: Are group-specific thresholds legal?} It depends on jurisdiction and domain. They may be controversial and require legal review and strong justification.
+
+\textbf{Q12: What is a proxy variable?} A proxy variable is a feature that correlates with a protected attribute, potentially reintroducing bias even when the protected attribute is removed.
+
+\textbf{Q13: How often should models be re-audited?} At minimum after updates, data shifts, or policy changes. High-risk domains may require quarterly or continuous audits.
+
+\textbf{Q14: What is the difference between error parity and access parity?} Error parity concerns equalizing error rates, while access parity concerns equalizing selection rates.
+
+\textbf{Q15: Why is governance part of fairness?} Metrics do not enforce themselves. Governance ensures accountability, recourse, and continuous monitoring.
+
+\textbf{Q16: Can we audit without protected attributes?} It is difficult. Proxy methods exist but are imperfect. If possible, protected attributes should be collected with privacy safeguards.
+
+\textbf{Q17: What is the main risk of post-processing?} It can introduce differential treatment and may be perceived as unfair even if it reduces parity gaps.
+
+\textbf{Q18: How do feedback loops affect fairness?} Decisions change future data, which can reinforce disparities. Monitoring over time is required to detect these effects.
+
+\textbf{Q19: Why include uncertainty in fairness reports?} Because parity gaps are estimates and can be unstable in small samples. Uncertainty prevents overconfidence.
+
+\textbf{Q20: What is a fairness regression test?} A test that ensures parity gaps remain within acceptable bounds after model changes.
+
+\textbf{Q21: How can human oversight help?} Human review can correct errors and catch harms not visible in metrics, but it must be consistent and accountable.
+
+\textbf{Q22: What is a model card?} A standardized document that summarizes a model's intended use, evaluation, and limitations.
+
+\textbf{Q23: What is a datasheet?} A standardized document that describes dataset provenance, collection, and limitations.
+
+\textbf{Q24: Are fairness metrics universal?} No. Metrics are context-dependent and should be chosen based on the decision objective and harm model.
+
+\textbf{Q25: Why is transparency insufficient?} Transparency does not guarantee accountability or recourse. Without enforcement, transparency can be performative.
+
+\textbf{Q26: Can fairness be optimized without trade-offs?} Only under special conditions such as equal base rates or perfect prediction, which are rare.
+
+\textbf{Q27: What is intersectional analysis?} Evaluation of fairness for subgroups defined by combinations of protected attributes.
+
+\textbf{Q28: How can we mitigate proxy bias?} Use feature audits, reweighting, or redesign inputs, and document proxy impacts.
+
+\textbf{Q29: What is equal opportunity?} A constraint that requires equal true positive rates across groups.
+
+\textbf{Q30: What is equalized odds?} A constraint that requires equal true and false positive rates across groups.
+
+\textbf{Q31: How do we handle conflicting stakeholder values?} Document disagreements, provide trade-off analyses, and use governance processes to make decisions.
+
+\textbf{Q32: What is a harm model?} A description of who is harmed by which errors and why, used to choose fairness objectives.
+
+\textbf{Q33: Why might we prefer utility-constrained parity?} It makes the cost of fairness explicit and supports transparent decision-making.
+
+\textbf{Q34: How can audits be misused?} If audits focus on metrics alone, they can be used to legitimize unjust systems.
+
+\textbf{Q35: What is a drift indicator?} A metric that signals distribution shifts or changes in performance over time.
+
+\textbf{Q36: Why include qualitative review?} Metrics can miss contextual harms and edge cases that only qualitative review can detect.
+
+\textbf{Q37: Is there a single best fairness metric?} No. Metrics reflect different values and must be chosen based on context.
+
+\textbf{Q38: What is a policy memo?} A concise document that states objectives, constraints, and fairness trade-offs.
+
+\textbf{Q39: How do we interpret small gaps?} Consider uncertainty, sample size, and harm severity before drawing conclusions.
+
+\textbf{Q40: What is the role of regulation?} Regulation sets minimum standards and accountability requirements for high-risk systems.
+
+\subsection*{Extended concept notes}
+
+Concept note 1: Fairness metrics are tied to the decision layer. A score without a decision policy cannot be judged for fairness in action. The same score can lead to different outcomes depending on thresholds, budgets, or ranking rules. This is why policy decisions must be documented alongside technical metrics.
+
+Concept note 2: Statistical parity is a constraint on outcomes, not on causes. It can be satisfied even if the process is unjust. Therefore, parity metrics must be interpreted alongside qualitative evidence about how decisions are made and how labels are produced.
+
+Concept note 3: The notion of harm varies by domain. In lending, a false positive is a risky loan; in criminal justice, a false positive can be a loss of liberty. The choice of metric should reflect the harm model.
+
+Concept note 4: When base rates differ, equality of error rates implies differences in predictive values. This is not a bug; it is a mathematical consequence of Bayes rule. Understanding this prevents the mistaken belief that a single metric can satisfy all fairness goals.
+
+Concept note 5: Recourse is a fairness issue because it mitigates harm from errors. A system with good metrics but no recourse can still be unjust. Recourse must be accessible and not impose additional burdens on disadvantaged groups.
+
+Concept note 6: Monitoring is part of fairness because models operate in dynamic environments. Without monitoring, fairness can degrade silently as data distributions shift.
+
+Concept note 7: The choice of protected attributes is a normative decision. Auditing only certain attributes can hide harms for unmeasured groups. This limitation should be explicitly documented.
+
+Concept note 8: Interventions shift harm, not always reduce it. A mitigation that reduces one gap can increase another. Audits must therefore report the full set of impacts.
+
+Concept note 9: Governance structures determine whether fairness commitments are enforced. Without clear accountability and escalation paths, fairness can become a checklist rather than a practice.
+
+Concept note 10: Fairness metrics should be paired with narrative explanations. Numbers alone are insufficient for stakeholders to understand the trade-offs and implications.
+
+\subsection*{Extended worked examples}
+
+Example 1: Suppose two groups have base rates of 0.2 and 0.6. A model with TPR 0.8 and FPR 0.2 for both groups satisfies equalized odds. Compute PPV for each group. The group with higher base rate will have a higher PPV, illustrating why predictive parity fails even when error parity holds. This example is central to understanding metric incompatibility.
+
+Example 2: Consider a threshold sweep for a health triage model. At threshold 0.5, TPR parity is poor but accuracy is high. At threshold 0.3, TPR parity improves but false positives increase, consuming more resources. The audit documents the trade-off and selects a threshold based on policy constraints. This example shows how thresholds operationalize fairness.
+
+Example 3: A credit model is trained on approved applicants only. The audit computes fairness metrics on this subset and finds small gaps. A reject inference study suggests that denied applicants in one group would have higher default rates, which would widen the gap. The example illustrates why selective labels can mask disparities.
+
+Example 4: An NLP toxicity classifier flags dialectal terms at higher rates. Counterfactual tests show that replacing identity terms changes predicted toxicity even in neutral contexts. The audit recommends revised annotation guidelines and human review for contested cases. This illustrates the role of data and annotation quality.
+
+Example 5: A vision system sets a threshold that yields a false match rate of 0.001 for one group and 0.004 for another. The audit evaluates alternative thresholds and suggests a multi-factor authentication step for high-risk cases. This example shows how policy and technical fixes can be combined.
+
+
+
+\subsection*{Micro-casebook (short applied cases)}
+
+\textbf{Case 1: Scholarship allocation.} A university uses a model to rank applicants for scholarships. Historical GPA is a strong predictor, but it reflects unequal access to preparation resources. The audit reveals that demographic parity would equalize access but reduce awards to the highest-performing applicants. The policy team chooses equal opportunity for applicants above a threshold GPA, combined with a holistic review for borderline cases. This case illustrates how fairness objectives depend on the moral framing of merit.
+
+\textbf{Case 2: Emergency room triage.} A hospital assigns a severity score to incoming patients. The model is calibrated overall but underestimates severity for a minority group due to missing diagnostic codes. A calibration by group analysis reveals systematic underestimation. The hospital introduces a rule to flag low-confidence cases for manual review, improving equity without retraining the model.
+
+\textbf{Case 3: Loan default prediction.} A lender uses a model to approve loans. A reject inference analysis suggests that denied applicants have higher default rates, but the effect varies by group. The audit documents uncertainty and recommends a pilot program with randomized approvals to collect better labels before changing policy.
+
+\textbf{Case 4: Hiring screening.} An employer uses a resume classifier. The audit finds that selection rate parity is violated due to proxies for university prestige. The employer implements feature constraints and adds a manual review process for under-represented groups, acknowledging that this trade-off prioritizes access over pure efficiency.
+
+\textbf{Case 5: Content moderation.} A social platform uses a toxicity detector. Dialectal phrases are flagged at higher rates. The audit introduces counterfactual testing and adjusts the annotation guidelines to reduce bias. A human review panel is added for contested cases, improving fairness at the cost of throughput.
+
+\textbf{Case 6: Housing waitlists.} A housing agency prioritizes applicants by predicted stability. The audit shows that the model penalizes those with unstable housing history, which is partly the result of systemic inequality. The agency changes the objective to prioritize vulnerability rather than stability, and documents this shift in its policy memo.
+
+\textbf{Case 7: Insurance claims.} An insurer uses a model to detect fraud. False positives impose significant burdens on claimants. The audit emphasizes equalized odds to avoid disproportionate false accusations. The policy includes a human review step for high-risk flags.
+
+\textbf{Case 8: Student success prediction.} A university predicts dropout risk. The model is accurate but underestimates risk for students with part-time work. The audit adds new features capturing employment status and provides targeted support to reduce false negatives among working students.
+
+\textbf{Case 9: Public benefits eligibility.} An eligibility model uses administrative data that under-records income for informal workers. The audit reveals high false negatives for these applicants. The agency adds a manual verification pathway and updates the data collection process to reduce bias.
+
+\textbf{Case 10: Biometric access control.} A biometric system shows higher false match rates for darker skin tones. The audit changes thresholds and adds multi-factor authentication. The decision is documented as a trade-off between security and fairness.
+
+\textbf{Case 11: Predictive policing.} A patrol allocation model uses arrest data. The audit highlights that arrests reflect enforcement intensity, not crime rates. The system is paused pending a governance review, illustrating that some harms cannot be fixed with technical tweaks.
+
+\textbf{Case 12: Credit limit increases.} A bank uses a model to increase credit limits. The audit finds that increases disproportionately favor higher-income groups. The bank adds a rule to prioritize customers with improving payment histories rather than purely high scores.
+
+\textbf{Case 13: Fraud detection in payments.} A payment platform blocks transactions based on a risk score. The audit shows higher false positives for international users due to limited training data. The platform creates a region-specific review process to reduce harm.
+
+\textbf{Case 14: Child welfare hotline screening.} A screening tool prioritizes reports based on risk. The audit reveals that reports are more frequent in communities with higher surveillance, leading to disproportionate interventions. The agency revises thresholds and incorporates community oversight.
+
+\textbf{Case 15: Immigration risk screening.} A screening tool flags applications for additional review. The audit finds that proxies for nationality drive disparities. The agency reduces reliance on proxy features and emphasizes human review for flagged cases.
+
+\subsection*{Extended practitioner checklist}
+
+\begin{itemize}[leftmargin=*]
+\item Define the decision objective in plain language.
+\item Identify who benefits and who is burdened by errors.
+\item Document the protected attributes used for auditing.
+\item Verify label legitimacy and document its limitations.
+\item Measure missingness rates by group.
+\item Identify proxy variables and assess their impact.
+\item Report base rates and selection rates by group.
+\item Compute multiple fairness metrics, not just one.
+\item Report uncertainty intervals for parity gaps.
+\item Conduct threshold sweeps to show trade-offs.
+\item Evaluate group-conditional thresholds if appropriate.
+\item Consider randomized policies only with strong justification.
+\item Document the chosen fairness constraint and rationale.
+\item Compare pre-processing and post-processing interventions.
+\item Verify calibration by group when scores are used as probabilities.
+\item Conduct intersectional subgroup analysis where possible.
+\item Include qualitative review for high-risk cases.
+\item Establish recourse and appeal procedures.
+\item Document human override policies and logging.
+\item Define monitoring metrics and alert thresholds.
+\item Schedule periodic re-audits.
+\item Maintain versioned documentation for model updates.
+\item Communicate results to non-technical stakeholders.
+\item Ensure compliance with relevant regulations.
+\item Establish escalation pathways for audit failures.
+\end{itemize}
+
+
+
+\subsection*{Extended scenario walkthroughs}
+
+\textbf{Scenario A: Allocation of mentorship slots.} A university allocates a small number of mentorship slots to students predicted to benefit most. The model uses prior grades, attendance, and self-reported goals. An audit finds that attendance is lower for commuting students, who are disproportionately from a protected group. This feature acts as a proxy for access rather than commitment. The audit recommends down-weighting attendance, adding a feature for commuting distance, and using equal opportunity among students above a minimum GPA. The chosen policy prioritizes access for those with high potential but lower measured engagement, acknowledging that engagement is constrained by external factors.
+
+The monitoring plan includes monthly checks of selection rates and a qualitative survey of mentorship outcomes. The system is also required to provide a clear explanation for selection decisions and a pathway for students to request reconsideration. This scenario illustrates how fairness analysis can change the objective from purely predictive to supportive and contextual.
+
+\textbf{Scenario B: Fraud detection in benefits distribution.} A benefits agency uses a model to flag potentially fraudulent claims. False positives lead to delayed payments, which are harmful for low-income recipients. The audit emphasizes minimizing false positives for vulnerable groups, even if it increases false negatives. A threshold sweep demonstrates the trade-off, and the agency chooses a higher threshold combined with a manual review for high-risk flags. The policy memo documents the decision and the expected impact on false positive rates.
+
+To reduce harm, the agency implements a rapid appeals process and requires that any flagged case be reviewed by a human auditor before action. The monitoring dashboard tracks false positive rates by group and the average time to resolution. This scenario highlights how fairness objectives can be aligned with procedural safeguards rather than purely statistical optimization.
+
+\textbf{Scenario C: Access to public housing inspections.} A city prioritizes housing inspections based on a risk score for code violations. The audit finds that inspections are more frequent in neighborhoods with higher historical complaint rates, which themselves reflect differences in reporting behavior. The system risks reinforcing unequal enforcement. The audit recommends a hybrid policy that allocates a portion of inspection capacity randomly to reduce bias and ensure coverage across neighborhoods.
+
+The city adopts a policy that combines risk-based selection with random sampling and community input. A governance committee reviews inspection outcomes quarterly to detect disproportionate enforcement. This scenario illustrates the use of randomization and community oversight to mitigate feedback loops and structural bias.
+
+\subsection*{Short solution notes (expanded)}
+
+\begin{itemize}[leftmargin=*]
+\item Solution note 1: When base rates differ, parity metrics conflict because Bayes rule ties predictive values to prevalence.
+\item Solution note 2: Calibration can be improved with post-hoc methods, but those methods can shift fairness metrics.
+\item Solution note 3: Equal opportunity is often chosen when false negatives are the primary harm.
+\item Solution note 4: Demographic parity is often chosen when equal access is the primary goal.
+\item Solution note 5: Selective labels can be mitigated with random audits, though they are costly.
+\item Solution note 6: Proxy detection can be done with a simple classifier predicting protected attributes from features.
+\item Solution note 7: Intersectional analysis should be included even if sample sizes are small, with uncertainty reported.
+\item Solution note 8: Recourse mechanisms reduce harm even when parity metrics are imperfect.
+\item Solution note 9: Monitoring should include both fairness metrics and data drift indicators.
+\item Solution note 10: Governance requires ownership, escalation paths, and accountability for audit findings.
+\item Solution note 11: Human review can introduce bias if reviewers are not trained; training is part of fairness.
+\item Solution note 12: Fairness regression tests help detect parity regressions after model updates.
+\item Solution note 13: Transparency without enforcement can be performative; audits must be actionable.
+\item Solution note 14: Utility functions should be documented to justify thresholds and constraints.
+\item Solution note 15: For high-risk domains, conservative thresholds may be justified even at the cost of utility.
+\item Solution note 16: Policy memos should include the fairness objective, trade-offs, and monitoring plan.
+\item Solution note 17: If protected attributes are unavailable, audits should document limitations clearly.
+\item Solution note 18: Fairness metrics should be interpreted in light of label legitimacy and measurement bias.
+\item Solution note 19: Randomization can improve parity but requires stakeholder buy-in.
+\item Solution note 20: Deployment should be paused if fairness regression tests fail.
+\end{itemize}
+
+
+
+\subsection*{Implementation pitfalls and debugging guide}
+
+Paragraph 1: Many fairness audits fail because of basic data issues. A common pitfall is using inconsistent group labels across datasets, which silently corrupts parity calculations. Another is inadvertently filtering out records with missing protected attributes, which can disproportionately remove disadvantaged groups. Debugging should begin with sanity checks on group counts and base rates. If base rates shift unexpectedly after preprocessing, the audit should halt and investigate the cause. Document each preprocessing step and verify that group distributions are stable before and after each step.
+
+Paragraph 2: Another pitfall is misinterpreting metrics that depend on class prevalence. PPV and NPV are sensitive to base rates. If a team compares PPV across groups without acknowledging prevalence differences, they may draw incorrect fairness conclusions. A debugging tactic is to compute PPV under a hypothetical equalized base rate to illustrate how prevalence drives the metric. This can help stakeholders understand why metric conflicts are structural rather than a sign of model failure.
+
+Paragraph 3: Threshold handling is another source of error. Teams sometimes evaluate metrics at a default threshold without realizing that the deployed threshold is different. The audit should explicitly record the decision threshold and verify that it matches the deployed policy. When multiple thresholds are used (for example, group-specific thresholds), the audit must ensure that the correct threshold is applied for each group. A good practice is to create a small synthetic example where the expected metrics are known and verify the implementation against it.
+
+Paragraph 4: Calibration analysis often fails because bins are poorly chosen. Bins with too few samples produce unstable estimates, which can be mistaken for miscalibration. To debug this, report the number of samples per bin and consider adaptive binning. If calibration differences disappear when bins are merged, the issue may be sample size rather than true miscalibration. This distinction should be documented in the report.
+
+Paragraph 5: Another frequent issue is neglecting intersectional analysis. If a team only audits one protected attribute at a time, disparities may be hidden within subgroups. A debugging approach is to compute metrics for key intersections and then compare the results to single-axis metrics. If large disparities appear only at the intersectional level, the audit should prioritize those findings.
+
+Paragraph 6: Finally, it is common to confuse statistical significance with practical significance. A small gap can be statistically significant in large datasets but may be operationally negligible. Conversely, a large gap may be statistically uncertain in small samples but ethically unacceptable. The audit should report both the magnitude and uncertainty of gaps and include a discussion of practical significance in context.
+
+\subsection*{Deployment postmortem template (short)}
+
+\begin{itemize}[leftmargin=*]
+\item What fairness objectives were set before deployment?
+\item Which metrics were monitored, and what thresholds were used?
+\item Were any parity regressions detected? If yes, when and why?
+\item What mitigation actions were taken, and were they effective?
+\item Were impacted communities consulted after the incident?
+\item What documentation updates are required after the postmortem?
+\item What safeguards will prevent recurrence?
+\end{itemize}
+
+
+
+\subsection*{Extended synthesis essay}
+
+Paragraph 1: Fairness in algorithmic systems is often presented as a technical optimization problem, but it is more accurately a governance problem with technical components. Metrics allow us to quantify disparities, but they cannot decide which disparities are acceptable or which harms are most salient. Those decisions require human judgment, institutional accountability, and community participation. The synthesis of this report is that fairness emerges from the interaction of data, models, decision policies, and organizational structures. Ignoring any of these components produces an incomplete analysis.
+
+Paragraph 2: The conditional-independence framework is powerful because it unifies many definitions under a single probabilistic lens. However, it can also create a false sense of completeness. A system can satisfy a conditional-independence constraint while still reinforcing injustice if the label is biased or if measurement quality differs across groups. The synthesis therefore emphasizes label legitimacy and data audits as prerequisites to metric evaluation. In practice, the audit should ask not only whether parity holds, but whether the underlying labels and features are morally defensible.
+
+Paragraph 3: The trade-off between accuracy and fairness is often framed as a cost, but it can also be framed as a design choice. If the decision objective is to expand access, then a reduction in accuracy may be acceptable or even desirable. This reframing shifts the discussion from optimizing a static model to designing a system that reflects institutional values. The synthesis highlights that thresholds and policy constraints are the points where these values are operationalized.
+
+Paragraph 4: Governance artifacts such as model cards and datasheets are essential because they create a shared language for accountability. They force teams to document assumptions, limitations, and intended use. Without documentation, fairness commitments are difficult to verify or enforce. The synthesis treats documentation not as bureaucratic overhead but as a core fairness intervention, because it enables oversight and contestability.
+
+Paragraph 5: Monitoring is central to fairness because models operate in dynamic environments. Data distributions change, user behavior adapts, and policy priorities evolve. A system that is fair today may be unfair tomorrow. Therefore, fairness must be treated as a continuous process with clear triggers for re-evaluation. The synthesis emphasizes that monitoring plans should be defined at deployment, not as an afterthought.
+
+Paragraph 6: Recourse and contestability transform fairness from a static metric into a lived experience. Even a statistically fair system can be unjust if individuals have no way to challenge incorrect decisions. The synthesis argues that recourse should be considered a fundamental fairness requirement, alongside parity metrics. Designing accessible recourse requires attention to language, documentation burden, and the power imbalance between institutions and individuals.
+
+Paragraph 7: The report also emphasizes that fairness is domain-specific. In health care, false negatives can be life-threatening; in content moderation, false positives can suppress speech. The synthesis therefore rejects one-size-fits-all metrics and insists on domain-specific harm models. This requirement motivates the detailed case studies and domain modules throughout the report.
+
+Paragraph 8: Finally, the synthesis highlights the importance of humility. Fairness metrics are imperfect and often based on contested assumptions. A responsible audit should acknowledge these limitations, document them, and avoid overstating conclusions. The goal is not to claim that a system is fair, but to make its trade-offs visible and to provide a governance framework for continuous improvement.
+
+
+
+\subsection*{Key takeaways summary}
+
+This final summary consolidates the central lessons of the report. Fairness metrics are necessary but not sufficient; they are a diagnostic tool that must be interpreted within a broader governance framework. Decisions about which metric to prioritize are value-laden and must be made transparently. Label legitimacy, data quality, and feedback loops are not peripheral concerns but foundational to whether a fairness metric is meaningful.
+
+Fairness is operationalized at the decision layer. Thresholds, budgets, and policy constraints are where trade-offs become real. A model can be tuned endlessly, but without a clear policy objective and recourse mechanisms, fairness remains aspirational. The audit process must therefore include documentation, stakeholder review, and monitoring plans that persist after deployment.
+
+Finally, domain context matters. The same metric can be appropriate in one domain and harmful in another. Practitioners must therefore ground their audits in a harm model and be willing to revise objectives as evidence and stakeholder input evolve. Fairness is a process of continuous improvement, not a binary certification.
+
+\begin{itemize}[leftmargin=*]
+\item Choose fairness metrics based on a clear harm model.
+\item Treat labels as hypotheses, not unquestioned truth.
+\item Audit data quality before auditing model performance.
+\item Use threshold sweeps to reveal trade-offs transparently.
+\item Document policy choices and their justifications.
+\item Provide recourse and appeals for affected individuals.
+\item Monitor parity gaps over time and across updates.
+\item Include intersectional analyses where possible.
+\item Align audits with regulatory requirements and governance structures.
+\item Recognize that fairness is a continuous practice, not a one-time test.
+\end{itemize}
+
+
+
+\subsection*{Extended worked example: hospital readmission triage (end-to-end)}
+
+This worked example expands the health domain case into a concrete, step-by-step audit of a readmission triage model. The goal is to decide which patients receive a follow-up call after discharge, under a fixed budget of calls. The protected attribute is a binary race indicator $A \in \{0,1\}$. The observed outcome $Y$ is 30-day readmission, and the model outputs a risk score $R \in [0,1]$. The decision $\hat{Y}$ is to place a call if $R \ge t$.
+
+\paragraph{Step 1: Data audit.} The audit begins by estimating group base rates $\pi_g = P(Y=1\mid A=g)$ and checking data completeness. If one group has systematically missing follow-up outcomes, then any parity analysis is confounded by measurement bias. The audit records missingness rates, identifies whether missingness is related to $A$, and documents data collection practices. If missingness is non-random, the report flags that parity constraints may be unreliable.
+
+\paragraph{Step 2: Label legitimacy.} Readmission is a proxy label for poor health outcomes, but it is also influenced by access to care. If transportation barriers or insurance access differ across groups, then $Y$ encodes structural inequalities. The audit explicitly states this and considers an alternative label (e.g., adverse health events) if available. The report treats $Y$ as a contested label rather than a neutral ground truth.
+
+\paragraph{Step 3: Baseline metrics.} For a default threshold $t=0.5$, the audit computes accuracy, TPR, FPR, PPV, NPV, and calibration by group. The model is acceptable only if the decision layer also respects harm constraints, not merely classification metrics. The report highlights that the call decision is an intervention and may change outcomes by preventing readmissions, which weakens purely predictive interpretations of $R$.
+
+\paragraph{Step 4: Utility framing.} The audit defines a simple utility model for the decision policy. Let $C_{FP}$ be the cost of a call to a patient who would not be readmitted and $C_{FN}$ be the cost of failing to call a patient who would be readmitted. The expected utility of a threshold $t$ is
+\begin{equation}
+U(t) = -C_{FP} \cdot P(\hat{Y}=1, Y=0) - C_{FN} \cdot P(\hat{Y}=0, Y=1).
+\end{equation}
+This is computed overall and by group. The report notes that fairness objectives may impose constraints on the allowable trade-off between utility and parity.
+
+\paragraph{Step 5: Threshold sweep and fairness frontier.} The audit sweeps thresholds $t \in [0,1]$ and plots parity gaps against utility. This creates a fairness frontier that makes trade-offs explicit. The report highlights thresholds where the utility loss is small but parity gaps improve significantly, which are prime candidates for policy review.
+
+\paragraph{Step 6: Equalized odds post-processing.} If the system seeks equalized odds, the audit applies a randomized thresholding method that achieves matched TPR and FPR by group. The report includes both the resulting parity gaps and the utility cost relative to the baseline threshold. If the utility loss is large, the report documents this and suggests targeted interventions outside the model (e.g., increasing call capacity for under-served groups).
+
+\paragraph{Step 7: Recourse and communication.} Because the decision is a follow-up call, the system should provide an explanation and an easy opt-out. The audit defines a recourse policy that allows patients to update contact information or request additional support. The report treats communication design as part of the fairness intervention, not a separate concern.
+
+\paragraph{Step 8: Monitoring plan.} The report specifies a quarterly audit cadence, tracks parity gaps, and includes triggers for re-evaluation when base rates change by more than a set tolerance. It also recommends a review of false negative cases by clinical staff to assess whether the model is missing high-need patients.
+
+\subsection*{Coding walkthrough: reproducible audit pipeline (expanded)}
+
+The pipeline below shows how the audit is run end-to-end. The emphasis is on reproducibility, transparent configuration, and the ability to rerun the audit after model updates.
+
+\begin{verbatim}
+# 1) Load data and split with fixed random seed
+cfg = load_config('configs/readmission_audit.yaml')
+X, y, A = load_dataset(cfg['data_path'])
+train, test = stratified_split(X, y, A, seed=cfg['seed'])
+
+# 2) Fit baseline model and score
+model = train_logistic_regression(train.X, train.y)
+score = model.predict_proba(test.X)[:, 1]
+
+# 3) Compute baseline metrics
+metrics = compute_metrics(score, test.y, test.A, threshold=0.5)
+calib = compute_calibration(score, test.y, test.A)
+
+# 4) Sweep thresholds and compute fairness frontier
+frontier = sweep_thresholds(score, test.y, test.A, thresholds=cfg['grid'])
+
+# 5) Optional post-processing for equalized odds
+post = equalized_odds_postprocess(score, test.y, test.A, target='equalized_odds')
+
+# 6) Generate report tables and plots
+save_tables(metrics, frontier, post, out_dir=cfg['report_dir'])
+save_plots(frontier, post, out_dir=cfg['report_dir'])
+
+# 7) Record governance artifacts
+write_model_card(model, cfg, metrics, out_path=cfg['model_card'])
+write_datasheet(cfg, out_path=cfg['datasheet'])
+\end{verbatim}
+
+\paragraph{Implementation notes.} The audit configuration file fixes the dataset path, random seeds, thresholds, and reporting targets. All outputs are tagged with a run ID so that results can be reproduced and compared. The report emphasizes that the audit is invalid if the run ID or configuration is missing from the report output. The pipeline also requires a versioned dataset snapshot to avoid re-running on a moving target.
+
+\subsection*{Extended checklist: making the audit actionable}
+
+\begin{itemize}[leftmargin=*]
+\item Define a concrete harm model and ensure decision-makers sign off.
+\item Explicitly label which fairness constraints are hard and which are soft.
+\item Quantify the opportunity cost of capacity constraints (budgeted calls).
+\item Document why a particular threshold is selected over alternatives.
+\item Record who is accountable for approving parity trade-offs.
+\item Specify how affected patients can contest or appeal decisions.
+\item Publish an audit summary and communicate limitations to stakeholders.
+\item Re-run the audit after data shifts, policy changes, or model updates.
 \end{itemize}
 
 \balance
