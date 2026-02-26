@@ -1506,6 +1506,240 @@ For final mastery, learners can complete a capstone using this repository as bas
 
 This capstone model ensures that learning outcomes reflect real governance engineering capability rather than memorization.
 
+\section{Advanced Worked Examples and Domain Case Studies}
+This section adds end-to-end worked examples to deepen learning through realistic domain contexts. Each example links policy obligations, operational controls, measurable metrics, and implementation tradeoffs.
+
+\subsection{Worked Example 1: Healthcare Triage Risk Scoring}
+\textbf{Scenario}. A hospital uses a triage support model to prioritize emergency review queues. \\
+\textbf{Governance objective}. Reduce response time without increasing unsafe misses for severe cases. \\
+\textbf{Primary risks}. False negatives for high-acuity patients, subgroup disparity, alert fatigue, and unclear override accountability.
+
+\textbf{Control design walkthrough}:
+\begin{enumerate}[leftmargin=*]
+\item Define clinical scope and exclusion rules (for out-of-scope populations and low-confidence inputs).
+\item Set dual-threshold review logic: immediate escalation for high-risk predictions and mandatory clinician review for uncertainty band predictions.
+\item Establish safety monitoring: weekly severe-case miss review and monthly subgroup performance audit.
+\item Define incident workflow: any severe false negative triggers same-day governance review and model rollback assessment.
+\item Maintain evidence artifacts: model version logs, threshold rationale notes, and clinician override statistics.
+\end{enumerate}
+
+\textbf{Outcome interpretation}. Governance quality is not just aggregate accuracy. The critical signal is whether severe misses decline while clinician override burden remains operationally manageable.
+
+\subsection{Worked Example 2: Finance Credit Underwriting Support}
+\textbf{Scenario}. A bank deploys an AI score to support small-business credit decisions. \\
+\textbf{Governance objective}. Improve consistency and speed while preserving fairness, transparency, and adverse-action explainability. \\
+\textbf{Primary risks}. Proxy discrimination, opaque denials, drift during macroeconomic shifts, and weak customer remedy pathways.
+
+\textbf{Control design walkthrough}:
+\begin{enumerate}[leftmargin=*]
+\item Require feature governance to exclude impermissible or weakly justified proxies.
+\item Pair model outputs with reason-code bundles for reviewer and customer communication.
+\item Track fairness indicators by approved product segments and protected-group proxies where legally permitted.
+\item Enforce second-line review for threshold changes during economic volatility.
+\item Implement appeals governance with turnaround SLAs and documented remediation tracking.
+\end{enumerate}
+
+\textbf{Outcome interpretation}. Strong governance is demonstrated when denied applicants receive consistent explanations, appeal reversals are analyzed structurally, and model updates remain auditable.
+
+\subsection{Worked Example 3: NLP Customer-Support Assistant}
+\textbf{Scenario}. An enterprise deploys a large language model assistant for customer support. \\
+\textbf{Governance objective}. Increase support productivity while preventing harmful, non-compliant, or privacy-risk responses. \\
+\textbf{Primary risks}. Hallucinated policy guidance, toxic or biased language, data leakage, and overreliance by human agents.
+
+\textbf{Control design walkthrough}:
+\begin{enumerate}[leftmargin=*]
+\item Restrict generation with policy-grounded retrieval and domain-safe response templates.
+\item Define refusal and escalation rules for legal, medical, financial, and account-security edge cases.
+\item Run pre-release red-team prompts for abuse, jailbreak, and sensitive-data extraction.
+\item Monitor production outputs with category-based incident taxonomy (factual, safety, policy, privacy).
+\item Require periodic refresh of prohibited-response patterns as new failure modes emerge.
+\end{enumerate}
+
+\textbf{Outcome interpretation}. Governance maturity appears when quality gains do not come from suppressed incident reporting, and when correction loops close rapidly after harmful output events.
+
+\subsection{Worked Example 4: Vision Defect Detection in Manufacturing}
+\textbf{Scenario}. A manufacturer uses computer vision for defect detection on safety-critical components. \\
+\textbf{Governance objective}. Improve defect detection recall without excessive false rejects that disrupt supply flow. \\
+\textbf{Primary risks}. Missed critical defects, sensor drift, class imbalance errors, and undocumented manual override practices.
+
+\textbf{Control design walkthrough}:
+\begin{enumerate}[leftmargin=*]
+\item Build defect taxonomy linked to severity and downstream safety impact.
+\item Apply asymmetric error governance: stricter tolerance for false negatives on high-severity classes.
+\item Require calibrated confidence thresholds by defect family rather than one global threshold.
+\item Add shift-detection checks for camera changes, lighting variance, and production-line reconfiguration.
+\item Conduct weekly human-audit sampling to detect silent model degradation.
+\end{enumerate}
+
+\textbf{Outcome interpretation}. A high-performing governance program demonstrates stable recall on critical defects, bounded false-reject costs, and fast adaptation to line-condition drift.
+
+\section{Deeper Mathematical Formulation and Proof Sketches}
+This section strengthens the analytical foundation with formal properties of governance metrics used in the pipeline and interpretation framework.
+
+\subsection{Risk Vector and Weighted Governance Score}
+Let a system have normalized residual risk vector
+\begin{equation}
+\mathbf{r} = (r_1, r_2, \ldots, r_K), \quad r_k \in [0,1].
+\end{equation}
+Let nonnegative weights satisfy $\sum_{k=1}^K w_k = 1$ and define
+\begin{equation}
+G(\mathbf{r}) = \sum_{k=1}^K w_k r_k.
+\end{equation}
+
+\noindent\textbf{Proposition 1 (Boundedness).}
+For any admissible $\mathbf{r}$ and $w$, $0 \le G(\mathbf{r}) \le 1$.
+
+\emph{Proof.}
+Since each $r_k \in [0,1]$ and $w_k \ge 0$, we have $0 \le w_k r_k \le w_k$. Summing over $k$ gives
+\begin{equation}
+0 \le \sum_k w_k r_k \le \sum_k w_k = 1.
+\end{equation}
+Hence $0 \le G(\mathbf{r}) \le 1$. \hfill$\square$
+
+\subsection{Monotonicity Under Control Improvement}
+Assume control hardening reduces residual risk componentwise from $\mathbf{r}$ to $\mathbf{r'}$ such that $r'_k \le r_k$ for all $k$.
+
+\noindent\textbf{Proposition 2 (Monotonicity).}
+If $r'_k \le r_k$ for all $k$, then $G(\mathbf{r'}) \le G(\mathbf{r})$.
+
+\emph{Proof.}
+For each $k$, $w_k r'_k \le w_k r_k$ because $w_k \ge 0$. Summing preserves inequality:
+\begin{equation}
+\sum_k w_k r'_k \le \sum_k w_k r_k.
+\end{equation}
+Thus $G(\mathbf{r'}) \le G(\mathbf{r})$. \hfill$\square$
+
+\subsection{Concentration Property of Enforcement Penalty Shares}
+Given nonnegative penalties $p_i$ with total $P = \sum_i p_i > 0$, define shares $\pi_i = p_i/P$ and concentration index
+\begin{equation}
+\mathrm{ECI} = \sum_{i=1}^{n}\pi_i^2.
+\end{equation}
+
+\noindent\textbf{Proposition 3 (Range of ECI).}
+For $n$ observations, $1/n \le \mathrm{ECI} \le 1$.
+
+\emph{Proof sketch.}
+Upper bound follows because $\pi_i^2 \le \pi_i$ and $\sum_i \pi_i = 1$, so $\sum_i \pi_i^2 \le 1$.
+Lower bound follows from Cauchy-Schwarz:
+\begin{equation}
+\left(\sum_i \pi_i\right)^2 \le n \sum_i \pi_i^2
+\end{equation}
+which yields $1 \le n\,\mathrm{ECI}$ and therefore $\mathrm{ECI} \ge 1/n$.
+Equal shares give $1/n$, and full concentration in one case gives $1$. \hfill$\square$
+
+\subsection{Threshold Selection Tradeoff in High-Impact Decisions}
+For thresholded decision systems, define expected governance cost:
+\begin{equation}
+\mathcal{C}(\tau)=c_{FN}\,\mathrm{FN}(\tau)+c_{FP}\,\mathrm{FP}(\tau)+c_{O}\,\mathrm{OR}(\tau),
+\end{equation}
+where $\tau$ is decision threshold, $\mathrm{FN}$ and $\mathrm{FP}$ are error rates, and $\mathrm{OR}$ is operational review burden. Weights $c_{FN}, c_{FP}, c_O$ encode harm priority and capacity constraints.
+
+\noindent\textbf{Proposition 4 (Policy-sensitive optimum).}
+If $\mathcal{C}(\tau)$ is continuous on compact threshold interval $[\tau_{\min},\tau_{\max}]$, then at least one minimizing threshold $\tau^\star$ exists.
+
+\emph{Proof.}
+By Weierstrass theorem, a continuous function on a compact interval achieves a minimum and maximum. Therefore $\exists\,\tau^\star \in [\tau_{\min},\tau_{\max}]$ such that $\mathcal{C}(\tau^\star)\le \mathcal{C}(\tau)$ for all admissible $\tau$. \hfill$\square$
+
+This result formalizes why threshold governance should be explicit: policy priorities are encoded as weights, and different institutions may select different $\tau^\star$ under legitimate but distinct risk preferences.
+
+\section{Practical Coding Walkthroughs for Reproducible Governance}
+This section gives concrete coding workflows tied directly to repository scripts and artifact contracts.
+
+\subsection{Walkthrough 1: End-to-End Baseline Run}
+\textbf{Goal}. Generate all artifacts from curated CSV inputs and compile the IEEE report.
+
+\begin{verbatim}
+make setup
+make pipeline
+make report
+make check
+\end{verbatim}
+
+\textbf{Learning checkpoints}:
+\begin{enumerate}[leftmargin=*]
+\item Verify that all required figures and tables are generated with fixed filenames.
+\item Inspect \texttt{code/outputs/metrics/results\_summary.json} for seed and row counts.
+\item Confirm report tables are imported from generated LaTeX artifacts, not manually edited.
+\item Ensure check gates pass without bypassing scripts.
+\end{enumerate}
+
+\subsection{Walkthrough 2: Add a New Enforcement Record Safely}
+\textbf{Goal}. Extend data while preserving schema validity and deterministic output contracts.
+
+\textbf{Steps}:
+\begin{enumerate}[leftmargin=*]
+\item Open \texttt{code/data/enforcement\_actions\_sample.csv}.
+\item Add one new row with all required columns populated and consistent types.
+\item Re-run \texttt{make pipeline}.
+\item Validate that updated outputs keep contract filenames unchanged.
+\item Review updated trend figures and summary metrics for expected directionality.
+\end{enumerate}
+
+\textbf{Common failure}. Adding a row with missing numeric fields may break parsing or produce misleading aggregates. Always validate currency normalization and year typing.
+
+\subsection{Walkthrough 3: Extend Key Metrics in Pipeline Logic}
+\textbf{Goal}. Add domain-specific governance metric generation while preserving compatibility.
+
+\textbf{Implementation pattern}:
+\begin{enumerate}[leftmargin=*]
+\item Add a pure function in \texttt{pipeline\_regulation\_governance.py} that computes the new metric from validated dataframes.
+\item Register the metric under \texttt{key\_metrics} in \texttt{results\_summary.json}.
+\item Keep existing top-level JSON keys unchanged to satisfy downstream checks.
+\item Add short inline documentation in code for metric definition and assumptions.
+\item Re-run \texttt{make pipeline} and \texttt{make check}.
+\end{enumerate}
+
+\textbf{Example metric ideas}. high-risk obligation coverage ratio, enforcement concentration trend, or unresolved-gap priority score.
+
+\subsection{Walkthrough 4: Domain-Specific Notebook Exploration}
+\textbf{Goal}. Use the notebook to prototype scenario-specific analysis without breaking canonical artifacts.
+
+\textbf{Suggested flow}:
+\begin{enumerate}[leftmargin=*]
+\item Load generated CSV outputs from \texttt{code/outputs/tables/}.
+\item Build domain filters (health, finance, NLP, vision) as notebook-only views.
+\item Compare policy-gap and enforcement patterns across selected domains.
+\item Document interpretation caveats in markdown cells.
+\item If a prototype becomes stable, migrate it into the pipeline script and keep notebook cells reproducible.
+\end{enumerate}
+
+Notebook exploration is valuable for learning, but canonical repository claims should remain script-generated and check-gated.
+
+\section{Domain-Specific Governance Playbooks}
+To support applied learning, this section gives compact playbooks for health, finance, NLP, and vision systems.
+
+\subsection{Health AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Prioritize patient safety with asymmetric error governance favoring severe-risk recall.
+\item Enforce clinical oversight boundaries and explicit override authority.
+\item Monitor subgroup performance and escalation outcomes continuously.
+\item Require post-incident clinical review and documented model update controls.
+\end{itemize}
+
+\subsection{Finance AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Map model decisions to adverse-action explanation requirements.
+\item Track fairness and denial-quality indicators with appeal-loop auditing.
+\item Govern threshold updates through second-line approval during market stress.
+\item Preserve audit-ready decision logs with model-version linkage.
+\end{itemize}
+
+\subsection{NLP AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Use policy-grounded retrieval and refusal rules for high-stakes prompts.
+\item Classify incidents by failure type (factual, policy, privacy, safety).
+\item Maintain red-team prompt suites and regression checks for each release.
+\item Pair automation gains with user remedy and human-escalation pathways.
+\end{itemize}
+
+\subsection{Vision AI Playbook}
+\begin{itemize}[leftmargin=*]
+\item Calibrate thresholds by defect severity class rather than global defaults.
+\item Detect sensor and environment drift before quality degradation spreads.
+\item Keep manual sampling audits active even under high model confidence.
+\item Tie false-negative incidents to rapid containment and production safeguards.
+\end{itemize}
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
