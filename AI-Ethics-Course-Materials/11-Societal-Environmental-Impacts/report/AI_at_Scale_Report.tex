@@ -131,7 +131,7 @@ job loss: the same model may \textbf{assist} a worker (faster drafting, search, 
 
 A useful decomposition is:
 \[
-\Delta \text{Labor demand} \approx (\text{Automation effect}) + (\text{Output/expansion effect}) + (\text{New tasks effect}),
+\Delta L_d \approx (\text{Automation}) + (\text{Output expansion}) + (\text{New tasks}).
 \]
 where automation reduces labor demand for some tasks, but output expansion (lower costs $\rightarrow$
 more demand) and new tasks (new products, oversight, compliance, integration) increase demand elsewhere.
@@ -322,8 +322,8 @@ mechanisms enforce benefit-sharing.
 \node[box, below=14mm of gs] (dep) {Local Outcomes:\\Limited returns\\Dependency risk};
 
 \draw[arrow] (gs) -- node[above,align=center]{Data, labels,\\usage signals} (tech);
-\draw[arrow] (tech) -- node[above]{Train \& deploy} (model);
-\draw[arrow] (model) |- node[pos=0.75,right,align=center]{Platforms\\services} (gs);
+\draw[arrow] (tech.east) -- node[above]{Train \& deploy} (model.west);
+\draw[arrow] (model.south) |- node[pos=0.75,right,align=center]{Platforms\\services} (gs.east);
 \draw[arrow] (tech) -- node[left]{Rents} (profit);
 \draw[arrow] (gs) -- node[below]{Externalities} (dep);
 \draw[arrow] (profit) -| node[pos=0.25,below,align=center]{Weak benefit\\sharing} (dep);
@@ -512,26 +512,28 @@ A coherent strategy for ``AI at scale'' should aim to:
 \subsection{What to monitor}
 Table~\ref{tab:monitor} proposes measurable indicators for continuous monitoring.
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \caption{Suggested monitoring indicators for AI at scale.}
 \label{tab:monitor}
-\begin{tabular}{p{3.6cm} p{7.1cm} p{3.3cm}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.65cm} p{2.95cm} p{2.85cm}}
 \toprule
 \textbf{Domain} & \textbf{Indicator} & \textbf{Why it matters} \\
 \midrule
-Labor markets & Entry-level hiring rates in high-exposure sectors; task composition surveys & Early warning for ``career ladder'' disruption \\
+Labor markets & Entry-level hiring in high-exposure sectors; task-composition surveys & Early warning for ``career ladder'' disruption \\
 \addlinespace
-Productivity & Within-firm productivity changes after AI adoption; diffusion metrics & Separates hype from realized gains \\
+Productivity & Within-firm productivity change after AI adoption; diffusion metrics & Separates hype from realized gains \\
 \addlinespace
-Distribution & Wage shares vs profit shares; wealth concentration; gender/youth outcomes & Tracks whether gains are broad-based \\
+Distribution & Wage shares vs.\ profit shares; wealth concentration; gender/youth outcomes & Tracks whether gains are broad-based \\
 \addlinespace
 Compute concentration & Cloud share, accelerator share, switching costs, interoperability & Market power affects diffusion and rents \\
 \addlinespace
-Ecology & Energy/carbon/water per training run and per inference; total data-center load & Ensures climate targets remain feasible \\
+Ecology & Energy/carbon/water per training run and per inference; total data-center load & Keeps climate targets feasible \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 % ============================================================
 \section{Conclusion}
@@ -552,6 +554,7 @@ general-purpose technology rather than a driver of deeper inequality and environ
 % ============================================================
 % References (manual, single-file friendly)
 % ============================================================
+\IEEEtriggeratref{10}
 \begin{thebibliography}{99}
 
 \bibitem{eloundou2024science}
