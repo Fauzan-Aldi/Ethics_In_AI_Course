@@ -1,0 +1,37 @@
+\section{Part 29 --- Decision policies and thresholding}
+% ============================================================
+
+Model scores must be converted into decisions. The decision policy is where ethical trade-offs become concrete, and it must be explicitly documented.
+
+\subsection{Expected utility}
+Let $c_{\text{FP}}$ and $c_{\text{FN}}$ denote costs of false positives and false negatives. A cost-sensitive objective can be defined as:
+\begin{equation}
+\text{Cost}(t) = c_{\text{FP}} \cdot \text{FP}(t) + c_{\text{FN}} \cdot \text{FN}(t),
+\end{equation}
+where $t$ is a threshold and FP/FN are counts at that threshold. The chosen $t$ should minimize cost subject to fairness and legal constraints.
+
+\subsection{Single vs group-specific thresholds}
+Single thresholds preserve simplicity and comparability, but can lead to unequal error rates when base rates differ. Group-specific thresholds can reduce disparities but may raise legal or policy concerns. The decision must be justified in writing and reviewed by stakeholders.
+
+\subsection{Abstention and staged review}
+Abstention introduces a third outcome: defer to human review. This allows high-confidence automation with human oversight for ambiguous cases. Staged review policies are often safer in high-stakes settings.
+
+\subsection{Policy options table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Decision policy options and trade-offs.}
+\label{tab:decision_policies}
+\begin{tabular}{p{3.0cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Policy} & \textbf{Advantages} & \textbf{Risks} \\
+\midrule
+Single threshold & Simple, transparent, stable & Disparate error rates \\
+Group thresholds & Can reduce disparities & Legal and perception risks \\
+Abstention & Safer for ambiguous cases & Increased human workload \\
+Staged review & Balanced automation and oversight & Requires staffing and training \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

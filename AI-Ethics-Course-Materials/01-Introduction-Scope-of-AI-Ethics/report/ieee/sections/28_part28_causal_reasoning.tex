@@ -1,0 +1,32 @@
+\section{Part 28 --- Causal reasoning and counterfactual evaluation}
+% ============================================================
+
+Prediction alone does not reveal causal impact. In many ethical settings, stakeholders care about how decisions change outcomes, not only how well the model predicts labels. This section introduces causal framing for evaluation and policy selection.
+
+\subsection{Potential outcomes}
+Let $Y(1)$ be the outcome under treatment and $Y(0)$ under control. The average treatment effect (ATE) is:
+\begin{equation}
+\text{ATE} = \mathbb{E}[Y(1) - Y(0)].
+\end{equation}
+In practice, only one outcome is observed per individual. Estimation requires assumptions about confounding and overlap.
+
+\subsection{Counterfactual fairness}
+Counterfactual fairness asks whether a decision would remain the same if a protected attribute were different, holding all else equal. This framing reveals how proxy features can embed discrimination even when explicit sensitive attributes are removed.
+
+\subsection{Policy evaluation}
+When a model is used for intervention, evaluation should compare outcomes under the deployed policy versus a baseline. A simple policy score can be defined as:
+\begin{equation}
+\text{Utility}(\pi) = \mathbb{E}[u(Y, A) \mid A \sim \pi(X)],
+\end{equation}
+where $A$ is the action chosen by policy $\pi$ and $u$ is a utility function encoding harms and benefits.
+
+\subsection{Practical guidance}
+At minimum, teams should:
+\begin{enumerate}[leftmargin=*]
+\item Define the intervention and expected causal effect.
+\item Identify confounders and data limitations.
+\item Use sensitivity analysis when causal assumptions are weak.
+\end{enumerate}
+These steps support more defensible deployment decisions when outcomes affect real people.
+
+% ============================================================
