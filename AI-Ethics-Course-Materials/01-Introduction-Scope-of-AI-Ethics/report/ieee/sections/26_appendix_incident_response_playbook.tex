@@ -1,0 +1,25 @@
+\section{Appendix K: Incident response playbook}
+% ============================================================
+
+This appendix provides a concise playbook for operational incidents involving AI systems. It complements the risk assessment workflow with concrete response steps and evidence artifacts \cite{nist_rmf}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Incident response phases and required artifacts.}
+\label{tab:incident_response}
+\begin{tabular}{p{3.0cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Phase} & \textbf{Actions} & \textbf{Evidence / Artifact} \\
+\midrule
+Detect & Monitor alerts, anomaly dashboards, user reports & Alert logs, dashboard snapshots \\
+Triage & Assess severity, scope, and impacted populations & Triage notes, risk classification \\
+Contain & Disable affected features, roll back model & Rollback record, feature flags \\
+Communicate & Notify stakeholders and regulators as required & Incident notice, legal review \\
+Remediate & Fix root cause, update data/model, patch pipeline & Root-cause analysis, patch notes \\
+Review & Postmortem, update controls and documentation & Postmortem report, updated model card \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
