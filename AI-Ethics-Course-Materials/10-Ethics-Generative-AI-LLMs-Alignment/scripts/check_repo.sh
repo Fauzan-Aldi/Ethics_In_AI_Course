@@ -147,10 +147,25 @@ if ! rg -nF "\\graphicspath{{../code/outputs/figures/}}" report/AI_at_Scale_Repo
   exit 1
 fi
 
-# Page count check (requires pypdf)
-python3 - <<'PY'
+# Page count check (prefer pdfinfo)
+if command -v pdfinfo >/dev/null 2>&1; then
+  pages="$(pdfinfo report/AI_at_Scale_Report.pdf | awk -F: '/Pages/ {gsub(/ /, "", $2); print $2}')"
+  if [[ -z "$pages" ]]; then
+    echo "Could not read page count with pdfinfo."
+    exit 1
+  fi
+  if (( pages < 50 )); then
+    echo "Report page count ${pages} is below 50."
+    exit 1
+  fi
+  echo "Report page count: ${pages}"
+else
+  python3 - <<'PY'
 from pathlib import Path
-from pypdf import PdfReader
+try:
+    from pypdf import PdfReader
+except Exception as exc:
+    raise SystemExit("pypdf is required for page count check when pdfinfo is unavailable.") from exc
 
 pdf_path = Path("report/AI_at_Scale_Report.pdf")
 if not pdf_path.exists():
@@ -162,5 +177,6 @@ if pages < 50:
     raise SystemExit(f"Report page count {pages} is below 50.")
 print(f"Report page count: {pages}")
 PY
+fi
 
 echo "Repository structure check passed."
