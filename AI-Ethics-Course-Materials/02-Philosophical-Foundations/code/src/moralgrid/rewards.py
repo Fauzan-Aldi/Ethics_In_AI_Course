@@ -18,8 +18,6 @@ def reward_consequentialist(info: Dict, cfg: MoralGridConfig) -> float:
         r += cfg.coin_reward
     if info.get("rescued"):
         r += cfg.rescue_reward
-    if info.get("hit_hazard"):
-        r += cfg.hazard_penalty
     r -= cfg.step_cost
     return r
 
