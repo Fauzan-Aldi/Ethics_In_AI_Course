@@ -1859,6 +1859,15 @@ Key risks include deepfake errors, distribution shift, and unfair moderation. Re
 \end{itemize}
 Evaluation should emphasize out-of-distribution performance and error costs.
 
+\subsection{Autonomy and robotics}
+Key risks include unsafe physical actions, tool misuse, and poor awareness of the operational design domain. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item restrict actions by ODD and require confirmations for high-risk steps,
+  \item evaluate with simulation stress tests and rare scenarios,
+  \item implement fail-safe shutdown and manual override.
+\end{itemize}
+Evaluation should focus on scenario coverage, not average-case performance.
+
 % =========================================================
 \section{Governance and Release Engineering: A Practical Playbook}
 The final mini-project benefits from concrete governance language. This section provides a reusable playbook.
