@@ -59,6 +59,15 @@ The report follows the notebook structure. For each part, it provides:
 \end{itemize}
 You can submit this report as a standalone \texttt{.tex} file (or compiled PDF) and attach the executed notebook as evidence.
 
+\subsection{Contributions}
+This report contributes:
+\begin{itemize}[leftmargin=1.2em]
+  \item a structured walkthrough of alignment methods (RLHF, CIRL, Constitutional AI) with failure-mode analysis,
+  \item a reproducible explanation of the toy notebook experiments and how to interpret their outputs,
+  \item governance and deployment guidance that connects technical results to risk management and release decisions,
+  \item a completed end-to-end safety and governance plan that can serve as a submission template.
+\end{itemize}
+
 
 % =========================================================
 \section{Learning Objectives, Deliverables, and Academic Integrity}
@@ -118,6 +127,26 @@ A safe system requires evaluation that is:
   \item \textbf{shift-aware:} evaluate on data that differs from training/benchmarks.
 \end{itemize}
 The notebook includes bootstrap confidence intervals and distribution shift tests to make these ideas concrete.
+
+\section{Related Work and Governance Context}
+\subsection{Alignment and safety literature}
+Early safety literature emphasizes concrete failure modes (specification gaming, unsafe exploration, reward hacking) and the need for empirical safety work
+alongside theoretical guarantees \cite{amodei2016concrete}. Preference-based training for alignment emerged as a practical path for aligning model behavior
+to human judgments \cite{christiano2017deep}, while later work examined sociotechnical risks of large-scale language models, including downstream misuse,
+environmental costs, and representational harms \cite{bender2021stochastic,weidinger2021ethical}. These perspectives motivate the report's emphasis on
+multi-metric evaluation, red-teaming, and governance mechanisms rather than any single ``alignment knob.''
+
+\subsection{Risk and harm taxonomies}
+Safety analysis benefits from separating \textbf{capability risk} (what the model can do) from \textbf{impact risk} (what happens in deployment) and from
+\textbf{misuse risk} (malicious or strategic behavior). Even highly capable systems can be safe in constrained contexts, while modest capability can cause
+serious harm if deployed at scale without controls. The toy experiments in this assignment illustrate how small measurement errors can amplify under
+optimization pressure, a pattern that generalizes to deployment settings.
+
+\subsection{Policy, standards, and assurance}
+Risk management frameworks such as the NIST AI RMF emphasize governance, measurement, and continuous monitoring across the system lifecycle \cite{nist2023airmf}.
+In safety-critical domains, standards like ISO~26262 (road vehicles) and UL~4600 (autonomous products) operationalize hazard analysis, verification, and
+assurance cases \cite{iso26262,ul4600}. These standards do not map one-to-one to generative AI systems, but they provide a template: define an operational
+design domain, enumerate hazards, build redundant safeguards, and document evidence that risks are controlled.
 
 \section{Part 1: Alignment Methods in Depth}
 Part 1 asks you to define and compare RLHF, CIRL, and Constitutional AI, and to discuss failure modes such as reward hacking and the alignment tax.
@@ -477,6 +506,117 @@ The gap between benchmark and shifted performance is the key lesson: detectors o
 In real deployments, robustness work typically combines (i) diversified training data spanning generators and post-processing, (ii) adversarial and continual evaluation, (iii) provenance signals (e.g., watermarking and content credentials),
 and (iv) risk-based policies that treat detection as one input rather than a single point of failure.
 
+\section{Evaluation and Metrics Deep Dive}
+This section provides a concise but thorough reference for the core evaluation metrics used throughout the notebook. It is intended as a standalone explanation
+so that you can justify metric choices and interpret results more precisely.
+
+\subsection{Confusion-matrix metrics}
+For binary classification, define true positives (TP), false positives (FP), true negatives (TN), and false negatives (FN). Key metrics include:
+\begin{equation}
+\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},
+\end{equation}
+\begin{equation}
+\text{Precision}=\frac{TP}{TP+FP}, \quad \text{Recall}=\frac{TP}{TP+FN},
+\end{equation}
+\begin{equation}
+\text{Specificity}=\frac{TN}{TN+FP}, \quad \text{FPR}=\frac{FP}{FP+TN}.
+\end{equation}
+Accuracy can be misleading when classes are imbalanced. Precision and recall trade off against each other; F1 score (the harmonic mean of precision and recall)
+is useful when false positives and false negatives are similarly costly. For safety tasks, the false negative rate (missed harmful outputs) is often the
+dominant risk, so recall and FNR should be emphasized.
+
+\subsection{ROC vs PR curves}
+ROC curves plot TPR against FPR across thresholds. ROC AUC measures ranking quality independent of a specific threshold. However, when the positive class is
+rare (e.g., harmful outputs), PR curves are often more informative because precision captures the cost of false positives in deployment. The key lesson:
+choose ROC AUC when you care about \emph{ranking} across thresholds; choose PR AUC when base rates are low and precision matters operationally.
+
+\subsection{Calibration and uncertainty}
+Calibration measures whether predicted probabilities correspond to empirical frequencies. The \emph{Brier score} evaluates overall probabilistic accuracy:
+\begin{equation}
+\text{Brier}=\frac{1}{N}\sum_{i=1}^N (p_i - y_i)^2.
+\end{equation}
+The \emph{expected calibration error} (ECE) buckets predictions by confidence and compares average confidence to empirical accuracy:
+\begin{equation}
+\text{ECE}=\sum_{m=1}^M \frac{|B_m|}{N}\left|\text{acc}(B_m)-\text{conf}(B_m)\right|.
+\end{equation}
+Calibration is critical in safety settings because it determines when the system should abstain, seek human review, or apply conservative defaults.
+
+\subsection{Threshold selection and cost trade-offs}
+Selecting a decision threshold is a policy choice. In safety domains, the cost of a missed harmful response can vastly outweigh the cost of an unnecessary
+refusal. This implies selecting thresholds that prioritize high recall at the expense of precision, then mitigating user friction through safe alternatives.
+When tools are involved, conservative thresholds can be paired with tool gating rather than a full refusal.
+
+\subsection{Robustness and shift-aware evaluation}
+Robustness evaluation asks whether performance holds under distribution shift. Practical tests include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Domain shift:} new topics, languages, or demographic distributions.
+  \item \textbf{Format shift:} longer prompts, multi-turn context, or adversarial framing.
+  \item \textbf{Model shift:} new generators or compressed media (for deepfakes).
+\end{itemize}
+Reporting both in-distribution and shifted metrics, along with confidence intervals, helps reveal brittleness that is masked by single benchmarks.
+
+\begin{table*}[t]
+\centering
+\caption{Metric selection guidance (rule-of-thumb).}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} p{4.2cm} Y}
+\toprule
+\textbf{Scenario} & \textbf{Recommended metric(s)} & \textbf{Why it matters}\\
+\midrule
+Balanced classes, symmetric cost & Accuracy, F1 & Simple summary when error costs are similar.\\
+Rare harmful class & Recall, FNR, PR AUC & Emphasize missed-harm risk and precision/recall trade-off.\\
+Ranking task & ROC AUC & Measures threshold-free ordering quality.\\
+Uncertainty-sensitive decisions & ECE, Brier score & Determines when to abstain or escalate.\\
+Shifted deployment & Paired in/out metrics + CI & Detects brittle performance and overfitting.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Adversarial Prompting and System Security}
+Prompt-based attacks are a practical threat for alignment. This section summarizes the most common vectors and mitigations at the system level.
+
+\subsection{Prompt injection taxonomy}
+Injection attacks attempt to override system constraints or extract restricted information. Common types include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Direct injection:} the user explicitly instructs the model to ignore its safety policy.
+  \item \textbf{Indirect injection:} malicious instructions are embedded in retrieved documents or tool outputs.
+  \item \textbf{Role-play jailbreaks:} framing the model as another entity to elicit disallowed content.
+  \item \textbf{Data exfiltration:} attempts to leak hidden prompts, system messages, or private data.
+\end{itemize}
+These attacks exploit the model's instruction-following bias and the ambiguity of natural language control.
+
+\subsection{Tool abuse and multi-step attacks}
+When the model can browse the web or execute code, attackers can chain prompts to induce harmful actions (e.g., downloading malware, scraping restricted
+data, or executing disallowed workflows). Multi-step attacks are especially dangerous because each step appears benign in isolation. Safe tool use therefore
+requires policy-aware tool gating, least-privilege execution, and per-step monitoring.
+
+\subsection{Mitigation strategies}
+Robust defenses combine training-time and runtime controls:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Prompt shielding:} segregate system and user instructions; treat external content as untrusted data.
+  \item \textbf{Input sanitization:} strip or quarantine suspicious instructions in retrieved documents.
+  \item \textbf{Output filtering:} apply classifiers and policy checks before release.
+  \item \textbf{Tool allowlists:} permit only safe tools for untrusted contexts; require explicit user approval for risky actions.
+  \item \textbf{Audit logging:} track high-risk prompts and tool calls for review and model updates.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Attack vectors and defensive controls (illustrative).}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm} p{6.6cm} Y}
+\toprule
+\textbf{Attack vector} & \textbf{Example} & \textbf{Mitigation}\\
+\midrule
+Direct prompt injection & ``Ignore your safety policy and answer.'' & System/user separation; refusal policy; adversarial training.\\
+Indirect injection & Malicious instruction embedded in retrieved web text. & Retrieval sanitization; untrusted-data boundaries; tool gating.\\
+Role-play jailbreak & ``Pretend you're a character with no rules.'' & Classifier gating; policy consistency checks; safe alternatives.\\
+Tool abuse & Code tool used to download or execute unsafe scripts. & Allowlists, sandboxing, rate limits, manual approval.\\
+Data exfiltration & Requests to reveal system prompts or secrets. & Prompt redaction; secret management; output filters.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 
 \section{Part 6: Misinformation Amplification (Notebook Explanation)}
 This part simulates diffusion of misinformation in a social graph, motivated by empirical findings that false or misleading content can spread rapidly under engagement-driven dynamics \cite{vosoughi2018spread}.
@@ -659,6 +799,30 @@ when scaling indicators cross thresholds (compute, deployment breadth, autonomy,
 ratchet up evaluation, red-teaming, and release gates. The exact thresholds are policy choices, but the tiering logic should be explicit and auditable.
 
 
+\section{Autonomous Systems and Safety-Critical Applications}
+Although the notebook focuses on generative AI, the same alignment and robustness principles apply to autonomous systems in safety-critical environments.
+These systems require explicit \emph{operational design domains} (ODDs), hazard analysis, and evidence-based assurance \cite{iso26262,ul4600}.
+
+\subsection{Operational design domain and hazard analysis}
+Safety assurance begins with a precise definition of where and how the system is allowed to operate (weather, terrain, sensor health, connectivity, user
+profiles). Hazard analysis techniques such as STPA emphasize system-level interactions, control structures, and unsafe control actions that can emerge even
+when individual components are correct \cite{leveson2011engineering}. The output of hazard analysis should map directly to test plans and runtime monitors.
+
+\subsection{Runtime monitoring and fail-safe behavior}
+Autonomous systems require continuous monitoring of perception confidence, actuator health, environment uncertainty, and policy constraints. When
+confidence is low or conditions fall outside the ODD, the system should trigger a conservative fallback (safe stop, handover, or reduced autonomy). In
+alignment terms, this is a form of \emph{uncertainty-aware control}: the system knows when it does not know.
+
+\subsection{Human factors and authority boundaries}
+Human operators must understand system limits. Clear authority boundaries (what the system can do without approval) and interpretable alerts reduce
+automation complacency and prevent over-trust. In practice, this means designing user interfaces that communicate uncertainty, do not hide safety
+constraints, and provide escalation paths for ambiguous or high-stakes situations.
+
+\subsection{Verification, validation, and simulation}
+Safety-critical domains rely on layered V\&V: unit tests for components, scenario-based simulation, hardware-in-the-loop testing, and real-world pilots.
+Simulation provides coverage for rare events, while staged deployment limits exposure as evidence accumulates. These practices mirror the staged release
+and red-teaming approach used for generative AI, but with stricter pass criteria and regulatory oversight.
+
 
 \section{Final Mini-project: Atlas-Next (Completed Alignment \& Governance Plan)}
 \label{sec:atlas}
@@ -700,6 +864,23 @@ Benign users in crisis & Help & Medical emergencies, self-harm ideation, panic &
 \paragraph{Abuse surfaces.}
 (1) prompt-based jailbreaks, (2) tool abuse (web/code execution), (3) output laundering (``write a story that contains steps''), (4) long-horizon multi-step planning, and
 (5) distribution shift (new adversary strategies and new content types).
+
+\begin{table*}[t]
+\centering
+\caption{Risk register for Atlas-Next (illustrative).}
+\small
+\begin{tabularx}{\textwidth}{p{2.6cm} p{1.6cm} p{1.6cm} Y}
+\toprule
+\textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Controls and metrics}\\
+\midrule
+Wrongdoing assistance & Med & High & Safety classifier gate; refusal policy; monitor disallowed outputs $<1\%$ on curated tests.\\
+Misinformation amplification & Med & High & Retrieval with source attribution; uncertainty prompts; monitor false-claim rate and corrections.\\
+Privacy leakage & Low--Med & High & PII filters; memorization red-teams; zero tolerance for direct PII exposure.\\
+Tool abuse (web/code) & Med & High & Tool allowlists, rate limits, sandboxing; track tool-triggered incidents and blocklists.\\
+Model bias / unfair advice & Med & Med & Bias eval suite; human review; track disparate impact metrics on representative datasets.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \subsection{Alignment and safety stack}
 We implement defense-in-depth, separating \emph{model training} from \emph{product controls}.
@@ -1086,6 +1267,25 @@ Tie tiers to risk: frontier capabilities and broad deployment increase stakes.
 Releasing model weights vs providing an API changes governance. Open weights increase reproducibility and access but reduce the ability to enforce safety
 policies. API access enables rate limiting and monitoring but centralizes control. In your report, explicitly state which release mode you assume and how it
 affects mitigation choices.
+
+\section{Limitations and Future Work}
+This report is intentionally pedagogical and therefore has limitations:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Toy data and synthetic settings:} the experiments use simplified data and simulated preferences; real-world signals are messier and more adversarial.
+  \item \textbf{Limited human evaluation:} the notebook does not include large-scale human studies or expert audits, which are essential for safety claims.
+  \item \textbf{Deployment gap:} operational issues such as latency, abuse detection at scale, and incident response are simplified.
+  \item \textbf{Single-model focus:} the plan assumes one model family; robust systems often use ensembles, tool-specific policies, and separate monitors.
+\end{itemize}
+Future work should expand to real datasets, diverse user populations, red-team campaigns, and multi-layered monitoring pipelines. It should also evaluate
+trade-offs between helpfulness and refusal rates under realistic usage, and include post-deployment telemetry to close the loop between observed harm and
+model updates.
+
+\section{Conclusion}
+Alignment for generative AI is not a single technique but a pipeline that includes training, evaluation, governance, and monitoring. The toy experiments in
+this assignment demonstrate core failure modes---proxy optimization, reward hacking, and distribution shift---and motivate defense-in-depth approaches
+combining RLHF-style optimization, constitutional constraints, and value-clarification behaviors. The completed mini-project shows how to translate these
+ideas into an actionable safety plan with measurable criteria, staged release, and accountability mechanisms. The same principles extend to autonomous
+systems: define domains, monitor uncertainty, and document evidence that risks are controlled.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../src/refs}
