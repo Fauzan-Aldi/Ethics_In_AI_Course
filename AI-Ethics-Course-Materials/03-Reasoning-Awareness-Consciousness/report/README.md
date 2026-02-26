@@ -1,19 +1,27 @@
 # Report
 
-This folder contains the IEEE report sources and legacy PDFs.
+This folder contains the IEEE report sources plus legacy narrative PDFs used in earlier drafts.
 
 ## Structure
-- `ieee/` - current IEEE conference report sources
-- `legacy/` - archived PDFs and prior versions
+- `ieee/` - canonical IEEE report source (`main.tex`, `references.bib`, `sections/`, `figures/`)
+- `legacy/` - prior narrative PDFs retained for reference
+
+## Canonical output
+- `report/ieee/main.pdf`
 
 ## Build (IEEE)
 From `report/ieee/`:
-- `make`
+```bash
+make
+```
 
 If `make` is unavailable:
-- `pdflatex -interaction=nonstopmode -halt-on-error main.tex`
-- `bibtex main`
-- `pdflatex -interaction=nonstopmode -halt-on-error main.tex`
-- `pdflatex -interaction=nonstopmode -halt-on-error main.tex`
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+bibtex main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
 
-The compiled PDF is `report/ieee/main.pdf`.
+## Legacy PDFs
+See `report/legacy/README.md` for a description of the earlier narrative PDFs.

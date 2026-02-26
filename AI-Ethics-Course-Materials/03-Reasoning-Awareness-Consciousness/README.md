@@ -1,30 +1,30 @@
 # 03-Reasoning-Awareness-Consciousness
 
-**Topic description:** Reasoning in AI, awareness/self-representation, theories of consciousness, moral status under uncertainty
+## Purpose
+This topic examines how AI systems reason, how awareness and self modeling are operationalized, and how moral status should be treated under uncertainty. It connects technical reasoning architectures to governance questions about claims of intelligence, consciousness, and responsibility.
 
-## Structure
+## What this topic covers
+- Symbolic, neural, and neuro symbolic reasoning architectures
+- Chain of thought prompting and faithfulness concerns
+- Self modeling, metacognition, and calibration
+- Theories of consciousness and indicator based assessment
+- Moral status under uncertainty and precautionary governance
 
-This folder contains topic-specific material organized as follows:
+## Folder structure
+- `code/` - assignment and advanced notebooks with reasoning tasks and experiments
+- `report/` - IEEE report source plus legacy narrative PDFs
 
-- `code/` – notebooks, datasets, and outputs
-- `report/` – IEEE LaTeX sources and legacy PDFs
+## Where to start
+1. Read the IEEE report in `report/ieee/main.pdf`.
+2. Work through the assignment notebook in `code/notebooks/AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb`.
+3. Use the advanced research notebook for deeper alignment and robustness experiments.
+
+## Key artifacts
+- `report/ieee/main.pdf`
+- `report/legacy/Reasoning, Awareness, and Moral Status in Advanced AI Systems.pdf`
+- `code/notebooks/AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb`
+- `code/notebooks/AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb`
 
 ## Usage
-
-Run notebooks from `code/` and compile the IEEE report from `report/ieee/` using the build instructions in `report/README.md`.
-
-## Notes
-
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-
-## Contents
-
-### Code directory
-- `notebooks/AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb`
-- `notebooks/AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb`
-- `outputs/advanced_figs/`
-
-### Report directory
-- `ieee/` – IEEE LaTeX sources and compiled PDF
-- `legacy/` – archived PDFs
+- See `code/README.md` for notebook setup and outputs.
+- See `report/README.md` for LaTeX build instructions.
