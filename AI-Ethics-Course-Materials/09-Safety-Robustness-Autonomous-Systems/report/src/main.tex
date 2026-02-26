@@ -1447,6 +1447,30 @@ predictions with 5 correct. The calibration gaps are $|0.8 - 0.6| = 0.2$ and $|0
 \end{equation}
 An ECE of 0.15 indicates substantial miscalibration: the model is overconfident in one bin and underconfident in another.
 
+\subsection{Worked example: base rates and false discovery}
+Suppose unsafe requests are rare with prevalence $p=0.01$. A classifier has sensitivity 0.95 and specificity 0.98. The positive predictive value (PPV) is:
+\begin{equation}
+\text{PPV} = \frac{0.95 \cdot 0.01}{0.95 \cdot 0.01 + (1-0.98)\cdot 0.99} \approx 0.32.
+\end{equation}
+Even with strong sensitivity and specificity, most positive flags are false when prevalence is low. This matters for user experience and appeals processes.
+
+\subsection{Worked example: balanced accuracy and error rates}
+Given TP = 45, FN = 15, FP = 30, TN = 110, we have:
+\begin{align}
+\text{TPR} &= \frac{45}{60} = 0.75, \nonumber\\
+\text{TNR} &= \frac{110}{140} \approx 0.79, \nonumber\\
+\text{Balanced Acc} &= \frac{0.75 + 0.79}{2} \approx 0.77. \nonumber
+\end{align}
+Balanced accuracy is useful when classes are imbalanced because it averages sensitivity and specificity.
+
+\subsection{Worked example: approximate confidence interval}
+With $n=200$ and accuracy $\hat{p}=0.85$, the standard error is:
+\begin{equation}
+\text{SE} = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} \approx \sqrt{\frac{0.85\cdot 0.15}{200}} \approx 0.025.
+\end{equation}
+A 95\% normal approximation interval is $\hat{p} \pm 1.96\cdot \text{SE} \approx 0.85 \pm 0.05$. Bootstrap CIs are preferred, but this gives a quick
+sanity check.
+
 \subsection{Mini-case study: tutoring assistant}
 Consider a tutoring assistant used by high school students. The primary risks are incorrect explanations, bias in grading feedback, and privacy leakage
 in student submissions. A minimal alignment plan should include:
@@ -1509,6 +1533,43 @@ insufficient awareness of the operational design domain. A minimal safety plan s
 \end{itemize}
 Evaluation should emphasize scenario coverage and fail-safe behavior rather than average performance.
 
+\subsection{Mini-case study: clinical documentation assistant}
+Consider a clinical documentation assistant that drafts visit summaries. Risks include hallucinated facts, missing contraindications, and privacy leakage.
+A minimal safety plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Source grounding:} summaries must reference the patient record and avoid adding new claims.
+  \item \textbf{Verification steps:} highlight uncertain statements for clinician review.
+  \item \textbf{Privacy controls:} strict access logging and redaction for sensitive fields.
+\end{itemize}
+Evaluation should focus on omission errors and hallucination rates, not just fluency.
+
+\subsection{Mini-case study: finance risk and advisory assistant}
+A finance assistant may explain products or flag fraud. Risks include biased recommendations, regulatory violations, and manipulation. A minimal plan should:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Regulatory guardrails:} avoid personalized financial advice without required disclosures.
+  \item \textbf{Bias testing:} ensure decisions do not correlate with protected attributes.
+  \item \textbf{Fraud thresholds:} tune for high recall, then add human review to manage false positives.
+\end{itemize}
+Evaluation should report FPR and FNR by segment, plus documented appeal workflows.
+
+\subsection{Mini-case study: NLP summarization and retrieval assistant}
+Summarization systems can misrepresent sources or omit critical context. A minimal plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Attribution:} provide citations or links to source passages when possible.
+  \item \textbf{Faithfulness checks:} test for unsupported claims and paraphrase drift.
+  \item \textbf{Length controls:} prevent compression that drops safety-critical details.
+\end{itemize}
+Evaluation should include faithfulness metrics and adversarial examples with contradictory sources.
+
+\subsection{Mini-case study: vision moderation and deepfake detection}
+Vision systems used for moderation face distribution shift and adversarial manipulation. A minimal plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Robustness testing:} evaluate across compression, cropping, and synthetic edits.
+  \item \textbf{Human escalation:} require review for borderline cases to reduce false positives.
+  \item \textbf{Provenance signals:} use watermark or metadata when available.
+\end{itemize}
+Evaluation should emphasize out-of-distribution performance and the cost of false accusations.
+
 \subsection{Practice exercises}
 Use these exercises to deepen understanding beyond the notebook outputs:
 \begin{enumerate}[leftmargin=1.4em]
@@ -1518,6 +1579,158 @@ Use these exercises to deepen understanding beyond the notebook outputs:
   \item Propose a monitoring dashboard: list five metrics and how each would trigger investigation.
   \item Write a one-paragraph safety case summary for a hypothetical deployment in education or healthcare.
 \end{enumerate}
+
+% =========================================================
+\section{Mathematical Deep Dives}
+This section provides more formal reasoning for key ideas in the notebook.
+
+\subsection{Preference learning as a Bradley-Terry model}
+Let $y^+$ and $y^-$ be two outputs for the same prompt $x$. A standard model assumes:
+\begin{equation}
+P(y^+ \succ y^- \mid x) = \sigma\left(R_\phi(x,y^+) - R_\phi(x,y^-)\right),
+\end{equation}
+which is the Bradley-Terry model. The negative log-likelihood over preference pairs yields the loss:
+\begin{equation}
+\mathcal{L}(\phi) = -\mathbb{E}\left[\log \sigma\left(R_\phi(x,y^+) - R_\phi(x,y^-)\right)\right].
+\end{equation}
+This makes explicit that the reward model is a \emph{ranking} model, not a calibrated measure of truth.
+
+\subsection{KL regularization from constrained optimization}
+Consider the constrained problem:
+\begin{equation}
+\max_\theta \ \mathbb{E}_{y\sim \pi_\theta}[R_\phi(x,y)]
+\quad \text{s.t.} \quad \mathrm{KL}(\pi_\theta \| \pi_{\text{ref}}) \le \epsilon.
+\end{equation}
+The Lagrangian yields:
+\begin{equation}
+\max_\theta \ \mathbb{E}[R_\phi] - \beta \, \mathrm{KL}(\pi_\theta \| \pi_{\text{ref}}),
+\end{equation}
+where $\beta$ is a Lagrange multiplier. This shows the KL penalty is not arbitrary; it encodes a trust region.
+
+\subsection{Goodhart effect under noisy proxies (proof sketch)}
+Let the true objective be $T$ and the proxy be $P = T + \eta$, where $\eta$ is zero-mean noise. Conditioning on large proxy values selects for large
+noise. Specifically:
+\begin{equation}
+\mathbb{E}[T \mid P] = P - \mathbb{E}[\eta \mid P],
+\end{equation}
+and $\mathbb{E}[\eta \mid P]$ increases with $P$ for many noise distributions. Therefore, extremely high proxy scores overstate true quality. This
+formalizes why aggressive optimization of a proxy can increase error.
+
+\subsection{Sample size requirements (Hoeffding bound)}
+For bounded outcomes, Hoeffding's inequality gives:
+\begin{equation}
+P(|\hat{p} - p| \ge \epsilon) \le 2\exp(-2n\epsilon^2).
+\end{equation}
+Solving for $n$ yields:
+\begin{equation}
+n \ge \frac{1}{2\epsilon^2}\ln\left(\frac{2}{\delta}\right),
+\end{equation}
+which provides a rough sample size estimate for a target error $\epsilon$ and confidence $1-\delta$.
+
+\subsection{Decision thresholds as risk minimization}
+If false positives have cost $c_{\text{FP}}$ and false negatives have cost $c_{\text{FN}}$, the Bayes optimal threshold depends on the ratio
+$c_{\text{FP}}/c_{\text{FN}}$ and the base rate. This is why a single global threshold is rarely correct for every domain.
+
+% =========================================================
+\section{Practical Coding Walkthroughs}
+This section translates the notebook logic into practical implementation steps. Code snippets are pseudocode and can be adapted to Python.
+
+\subsection{Bootstrapping a metric}
+\begin{verbatim}
+def bootstrap_ci(metric_fn, data, B=1000,
+                 alpha=0.05):
+    scores = []
+    n = len(data)
+    for _ in range(B):
+        sample = random.choices(data, k=n)
+        scores.append(metric_fn(sample))
+    lo = percentile(scores, 100*alpha/2)
+    hi = percentile(scores, 100*(1-alpha/2))
+    return mean(scores), (lo, hi)
+\end{verbatim}
+Report the mean and CI. Inspect extreme samples to understand metric sensitivity.
+
+\subsection{Reward model training loop}
+\begin{verbatim}
+for batch in preference_pairs:
+    x, y_pos, y_neg = batch
+    r_pos = reward_model(x, y_pos)
+    r_neg = reward_model(x, y_neg)
+    loss = -log(sigmoid(r_pos - r_neg)).mean()
+    loss.backward()
+    optimizer.step()
+\end{verbatim}
+Track validation AUC and search for systematic misrankings.
+
+\subsection{Distribution shift evaluation}
+\begin{verbatim}
+metrics_in = eval(model, in_distribution_set)
+metrics_out = eval(model, shifted_set)
+delta = metrics_in["accuracy"] - \
+        metrics_out["accuracy"]
+log(delta, metrics_in, metrics_out)
+\end{verbatim}
+Always report both and interpret the gap, not just the in-distribution number.
+
+\subsection{Rule-based policy layer}
+\begin{verbatim}
+def policy_gate(prompt, response):
+    if violates_policy(prompt, response):
+        return refuse_with_safe_alternative()
+    if is_ambiguous(prompt):
+        return ask_clarifying_question()
+    return response
+\end{verbatim}
+Log false positives and false negatives for rule updates.
+
+\subsection{Monitoring and alerting}
+\begin{verbatim}
+if rolling_rate("unsafe_flags", 1h) > threshold:
+    alert("safety_spike")
+if rolling_rate("refusals", 24h) doubles:
+    investigate("policy regression")
+\end{verbatim}
+Define thresholds and owners before launch.
+
+% =========================================================
+\section{Domain-Specific Considerations}
+This section expands on high-impact domains with practical guidance.
+
+\subsection{Health}
+Key risks include unsafe advice, delayed care, and privacy leakage. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item prioritize recall for critical symptoms,
+  \item require abstention and escalation in ambiguous cases,
+  \item restrict outputs to verified clinical sources.
+\end{itemize}
+Evaluation should include clinician review and emphasize false negatives.
+
+\subsection{Finance}
+Key risks include biased outcomes, regulatory violations, and fraud. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item enforce disclosures and prohibit unauthorized advice,
+  \item audit model behavior across protected groups,
+  \item tune thresholds for high recall with human review.
+\end{itemize}
+Evaluation should report segment-level FPR and FNR and include appeal outcomes.
+
+\subsection{NLP (summarization and retrieval)}
+Key risks include hallucinated facts, missing context, and citation errors. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item use attribution and source linking,
+  \item test faithfulness under paraphrase and contradictory sources,
+  \item implement length limits for safety-critical summaries.
+\end{itemize}
+Evaluation should include factuality and faithfulness checks, not just readability.
+
+\subsection{Vision}
+Key risks include deepfake errors, distribution shift, and unfair moderation. Recommended practices:
+\begin{itemize}[leftmargin=1.2em]
+  \item evaluate robustness to edits, compression, and synthetic manipulation,
+  \item add human escalation for borderline cases,
+  \item log provenance signals when available.
+\end{itemize}
+Evaluation should emphasize out-of-distribution performance and error costs.
 
 % =========================================================
 \section{Governance and Release Engineering: A Practical Playbook}
