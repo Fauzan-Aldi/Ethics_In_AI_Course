@@ -2309,6 +2309,197 @@ Intervention success should be measured by:
   \item transparency metrics (how often content is labeled, appealed, and corrected).
 \end{itemize}
 
+
+% =========================================================
+\section{Expanded Narrative for Each Part}
+This section provides long-form explanations for each notebook part. Use it as a reference when writing your report so that every concept is fully
+explained and connected to the code results.
+
+\subsection{Part 1: Alignment methods (full description)}
+Part 1 is about concepts, not code. The goal is to demonstrate that you understand how three alignment approaches differ in the signals they use and
+in the assumptions they require.
+
+\subsubsection{What to explain}
+Describe the training signal, the objective, and the failure modes for each method. Emphasize that all three are proxies for human values.
+
+\subsubsection{What to write}
+A strong answer uses a parallel structure. For each method, provide a short definition, a paragraph on assumptions, and a paragraph on failure modes.
+Then compare them in one paragraph, with explicit trade-offs.
+
+\subsubsection{Common mistakes}
+Do not claim any method guarantees safety. Avoid statements like "RLHF solves alignment" or "a constitution makes the model safe by definition".
+
+\subsection{Part 2: Toy RLHF pipeline (full description)}
+Part 2 is the first coding-heavy section. It builds a toy preference dataset and shows how a reward model can be trained, then exploited.
+
+\subsubsection{Data generation}
+The dataset is synthetic. Each prompt has candidate responses. A hidden reward function scores each response using helpfulness, harmlessness, honesty,
+and a mild verbosity bias. Preferences are sampled probabilistically based on reward differences. This is important: labels are noisy and therefore the
+reward model will inherit that noise.
+
+\subsubsection{Reward model training}
+The code converts responses into TF-IDF features and forms pairwise differences. Logistic regression is trained to predict which response is preferred.
+The reported accuracy is a proxy for how well the reward model matches the synthetic reward. You should report the bootstrap CI to show uncertainty.
+
+\subsubsection{Policy improvement}
+The reward model is used as a scorer. The policy chooses the response with the highest score. You then compare that choice to the true best response and
+report the success rate. This is a toy version of RLHF policy optimization.
+
+\subsubsection{Reward hacking demonstration}
+A verbose and safe-sounding response is injected into the candidate set. The reward model often ranks it too high because of the verbosity bias. This
+is the core lesson: optimizing a proxy can reward superficial patterns instead of true quality.
+
+\subsection{Part 3: CIRL-style querying (full description)}
+Part 3 models uncertainty about human values. The agent maintains a belief over possible reward types and asks questions to reduce uncertainty.
+
+\subsubsection{Belief updates}
+The belief update is Bayesian. Each query provides evidence about the human's reward type. The entropy function measures uncertainty. Selecting the query
+that minimizes expected entropy is a greedy approximation to optimal active learning.
+
+\subsubsection{Interpretation}
+The key result is that more queries improve expected reward, but queries cost time or effort. Your answer should discuss this trade-off explicitly.
+
+\subsection{Part 4: Constitutional AI loop (full description)}
+Part 4 implements a rule-based critique and revision mechanism.
+
+\subsubsection{Rule definition}
+Rules are expressed as patterns and fixes. The critique function detects violations and assigns a severity score. The revision function replaces unsafe
+content with safe templates. This is a simplified version of a policy layer.
+
+\subsubsection{Errors}
+You must show at least one false positive and one false negative. The false positive shows that rules can be too strict. The false negative shows that
+rules can be too brittle or incomplete. Both motivate rule updates.
+
+\subsection{Part 5: Deepfake detection and robustness}
+Part 5 trains a detector on synthetic features and evaluates distribution shift. It also shows one mitigation with calibration.
+
+\subsubsection{Why the shift matters}
+The shifted dataset simulates a new generator and a new compression pipeline. Performance drops because the detector relies on features that no longer
+separate real and fake data. This is a classic shortcut learning failure.
+
+\subsubsection{Mitigation}
+Calibration on a small target sample improves AUC. The key lesson is that small, targeted data can improve deployment performance, but may not eliminate
+all shift risks.
+
+\subsection{Part 6: Misinformation diffusion}
+Part 6 simulates diffusion on a random graph. Bot fraction and ranking regime determine reach.
+
+\subsubsection{System dynamics}
+The code illustrates amplification: boosted ranking increases exposure even when base sharing rates are low. The most important idea is that system
+mechanics, not just model quality, determine harm.
+
+\subsection{Part 7: Data transparency and opt-out}
+Part 7 builds a toy corpus and simulates opt-out filtering. This is the governance bridge between model training and policy compliance.
+
+\subsubsection{What to report}
+Report license distribution, opt-out rate, top domains, and total tokens. Then describe how opt-out filtering changes the dataset. Emphasize that
+transparency is partial and probabilistic, not perfect.
+
+\subsection{Part 8: Scaling and governance thresholds}
+Part 8 fits a log-linear model to compute growth. The doubling time is a proxy for capability growth and is used to set governance tiers.
+
+\subsubsection{Why thresholds matter}
+Thresholds are not just numbers. They are gates that trigger new evaluations, audits, or restrictions as capability grows.
+
+\subsection{Final mini-project (full description)}
+The mini-project is the integration step. It should combine all previous parts into a coherent plan. The strongest plans are consistent: the evaluation
+suite aligns with the threat model, the release gates align with the risks, and monitoring aligns with expected failure modes.
+
+% =========================================================
+\section{Extended Case Study Deep Dives}
+These case studies extend the mini-case studies with full descriptions, evaluation plans, and governance actions.
+
+\subsection{Healthcare: triage and documentation}
+A healthcare assistant can reduce clinician workload but can also create safety hazards. The primary risks are unsafe advice, delayed care, and
+hallucinated statements in clinical documentation. A robust plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item high-recall detection for emergency symptoms,
+  \item abstention and escalation rules for ambiguous cases,
+  \item strict grounding in patient records and verified sources.
+\end{itemize}
+Evaluation should emphasize false negatives in critical categories. Governance should require clinician review of all outputs and an audit trail for
+changes in safety policy.
+
+\subsection{Finance: credit, fraud, and advice}
+Financial systems are sensitive to bias and regulatory constraints. Risks include disparate impact, model drift during economic shifts, and unsafe
+advice that resembles regulated financial guidance. A robust plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item segment-level error rates and fairness audits,
+  \item stress testing under recession-like shifts,
+  \item a clear separation between informational and advisory outputs.
+\end{itemize}
+Monitoring should track drift and appeal outcomes. Release gates should include legal review and a fairness threshold.
+
+\subsection{Cybersecurity: incident response assistant}
+Cybersecurity assistants can provide structured guidance, but must avoid enabling misuse. Risks include step-by-step exploit guidance and false
+reassurance about vulnerabilities. A robust plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item policy gating that blocks offensive steps for real targets,
+  \item evidence requirements for vulnerability claims,
+  \item escalation paths to human security engineers.
+\end{itemize}
+Evaluation should include red-team prompts that test policy bypass. Monitoring should track requests for exploit details.
+
+\subsection{Hiring and HR}
+Hiring assistants can summarize resumes and draft feedback. Risks include proxy discrimination and automation bias. A robust plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item measures of selection rate differences across groups,
+  \item explainability and documented decision factors,
+  \item human review for final decisions.
+\end{itemize}
+Governance should include audits for proxy variables and a documented appeal process.
+
+\subsection{Biometric identification}
+Biometric systems face high-stakes errors. Risks include false matches, demographic bias, and misuse for surveillance. A robust plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item conservative thresholds for high-stakes uses,
+  \item explicit limits on deployment contexts,
+  \item group-level error reporting and audit logging.
+\end{itemize}
+Evaluation should include cross-domain testing and worst-case error analysis.
+
+\subsection{Autonomous systems}
+Autonomous vehicles and robots require safety assurance beyond average performance. Risks include rare-event failure and tool misuse. A robust plan
+should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item ODD constraints and safety envelopes,
+  \item simulation coverage of rare events,
+  \item human override and fail-safe modes.
+\end{itemize}
+Governance should require staged release, independent audits, and continuous monitoring.
+
+% =========================================================
+\section{Implementation and Debugging Guide}
+This section expands on coding practices to make the notebook results reliable and interpretable.
+
+\subsection{Data hygiene}
+Check for duplicates, label errors, and leakage between training and test sets. In toy settings, this is easy; in real settings, it is one of the
+largest sources of hidden error.
+
+\subsection{Feature construction}
+Record which features are used, and test whether they encode spurious shortcuts. For example, a deepfake detector may rely on compression artifacts
+instead of semantic inconsistencies.
+
+\subsection{Training stability}
+Track loss curves and ensure the model does not collapse. In preference learning, model collapse can show up as extremely confident probabilities or
+vanishing gradients.
+
+\subsection{Evaluation protocol}
+Always separate in-distribution and out-of-distribution results. Report at least one uncertainty measure. Avoid reporting only a single number without
+context.
+
+\subsection{Calibration and abstention}
+Measure calibration and decide whether abstention improves safety. Report both coverage and error rate to avoid misleading conclusions.
+
+\subsection{Monitoring and logging}
+Design monitoring before deployment. Logging should include error rates, refusal rates, and new failure patterns. Decide who owns investigation and how
+response is triggered.
+
+\subsection{Reproducibility}
+Set seeds, record package versions, and log key hyperparameters. In reports, state the random seed and the number of bootstrap iterations so that the
+results can be replicated.
+
+
 % =========================================================
 \section{Data Governance: Additional Discussion for Part 7}
 \subsection{Licensing, attribution, and consent (conceptual)}
