@@ -127,6 +127,16 @@ At the end of the environment setup, report:
 \item reproducibility settings (seeds, versions).
 \end{itemize}
 
+\subsection{Artifacts and paths (reproducibility)}
+To make auditing feasible, list concrete file paths:
+\begin{itemize}[nosep]
+\item notebook: \path{code/xai_epistemic_foundations_assignment.ipynb}
+\item figures: \path{report/figs/}
+\item report source: \path{report/src/main.tex}
+\item report output: \path{report/xai_epistemic_foundations_ieee.pdf}
+\end{itemize}
+The notebook's final figure-export cell should be run to regenerate plots.
+
 \newpage
 
 \section{1. Epistemic framing: What counts as an explanation?}
@@ -175,6 +185,17 @@ A rigorous XAI approach should evaluate at minimum:
 \section{2. Core predictive task (tabular) and evaluation baseline}
 Explainability is meaningless without a predictive system to explain and a baseline that establishes how well the system performs.
 
+\subsection{Dataset and split}
+The notebook uses the scikit-learn breast cancer dataset with 569 samples and 30 numeric features. The target is encoded as 1 = benign and 0 = malignant, with 357 benign and 212 malignant cases. We use a stratified 75/25 train/test split (426 train, 143 test) to preserve prevalence.
+
+\subsection{Model configuration}
+Two baselines are trained:
+\begin{itemize}[nosep]
+\item \textbf{Logistic regression:} StandardScaler + logistic regression with \texttt{max\_iter=5000}.
+\item \textbf{Random forest:} 400 trees, \texttt{min\_samples\_leaf=2}, \texttt{n\_jobs=-1}.
+\end{itemize}
+These choices mirror the notebook and provide a transparent linear model alongside a non-linear ensemble.
+
 \subsection{Why evaluation comes before explanation}
 If a model is poorly calibrated or performs poorly, explanations can be misleading because users may assume competence that does not exist. Conversely, if a model is accurate but systematically biased, explanations may hide or reveal failure modes. Therefore, you should report:
 \begin{itemize}[nosep]
@@ -184,7 +205,22 @@ If a model is poorly calibrated or performs poorly, explanations can be misleadi
 \end{itemize}
 
 \subsection{Empirical findings from the notebook}
-The logistic regression baseline yielded a ROC-AUC of 0.998 on the held-out test set (PR-AUC 0.999, Brier score 0.018), slightly outperforming the random forest (ROC-AUC 0.994, PR-AUC 0.997, Brier 0.031). Calibration plots confirmed the linear model's predictions were very well aligned with observed frequencies. Corresponding ROC and precision--recall curves (produced by the notebook) illustrated nearly perfect discrimination and justified the choice of a simple, transparent model.\begin{figure}[H]
+The logistic regression baseline yielded a ROC-AUC of 0.998 on the held-out test set (PR-AUC 0.999, Brier score 0.018), slightly outperforming the random forest (ROC-AUC 0.994, PR-AUC 0.997, Brier 0.031). Calibration plots confirmed the linear model's predictions were very well aligned with observed frequencies. Corresponding ROC and precision--recall curves (produced by the notebook) illustrated nearly perfect discrimination and justified the choice of a simple, transparent model.
+
+\begin{table}[H]
+\centering
+\caption{Baseline performance on the test set (rounded to 3 decimals).}
+\begin{tabular}{lccc}
+\toprule
+Model & ROC-AUC & PR-AUC & Brier \\
+\midrule
+Logistic Regression & 0.998 & 0.999 & 0.018 \\
+Random Forest & 0.994 & 0.997 & 0.031 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
 \centering
 \figmaybe{../figs/roc_pr_curves.png}{0.8}
 \caption{ROC (solid) and precision--recall (dashed) curves for logistic regression and random forest on the test set.}
@@ -568,6 +604,27 @@ Maintain:
 \end{itemize}
 
 \newpage
+
+\section{12. Limitations and threats to validity}
+Even with strong metrics, the epistemic claims in this report have limits:
+\begin{itemize}[nosep]
+\item \textbf{Dataset scope:} The breast cancer dataset is clean and low-dimensional, which can make explanations appear more stable than they would in high-dimensional, noisy, or non-stationary settings.
+\item \textbf{Post-hoc dependence:} SHAP/LIME are distribution-dependent and can be destabilized by background or perturbation choices \cite{doshi2017rigorous, jacovi2020faithful}.
+\item \textbf{Human factors:} Improved explanation \emph{presentation} does not guarantee calibrated reliance; placebo effects and over-trust remain risks \cite{bucincka2020proxy, eiband2019placebo}.
+\item \textbf{Adversarial context:} Explanation-gaming remains possible when models are strategically optimized \cite{slack2020fooling}.
+\end{itemize}
+These limitations should be explicitly documented in any deployment.
+
+\section{13. Reproducibility and artifact checklist}
+For a complete submission, include the following artifacts:
+\begin{itemize}[nosep]
+\item executed notebook with outputs: \path{code/xai_epistemic_foundations_assignment.ipynb}
+\item regenerated figures: \path{report/figs/}
+\item IEEE report source: \path{report/src/main.tex}
+\item IEEE report PDF: \path{report/xai_epistemic_foundations_ieee.pdf}
+\item dependency snapshot: \path{code/requirements.txt} and \path{code/requirements.lock.txt}
+\end{itemize}
+If figures are missing, re-run the notebook's figure export cell to regenerate them.
 
 \section*{Grading rubric (suggested, explained)}
 A suggested rubric (10 points total) aligns with the notebook sections. A strong submission:
