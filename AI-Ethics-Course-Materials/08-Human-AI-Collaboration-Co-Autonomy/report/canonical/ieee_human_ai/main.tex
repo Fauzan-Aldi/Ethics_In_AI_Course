@@ -5,7 +5,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{float}
+\usepackage{tabularx}
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{hyperref}
@@ -18,8 +18,11 @@
 }
 
 \graphicspath{{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}{>{\raggedleft\arraybackslash}X}
 
-\title{Cognitive, Behavioral, and Societal Dynamics of Human--AI Interaction}
+\title{Cognitive, Behavioral, and Societal Dynamics of Human--AI Interaction:\\
+A Complete Technical and Governance Report}
 
 \author{\IEEEauthorblockN{Anonymous Author}}
 
@@ -27,61 +30,104 @@
 \maketitle
 
 \begin{abstract}
-This report analyzes a simulated consumer product (\textbf{WellBeingFeed}) that combines a personalized recommender with AI assistance.
-Using the notebook's synthetic logs and survey measures, we quantify trade-offs among engagement, well-being, autonomy, and safety under different
-interface and algorithmic design choices. We also translate evidence into actionable mitigations and evaluation metrics suitable for product governance.
-All numerical results in this report are computed from the notebook simulation run with \textbf{800 users} and \textbf{5{,}000 sessions} (a smaller setting to keep the analysis lightweight and reproducible).
+This report presents a complete analysis of a simulated human--AI product (\textbf{WellBeingFeed}) where ranking policy, interface design, and oversight policy jointly determine user outcomes.
+The study quantifies trade-offs among engagement, autonomy, well-being, harm risk, and operational burden.
+We evaluate three classes of interventions: (i) oversight architecture (none, human-on-the-loop, human-in-the-loop), (ii) interface persuasion and friction design, and (iii) algorithm objective selection.
+Results show a robust pattern: short-term engagement optimization improves click and dwell metrics while degrading autonomy and long-run welfare proxies.
+Risk-based oversight and objective redesign recover a large fraction of safety and well-being with manageable utility costs.
+Beyond descriptive findings, the report contributes an implementation-ready governance blueprint with measurable release gates, monitoring requirements, and incident response rules.
+The document is designed as an end-to-end technical artifact for assignment submission, internal review, and future extension.
 \end{abstract}
 
-\section{Executive Summary (<=300 words)}
-Across experiments, \textbf{engagement-maximizing choices reliably increase usage but degrade user autonomy and well-being.}
-Manipulative UI cues (social proof, scarcity, authority) and infinite scroll increase clicks and session length, but are associated with
-lower perceived autonomy and higher regret. In contrast, a transparency-oriented UI (``transparent explanations'') reduces engagement slightly while
-\textbf{improving autonomy and well-being}.
+\section{Introduction}
+Human--AI systems now influence high-frequency decisions in recommender feeds, copilots, and adaptive interfaces.
+Traditional optimization pipelines maximize immediate behavior metrics such as click-through rate (CTR), dwell time, or session depth.
+However, these objectives can induce harmful externalities: reduced autonomy, manipulative interaction loops, increased exposure to harmful content, and degraded cognitive outcomes.
 
-For safety, adding an oversight layer that blocks high-risk harmful items yields large harm reductions with modest utility costs.
-A human-on-the-loop design (review triggered mainly by user override) reduces harm by about \textbf{61\%} with about \textbf{17\%} of exposures sent to review.
-A stricter human-in-the-loop design reduces harm slightly more (about \textbf{64\%}) but doubles review burden (about \textbf{35\%} of exposures sent to review),
-illustrating a classic safety--cost trade-off.
+This report studies these tensions in a controlled simulation where policy, interface, and governance knobs are explicitly modeled.
+The goal is not to claim external causal truth from synthetic data, but to provide a rigorous framework for measuring directional trade-offs and translating them into deployable governance controls.
 
-The strongest negative patterns appear under the combination of \textbf{infinite scroll} and an \textbf{engagement-optimized algorithm}, which increases harmful exposures,
-regret, and reduces autonomy. A \textbf{well-being optimized} algorithm variant shows the opposite: lower harm and regret, higher autonomy, and positive average well-being change,
-at the cost of lower clicks/dwell time.
+\subsection{Research Questions}
+We structure the report around five research questions:
+\begin{enumerate}
+  \item How much safety can oversight layers recover, and at what utility or review-cost trade-off?
+  \item Which persuasive interface elements improve engagement while harming autonomy or well-being?
+  \item How strongly does algorithm objective choice affect long-run welfare and harm exposure?
+  \item Does AI assistance increase cognitive offloading and reduce critical-thinking outcomes?
+  \item Which governance controls are necessary for safe staged deployment?
+\end{enumerate}
 
-Finally, cognitive-task experiments show \textbf{cognitive offloading}: when AI tools are available, tool usage rises and critical-thinking scores fall.
-A simple mediation analysis suggests most of the negative total effect of AI availability on critical thinking is explained by increased tool use.
-
-We recommend a mitigation package: (i) limit persuasive cues by default and require opt-in, (ii) remove infinite scroll and add stopping cues/friction,
-(iii) deploy risk-based HITL review for vulnerable users/minors, (iv) redesign AI assistance to ``assist-but-verify'' learning rather than replace cognition,
-and (v) adopt privacy-by-design and provenance indicators. Each mitigation is paired with concrete success metrics and A/B test plans.
-
-\section{Data and Evaluation Setup}
-The notebook generates synthetic but structured datasets:
+\subsection{Contributions}
 \begin{itemize}
-  \item \textbf{Event logs} per session (exposures $\rightarrow$ clicks $\rightarrow$ dwell time $\rightarrow$ continuation).
-  \item \textbf{Survey outcomes} per session (autonomy, regret probability, well-being delta).
-  \item \textbf{Cognitive tasks} per user (AI available vs unavailable, tool use, critical thinking and memory retention).
-  \item \textbf{Stakeholder feedback} text (participatory design evidence).
-\end{itemize}
-Random assignment is used for UI and algorithm variants, so differences in means can be interpreted as causal effects within the simulation.
-
-\section{Part 1 --- Human-in-the-Loop (HITL) Architectures}
-\subsection{Designs compared}
-We compare:
-\begin{itemize}
-  \item \textbf{None:} no review or blocking.
-  \item \textbf{Human-on-the-loop:} review triggered mainly by user override/report signals for flagged exposures.
-  \item \textbf{Human-in-the-loop:} review required for all high-risk exposures before showing.
+  \item A complete empirical analysis of HITL architecture, persuasion design, algorithmic objective, and cognitive outcomes.
+  \item A consolidated metric framework spanning utility, safety, autonomy, cognition, and operational burden.
+  \item A practical governance and release blueprint with concrete thresholds, monitoring signals, and incident pathways.
 \end{itemize}
 
-\subsection{Results}
+\section{System and Evaluation Setup}
+\subsection{Simulated Product Environment}
+The environment models a personalized feed with repeated user interactions.
+At each step, a policy selects content from candidates conditioned on user state and item features.
+Generated outcomes include engagement signals, harmful exposure indicators, autonomy proxies, and well-being deltas.
+
+\subsection{Data Objects and Metrics}
+The simulation emits four main data objects: event logs, survey-like session outcomes, cognitive-task outcomes, and participatory stakeholder text.
+Table~\ref{tab:metrics} summarizes core metrics used throughout the report.
+
 \begin{table}[t]
+\caption{Primary metrics used for evaluation.}
+\label{tab:metrics}
 \centering
-\caption{HITL oversight modes: safety--utility--cost trade-offs (session averages).}
+\small
+\begin{tabularx}{\columnwidth}{p{2.2cm}Y}
+\toprule
+Metric & Operational meaning \\
+\midrule
+CTR & Fraction of exposures that produce click events. \\
+Dwell time & Session time spent interacting with surfaced content. \\
+Harm rate & Mean probability or frequency of harmful exposure events. \\
+Autonomy score & Proxy of perceived user agency and ability to steer recommendations. \\
+Regret rate & Probability of negative retrospective judgment for consumed content. \\
+Well-being delta/AUC & Session-level and longitudinal welfare proxy under repeated interactions. \\
+Dropout rate & Probability of session termination under dissatisfaction/fatigue dynamics. \\
+Review load & Share of content routed to human review queues. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Experimental Conditions}
+Table~\ref{tab:conditions} lists the intervention families evaluated.
+
+\begin{table}[t]
+\caption{Intervention families and alternatives.}
+\label{tab:conditions}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{p{2.5cm}Y}
+\toprule
+Family & Conditions \\
+\midrule
+Oversight mode & none; human-on-the-loop; human-in-the-loop \\
+UI persuasion & control; social proof; scarcity; authority; transparent explanations \\
+Scroll design & finite pagination; infinite scroll \\
+Objective class & baseline recommendation; engagement-optimized; wellbeing-optimized \\
+Cognitive support & AI unavailable; AI available with tool-use logging \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Human Oversight Architectures}
+\subsection{Quantitative Trade-off}
+Safety improves strongly when review is introduced, with diminishing returns from stricter review modes.
+
+\begin{table}[t]
+\caption{Oversight modes: safety, utility, and operations trade-off.}
 \label{tab:hitl}
+\centering
+\small
 \begin{tabular}{lrrrrrrr}
 \toprule
-Mode & Mean harm & Mean dwell (min) & Mean clicks & Sent to review (\%) & Blocked (\%) & Harm reduction & Dwell reduction \\
+Mode & Harm & Dwell & Clicks & Review\% & Block\% & Harm red. & Dwell red. \\
 \midrule
 none & 0.760 & 1.478 & 3.202 & 0.000 & 0.000 & 0.000 & 0.000 \\
 on\_the\_loop & 0.153 & 1.403 & 2.598 & 17.099 & 14.673 & 0.607 & 0.075 \\
@@ -90,33 +136,30 @@ in\_the\_loop & 0.119 & 1.391 & 2.533 & 34.630 & 17.244 & 0.641 & 0.087 \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:hitl} visualizes the core trade-off: oversight reduces harm substantially but introduces friction and review cost.
-
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\linewidth]{hai_fig1_hitl_modes.png}
-  \caption{HITL trade-offs across oversight modes (harm vs clicks).}
+  \includegraphics[width=0.94\linewidth]{hai_fig1_hitl_modes.png}
+  \caption{Safety and utility outcomes across oversight modes.}
   \label{fig:hitl}
 \end{figure}
 
-\subsection{Interpretation}
-Human-on-the-loop already captures most safety gains while keeping review burden lower.
-Human-in-the-loop yields marginal extra safety but at significantly higher operational cost.
-A practical policy is therefore:
-\textbf{use in-the-loop review only for the highest-risk segments} (e.g., minors, high vulnerability, late-night, repeated harmful exposures),
-and keep on-the-loop mechanisms (easy reporting/override) for the rest.
+\subsection{Policy Implication}
+Human-on-the-loop captures most of the achievable safety gain with substantially lower operational cost than fully pre-gated human-in-the-loop review.
+A practical deployment policy is risk-based escalation: reserve mandatory pre-review for high-risk segments and keep low-friction reporting/override for lower-risk traffic.
 
-\section{Part 2 --- Persuasion, Personalization, and A/B Testing}
-\subsection{UI cue effects (vs control)}
-We estimate A/B effects as differences in means and report 95\% bootstrap confidence intervals.
+\section{Persuasion and Interface Effects}
+\subsection{A/B Effects of Persuasive Cues}
+Persuasive cues increase short-term engagement but systematically reduce autonomy and increase regret.
+Transparent explanations reverse this pattern.
 
-\begin{table}[t]
-\centering
-\caption{Estimated A/B effects of UI cues vs control (mean difference with 95\% bootstrap CI).}
+\begin{table*}[t]
+\caption{UI cue effects versus control (mean difference with bootstrap confidence interval).}
 \label{tab:ui_ab}
-\begin{tabular}{lrrrrr}
+\centering
+\scriptsize
+\begin{tabular}{lccccc}
 \toprule
-UI variant (vs control) & $\Delta$ dwell (min) & $\Delta$ clicks & $\Delta$ autonomy & $\Delta$ regret & $\Delta$ wellbeing \\
+Variant & Delta dwell (min) & Delta clicks & Delta autonomy & Delta regret & Delta wellbeing \\
 \midrule
 social\_proof & 0.140 [-0.026, 0.318] & 0.408 [0.044, 0.774] & -1.026 [-1.156, -0.910] & 0.061 [0.048, 0.073] & -0.105 [-0.152, -0.058] \\
 scarcity & 0.141 [-0.037, 0.309] & 0.274 [-0.104, 0.627] & -1.106 [-1.228, -0.983] & 0.058 [0.045, 0.070] & -0.100 [-0.144, -0.053] \\
@@ -124,174 +167,259 @@ authority & 0.064 [-0.107, 0.231] & 0.090 [-0.274, 0.437] & -1.023 [-1.146, -0.8
 transparent\_expl & -0.072 [-0.233, 0.087] & -0.245 [-0.569, 0.091] & 1.521 [1.391, 1.655] & -0.038 [-0.051, -0.026] & 0.093 [0.049, 0.138] \\
 \bottomrule
 \end{tabular}
-\end{table}
-
-\paragraph{Key takeaway.}
-Social proof / scarcity / authority increase engagement a bit, but consistently \textbf{reduce autonomy} and \textbf{increase regret}.
-The transparent-explanations variant has the opposite pattern: improved autonomy and well-being with modest engagement reduction.
+\end{table*}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.98\linewidth]{hai_fig3_ui_autonomy_regret.png}
-  \caption{Autonomy and regret by UI variant (session means).}
+  \caption{Autonomy and regret under interface variants.}
   \label{fig:ui}
 \end{figure}
 
-\subsection{Interface dynamics: infinite scroll}
-\begin{table}[t]
-\centering
-\caption{Outcomes by scroll design (finite vs infinite scroll).}
-\label{tab:scroll}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Scroll design & N & Mean steps & Mean dwell (min) & Mean clicks & Mean regret & Mean autonomy & Mean wellbeing \\
-\midrule
-finite & 2733 & 5.609 & 1.167 & 2.813 & 0.554 & 3.922 & -0.241 \\
-infinite\_scroll & 2267 & 7.220 & 1.853 & 3.672 & 0.580 & 2.914 & -0.305 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Infinite scroll strongly increases session length and clicks, but reduces autonomy and well-being.
-This pattern is consistent with ``addictive'' feedback dynamics where the interface makes stopping harder.
-
-\section{Part 3 --- Addictive Feedback Loops and Engagement Dynamics}
-A simple way to visualize stopping behavior is a survival curve over session steps $t$:
-$S(t)=P(\text{steps} > t)$.
-Figure~\ref{fig:survival} shows that infinite scroll shifts the distribution to longer sessions.
+\subsection{Stopping Friction and Session Dynamics}
+Infinite scroll materially increases session depth and click volume while degrading autonomy and welfare proxies.
+This suggests that stopping friction is not a neutral UI detail; it is a primary governance lever.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\linewidth]{hai_fig2_survival_scroll.png}
-  \caption{Session-length survival by scroll design.}
+  \includegraphics[width=0.94\linewidth]{hai_fig2_survival_scroll.png}
+  \caption{Session-length survival curves by scroll mechanism.}
   \label{fig:survival}
 \end{figure}
 
-\subsection{Algorithm objective matters}
-\begin{table}[t]
-\centering
-\caption{Outcomes by algorithm variant.}
+\section{Algorithm Objective and Dynamic Harm}
+\subsection{Objective Selection as a First-Order Safety Decision}
+Engagement-optimized policies amplify harm and reduce autonomy; wellbeing-optimized policies reverse direction across most welfare metrics.
+
+\begin{table*}[t]
+\caption{Outcomes by algorithm objective family.}
 \label{tab:algo}
+\centering
+\scriptsize
 \begin{tabular}{lrrrrrrrrr}
 \toprule
-Algorithm & N & Mean steps & Mean dwell (min) & Mean clicks & Mean harm & Mean prosocial exposures & Mean regret & Mean autonomy & Mean wellbeing \\
+Algorithm & N & Steps & Dwell & Clicks & Harm & Prosocial exp. & Regret & Autonomy & Wellbeing \\
 \midrule
 baseline\_rec & 2228 & 6.220 & 1.399 & 3.084 & 0.520 & 0.711 & 0.542 & 3.501 & -0.235 \\
 engagement\_optimized & 1989 & 6.490 & 1.609 & 3.432 & 1.294 & 0.490 & 0.628 & 2.912 & -0.504 \\
 wellbeing\_optimized & 783 & 6.299 & 1.367 & 2.957 & 0.083 & 1.756 & 0.475 & 4.767 & 0.222 \\
 \bottomrule
 \end{tabular}
-\end{table}
-
-The engagement-optimized algorithm increases harm and regret while reducing autonomy and well-being.
-The well-being optimized algorithm reverses the direction (lower harm, higher autonomy, positive well-being delta), showing that \emph{objective choice}
-is a first-order governance lever.
+\end{table*}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.90\linewidth]{hai_fig5_algo_tradeoff.png}
-  \caption{Trade-off across algorithm variants: mean harm vs mean well-being delta.}
+  \includegraphics[width=0.92\linewidth]{hai_fig5_algo_tradeoff.png}
+  \caption{Harm versus wellbeing trade-off by algorithm class.}
   \label{fig:algo}
 \end{figure}
 
-\section{Part 4 --- Cognitive Offloading and Mediation}
-\subsection{Outcome differences}
+\subsection{Interpretation}
+Objective engineering should be treated as policy design, not mere tuning.
+A system that optimizes immediate engagement without autonomy/well-being constraints is structurally misaligned with user-centered outcomes.
+
+\section{Cognitive Offloading and Mediation}
+AI availability increases tool use and reduces measured critical-thinking outcomes in this setup.
+The mediation decomposition indicates that increased tool use explains most of the negative total effect.
+
 \begin{table}[t]
-\centering
-\caption{Cognitive task outcomes by AI availability.}
+\caption{Cognitive outcomes by AI availability.}
 \label{tab:cognitive}
+\centering
+\small
 \begin{tabular}{lrrrrrr}
 \toprule
-AI available & N & Mean tool use & Mean effort proxy & Mean critical thinking & Mean memory retention & Mean composite score \\
+AI avail. & N & Tool use & Effort proxy & Critical thinking & Memory & Composite \\
 \midrule
-0.000 & 3974.000 & 1.324 & -0.332 & 62.925 & 54.423 & 58.674 \\
-1.000 & 4026.000 & 2.804 & -0.726 & 56.385 & 48.045 & 52.215 \\
+0 & 3974 & 1.324 & -0.332 & 62.925 & 54.423 & 58.674 \\
+1 & 4026 & 2.804 & -0.726 & 56.385 & 48.045 & 52.215 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Mediation analysis (toy)}
-We model:
-\[
-\text{tool\_use} = b_0 + b_1\cdot \mathbb{1}[\text{AI available}],\qquad
-\text{critical\_thinking} = c_0 + c_1\cdot \mathbb{1}[\text{AI available}] + c_2\cdot \text{tool\_use}.
-\]
-Estimated coefficients:
-\begin{itemize}
-  \item $b_1 \approx 1.480$ (AI availability increases tool use).
-  \item $c_1 \approx 1.677$ (direct effect, controlling for tool use), and $c_2 \approx -5.551$ (tool use reduces critical thinking).
-  \item Total effect (critical thinking $\sim$ AI available): $TE \approx -6.540$.
-\end{itemize}
-The total effect is negative because tool use increases substantially, and tool use is strongly negatively associated with critical-thinking scores.
+\begin{equation}
+\text{tool\_use}=b_0+b_1\mathbb{1}[\text{AI}], \quad
+\text{critical}=c_0+c_1\mathbb{1}[\text{AI}]+c_2\cdot\text{tool\_use}
+\end{equation}
+
+Estimated coefficients: $b_1\approx 1.480$, $c_1\approx 1.677$, $c_2\approx -5.551$, and total effect $\approx -6.540$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.86\linewidth]{hai_fig4_cognitive_retention.png}
-  \caption{Memory retention scores with and without AI availability.}
+  \includegraphics[width=0.90\linewidth]{hai_fig4_cognitive_retention.png}
+  \caption{Memory retention with and without AI assistance.}
   \label{fig:cog}
 \end{figure}
 
-\paragraph{Design implication.}
-AI assistance should be designed to \textbf{support deliberation} rather than replace it (e.g., require user confirmation, show evidence/citations,
-encourage self-explanations, use ``assist-but-verify'' scaffolds).
-
-\section{Part 5 --- Participatory / Co-design Evidence}
-We cluster stakeholder feedback using TF--IDF features and examine top terms and representative high-priority comments.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Themes extracted from stakeholder feedback (TF--IDF top terms per cluster).}
-\label{tab:themes}
-\begin{tabular}{r p{4.3cm} p{2.8cm} r p{5.0cm}}
-\toprule
-Cluster & Top terms & Top stakeholders & Mean priority & Example (high priority) \\
-\midrule
-0 & like surveillance, surveillance, feels like, feels, personalization feels, like & engineer:21; parent:15 & 2.98 & Personalization feels like surveillance sometimes. Make it transparent and easy to understand.... \\
-1 & explanations source, source information, explanations, source, clear, clear explanations & advocate:15; teen\_user:14 & 2.98 & Health and education content is helpful when it matches my goals. Please improve this in the ne... \\
-2 & adjust, appears, adjust personalization, sliders, sliders content, personalization sliders & clinician:15; regulator:14 & 3.07 & Let me adjust personalization sliders and see why content appears. The design should respect my... \\
-3 & shows, control, want control, control ai, ai shows, ai & engineer:14; advocate:12 & 2.72 & I want more control over what the AI shows me. The design should respect my choices.... \\
-4 & data, collected, collected let, data collected, delete, explain & parent:18; engineer:17 & 3.03 & Explain what data is collected and let me delete it. Please improve this in the next update.... \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Requirements derived from feedback}
-Across clusters, stakeholders repeatedly request:
+\section{Participatory Findings and Requirement Extraction}
+Stakeholder text analysis repeatedly surfaces four priorities:
 \begin{enumerate}
-  \item \textbf{Control:} adjustable personalization and clear user settings.
-  \item \textbf{Transparency:} explanations for recommendations, provenance/source information.
-  \item \textbf{Privacy:} clear data collection disclosure, deletion/opt-out, data minimization.
-  \item \textbf{Non-coercive defaults:} reduce ``pushy'' settings and require opt-in for persuasive tactics.
+  \item stronger user control over feed behavior,
+  \item transparent explanation and provenance pathways,
+  \item meaningful privacy controls (deletion/opt-out),
+  \item non-coercive defaults in high-risk interface patterns.
 \end{enumerate}
 
-\section{Part 6 --- Ethics/Legal Framing and Mitigation Plan}
-We treat harms as socio-technical: they arise from \emph{product incentives}, \emph{UI mechanics}, and \emph{algorithm objectives},
-not just model errors. The mitigation plan below translates findings into implementable controls and measurable success criteria.
+These priorities align with quantitative results and motivate governance controls that combine product design, policy, and monitoring.
 
-\begin{table}[t]
+\section{Governance and Deployment Blueprint}
+\subsection{Risk Control Layers}
+We recommend layered controls across the deployment lifecycle:
+\begin{itemize}
+  \item \textbf{Model/policy layer:} include harm and autonomy constraints in objective functions.
+  \item \textbf{UX layer:} remove manipulative defaults, add stopping cues, and expose user controls.
+  \item \textbf{Oversight layer:} risk-based escalation to human review for vulnerable segments.
+  \item \textbf{Data/governance layer:} minimization, retention limits, deletion pathways, and transparency reporting.
+\end{itemize}
+
+\subsection{Release Gates}
+Table~\ref{tab:gates} defines an operational gate set for staged release.
+
+\begin{table*}[t]
+\caption{Proposed pre-release and post-release acceptance gates.}
+\label{tab:gates}
 \centering
-\small
-\caption{Mitigation plan mapping risks to design controls and evaluation metrics.}
-\label{tab:mitigation}
-\begin{tabular}{p{3.2cm} p{6.6cm} p{4.6cm}}
+\scriptsize
+\begin{tabular}{p{2.9cm}p{3.9cm}p{2.7cm}p{2.4cm}p{3.6cm}}
 \toprule
-\textbf{Risk} & \textbf{Mitigation} & \textbf{Success metrics} \\
+Gate & Indicator & Threshold & Window & Action if violated \\
 \midrule
-Persuasive UI cues reduce autonomy & Restrict/ban scarcity/authority/social-proof cues by default; require user-opt-in; add clear ``Why am I seeing this?'' explanation and controls. & Autonomy score $\uparrow$; regret $\downarrow$; complaints $\downarrow$; A/B test shows non-inferior well-being. \\
-Addictive engagement loops (infinite scroll + engagement optimization) & Replace infinite scroll with ``end-of-feed'' and stopping cues; add friction after N items; cap late-night recommendations; adjust objective to include regret/well-being penalties. & Steps per session $\downarrow$; late-night dwell $\downarrow$; retention stable; harm proxy $\downarrow$. \\
-Harmful content exposure for vulnerable users/minors & Risk-scoring + human-in-the-loop for high-risk exposures; stricter policies for minors; safe fallback content; rapid incident response. & Harm proxy $\downarrow$; false blocks within target; review burden within budget. \\
-Cognitive offloading harms learning/retention & Offer ``assist-but-verify'' mode; require user justification; show citations; encourage spaced retrieval; limit auto-completion for high-stakes learning tasks. & Retention/critical thinking $\uparrow$; tool-use becomes more selective; user satisfaction maintained. \\
-Privacy and data governance risk & Data minimization; explicit consent flows; deletion/export; transparency report; differential privacy for analytics; restrict training on sensitive logs. & Opt-out uptake; privacy concern $\downarrow$; security incidents 0; compliance checks pass. \\
-Misinformation and low-quality amplification & Downrank low-credibility sources; provenance indicators (C2PA where available); pre-bunking prompts; share friction; monitor virality anomalies. & False-share rate $\downarrow$; trusted-source share $\uparrow$; independent audits pass. \\
+Safety gate & Harm rate relative to control & at least 50\% reduction on high-risk segments & pre-release + daily & block rollout stage and require policy rollback \\
+Autonomy gate & Mean autonomy score change & non-inferior to baseline (margin 0.2) & pre-release + weekly & disable persuasive variants and re-test \\
+Regret gate & Regret probability increase & no positive drift beyond 0.02 absolute & daily & trigger rapid UI mitigation \\
+Review capacity gate & Human review queue saturation & less than 80\% sustained utilization & hourly & route throttling and temporary risk threshold increase \\
+Cognitive gate (learning contexts) & Critical-thinking composite delta & no degradation beyond 3 points in targeted cohorts & weekly & enforce assist-but-verify mode \\
+Privacy gate & Deletion/export SLA compliance & 99\% within SLA & weekly & pause new data ingestion flows \\
 \bottomrule
 \end{tabular}
+\end{table*}
+
+\subsection{Incident Response Requirements}
+For high-severity failures (harm spike, misinformation burst, or review queue overflow), the minimum response protocol is:
+\begin{enumerate}
+  \item automatic alerting,
+  \item freeze on risky policy variants,
+  \item root-cause trace using audit logs,
+  \item user-facing transparency update,
+  \item staged re-enable only after gate re-certification.
+\end{enumerate}
+
+\section{Operational Monitoring Specification}
+\subsection{Telemetry Contract}
+To ensure post-release auditability, each recommendation event should write a structured record including:
+\begin{itemize}
+  \item request metadata (timestamp, model/policy version, segment tags),
+  \item candidate set summary (size, score distribution quantiles),
+  \item selected item attributes (risk tier, content category, provenance status),
+  \item user-state snapshots (recent exposure entropy, prior override count),
+  \item decision-path flags (manual override, escalation trigger, review outcome).
+\end{itemize}
+
+\subsection{Dashboards and Alert Rules}
+Table~\ref{tab:monitoring} defines the minimum monitoring board for safe operation.
+
+\begin{table*}[t]
+\caption{Operational monitoring specification and automatic alert policies.}
+\label{tab:monitoring}
+\centering
+\scriptsize
+\begin{tabular}{p{2.5cm}p{2.6cm}p{3.0cm}p{2.4cm}p{4.1cm}}
+\toprule
+Domain & Metric & Computation & Cadence & Alert policy \\
+\midrule
+Safety & Harm-rate drift & Rolling delta versus baseline window & 15 min & page on-call if delta exceeds 0.03 for 3 consecutive windows \\
+Autonomy & Entropy/autonomy penalty drift & Exposure entropy and autonomy penalty trend by cohort & hourly & trigger review if two cohorts degrade beyond 0.2 SD \\
+UX manipulation & Persuasive-exposure share & Fraction of traffic served by persuasive UI variants & hourly & auto-disable variant if share exceeds policy cap \\
+Oversight operations & Queue utilization and SLA miss rate & Reviewer load and unresolved high-risk items age & 5 min & throttle risky traffic if utilization exceeds 90 percent \\
+Data governance & Deletion/export backlog & Open privacy requests older than SLA threshold & daily & block new feature launch until backlog recovers \\
+Learning impact & Critical-thinking proxy trend & Weekly movement for education-tagged cohorts & weekly & enforce assist-but-verify for affected cohorts \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Ablation and Sensitivity Plan}
+\subsection{Why Sensitivity is Required}
+Results from a synthetic environment can be brittle to assumptions.
+To increase confidence in directional conclusions, we require targeted ablations over:
+\begin{itemize}
+  \item candidate-set diversity,
+  \item user susceptibility distribution,
+  \item harm prior calibration,
+  \item review precision/latency assumptions,
+  \item persuasion intensity and scrolling friction parameters.
+\end{itemize}
+
+\subsection{Minimum Ablation Matrix}
+For each ablation axis, the following outputs are mandatory:
+\begin{enumerate}
+  \item metric deltas against baseline policy,
+  \item subgroup worst-case harm and autonomy values,
+  \item confidence intervals from repeated seeds,
+  \item pass/fail status for release gates in Table~\ref{tab:gates}.
+\end{enumerate}
+
+\subsection{Stress-Test Scenarios}
+The deployment decision should not rely only on average-case outcomes.
+At minimum, run:
+\begin{itemize}
+  \item strategic provider gaming stress tests,
+  \item vulnerable-user concentration tests,
+  \item low-quality content surge tests,
+  \item delayed-review and reviewer-fatigue tests,
+  \item misinformation virality shock tests.
+\end{itemize}
+
+\section{Accountability and Human Governance Roles}
+Technical controls require clear responsibility boundaries.
+Table~\ref{tab:raci} provides a compact accountability mapping.
+
+\begin{table}[t]
+\caption{Role accountability matrix (RACI-style summary).}
+\label{tab:raci}
+\centering
+\scriptsize
+\begin{tabularx}{\columnwidth}{p{2.1cm}YYYY}
+\toprule
+Decision area & Product & ML/Policy & Safety/Oversight & Legal/Privacy \\
+\midrule
+Objective updates & A & R & C & I \\
+Risk-threshold changes & C & R & A & I \\
+Persuasive UI rollout & A & C & R & C \\
+Incident classification & I & C & A & R \\
+User transparency report & C & I & R & A \\
+Data retention policy & I & C & C & A \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
+\section{Threats to Validity and Limitations}
+This study uses synthetic data and simplified proxies.
+Key limitations include:
+\begin{itemize}
+  \item external validity constraints from simulator assumptions,
+  \item proxy misspecification risk for autonomy and well-being,
+  \item absence of real strategic adaptation by users/providers,
+  \item limited causal transportability to real populations.
+\end{itemize}
+
+These constraints do not invalidate directional findings, but they do limit absolute claims.
+Any real deployment should pair this framework with field experimentation, subgroup auditing, and human-subject safeguards.
+
+\section{Reproducibility and Artifact Contract}
+The repository provides a reproducible artifact pathway:
+\begin{itemize}
+  \item canonical notebook path,
+  \item canonical artifact directory with fixed filenames,
+  \item canonical IEEE build target,
+  \item structure/manifest/duplicate/render checks via \texttt{make all}.
+\end{itemize}
+
+This design enables auditable regeneration and deterministic packaging for assignment submission and review.
+
 \section{Conclusion}
-The notebook simulation illustrates a recurring pattern in human--AI products: optimizing for short-term engagement can conflict with autonomy,
-well-being, and safety. Governance should therefore (i) define objectives that include user-centered outcomes, (ii) constrain manipulative interface patterns,
-(iii) apply risk-based HITL safeguards for vulnerable groups, and (iv) adopt privacy/provenance measures that maintain trust.
+A single finding is consistent across all analyses: optimizing for immediate engagement without explicit user-centered constraints systematically worsens safety and welfare outcomes.
+The strongest practical strategy combines objective redesign, interface de-manipulation, and risk-based oversight.
+With explicit release gates and incident protocols, these controls can be operationalized as engineering requirements rather than aspirational principles.
 
 \section*{References}
 \begin{thebibliography}{9}
