@@ -32,7 +32,7 @@ This checklist defines what "complete" means for this repository.
 
 - [x] IEEE-format LaTeX source (`IEEEtran` class)
 - [x] Compilable PDF output
-- [x] Minimum report length enforced (>= 20 pages)
+- [x] Minimum report length enforced (>= 50 pages)
 - [x] Referenced figures included
 - [x] References section included
 

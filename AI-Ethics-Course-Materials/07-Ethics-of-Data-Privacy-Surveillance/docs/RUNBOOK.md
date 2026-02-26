@@ -53,6 +53,6 @@ Quality gates are also automated in:
 - `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
 - `report/evidence/manifest.json`
 - `report/evidence/manifest.sha256`
-- Report page count >= 20 and section coverage checks pass.
+- Report page count >= 50 and section coverage checks pass.
 - Zero unresolved placeholders in docs/artifacts.
 - Semantic evidence checks pass.

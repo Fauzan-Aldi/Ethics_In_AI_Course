@@ -37,7 +37,7 @@ make validate-report
 
 Pass criteria:
 
-- Final IEEE PDF has at least 20 pages.
+- Final IEEE PDF has at least 50 pages.
 - Required report themes and section coverage are present in `report/ieee/main.tex`.
 - Bibliography section exists.
 

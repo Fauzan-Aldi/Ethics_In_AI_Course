@@ -11,5 +11,5 @@
 - Added integrity manifest (`manifest.json`, `manifest.sha256`).
 - Added governance docs: `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`.
 - Added semantic evidence validation script and quality-gate documentation.
-- Added report completeness validator (`scripts/validate_report_completeness.py`) enforcing 20+ page IEEE report and required section coverage.
+- Added report completeness validator (`scripts/validate_report_completeness.py`) enforcing 50+ page IEEE report and required section coverage.
 - Integrated report completeness checks into Makefile, validation scripts, runbook, and CI quality workflow.
