@@ -1,13 +1,18 @@
 # Code
 
-This folder contains the notebooks and supporting artifacts for the accountability assignment.
+This folder contains the accountability assignment notebooks and evidence artifacts.
 
-## Contents
-- `AI_Accountability_Assignment.ipynb`: Student-facing assignment notebook.
-- `AI_Accountability_Solution.ipynb`: Reference solution notebook.
-- `artifacts/`: A complete, filled example of accountability artifacts (model card, AIA, logs, audits, monitoring, incident report).
-- `sample_artifacts/`: A smaller starter set meant for students to extend or compare against the full artifacts.
+## Notebooks
+- `AI_Accountability_Assignment.ipynb`
+  - Student facing capstone that produces a full evidence bundle.
+- `AI_Accountability_Solution.ipynb`
+  - Completed example with filled artifacts and written responses.
 
-## Notes
-- The two artifacts folders have the same schema but different completeness levels.
-- Use the `artifacts/` set to demonstrate full audit readiness; use `sample_artifacts/` for exercises and grading.
+## Artifacts
+- `artifacts/`
+  - Complete, filled example evidence pack (model card, datasheet, AIA, audits, logs, monitoring, incident report).
+- `sample_artifacts/`
+  - Smaller starter set with the same schema but incomplete content for exercises.
+
+## Guidance
+Use `artifacts/` when you need a fully completed example. Use `sample_artifacts/` for student work, grading, or incremental completion.

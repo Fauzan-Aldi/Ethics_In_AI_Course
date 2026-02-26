@@ -1,17 +1,19 @@
-# Reports
+# Report
 
-This folder contains the LaTeX sources and compiled PDFs for the accountability topic.
+This folder contains the long form accountability reports and the IEEE conference version.
 
-## Existing Reports
-- `AI_Accountability_Best_Report.tex` and `AI_Accountability_Best_Report.pdf`: The most complete long-form report.
-- `AI_Accountability_Full_Report.tex` and `AI_Accountability_Full_Report.pdf`: A shorter long-form variant.
-- External PDFs used for reference:
+## Reports
+- `AI_Accountability_Best_Report.pdf` and `.tex`
+  - The most complete long form report.
+- `AI_Accountability_Full_Report.pdf` and `.tex`
+  - A shorter long form variant.
+- External reference PDFs:
   - `Accountability Frameworks for AI Systems_ Report.pdf`
   - `Legal and Institutional Accountability Frameworks for AI Systems in Complex ML Pipelines.pdf`
 
-## IEEE Conference Report
+## IEEE report
 - Source: `report/ieee/main.tex`
 - References: `report/ieee/refs.bib`
-- Build output: `output/pdf/AI_Accountability_IEEE.pdf`
+- Output: `output/pdf/AI_Accountability_IEEE.pdf`
 
-See `report/ieee/README.md` for build commands.
+See `report/ieee/README.md` for build instructions.

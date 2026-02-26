@@ -1,55 +1,31 @@
 # 06-Accountability-Liability-Auditing
 
-**Topic description:** Auditing ML pipelines, tort law and AI, enforceable accountability.
+## Purpose
+This topic turns AI accountability into an operational discipline. It connects legal duties and ethical principles to concrete lifecycle controls, evidence artifacts, and audit readiness.
 
-## Structure
-- `code/` – Jupyter notebooks and supporting artifacts for assignments and demos.
-- `report/` – LaTeX sources and compiled PDFs.
-- `report/ieee/` – IEEE conference-format paper source.
-- `output/pdf/` – Generated PDFs (build outputs).
-- `tmp/` – Temporary files (PDF renders, intermediate outputs).
+## What this topic covers
+- Accountability architecture and lifecycle controls
+- Standards mapping (NIST AI RMF, ISO 42001, ISO 23894)
+- Comparative legal regimes (EU, US, UK, China, OECD, UNESCO)
+- Liability theories and MLOps control design
+- Audit ready evidence bundles and documentation templates
 
-## IEEE Report (Conference Format)
-Build the IEEE paper and place the final PDF under `output/pdf/AI_Accountability_IEEE.pdf`.
+## Folder structure
+- `code/` - assignment and solution notebooks plus full artifact sets
+- `report/` - long form reports and IEEE paper sources
+- `output/pdf/` - compiled IEEE report output
 
-```bash
-cd report/ieee
-pdflatex -interaction=nonstopmode main.tex
-bibtex main
-pdflatex -interaction=nonstopmode main.tex
-pdflatex -interaction=nonstopmode main.tex
-```
+## Where to start
+1. Read the long form report in `report/AI_Accountability_Best_Report.pdf`.
+2. Review the IEEE version in `output/pdf/AI_Accountability_IEEE.pdf`.
+3. Use the assignment notebook in `code/AI_Accountability_Assignment.ipynb`.
 
-If `IEEEtran` is missing, install a full TeX distribution (for example, MacTeX or TeX Live).
-
-To render pages for visual review:
-
-```bash
-pdftoppm -png output/pdf/AI_Accountability_IEEE.pdf tmp/pdfs/AI_Accountability_IEEE
-```
+## Key artifacts
+- `report/AI_Accountability_Best_Report.pdf`
+- `output/pdf/AI_Accountability_IEEE.pdf`
+- `code/AI_Accountability_Assignment.ipynb`
+- `code/artifacts/` (complete evidence bundle)
 
 ## Usage
-Run notebooks interactively from `code/` and compile/update reports in `report/`.
-
-## Notes
-See the repository root README for general course information, build commands, and contribution guidelines.
-
-## Contents
-
-### Code directory
-- AI_Accountability_Assignment.ipynb
-- AI_Accountability_Solution.ipynb
-- artifacts
-- sample_artifacts
-
-### Report directory
-- AI_Accountability_Best_Report.lof
-- AI_Accountability_Best_Report.lot
-- AI_Accountability_Best_Report.pdf
-- AI_Accountability_Best_Report.tex
-- AI_Accountability_Full_Report.lot
-- AI_Accountability_Full_Report.pdf
-- AI_Accountability_Full_Report.tex
-- Accountability Frameworks for AI Systems_ Report.pdf
-- Legal and Institutional Accountability Frameworks for AI Systems in Complex ML Pipelines.pdf
-- ieee
+- See `code/README.md` for notebooks and artifact guidance.
+- See `report/README.md` for report variants and build steps.
