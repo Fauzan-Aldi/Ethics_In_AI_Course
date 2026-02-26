@@ -1,68 +1,92 @@
 \section{Appendix F: Deployment checklist}
 % ============================================================
 
-The checklist below provides a concrete operational guide for high-stakes AI deployments.
+The checklist below provides a concrete operational guide for high-stakes AI deployments. It is organized by lifecycle stage to support accountability and auditing.
 
-\begin{longtable}{p{2.2cm}p{6.2cm}p{6.2cm}}
-\caption{Deployment checklist across lifecycle stages.}\label{tab:deployment_checklist}\\
+\subsection{Framing and data}
+\begin{table*}[t]
+\centering
+\small
+\caption{Framing and data checks.}
+\label{tab:checklist_framing}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
 \toprule
 \textbf{Stage} & \textbf{Check} & \textbf{Evidence / Artifact} \\
 \midrule
-\endfirsthead
-\toprule
-\textbf{Stage} & \textbf{Check} & \textbf{Evidence / Artifact} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{3}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-
 Framing & Stakeholder identification and impact mapping & Stakeholder map, risk register \\
-Framing & Clear definition of intended use and non-use & Scope statement, exclusions \\
-Framing & Explicit trade-off statement (e.g., FP vs FN) & Decision memo \\
-
+Framing & Intended use and non-use defined & Scope statement, exclusions \\
+Framing & Trade-offs documented (FP vs FN) & Decision memo \\
 Data & Dataset source documented & Datasheet \cite{datasheets2018} \\
 Data & Consent and legal basis recorded & Consent log, legal review \\
 Data & Representativeness assessed by group & Sampling report \\
-Data & Label quality measured & Label audit, inter-annotator agreement \\
+Data & Label quality measured & Label audit, agreement metrics \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
+\subsection{Modeling and evaluation}
+\begin{table*}[t]
+\centering
+\small
+\caption{Modeling and evaluation checks.}
+\label{tab:checklist_modeling}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Stage} & \textbf{Check} & \textbf{Evidence / Artifact} \\
+\midrule
 Modeling & Reproducible training pipeline & Versioned code + config \\
 Modeling & Baseline comparison recorded & Baseline metrics report \\
 Modeling & Hyperparameters tracked & Experiment log \\
-
 Evaluation & Subgroup performance reported & Metrics table by group \\
-Evaluation & Calibration assessed & Reliability plots, ECE \\
+Evaluation & Calibration assessed & Reliability plots, ECE \cite{guo2017} \\
 Evaluation & Stress tests executed & Shift and robustness report \\
 Evaluation & Uncertainty quantified & Confidence intervals \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
+\subsection{Deployment and monitoring}
+\begin{table*}[t]
+\centering
+\small
+\caption{Deployment and monitoring checks.}
+\label{tab:checklist_deploy}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Stage} & \textbf{Check} & \textbf{Evidence / Artifact} \\
+\midrule
 Deployment & Human oversight defined & SOP for review and override \\
 Deployment & UI communicates uncertainty & UI spec and screenshots \\
 Deployment & Appeals and recourse enabled & Appeals workflow and SLA \\
 Deployment & Audit logging enabled & Log schema and retention policy \\
-
 Monitoring & Drift monitoring in place & Drift thresholds and alerts \\
-Monitoring & Incident response defined & Incident runbook \\
+Monitoring & Incident response defined & Incident runbook \cite{nist_rmf} \\
 Monitoring & Rollback mechanism tested & Rollback plan and test record \\
 Monitoring & Periodic re-evaluation scheduled & Review calendar \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
+\subsection{Security and governance}
+\begin{table*}[t]
+\centering
+\small
+\caption{Security and governance checks.}
+\label{tab:checklist_security}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Stage} & \textbf{Check} & \textbf{Evidence / Artifact} \\
+\midrule
 Security & Access control enforced & IAM policy and audit \\
-Security & Adversarial risk assessment & Threat model document \\
+Security & Threat model documented & Threat model report \\
 Security & Data leakage tests & Privacy and leakage report \\
-
 Governance & Accountability assigned & RACI matrix \\
 Governance & External review (if required) & Audit report \\
 Governance & Compliance mapping completed & Compliance matrix \\
-
 Documentation & Model card published & Model card \cite{model_cards2018} \\
 Documentation & Data documentation published & Datasheet \cite{datasheets2018} \\
-Documentation & Change log maintained & Release notes \\
-
-Ethics & Harm mitigation plan documented & Mitigation plan \\
-Ethics & Monitoring for disparate impact & Ongoing fairness dashboard \\
-Ethics & Public transparency statement & Public disclosure \\
-
-\end{longtable}
+\bottomrule
+\end{tabular}
+\end{table*}
 
 % ============================================================
