@@ -1,0 +1,300 @@
+\section{Extended Case Studies and Design Patterns}
+
+\subsection{Clinical Decision Support}
+Clinical Decision Support focuses on AI assistance for diagnosis and treatment planning. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. \cite{nist2023airmf}
+
+Mechanistically, retrieval, summarization, and multi-step reasoning with medical knowledge. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include diagnostic accuracy, calibration, and error recovery. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include automation bias and unfaithful explanations. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Clinical Decision Support. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include human oversight, audit trails, and disclosure. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include clinical trials and post-deployment monitoring. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Legal Research Assistant}
+Legal Research Assistant focuses on analysis of statutes, case law, and arguments. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, citation retrieval, synthesis, and argument structuring. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include citation accuracy and reasoning consistency. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include hallucinated citations and persuasive errors. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Legal Research Assistant. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include disclosure requirements and expert review. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include benchmarks for legal reasoning. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Autonomous Drone Planning}
+Autonomous Drone Planning focuses on real-time navigation and mission planning. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, search, planning, and sensor fusion. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include safety incidents and mission success. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include unsafe planning and reward hacking. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Autonomous Drone Planning. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include safety constraints and formal verification. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include safe reinforcement learning. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Financial Advisory Systems}
+Financial Advisory Systems focuses on portfolio recommendation and risk assessment. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, forecasting, optimization, and scenario analysis. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include risk-adjusted returns and calibration. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include overfitting and misleading advice. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Financial Advisory Systems. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include regulatory compliance and transparency. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include stress testing under volatility. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Educational Tutoring}
+Educational Tutoring focuses on personalized learning and adaptive feedback. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, student modeling and curriculum planning. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include learning gains and engagement. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include bias in personalization. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Educational Tutoring. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include disclosure and evaluation of outcomes. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include longitudinal studies. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Content Moderation}
+Content Moderation focuses on classification and triage of online content. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, text classification, rule enforcement, and escalation. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include precision, recall, and appeals accuracy. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include over-censorship and inconsistent enforcement. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Content Moderation. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include auditability and appeals processes. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include transparent moderation policies. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Scientific Discovery Assistant}
+Scientific Discovery Assistant focuses on hypothesis generation and literature synthesis. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, retrieval, summarization, and experimental design support. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include novelty and reproducibility. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include spurious hypotheses. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Scientific Discovery Assistant. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include peer review integration. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include benchmarks for research planning. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Customer Support Automation}
+Customer Support Automation focuses on automated resolution of service requests. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, dialog management and tool invocation. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include resolution rate and escalation accuracy. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include user frustration and misrouting. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Customer Support Automation. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include clear escalation paths. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include quality-of-service monitoring. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Robotics Warehouse Control}
+Robotics Warehouse Control focuses on coordinated planning for robot fleets. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, multi-agent planning and scheduling. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include throughput and safety incidents. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include coordination failures. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Robotics Warehouse Control. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include safety audits and redundancy. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include robust multi-agent control. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Cybersecurity Analyst}
+Cybersecurity Analyst focuses on triage and response to security incidents. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, alert aggregation and reasoning over logs. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include false positive rates and response time. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include missed attacks. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Cybersecurity Analyst. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include human oversight and logging. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include adversarial testing. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Multi-Agent Coordination}
+Multi-Agent Coordination focuses on collaboration among AI agents. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, communication protocols and shared memory. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include coordination success and stability. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include emergent conflicts. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Multi-Agent Coordination. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include coordination monitoring. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include formal coordination guarantees. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Public Sector Decision Support}
+Public Sector Decision Support focuses on policy analysis and resource allocation. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, scenario modeling and summarization. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include policy outcome tracking. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include bias and lack of transparency. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Public Sector Decision Support. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include public accountability. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include participatory evaluation. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Health Monitoring Wearables}
+Health Monitoring Wearables focuses on continuous tracking and alerting. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, sensor fusion and anomaly detection. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include false alarm rate and detection latency. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include overreliance on alerts. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Health Monitoring Wearables. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include data privacy safeguards. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include calibration and personalization. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Supply Chain Optimization}
+Supply Chain Optimization focuses on forecasting and inventory planning. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, optimization and demand prediction. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include cost reduction and service levels. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include fragility under shocks. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Supply Chain Optimization. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include stress testing. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include robust optimization. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.
+
+
+\subsection{Civic Engagement Chatbots}
+Civic Engagement Chatbots focuses on public information and civic guidance. It is central to how advanced systems transform representations into decisions and actions, and it shapes how we interpret system competence. The discussion here treats the topic as a design space rather than a single method. We emphasize how the topic interacts with other components in modern AI pipelines. 
+
+Mechanistically, retrieval and conversational explanation. These mechanisms can appear in explicit modules or as emergent patterns within large models. The key question is not just whether the mechanism exists, but whether it reliably supports generalization across contexts. This distinction matters when translating laboratory performance into real-world reliability.
+
+Evaluation should include accuracy and user comprehension. Good metrics capture both task success and the structure of intermediate reasoning. We also recommend sensitivity analysis, ablations, and stress tests that identify whether the same mechanisms are reused under distribution shift. Robust evaluation reduces the risk of over-attributing capability.
+
+Common risks include misinformation and manipulation. These risks can produce false positives where systems appear more capable than they are, or false negatives where real competence is masked. Confounds often arise from prompt sensitivity, data leakage, or superficial pattern matching. Mitigating these issues requires careful experimental controls.
+
+Interpretability and causal analysis provide a bridge between behavior and mechanism. Even when performance is strong, it is important to test whether internal representations align with the hypothesized structure for Civic Engagement Chatbots. Without such checks, conclusions about reasoning or awareness remain speculative and brittle.
+
+Scaling effects complicate assessment. As systems grow, improvements in performance can appear sudden, but they may reflect measurement artifacts rather than genuine phase changes. Analysts should track continuous performance curves and examine how internal representations evolve with scale to avoid misleading inferences.
+
+Governance implications include content verification. These practices reduce downstream risks and make it possible to audit claims about system competence. Governance should be proportional to the stakes and to the number of indicator properties observed.
+
+Research directions include transparency and auditability. These directions emphasize reproducibility, transparency, and theoretical clarity. The goal is to develop tests that are diagnostic rather than merely predictive, so that evidence can accumulate coherently across labs.
+
+For teaching and practice, we recommend short exercises that isolate the mechanism and then scale it to more realistic tasks. Such exercises highlight the difference between superficial success and mechanistic understanding, and they help students develop disciplined evaluation habits.

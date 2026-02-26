@@ -1,0 +1,18 @@
+\section{Reasoning in Large Language Models}
+Large language models are trained to predict the next token in text sequences, yet they often display behaviors that resemble multi-step reasoning. Understanding when and why these behaviors arise is critical for both scientific interpretation and responsible deployment.
+
+\subsection{Chain-of-Thought and Structured Prompting}
+Chain-of-thought prompting induces models to generate intermediate steps before a final answer. Empirically, this can improve performance on arithmetic, symbolic reasoning, and commonsense tasks, especially at larger model scales.\cite{wei2022cot} A related technique, self-consistency decoding, samples multiple reasoning paths and selects the most consistent answer, improving accuracy for many reasoning benchmarks.\cite{wang2022selfconsistency}
+
+ReAct extends this idea by interleaving reasoning traces with actions such as retrieval or tool use. The approach improves task success and provides a more interpretable interaction pattern, where external actions are grounded in explicit reasoning steps.\cite{yao2022react}
+
+\subsection{In-Context Learning and Induction Heads}
+LLMs can perform in-context learning: they infer patterns from examples in the prompt without parameter updates. Mechanistic interpretability work identifies induction heads, attention patterns that copy and generalize token sequences in a way that supports in-context learning.\cite{olsson2022induction} These findings suggest that some algorithm-like operations are implemented by localized attention mechanisms, though the overall computation remains distributed and complex.
+
+\subsection{Faithfulness and the Limits of Verbalized Reasoning}
+A central challenge is that chain-of-thought text may not be faithful to the internal causal process that generates the output. Recent studies show that models can produce plausible reasoning traces that do not align with the underlying computation, raising concerns about using chain-of-thought as a window into internal decision making.\cite{arcuschin2025faithful}
+
+This has direct implications for claims about awareness or self-knowledge. If a model can produce well-formed explanations without those explanations reflecting its internal state, then self-reports are not reliable evidence of awareness. The gap between surface explanation and underlying mechanism must be addressed with interpretability and causal analysis.
+
+\subsection{Reasoning Behavior vs. Reasoning Mechanism}
+LLM reasoning behavior should be distinguished from reasoning mechanism. Behaviorally, a model may solve multi-step tasks, but the mechanism could be pattern matching rather than structured inference. Mechanistically, some components may approximate algorithms while others implement statistical heuristics. The distinction matters for both safety and scientific interpretation: a system that behaves like a reasoner is not necessarily a system that reasons in a way that is robust, faithful, or generalizable.

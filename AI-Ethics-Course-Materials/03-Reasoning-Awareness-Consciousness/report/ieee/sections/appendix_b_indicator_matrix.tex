@@ -1,0 +1,46 @@
+\section{Indicator Matrix and Operational Tests}
+This appendix provides a structured mapping between awareness indicators and theoretical commitments. The matrix is followed by operational test descriptions to guide implementation.
+
+\begin{table*}[t]
+\caption{Indicator-theory alignment (Yes = central prediction, Partial = compatible but not decisive).}
+\label{tab:indicator-matrix}
+\centering
+\scriptsize
+\begin{tabular}{p{3.2cm} p{1.2cm} p{1.2cm} p{1.2cm} p{1.6cm} p{1.2cm} p{5.2cm}}
+\toprule
+Indicator & Functionalism & GWT & IIT & Attention Schema & Illusionism & Notes \\
+\midrule
+Global availability & Yes & Yes & Partial & Partial & Partial & Access and broadcasting are central to GWT. \\
+Integration (causal) & Partial & Partial & Yes & Partial & Partial & Central to IIT definitions. \\
+Self-modeling & Partial & Partial & Partial & Yes & Yes & Core to attention schema and illusionist self-report. \\
+Metacognitive monitoring & Partial & Partial & Partial & Partial & Partial & Useful but not theory-unique. \\
+Temporal continuity & Partial & Partial & Partial & Partial & Partial & Supports stable access and integration. \\
+Counterfactual modeling & Partial & Partial & Partial & Partial & Partial & Supports planning and flexible access. \\
+Reportability & Partial & Yes & Partial & Yes & Yes & GWT and attention schema emphasize report. \\
+Recurrent processing & Partial & Yes & Yes & Partial & Partial & Often associated with global access and integration. \\
+Unified working memory & Partial & Yes & Partial & Partial & Partial & Functional analogue of workspace. \\
+Causal interventions & Partial & Partial & Partial & Partial & Partial & Required for mechanistic claims. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Operational Test Descriptions}
+\textbf{Global availability.} Measure whether information in a focal subsystem becomes accessible to multiple other subsystems. Operational tests include multi-task probes that require the same internal representation to support memory, planning, and report. For LLM-based agents, this can be approximated by testing whether internal representations computed during planning are reused in subsequent action selection and explanation.\cite{baars2005workspace}
+
+\textbf{Integration.} Estimate the degree to which subsystem states constrain each other. Practical proxies include causal influence graphs and information-flow measures derived from interventions. While these are not equivalent to IIT's formalism, they provide approximations for integration across components.\cite{oizumi2014iit,albantakis2023iit4}
+
+\textbf{Self-modeling.} Test whether the system represents its own internal state. Example tasks include self-prediction (forecasting its own error rates), self-diagnosis (identifying degraded subsystems), and adaptive control (modifying behavior in response to internal state changes).\cite{metzinger2003being,graziano2015attentionschema}
+
+\textbf{Metacognitive monitoring.} Evaluate calibration of confidence and the ability to recognize uncertainty. Tests include decision abstention under uncertainty, confidence-accuracy correlation, and robustness to adversarial prompts.
+
+\textbf{Temporal continuity.} Measure whether representations persist across time and support integration over long horizons. Use memory probes, temporal interference tests, and analysis of recurrent connections.
+
+\textbf{Counterfactual modeling.} Assess whether the system can simulate alternative outcomes under changed assumptions. World-model planning tasks provide a direct operationalization.\cite{ha2018worldmodels}
+
+\textbf{Reportability.} Evaluate whether the system can generate consistent and accurate reports about internal processes. Use controlled manipulations to verify that reports change when internal states are modified.
+
+\textbf{Recurrent processing.} Examine whether recurrent loops contribute to sustained activation and integration. Ablation of recurrence should reduce performance on tasks requiring global access.
+
+\textbf{Unified working memory.} Test for a central buffer or workspace that supports multiple tasks. This may be implemented as a shared memory module or a centralized transformer memory.
+
+\textbf{Causal interventions.} For each indicator, perform targeted interventions to establish causal links between the indicator and behavior. Intervention evidence is required to avoid purely correlational interpretations.

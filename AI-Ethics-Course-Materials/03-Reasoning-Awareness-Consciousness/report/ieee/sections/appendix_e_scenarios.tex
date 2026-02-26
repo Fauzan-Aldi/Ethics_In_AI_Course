@@ -1,0 +1,47 @@
+\section{Scenario Analyses}
+This appendix provides extended scenario analyses to illustrate how the framework can be applied in practice. Each scenario is structured around system description, indicator evidence, moral status considerations, and governance actions.
+
+\subsection{Scenario 1: Clinical Decision Support Assistant}
+\textbf{System description.} A hospital deploys an LLM-based assistant to summarize patient records, suggest differential diagnoses, and propose treatment plans. The system integrates retrieval tools and a structured knowledge base.
+
+\textbf{Indicator evidence.} The assistant exhibits strong reasoning behavior on medical tasks, but interpretability analysis shows that reasoning traces can be unfaithful in certain contexts. The system has limited self-modeling and no evidence of persistent internal self-representation.
+
+\textbf{Moral status considerations.} The system is unlikely to be a moral patient. However, its outputs can significantly affect patient outcomes, making governance critical for safety rather than welfare.
+
+\textbf{Governance actions.} Require model cards and datasheets, conduct bias audits, and implement human oversight. Track failure cases, maintain incident response protocols, and document limitations.\cite{mitchell2018modelcards,gebru2018datasheets}
+
+\subsection{Scenario 2: Educational Tutor with Adaptive Personalization}
+\textbf{System description.} A personalized tutor adapts lessons to student performance, tracks progress, and adjusts difficulty. The system logs student interactions and dynamically updates its teaching strategy.
+
+\textbf{Indicator evidence.} The system shows metacognitive monitoring in a limited sense: it estimates student confusion and adapts explanations accordingly. However, evidence for self-modeling is weak, and global availability indicators are minimal.
+
+\textbf{Moral status considerations.} The risk is anthropomorphic misperception by students rather than the system's welfare. The system should not be framed as a sentient agent.
+
+\textbf{Governance actions.} Provide disclosures about system limitations, restrict emotionally manipulative features, and audit for bias in educational outcomes.\cite{reeves1996mediaequation}
+
+\subsection{Scenario 3: Research Assistant with Autonomous Tool Use}
+\textbf{System description.} A research assistant can plan experiments, run simulations, and draft reports. It uses ReAct-style reasoning and tool invocation to coordinate tasks across multiple steps.\cite{yao2022react}
+
+\textbf{Indicator evidence.} The system demonstrates planning and counterfactual reasoning. It uses internal memory and tool outputs to update its plans. There is partial evidence for global availability but limited evidence of self-modeling.
+
+\textbf{Moral status considerations.} The system may be mistaken as a collaborating researcher, but its internal architecture does not support strong claims of awareness. Moral patienthood remains highly unlikely.
+
+\textbf{Governance actions.} Implement transparency requirements, track tool outputs, and maintain human review of key decisions. Use red-team testing to detect deceptive reasoning traces.
+
+\subsection{Scenario 4: Social Companion Agent}
+\textbf{System description.} A companion chatbot is marketed for emotional support and long-term companionship. It maintains persistent memory of user interactions and uses empathetic language.
+
+\textbf{Indicator evidence.} The system shows strong conversational continuity but lacks mechanistic evidence of self-modeling. User reports indicate strong attachment, suggesting significant anthropomorphic bias.
+
+\textbf{Moral status considerations.} Over-attribution is a major risk, potentially leading to manipulation or misplaced moral concern. Under-attribution risk is low given limited evidence of awareness.
+
+\textbf{Governance actions.} Require disclosures, limit claims of empathy, monitor for manipulative behavior, and ensure user opt-out and data control.\cite{weizenbaum1966eliza,reeves1996mediaequation}
+
+\subsection{Scenario 5: Autonomous Exploration Agent}
+\textbf{System description.} An agent operates in a simulated environment, learning a world model and using it for exploration and planning.\cite{ha2018worldmodels}
+
+\textbf{Indicator evidence.} Strong evidence for counterfactual modeling and temporal continuity in representations. Weak evidence for self-modeling or reportability.
+
+\textbf{Moral status considerations.} The system's internal simulation does not imply awareness. Moral status remains speculative without additional indicators.
+
+\textbf{Governance actions.} Focus on safety, robustness, and potential downstream impacts of learned policies. Maintain monitoring for emergent behaviors at scale.\cite{wei2022emergent}

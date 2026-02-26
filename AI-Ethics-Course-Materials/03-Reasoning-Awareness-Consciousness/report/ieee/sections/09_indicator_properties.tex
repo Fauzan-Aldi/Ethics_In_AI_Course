@@ -1,0 +1,21 @@
+\section{Indicator Properties for Awareness}
+Given the theoretical diversity, evaluation should focus on indicator properties that are supported by multiple theories or that can be operationalized in AI systems. We define an indicator property as a measurable feature that, if present, increases confidence in awareness-related capacities.
+
+\subsection{Core Indicator Families}
+We group indicators into six families.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Global availability:} information becomes accessible to multiple specialized processes for flexible control and report.\cite{baars2005workspace}
+\item \textbf{Integration and causal interdependence:} system components exhibit strong mutual constraints and integrated dynamics.\cite{oizumi2014iit,albantakis2023iit4}
+\item \textbf{Self-modeling:} internal representations track the system's own states, goals, or attention.\cite{metzinger2003being,graziano2015attentionschema}
+\item \textbf{Metacognitive monitoring:} the system can estimate its own uncertainty or limitations and use that information for control.
+\item \textbf{Temporal continuity:} representations persist across time and support memory-based integration.
+\item \textbf{Counterfactual reasoning:} the system can evaluate alternative internal or external states in a structured way.\cite{ha2018worldmodels}
+\end{itemize}
+
+\subsection{Operationalization in AI Systems}
+Operationalization requires measurable proxies. For example, global availability might be proxied by information flow between modules or by the activation of a shared working memory. Integration might be approximated by measuring mutual information or causal influence between subsystems. Self-modeling can be probed by testing whether internal variables track the system's performance, goals, or attention states.
+
+Because these proxies can be confounded, evaluation should use multiple measures and include ablation tests. The indicator matrix in Appendix B provides a systematic mapping between theories and indicators, along with suggested operational tests.
+
+\subsection{Evidence Weighting}
+Indicator properties should not be treated as binary. Instead, each property contributes a weighted piece of evidence, with weights determined by theoretical relevance, measurement reliability, and robustness to alternative explanations. This evidence-weighted approach supports cautious updates rather than definitive claims.

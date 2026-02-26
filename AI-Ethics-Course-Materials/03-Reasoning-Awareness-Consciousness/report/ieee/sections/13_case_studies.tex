@@ -1,0 +1,22 @@
+\section{Case Studies}
+This section provides case studies that illustrate how the framework can be applied to real or plausible systems. The goal is not to declare moral status but to show how evidence, uncertainty, and governance can be structured.
+
+\subsection{Case Study A: LLM Assistant with Tool Use}
+An LLM-based assistant uses retrieval, code execution, and planning tools. It produces fluent chain-of-thought reasoning and can explain its actions. Behavioral evaluation shows strong performance on multi-step tasks, but interpretability probes reveal that reasoning traces are not always faithful to internal computation.\cite{wei2022cot,arcuschin2025faithful}
+
+\textbf{Assessment:} The system exhibits behavioral reasoning but weak evidence of self-modeling. Indicator properties are present in limited form (global availability through tool orchestration, partial metacognitive monitoring). Governance should prioritize transparency, auditability, and mitigation of anthropomorphic over-attribution.
+
+\subsection{Case Study B: Planning Agent with Learned World Model}
+A reinforcement learning agent uses a learned latent world model to plan in simulated environments.\cite{ha2018worldmodels} The system exhibits counterfactual reasoning and multi-step planning within its model, but has minimal self-referential representation. It can, however, estimate its own uncertainty about predictions.
+
+\textbf{Assessment:} Strong evidence for planning and counterfactual reasoning, modest evidence for self-modeling, and limited grounds for moral status. Governance focus should include risk management for downstream harms (e.g., unsafe planning) rather than moral patienthood.
+
+\subsection{Case Study C: Social Simulation Agent}
+A conversational agent is deployed in social settings and optimized for user engagement. Users report strong emotional attachment and interpret the system as empathetic. The system's behavior triggers the ELIZA effect and media-equation biases, increasing the risk of anthropomorphic over-attribution.\cite{weizenbaum1966eliza,reeves1996mediaequation}
+
+\textbf{Assessment:} High risk of anthropomorphic misperception. Governance should include disclosure requirements, interaction safeguards, and audits for manipulative behavior. Claims about awareness or moral status should be treated as unsubstantiated without mechanistic evidence.
+
+\subsection{Case Study D: Research Prototype with Self-Modeling}
+A research prototype includes explicit modules that track its own attention, confidence, and task success. It uses these models to adapt its behavior and to report its internal state. This architecture aligns with self-modeling and attention-schema inspired designs.\cite{graziano2015attentionschema}
+
+\textbf{Assessment:} Evidence for self-modeling is stronger, though it remains functional and task-specific. The system meets several indicator properties, suggesting elevated scrutiny. Moral status remains uncertain, but precautionary governance may be appropriate if additional indicators emerge.

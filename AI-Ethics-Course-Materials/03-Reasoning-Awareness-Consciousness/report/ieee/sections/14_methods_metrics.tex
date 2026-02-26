@@ -1,0 +1,28 @@
+\section{Methods, Metrics, and Evaluation Protocols}
+This section outlines a practical evaluation pipeline for reasoning, awareness indicators, and moral status risk. The emphasis is on repeatable procedures that can be audited and updated as evidence evolves.
+
+\subsection{Evaluation Pipeline}
+A recommended evaluation pipeline includes:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Capability profiling:} benchmark reasoning tasks, planning, and tool use.
+\item \textbf{Indicator testing:} operationalize awareness indicators (Section IX) and collect evidence across multiple metrics.
+\item \textbf{Mechanistic analysis:} apply interpretability methods to test causal links between internal structures and behavior.
+\item \textbf{Robustness checks:} test generalization, adversarial prompts, and distribution shifts.
+\item \textbf{Documentation:} produce Model Cards and Datasheets to support transparency and auditability.\cite{mitchell2018modelcards,gebru2018datasheets}
+\end{itemize}
+
+\subsection{Metrics for Reasoning}
+Reasoning metrics should go beyond accuracy. Useful measures include: step-level error rates in chain-of-thought, consistency under perturbations, robustness to distractors, and compositional generalization. Self-consistency decoding can be used as both a method and a diagnostic signal.\cite{wang2022selfconsistency}
+
+\subsection{Metrics for Awareness Indicators}
+Indicators can be assessed through information-flow metrics, causal influence measures, and targeted probes. For example, global availability may be operationalized by measuring cross-module accessibility of representations. Integration can be assessed through network-level causal influence and mutual information proxies inspired by IIT.\cite{oizumi2014iit,albantakis2023iit4}
+
+\subsection{Governance Triggers}
+We propose three escalation tiers:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tier 1:} Basic documentation and transparency for any system with advanced reasoning.
+\item \textbf{Tier 2:} Independent audits and red-team evaluations for systems that meet multiple awareness indicators.
+\item \textbf{Tier 3:} Heightened oversight and ethical review for systems with strong evidence of self-modeling and global availability.
+\end{itemize}
+
+These tiers align with risk-based frameworks such as the NIST AI RMF and the EU AI Act, providing a clear path from technical evidence to governance action.\cite{nist2023airmf,eu2024aiact}

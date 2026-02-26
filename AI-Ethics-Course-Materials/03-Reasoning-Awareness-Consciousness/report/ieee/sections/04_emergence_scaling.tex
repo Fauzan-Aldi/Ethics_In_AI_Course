@@ -1,0 +1,17 @@
+\section{Scaling, Emergence, and Measurement Artifacts}
+The rapid scaling of model size and data has produced qualitative improvements in performance. Some researchers argue that certain abilities ``emerge'' sharply at scale, appearing abruptly rather than improving smoothly.\cite{wei2022emergent} This claim is consequential because it implies that new capabilities may arise unexpectedly, complicating forecasting and governance.
+
+Critiques argue that apparent emergence can be a measurement artifact. Changing evaluation metrics or thresholds can transform sharp transitions into smooth curves, suggesting that emergence sometimes reflects how we define and score tasks rather than fundamental phase transitions.\cite{schaeffer2023mirage} The debate underscores the need for careful measurement design and for reporting continuous performance curves rather than binary pass-fail outcomes.
+
+\subsection{Implications for Reasoning and Awareness}
+Scaling has practical implications for reasoning and awareness claims. As models grow, they may display more consistent chain-of-thought behavior, better tool use, and more sophisticated planning. Yet improvements in behavioral benchmarks do not necessarily imply new underlying mechanisms. Without mechanistic evidence, claims about emergent reasoning or awareness risk conflating surface competence with internal structure.
+
+\subsection{Evaluation Design and Robustness}
+Robust evaluation should include:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Metric sensitivity analysis:} test multiple scoring rules and decision thresholds.
+\item \textbf{Generalization checks:} evaluate performance on out-of-distribution and compositional tasks.
+\item \textbf{Mechanistic probes:} combine performance metrics with interpretability and causal analysis to detect changes in internal representations.
+\end{itemize}
+
+These practices reduce the risk of over-interpreting apparently sudden capability shifts as evidence of new cognitive mechanisms.

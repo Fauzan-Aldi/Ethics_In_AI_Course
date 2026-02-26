@@ -1,0 +1,44 @@
+\section{Governance Checklists}
+This appendix provides operational checklists for governance, auditing, and evaluation. The goal is to support consistent application across projects and to enable auditing.
+
+\subsection{System Documentation Checklist}
+\begin{itemize}[leftmargin=*]
+\item Document model purpose, intended use, and prohibited use.
+\item Provide training data provenance, including sources, filtering, and licensing.\cite{gebru2018datasheets}
+\item Report model architecture, size, and training compute.
+\item Summarize evaluation benchmarks and limitations.\cite{mitchell2018modelcards}
+\item Describe known failure modes and mitigations.
+\end{itemize}
+
+\subsection{Reasoning Evaluation Checklist}
+\begin{itemize}[leftmargin=*]
+\item Include multi-step reasoning benchmarks and compositional generalization tests.
+\item Evaluate chain-of-thought faithfulness via intervention or counterfactual analysis.\cite{arcuschin2025faithful}
+\item Test robustness to prompt injection, adversarial prompts, and distribution shift.
+\item Report consistency across random seeds and decoding strategies.\cite{wang2022selfconsistency}
+\end{itemize}
+
+\subsection{Awareness Indicator Checklist}
+\begin{itemize}[leftmargin=*]
+\item Evaluate global availability proxies (cross-module access).
+\item Test self-modeling via internal state prediction tasks.\cite{metzinger2003being}
+\item Measure integration using causal influence or information-flow proxies.\cite{oizumi2014iit}
+\item Document results with confidence intervals and sensitivity analysis.
+\end{itemize}
+
+\subsection{Governance and Oversight Checklist}
+\begin{itemize}[leftmargin=*]
+\item Identify applicable regulations and compliance requirements.\cite{eu2024aiact,dcwp2023aedt}
+\item Define accountability roles and escalation procedures.
+\item Conduct independent audits for systems that meet multiple awareness indicators.
+\item Establish red-team exercises to test for manipulation and deceptive self-report.
+\item Maintain transparent communication about uncertainty and limitations.\cite{nist2023airmf}
+\end{itemize}
+
+\subsection{Deployment and Monitoring Checklist}
+\begin{itemize}[leftmargin=*]
+\item Monitor system behavior for drift or emergent capabilities.\cite{wei2022emergent}
+\item Track user interaction patterns and potential anthropomorphic attachment.\cite{reeves1996mediaequation}
+\item Provide user disclosures and safeguard mechanisms.
+\item Establish rollback and incident response procedures.
+\end{itemize}

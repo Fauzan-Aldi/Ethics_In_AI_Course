@@ -6,12 +6,12 @@
 
 This folder contains topic-specific material organized as follows:
 
-- `code/` – Jupyter notebooks, scripts and data for assignments and research
-- `report/` – LaTeX sources and compiled PDFs of reports; may include `report-assets/`
+- `code/` – notebooks, datasets, and outputs
+- `report/` – IEEE LaTeX sources and legacy PDFs
 
 ## Usage
 
-Run notebooks interactively from `code/` and compile/update reports in `report/` using the LaTeX build instructions in the top‑level README.
+Run notebooks from `code/` and compile the IEEE report from `report/ieee/` using the build instructions in `report/README.md`.
 
 ## Notes
 
@@ -21,10 +21,10 @@ See the repository root README for general course information, build commands, a
 ## Contents
 
 ### Code directory
-- AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb
-- AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb
-- AI_Ethics_PartII_advanced_figs
+- `notebooks/AI_Ethics_Assignment_Reasoning_Awareness_Moral_Status.ipynb`
+- `notebooks/AI_Ethics_PartII_Advanced_Research_Notebook_LONGER.ipynb`
+- `outputs/advanced_figs/`
 
 ### Report directory
-- Reasoning, Awareness, and Moral Status in Advanced AI Systems(EX).pdf
-- Reasoning, Awareness, and Moral Status in Advanced AI Systems.pdf
+- `ieee/` – IEEE LaTeX sources and compiled PDF
+- `legacy/` – archived PDFs
