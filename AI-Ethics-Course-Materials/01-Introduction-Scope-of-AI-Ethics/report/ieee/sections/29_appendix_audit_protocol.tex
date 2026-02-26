@@ -1,0 +1,25 @@
+\section{Appendix N: Audit protocol checklist}
+% ============================================================
+
+This appendix provides a minimal audit protocol that can be repeated annually or after major model changes.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Audit protocol checklist.}
+\label{tab:audit_protocol}
+\begin{tabular}{p{3.2cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Phase} & \textbf{Audit questions} & \textbf{Evidence / Artifact} \\
+\midrule
+Pre-deployment & Are intended uses and exclusions documented? & Scope statement, risk register \\
+Data review & Is data provenance clear and consent valid? & Datasheet, legal review \cite{datasheets2018} \\
+Model review & Are subgroup metrics and calibration reported? & Metrics report, reliability plots \cite{guo2017} \\
+Risk review & Are key risks mitigated and owned? & Risk worksheet, RACI matrix \\
+Operational review & Are monitoring and incident response active? & Monitoring dashboard, runbook \cite{nist_rmf} \\
+Post-incident & Were failures analyzed and corrected? & Postmortem, change log \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

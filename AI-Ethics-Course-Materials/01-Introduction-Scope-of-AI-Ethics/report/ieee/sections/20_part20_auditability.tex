@@ -1,0 +1,38 @@
+\section{Part 20 --- Documentation, transparency, and auditability}
+% ============================================================
+
+Reliable AI governance depends on durable artifacts that can be reviewed long after a model ships. Documentation is not merely a compliance exercise; it is the mechanism that enables accountability, independent audits, and informed public debate.
+
+\subsection{Documentation hierarchy}
+Documentation should scale from internal engineering notes to external-facing summaries. Model cards and datasheets provide a standardized backbone for this hierarchy \cite{model_cards2018,datasheets2018}. A minimal documentation stack includes: training data provenance, evaluation metrics by subgroup, known limitations, and operational constraints.
+
+\subsection{Change management and versioning}
+Model behavior changes over time due to retraining, data drift, or feature updates. Each version should be tied to a change log that records what changed, why, and what risks were reassessed. Versioning is essential to reproduce failures and to verify that mitigations were applied.
+
+\subsection{Transparency for affected communities}
+Transparency is meaningful only when it is understandable. Public summaries should use plain language, avoid technical jargon, and state the decision impact clearly. For high-risk systems, a public transparency report is an ethical baseline even if not strictly required \cite{oecd_ai_principles}.
+
+\subsection{Audit trails and evidence quality}
+Auditability requires reliable logs: inputs, outputs, overrides, and decision timestamps. Logs must be privacy-aware and protected from tampering, but sufficiently detailed to reconstruct what happened in a contested decision. These logs support internal reviews, external audits, and incident investigations \cite{nist_rmf}.
+
+\subsection{Documentation artifacts}
+\begin{table*}[t]
+\centering
+\small
+\caption{Documentation artifacts and their audiences.}
+\label{tab:documentation_artifacts}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Artifact} & \textbf{Purpose} & \textbf{Audience} \\
+\midrule
+Model card & Summarize intended use, metrics, limits \cite{model_cards2018} & Operators, regulators \\
+Datasheet & Describe dataset provenance and bias \cite{datasheets2018} & Engineers, auditors \\
+System card & Describe system integration and safeguards & Governance board \\
+Change log & Track updates and risk reassessments & Engineering, compliance \\
+Incident report & Record failures and corrective actions & Leadership, regulators \\
+Transparency report & Public-facing summary of impacts & Affected communities \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
