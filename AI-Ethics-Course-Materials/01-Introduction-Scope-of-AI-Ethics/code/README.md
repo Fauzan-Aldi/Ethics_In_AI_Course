@@ -13,8 +13,24 @@ This folder contains the executable notebooks and a small, reproducible pipeline
   - Reusable utilities:
     - `data.py` synthetic data generator and loader
     - `metrics.py` group and overall metrics
+    - `fairness.py` demographic parity and summary gaps
     - `calibration.py` calibration error and binning
+    - `thresholds.py` threshold sweeps and cost-sensitive rules
     - `shift.py` dataset shift utilities
+    - `monitoring.py` drift reports and rolling snapshots
+    - `ranking.py` ranking metrics and exposure summaries
+    - `statistics.py` bootstrap CIs and permutation tests
+    - `interpretability.py` coefficients and permutation importance
+    - `privacy.py` k-anonymity, l-diversity, DP histograms
+    - `robustness.py` noise and label stress tests
+    - `causal.py` difference-in-means and propensity weighting
+    - `llm_eval.py` lightweight text evaluation helpers
+    - `labeling.py` inter-annotator agreement metrics
+    - `spec_gaming.py` proxy vs true objective simulation
+    - `human_factors.py` human-in-the-loop summaries
+    - `security.py` threat register scoring
+    - `governance.py` RACI and impact templates
+    - `audit.py` audit log and decision memo helpers
     - `reporting.py` CSV and model card export helpers
 - `requirements.txt`
   - Python dependencies for the notebooks and pipeline.
@@ -54,6 +70,35 @@ The pipeline writes to `code/outputs/`:
 - optional plots (calibration, risk coverage, group metric bars)
 
 These outputs are used as reference artifacts for the report.
+
+## Experiments
+Run from `code/` with `python experiments/<script>.py`. The scripts export CSV/JSON artifacts into `code/outputs/experiments/`.
+Suggested sequence:
+1. `python experiments/01_fairness_report.py`
+2. `python experiments/02_calibration_analysis.py`
+3. `python experiments/03_risk_coverage_analysis.py`
+4. `python experiments/04_shift_simulation.py`
+5. `python experiments/05_cost_sensitive_threshold.py`
+6. `python experiments/06_model_card_export.py`
+7. `python experiments/07_monitoring_snapshot.py`
+8. `python experiments/08_bootstrap_ci.py`
+9. `python experiments/09_subgroup_calibration.py`
+10. `python experiments/10_ranking_simulation.py`
+11. `python experiments/11_abstention_policy.py`
+12. `python experiments/12_group_thresholds.py`
+13. `python experiments/13_monitoring_dashboard.py`
+14. `python experiments/14_fairness_summary.py`
+15. `python experiments/15_audit_artifacts.py`
+16. `python experiments/16_interpretability_analysis.py`
+17. `python experiments/17_privacy_audit.py`
+18. `python experiments/18_robustness_stress_test.py`
+19. `python experiments/19_causal_effect_estimation.py`
+20. `python experiments/20_llm_eval_demo.py`
+21. `python experiments/21_label_quality.py`
+22. `python experiments/22_spec_gaming_simulation.py`
+23. `python experiments/23_human_factors_metrics.py`
+24. `python experiments/24_security_threat_register.py`
+25. `python experiments/25_governance_templates.py`
 
 ## Notebook outlines
 
