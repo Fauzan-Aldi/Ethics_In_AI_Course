@@ -118,6 +118,14 @@ The baseline model is logistic regression trained on standardized $X$. The noteb
 \item calibration diagnostics (Brier score, ECE).
 \end{itemize}
 
+\subsection{Training and evaluation protocol}
+
+To stabilize prevalence and ensure comparable splits, the notebook applies a train/test split with a 75/25 ratio and stratification by the observed label $Y_{\text{obs}}$. Features are standardized using a scaler fit on the training data and applied to the test data. Performance and fairness metrics are then computed both overall and by group $A$. For decision analysis, a default threshold of 0.5 is reported, and threshold sweeps are used to trace utility--fairness trade-offs.
+
+\subsection{Stress test design}
+
+Stress tests vary measurement bias and label bias parameters while holding the rest of the pipeline fixed. This isolates the sensitivity of error rates and calibration to specific upstream distortions, making it easier to attribute observed fairness gaps to data generation choices rather than model choice alone \cite{sureshHarmFramework}.
+
 \section{Exploratory analysis: base rates}
 
 Table~\ref{tab:baserates} reports group sizes and base rates for the illustrative run used in this report.
@@ -176,6 +184,12 @@ Key observations:
 A score becomes consequential only through a decision rule (thresholds, ranking cutoffs, budgets). Varying the threshold changes both utility and fairness gaps; the notebook therefore sweeps thresholds and plots accuracy and fairness metrics as functions of $t$.
 
 Because group ROC curves can differ, the same threshold can impose different error burdens across groups. In the fair-ML textbook, the feasible region of achievable $(\text{TPR},\text{FPR})$ pairs differs by group; meeting a parity target may require group-conditional thresholds or randomization \cite{fairmlbook}.
+
+\section{Decision utility and policy constraints}
+
+In practice, decisions are governed by explicit or implicit utility models. A simple framing assigns costs to false positives and false negatives (or benefits to true positives), and then selects a threshold that maximizes expected utility subject to budget or capacity constraints. Fairness constraints can be viewed as additional policy constraints: for example, maximize utility subject to a bound on the equalized odds gap or demographic parity ratio. This reframes fairness as a constrained optimization problem rather than a single metric target, and makes the trade-off surface explicit to stakeholders.
+
+The key implication is that fairness cannot be resolved at the score level alone. Any deployment must define (i) a cost model or policy objective, (ii) an acceptable fairness constraint, and (iii) a monitoring plan for drift and feedback. These choices are normative and should be documented in governance artifacts such as model cards and impact assessments \cite{modelCards,ainowAIA,canadaAIA}.
 
 \section{Post-processing: equal opportunity and equalized odds}
 
@@ -296,6 +310,10 @@ Group $A$ & N & Prevalence & Selection Rate & Tpr & Fpr & Fnr & Ppv & Npv & Brie
 Formal parity constraints can miss substantive inequality. Big data systems can generate disparate impact via hard-to-detect mechanisms \cite{barocasSelbst}. Critical data studies rejects the neutrality myth of data \cite{criticalDataStudies}, and data feminism emphasizes power, context, and pluralism in measurement \cite{dataFeminism}. Selbst et al. warn that abstraction to metrics can produce abstraction traps \cite{selbstAbstractionTraps}.
 
 Empirical accounts document recurring structural harms in welfare, policing, and information systems \cite{eubanks,oneil,noble,benjamin}.
+
+\section{Intersectional and subgroup analysis considerations}
+
+Single-axis group analysis can obscure harms at intersections (e.g., race by gender) or within small subpopulations. Intersectional analysis introduces data sparsity and variance concerns, but it is often necessary to avoid masking disparities. A practical compromise is to report both coarse group metrics and targeted subgroup audits, documenting where sample sizes limit statistical reliability. This is aligned with broader sociotechnical critiques that call for context-aware measurement and attention to power and marginalization beyond a single protected attribute \cite{criticalDataStudies,dataFeminism,selbstAbstractionTraps}.
 
 \section{Governance and regulation}
 
@@ -505,6 +523,29 @@ Impact assessments are governance artifacts used to surface risks, stakeholders,
 
 \subsection*{E6. Go/No-go decision}
 For educational use: \textbf{Go}. For real-world use: requires domain-specific legal and ethical review, validation on representative populations, and an institutional justification of the label and objective.
+
+\section{Reproducibility checklist}
+
+For reproducible results aligned with the notebook:
+\begin{itemize}[leftmargin=*]
+\item Fix random seeds for data generation, model training, and any randomized post-processing.
+\item Record train/test split ratios and stratification choices (e.g., by observed label).
+\item Persist the exact parameterization of measurement and label bias used in each run.
+\item Log model hyperparameters, scaler settings, and threshold policies.
+\item Save artifact outputs (tables, plots, JSON/CSV summaries) with run identifiers.
+\end{itemize}
+
+\section{Audit and deployment checklist}
+
+For any real-world adaptation, the following minimum steps should be documented:
+\begin{itemize}[leftmargin=*]
+\item Define the decision objective and cost model, including the harms of false positives and false negatives.
+\item Specify protected attributes used for auditing and justify data collection and access controls.
+\item Run fairness audits across thresholds and report trade-offs, not just a single metric.
+\item Document the chosen decision policy and its fairness constraint rationale.
+\item Provide recourse mechanisms, appeals, and human override guidance.
+\item Establish monitoring and re-audit triggers for drift and feedback loops.
+\end{itemize}
 
 \balance
 \begin{thebibliography}{99}
