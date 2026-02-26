@@ -155,4 +155,54 @@ python code/run_pipeline.py \
 \end{lstlisting}
 This runner creates group metrics, overall metrics, risk--coverage curves, and a JSON model card for documentation.
 
+\subsection{Workflow 10: Experiment scripts}
+The \CodeInline{code/experiments/} directory contains modular scripts for targeted analyses, such as fairness reporting, calibration analysis, cost-sensitive threshold selection, ranking exposure analysis, monitoring dashboards, and shift simulation. These scripts are useful for incremental experiments and can be chained in a report pipeline.
+
+\subsection{Workflow 11: Group thresholds for target TPR}
+\begin{lstlisting}[language=Python,style=ieeecode]
+from src import thresholds
+
+target_tpr = 0.75
+thresholds_by_group = thresholds.group_thresholds_for_tpr(
+    probs, y_te.values, g_te.values, target_tpr
+)
+preds = thresholds.apply_group_thresholds(
+    probs, g_te.values, thresholds_by_group
+)
+\end{lstlisting}
+This workflow computes group-specific thresholds that align a target true positive rate and produces a transparent policy record of how thresholds were selected.
+
+\subsection{Workflow 12: Ranking metrics and exposure}
+\begin{lstlisting}[language=Python,style=ieeecode]
+from src import ranking
+
+prec_at_50 = ranking.precision_at_k(scores, y_te, 50)
+ndcg_at_50 = ranking.ndcg_at_k(scores, y_te, 50)
+exposure = ranking.exposure_by_group(scores, g_te, 50)
+\end{lstlisting}
+Ranking metrics matter for review queues and resource allocation. Exposure by group surfaces disparate access to human review or services.
+
+\subsection{Workflow 13: Monitoring drift and rolling windows}
+\begin{lstlisting}[language=Python,style=ieeecode]
+from src import monitoring
+
+drift = monitoring.feature_drift_report(
+    train_df, deploy_df, ["age", "priors_count"], bins=8
+)
+rolling = monitoring.rolling_window_metrics(
+    y_dep, probs_dep, window=200, threshold=0.5
+)
+\end{lstlisting}
+This workflow produces a drift report per feature and a rolling snapshot of performance, enabling early detection of regressions.
+
+\subsection{Workflow 14: Bootstrap confidence intervals}
+\begin{lstlisting}[language=Python,style=ieeecode]
+import numpy as np
+from src import statistics
+
+acc = (preds == y_te.values).astype(float)
+lower, upper = statistics.bootstrap_ci(acc, statistic=np.mean)
+\end{lstlisting}
+Confidence intervals communicate uncertainty in reported metrics and help avoid over-interpreting small gaps.
+
 % ============================================================

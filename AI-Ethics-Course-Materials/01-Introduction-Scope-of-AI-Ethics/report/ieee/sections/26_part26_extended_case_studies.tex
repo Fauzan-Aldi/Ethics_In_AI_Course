@@ -18,6 +18,18 @@ Vision models often perform unevenly across lighting, skin tone, or device type.
 \subsection{Public sector: benefits eligibility and risk scoring}
 Public sector systems influence access to housing, welfare, or legal services. Errors in these domains can deny critical support or increase surveillance. Transparency and recourse are essential. A policy baseline should include public documentation, periodic audits, and an appeals process with clear timelines.
 
+\subsection{Employment: resume screening and hiring}
+Hiring models rank or filter candidates based on prior experience and keywords. These systems risk encoding historical inequality and can be brittle to resume formatting differences. A safe deployment uses structured rubrics, calibrated thresholds, and a requirement that a human reviewer sees a diverse slate rather than only the model top-$k$. Post-hire outcome monitoring should check for disparate retention and performance evaluations.
+
+\subsection{Education: dropout risk and advising}
+Early warning systems in education flag students at risk of dropping out. False positives can stigmatize students and divert limited advising capacity. False negatives miss opportunities for intervention. Ethical deployment uses interpretable drivers, opt-in advising workflows, and ongoing validation that the system improves outcomes without reinforcing bias.
+
+\subsection{Insurance: claims triage and pricing}
+Insurance models triage claims and estimate risk-based premiums. Small probability shifts can lead to large premium changes, so calibration and stability are essential. Transparent communication of why a decision changed and what evidence is required to appeal reduces harm and supports accountability.
+
+\subsection{LLM assistants in customer support}
+Large language model assistants can reduce response time but may hallucinate policies or leak sensitive information. A robust workflow uses retrieval-backed answers, uncertainty flags, and automated escalation for high-risk requests. Monitoring should track refusal rates, escalation counts, and error reports.
+
 \subsection{Domain summary table}
 \begin{table*}[t]
 \centering
@@ -33,6 +45,10 @@ Finance & Credit, fraud & Disparate impact, cost & TPR, PPV, cost score \\
 NLP & Moderation, summarization & Harmful content, hallucination & Precision, abstention rate \\
 Vision & Biometrics, imaging & Misidentification, privacy & FPR, subgroup accuracy \\
 Public sector & Benefits, risk scores & Denial errors, surveillance & Recourse rate, audit findings \\
+Employment & Resume screening & Historical bias, opacity & Exposure parity, appeals \\
+Education & Dropout risk & Stigmatization, triage errors & Calibration, intervention rate \\
+Insurance & Claims, pricing & Premium volatility, bias & Calibration, cost score \\
+LLM support & Customer service & Hallucination, leakage & Escalation, refusal rate \\
 \bottomrule
 \end{tabular}
 \end{table*}

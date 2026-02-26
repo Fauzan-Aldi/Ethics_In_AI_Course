@@ -1,0 +1,36 @@
+\section{Part 33 --- Ranking, allocation, and resource constraints}
+% ============================================================
+
+Many systems do not output binary decisions, but a ranked list: which applicants are prioritized, which cases receive review, or which content is shown first. Ranking introduces new fairness and utility trade-offs.
+
+\subsection{Top-k allocation}
+Let $k$ be the number of items that can be selected due to capacity limits. The policy chooses the top $k$ scores. This is common in resource allocation: scholarships, inspections, or case review queues. Fairness must consider who is excluded by the cutoff.
+
+\subsection{Exposure and position bias}
+In ranking, the position of an item affects user attention. A fairness-aware metric can compare exposure between groups. If $e_i$ is exposure for item $i$ and $g$ a group, a simple disparity score is:
+\begin{equation}
+\Delta_{\text{exp}} = \left|\mathbb{E}[e_i \mid g=0] - \mathbb{E}[e_i \mid g=1]\right|.
+\end{equation}
+
+\subsection{Calibration for ranking}
+If scores are calibrated, a threshold policy can be interpreted probabilistically. However, ranking fairness often depends on score distributions, not only calibration. A ranked list can be calibrated overall yet still under-represent specific groups at the top.
+
+\subsection{Allocation policy options}
+\begin{table*}[t]
+\centering
+\small
+\caption{Ranking and allocation policy options.}
+\label{tab:ranking_policies}
+\begin{tabular}{p{3.0cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Policy} & \textbf{Advantages} & \textbf{Risks} \\
+\midrule
+Top-k by score & Efficient, easy to explain & Can amplify disparities \\
+Quota-based & Ensures representation & Requires policy justification \\
+Two-stage review & Adds human oversight & Operational overhead \\
+Randomized tie-break & Reduces sharp cutoffs & Adds variance and uncertainty \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

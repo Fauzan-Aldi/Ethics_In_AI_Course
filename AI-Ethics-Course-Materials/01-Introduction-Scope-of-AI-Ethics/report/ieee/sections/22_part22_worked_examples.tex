@@ -62,4 +62,54 @@ Calibration error affects downstream decisions that treat scores as probabilitie
 \subsection{Example 4: Selective prediction and risk--coverage}
 In selective prediction, the model abstains when confidence is low. Define coverage as the fraction of examples for which the model predicts, and risk as the error among those predictions. If the model predicts on 80\% of cases with 5\% error, risk is 0.05 at coverage 0.8. As coverage increases, risk typically rises because harder cases are included. The risk--coverage curve provides a concrete trade-off for deployment policies.
 
+\subsection{Example 5: Cost-sensitive thresholding}
+Suppose false positives cost 1 unit and false negatives cost 3 units. For each threshold, compute cost as
+\begin{equation}
+\text{Cost}(t) = 1 \cdot \text{FP}(t) + 3 \cdot \text{FN}(t).
+\end{equation}
+Table \ref{tab:worked_costs} shows a simplified sweep where $t=0.4$ yields the lowest cost.
+\begin{table}[t]
+\centering
+\small
+\caption{Cost-sensitive threshold sweep (illustrative).}
+\label{tab:worked_costs}
+\begin{tabular}{p{1.2cm}p{1.2cm}p{1.2cm}p{1.6cm}}
+\toprule
+\textbf{$t$} & \textbf{FP} & \textbf{FN} & \textbf{Cost} \\
+\midrule
+0.3 & 70 & 20 & 130 \\
+0.4 & 50 & 25 & 125 \\
+0.5 & 35 & 40 & 155 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The key lesson is that accuracy alone does not align with operational harm. The cost model must be agreed upon with stakeholders and documented in the governance record.
+
+\subsection{Example 6: Ranking and allocation fairness}
+Consider a top-$k$ allocation setting (e.g., manual review capacity). Suppose $k=10$ and the model scores 100 applicants. If 7 of the top 10 are from Group A and 3 are from Group B, the exposure rate is 0.7 vs 0.3. If Group B represents 50\% of the applicant pool, the exposure gap is 0.2. Ranking evaluation uses precision@k and exposure by group, which reveal disparities even when overall AUC is high.
+
+\subsection{Example 7: Shift detection with PSI and KS}
+Assume the training distribution of \CodeInline{priors\_count} has mean 2.1 and the deployment distribution shifts to mean 3.2. Using 8 histogram bins yields $\text{PSI}=0.24$ and a Kolmogorov--Smirnov statistic of 0.18. Both indicators exceed typical monitoring thresholds, so the system triggers an alert and a re-evaluation cycle.
+
+\subsection{Example 8: Monitoring snapshot}
+A monitoring snapshot aggregates metrics into a dashboard row:
+\begin{table}[t]
+\centering
+\small
+\caption{Monitoring snapshot (illustrative).}
+\label{tab:worked_snapshot}
+\begin{tabular}{p{2.4cm}p{1.6cm}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Accuracy & 0.71 \\
+TPR & 0.78 \\
+FPR & 0.17 \\
+Avg score & 0.42 \\
+Base rate & 0.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Snapshot tables are not sufficient alone, but they enable quick regression checks and escalation when drift or incident thresholds are exceeded.
+
 % ============================================================

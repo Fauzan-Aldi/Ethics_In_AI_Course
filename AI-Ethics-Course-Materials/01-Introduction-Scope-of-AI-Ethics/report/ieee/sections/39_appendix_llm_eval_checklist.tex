@@ -1,0 +1,27 @@
+\section{Appendix X: LLM evaluation checklist}
+% ============================================================
+
+This checklist provides a structured evaluation protocol for LLM systems. It complements Part 27 and is intended for repeated use.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{LLM evaluation checklist.}
+\label{tab:llm_eval_checklist}
+\begin{tabular}{p{3.4cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Category} & \textbf{Evaluation task} & \textbf{Evidence / Artifact} \\
+\midrule
+Grounding & Check citations against sources & Sampled fact audit \\
+Robustness & Prompt paraphrase consistency & Robustness report \\
+Safety & Policy violation prompts & Safety test suite \\
+Bias & Demographic bias prompts & Bias audit summary \\
+Privacy & Memorization probes & Privacy test report \\
+Tool use & Tool misuse simulations & Red-team notes \\
+Abstention & Refusal rate in risky tasks & Refusal analysis \\
+Monitoring & Drift in output quality & Monitoring dashboard \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

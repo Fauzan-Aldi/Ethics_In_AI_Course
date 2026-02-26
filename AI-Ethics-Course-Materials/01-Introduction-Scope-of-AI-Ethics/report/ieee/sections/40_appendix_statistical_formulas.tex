@@ -1,0 +1,55 @@
+\section{Appendix Z: Supplemental templates and references}
+% ============================================================
+
+This appendix summarizes commonly used evaluation formulas for quick reference.
+
+\subsection{Binary classification metrics}
+\begin{align}
+\text{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN} \\
+\text{TPR} &= \frac{TP}{TP + FN} \\
+\text{FPR} &= \frac{FP}{FP + TN} \\
+\text{PPV} &= \frac{TP}{TP + FP} \\
+\text{NPV} &= \frac{TN}{TN + FN}
+\end{align}
+
+\subsection{Calibration metrics}
+\begin{align}
+\text{Brier} &= \frac{1}{n} \sum_{i=1}^n (p_i - y_i)^2 \\
+\text{ECE} &= \sum_{b=1}^B \frac{n_b}{n} \left| \hat{p}_b - \hat{y}_b \right|
+\end{align}
+
+\subsection{Uncertainty}
+\begin{equation}
+\text{SE}(\hat{p}) = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}
+\end{equation}
+
+\subsection{Reference table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Metric reference table.}
+\label{tab:metric_reference}
+\begin{tabular}{p{3.2cm}p{5.8cm}p{6.2cm}}
+\toprule
+\textbf{Metric} & \textbf{Formula} & \textbf{Interpretation} \\
+\midrule
+Accuracy & $(TP+TN)/N$ & Overall correctness \\
+TPR & $TP/(TP+FN)$ & Sensitivity, recall \\
+FPR & $FP/(FP+TN)$ & False alarm rate \\
+PPV & $TP/(TP+FP)$ & Precision \\
+Brier & $\frac{1}{n}\sum (p-y)^2$ & Probability accuracy \\
+ECE & Weighted bin gap & Calibration error \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\input{sections/41_appendix_labeling_protocol}
+\input{sections/42_appendix_evaluation_report_template}
+\input{sections/43_appendix_risk_register_example}
+\input{sections/44_appendix_fairness_dashboard_spec}
+\input{sections/45_appendix_data_collection_protocol}
+\input{sections/46_appendix_model_lifecycle_timeline}
+\input{sections/47_appendix_ethics_review_questions}
+\input{sections/48_appendix_metrics_catalog}
+
+% ============================================================

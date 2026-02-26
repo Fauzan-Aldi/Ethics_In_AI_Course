@@ -1,0 +1,41 @@
+\subsection{Labeling protocol template}
+% ============================================================
+
+This appendix provides a labeling protocol template that can be adapted for new datasets.
+
+\subsection{Labeling steps}
+\begin{enumerate}[leftmargin=*]
+\item Define the label taxonomy and decision rules.
+\item Train annotators on edge cases and ambiguous examples.
+\item Run a pilot labeling round and measure agreement.
+\item Update guidelines and retrain annotators.
+\item Label the full dataset with periodic quality checks.
+\end{enumerate}
+
+\subsection{Quality checks}
+\begin{itemize}[leftmargin=*]
+\item Random re-labeling of 5--10\% of examples.
+\item Adjudication for disagreement cases.
+\item Subgroup audits for systematic bias.
+\end{itemize}
+
+\subsection{Template table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Labeling protocol template.}
+\label{tab:labeling_protocol}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Field} & \textbf{Description} & \textbf{Evidence} \\
+\midrule
+Label definition & Formal criteria for labeling & Labeling guide \\
+Edge cases & Examples that require special handling & Edge case catalog \\
+Annotator training & Training process and tests & Training records \\
+Agreement targets & Minimum kappa or agreement & Agreement report \\
+Audit cadence & Frequency of quality checks & QA schedule \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

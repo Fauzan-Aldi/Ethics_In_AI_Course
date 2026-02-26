@@ -1,0 +1,29 @@
+\subsection{Metrics catalog}
+% ============================================================
+
+This catalog summarizes commonly used metrics across classification, ranking, and calibration.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Metrics catalog (selected).}
+\label{tab:metrics_catalog}
+\begin{tabular}{p{3.0cm}p{4.6cm}p{7.0cm}}
+\toprule
+\textbf{Metric} & \textbf{Type} & \textbf{Use case} \\
+\midrule
+Accuracy & Classification & Overall correctness \\
+TPR / Recall & Classification & Missed positive events \\
+FPR & Classification & False alarms \\
+PPV / Precision & Classification & Correctness of positives \\
+AUC & Ranking & Global ranking quality \\
+Top-k precision & Ranking & Limited resource allocation \\
+ECE & Calibration & Probability reliability \\
+Brier score & Calibration & Probabilistic accuracy \\
+Risk--coverage & Abstention & Human review policies \\
+PSI & Drift & Distribution shift detection \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

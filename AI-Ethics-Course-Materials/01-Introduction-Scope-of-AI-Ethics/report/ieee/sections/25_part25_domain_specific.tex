@@ -15,6 +15,18 @@ NLP models influence content moderation, summarization, and translation. Risks i
 \subsection{Vision systems}
 Computer vision supports surveillance, biometrics, and medical imaging. Performance varies with lighting, pose, skin tone, and camera quality. Evaluation should include subgroup performance and stress tests for occlusion or sensor noise. For high-stakes vision, transparent model cards and continuous monitoring are essential.
 
+\subsection{Education and hiring}
+Admissions and hiring models determine access to opportunity. Labels such as ``success'' or ``fit'' are often subjective and proxy variables may encode historical disadvantage. Evaluation should emphasize disparate impact analysis, consistency across cohorts, and clear recourse pathways. Human review should be structured to avoid rubber-stamping automated scores.
+
+\subsection{Insurance and pricing}
+Pricing models aim to estimate risk but can easily amplify socioeconomic disparities. Feature attribution and calibration are essential because small probability shifts can cause large premium changes. Governance should require rate-change justification, fairness audits, and monitoring for premium volatility across subgroups.
+
+\subsection{Recommender systems and marketplaces}
+Ranking algorithms drive visibility and economic outcomes. Feedback loops can lead to runaway exposure for popular items and suppression of minority creators. Evaluation should include exposure parity, diversity metrics, and counterfactual audits that simulate alternative ranking policies.
+
+\subsection{Public safety and surveillance}
+Risk scoring and surveillance systems can expand monitoring of vulnerable communities. False positives are especially harmful because they trigger investigation or enforcement. Deployment should require strong auditability, public documentation, and strict access controls.
+
 \subsection{Domain risk table}
 \begin{table*}[t]
 \centering
@@ -29,6 +41,10 @@ Health & Missed diagnoses, unsafe automation & Sensitivity, calibration, oversig
 Finance & Disparate impact, opacity & Subgroup metrics, explainability \\
 NLP & Hallucination, toxicity, bias & Human review, abstention, red-team \\
 Vision & Misidentification, privacy harms & Stress tests, subgroup accuracy \\
+Education/Hiring & Opportunity denial, proxy bias & Recourse, subgroup TPR/FPR \\
+Insurance & Pricing disparity, volatility & Calibration, cost analysis \\
+Recommenders & Feedback loops, exposure skew & Diversity, exposure metrics \\
+Public safety & Surveillance harms, false positives & FPR, auditability, oversight \\
 \bottomrule
 \end{tabular}
 \end{table*}

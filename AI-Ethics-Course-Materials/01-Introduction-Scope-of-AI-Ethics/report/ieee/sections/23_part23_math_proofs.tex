@@ -46,4 +46,36 @@ Let $P$ be the training distribution and $Q$ the deployment distribution. A simp
 \end{equation}
 where $p_k$ and $q_k$ are bin proportions under $P$ and $Q$. A non-zero PSI suggests covariate shift, motivating a re-evaluation.
 
+\subsection{Bayes decision rule with asymmetric costs}
+Let $C_{10}$ be the cost of a false positive and $C_{01}$ the cost of a false negative. Predict $\hat{y}=1$ when the expected cost of predicting positive is less than predicting negative:
+\begin{equation}
+C_{10} \, \mathbb{P}(Y=0 \mid X=x) \le C_{01} \, \mathbb{P}(Y=1 \mid X=x).
+\end{equation}
+Rearranging yields a threshold on the posterior:
+\begin{equation}
+\mathbb{P}(Y=1 \mid X=x) \ge \frac{C_{10}}{C_{10}+C_{01}}.
+\end{equation}
+Thus the optimal threshold increases as false positives become more costly.
+
+\subsection{ROC iso-cost curves}
+Let $\pi=\mathbb{P}(Y=1)$ be the base rate. For a fixed threshold $t$, the expected cost per instance is
+\begin{equation}
+\mathcal{L}(t) = C_{10} (1-\pi) \text{FPR}(t) + C_{01} \pi (1-\text{TPR}(t)).
+\end{equation}
+Iso-cost lines in ROC space have slope proportional to $C_{10}(1-\pi) / (C_{01}\pi)$, so the optimal operating point depends on both costs and base rates.
+
+\subsection{Ranking metrics: DCG and NDCG}
+For relevance labels $y_i$ and ranked positions $i=1,\dots,k$, the discounted cumulative gain is
+\begin{equation}
+\text{DCG}@k = \sum_{i=1}^k \frac{2^{y_i}-1}{\log_2(i+1)}.
+\end{equation}
+Normalized DCG divides by the ideal DCG from a perfect ranking. NDCG captures the quality of top-$k$ allocation decisions where errors at the top of the list are more costly.
+
+\subsection{Permutation test for subgroup gaps}
+Let $\Delta = \bar{x}_A - \bar{x}_B$ be a subgroup difference in a metric such as accuracy or calibration error. A permutation test approximates the null distribution by repeatedly shuffling group labels and recomputing $\Delta$. The two-sided $p$-value is
+\begin{equation}
+p = \frac{1 + \sum_{b=1}^B \mathbb{I}[|\Delta_b| \ge |\Delta|]}{B+1}.
+\end{equation}
+This non-parametric test is robust for small samples and heavy-tailed metrics.
+
 % ============================================================

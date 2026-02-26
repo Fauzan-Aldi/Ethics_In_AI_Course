@@ -1,0 +1,37 @@
+\section{Part 34 --- Labeling quality and measurement validity}
+% ============================================================
+
+Label quality is a foundational ethical issue. Many datasets encode human judgments, institutional practices, or proxy measurements rather than ground truth. If labels are biased, models will reproduce those biases.
+
+\subsection{Inter-annotator agreement}
+Agreement measures quantify labeling reliability. A simple agreement rate is the fraction of labels that match, but it does not account for chance agreement. Cohen's kappa is a chance-corrected measure:
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e},
+\end{equation}
+where $p_o$ is observed agreement and $p_e$ is expected agreement by chance.
+
+\subsection{Label noise}
+Noise can be random or systematic. Systematic noise is more harmful because it correlates with protected attributes or institutional policies. In high-stakes settings, label audits should include subgroup checks.
+
+\subsection{Measurement validity}
+Validity asks whether a label measures the intended concept. For example, re-arrest is often used as a proxy for criminal activity, but it is influenced by policing patterns. This can misalign the model with the intended decision objective.
+
+\subsection{Labeling checklist}
+\begin{table*}[t]
+\centering
+\small
+\caption{Labeling quality checklist.}
+\label{tab:labeling_checklist}
+\begin{tabular}{p{3.0cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Aspect} & \textbf{Question} & \textbf{Evidence} \\
+\midrule
+Agreement & Are annotators consistent? & Kappa or agreement report \\
+Bias & Do errors differ by group? & Subgroup audit \\
+Validity & Does the label represent the target concept? & Measurement review \\
+Process & Is labeling documented and reproducible? & Labeling guide \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

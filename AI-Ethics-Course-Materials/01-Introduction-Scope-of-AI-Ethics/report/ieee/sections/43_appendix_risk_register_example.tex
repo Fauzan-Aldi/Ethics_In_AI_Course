@@ -1,0 +1,28 @@
+\subsection{Risk register example}
+% ============================================================
+
+This appendix provides a sample risk register entry set for a typical AI deployment.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Risk register (example rows).}
+\label{tab:risk_register_example}
+\begin{tabular}{p{2.6cm}p{5.8cm}p{4.0cm}p{3.0cm}}
+\toprule
+\textbf{Risk} & \textbf{Description} & \textbf{Mitigation} & \textbf{Owner} \\
+\midrule
+Bias & Disparate errors by group & Threshold review, audits & Ethics lead \\
+Drift & Data shifts over time & Monitoring, retraining & ML lead \\
+Privacy & Leakage of sensitive data & Access control, DP & Security lead \\
+Security & Adversarial inputs & Red team, robustness tests & Security lead \\
+Accountability & No clear owner for incidents & RACI assignment & Product owner \\
+Transparency & Users lack explanation & Plain-language notice & Comms lead \\
+Recourse & No appeal process & Appeals workflow & Ops lead \\
+Compliance & Missing regulatory artifacts & Compliance checklist & Legal \\
+Performance & Degraded accuracy & Model updates & ML lead \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

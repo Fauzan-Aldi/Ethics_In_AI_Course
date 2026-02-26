@@ -1,0 +1,45 @@
+\section{Part 32 --- Statistical testing and uncertainty}
+% ============================================================
+
+Ethical claims about model performance require uncertainty quantification. Point estimates can be misleading if they are not accompanied by confidence intervals and robustness checks. This section summarizes practical approaches to uncertainty in evaluation.
+
+\subsection{Confidence intervals}
+For a proportion estimate $\hat{p}$ (e.g., accuracy), a normal approximation interval can be computed as:
+\begin{equation}
+\hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}},
+\end{equation}
+where $n$ is the sample size and $z_{\alpha/2}$ is the standard normal quantile. When sample sizes are small or $p$ is near 0 or 1, bootstrap intervals are preferred.
+
+\subsection{Bootstrap for metrics}
+Bootstrap resampling draws samples with replacement and recomputes the metric to approximate its distribution. This yields a non-parametric confidence interval that is robust for complex metrics such as AUC or calibration error.
+
+\subsection{Multiple testing}
+When reporting many metrics (by group, by threshold, by dataset), false discoveries can occur. Simple corrections like Bonferroni or false discovery rate control provide a more conservative interpretation.
+
+\subsection{Practical guidance}
+Teams should report:
+\begin{itemize}[leftmargin=*]
+\item Point estimates and confidence intervals for key metrics.
+\item The sample size for each subgroup and the method used.
+\item Sensitivity analyses under alternative thresholds or sampling assumptions.
+\end{itemize}
+
+\subsection{Uncertainty checklist}
+\begin{table*}[t]
+\centering
+\small
+\caption{Uncertainty reporting checklist.}
+\label{tab:uncertainty_checklist}
+\begin{tabular}{p{3.2cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Item} & \textbf{Description} & \textbf{Evidence} \\
+\midrule
+Confidence intervals & Report uncertainty for key metrics & CI table or bootstrap plot \\
+Sample sizes & Include $n$ for each subgroup & Subgroup summary table \\
+Sensitivity analysis & Evaluate threshold or model choices & Sensitivity report \\
+Multiple testing & Adjust for many comparisons & Correction method stated \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

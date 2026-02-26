@@ -1,0 +1,40 @@
+\subsection{Evaluation report template}
+% ============================================================
+
+This template outlines the structure of an evaluation report for high-stakes systems. It is intended to ensure consistent reporting across projects.
+
+\subsection{Report sections}
+\begin{enumerate}[leftmargin=*]
+\item System overview and intended use.
+\item Dataset description and provenance.
+\item Model architecture and training setup.
+\item Overall performance metrics.
+\item Subgroup performance and fairness metrics.
+\item Calibration and uncertainty analysis.
+\item Robustness and stress testing.
+\item Deployment policy and threshold rationale.
+\item Monitoring plan and incident response.
+\end{enumerate}
+
+\subsection{Example evaluation summary}
+\begin{table*}[t]
+\centering
+\small
+\caption{Evaluation report summary table.}
+\label{tab:eval_report_summary}
+\begin{tabular}{p{3.0cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Section} & \textbf{Key questions} & \textbf{Evidence} \\
+\midrule
+Data & What data was used and why? & Datasheet, data audit \\
+Performance & How accurate is the model? & Metrics table \\
+Fairness & Are errors balanced across groups? & Subgroup report \\
+Calibration & Do probabilities align with outcomes? & Reliability plot \\
+Robustness & How does the model fail? & Stress test report \\
+Policy & How are decisions made? & Threshold memo \\
+Monitoring & How is drift detected? & Monitoring plan \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

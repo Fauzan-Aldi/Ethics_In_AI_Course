@@ -1,0 +1,39 @@
+\section{Part 36 --- Procurement and vendor management}
+% ============================================================
+
+Many organizations deploy AI systems purchased from vendors. Ethical oversight must extend to procurement contracts, vendor auditing, and ongoing support.
+
+\subsection{Procurement risks}
+Vendors may not disclose training data or evaluation methods. This creates hidden risks when a system is deployed in new contexts. Procurement should require documentation of data provenance, subgroup performance, and monitoring obligations.
+
+\subsection{Contractual safeguards}
+Contracts should specify:
+\begin{itemize}[leftmargin=*]
+\item Access to evaluation reports and model cards.
+\item Obligations for incident response and patching.
+\item Audit rights and data retention policies.
+\end{itemize}
+
+\subsection{Vendor oversight}
+Vendor systems should be validated on local data before full deployment. If vendors refuse transparency, the system should be treated as high risk and subjected to stricter oversight or rejected.
+
+\subsection{Procurement checklist}
+\begin{table*}[t]
+\centering
+\small
+\caption{Vendor procurement checklist.}
+\label{tab:procurement_checklist}
+\begin{tabular}{p{3.0cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Category} & \textbf{Question} & \textbf{Evidence} \\
+\midrule
+Documentation & Does the vendor provide model cards? & Model card, datasheet \\
+Evaluation & Are subgroup metrics reported? & Evaluation report \\
+Monitoring & Are update and drift policies defined? & Monitoring plan \\
+Audit rights & Can the system be independently audited? & Contract clause \\
+Incident response & Is there a patch and rollback path? & SLA and runbook \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
