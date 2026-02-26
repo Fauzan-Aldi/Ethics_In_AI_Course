@@ -1,0 +1,55 @@
+% ============================================================
+\section{Inequality and Distribution}
+\label{sec:inequality}
+% ============================================================
+Inequality is modeled through within-country dispersion (Gini) and between-country divergence (Theil). These indicators capture different distributional channels and are jointly informative.
+
+\subsection{Within-country inequality}
+Figure~\ref{fig:gini} plots the synthetic relationship between Gini and adoption. In empirical settings, fixed effects and instrumented adoption proxies are required for causal inference. \cite{todo_ineq_02}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{fig_C1_gini_vs_adoption.png}
+\caption{Gini vs AI adoption (synthetic panel).}
+\label{fig:gini}
+\end{figure}
+
+\subsection{Between-country inequality}
+Figure~\ref{fig:theil} presents the Theil index for GDP per capita. Divergence is sensitive to diffusion asymmetries and capital concentration. \cite{todo_ineq_03}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig_C2_theil_over_time.png}
+\caption{Between-country inequality (Theil index).}
+\label{fig:theil}
+\end{figure}
+
+\subsection{Capital vs labor share}
+Figure~\ref{fig:caplab} illustrates a synthetic shift from labor toward capital as adoption rises.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig_C3_capital_labor_share.png}
+\caption{Capital vs labor share (synthetic).}
+\label{fig:caplab}
+\end{figure}
+
+\subsection{Within vs between dynamics}
+Figure~\ref{fig:within_between} compares normalized within- and between-country inequality trajectories.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig_C4_within_between_inequality.png}
+\caption{Within vs between inequality (normalized).}
+\label{fig:within_between}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Within vs between inequality (selected years).}
+\label{tab:ineq_decomp}
+\input{../code/outputs/tables/tab_C1_inequality_decomposition.tex}
+\end{table}
+
+\subsection{Interpretation}
+The distributional picture is ambiguous by construction: the same adoption trajectory can raise or lower wage dispersion depending on task reallocation, but it almost always raises the importance of capital ownership unless explicitly countered. The policy implication is to broaden participation in AI rents via taxation, profit sharing, or public ownership stakes. \cite{todo_ineq_04}

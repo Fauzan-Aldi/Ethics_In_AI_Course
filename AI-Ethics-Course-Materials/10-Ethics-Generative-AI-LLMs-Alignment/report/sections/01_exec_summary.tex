@@ -1,0 +1,26 @@
+% ============================================================
+\section{Executive Summary}
+% ============================================================
+AI systems are moving from niche tools to general-purpose infrastructure. When AI is deployed at scale, the size of aggregate gains is not the only question; the distribution of gains and losses, the resilience of supply chains, and the alignment of systems with social objectives become determinative for welfare and legitimacy. This report operationalizes those debates by connecting a synthetic country-year panel, occupation exposure measures, and compute-energy modules into a single reproducible pipeline.
+
+\subsection{Key findings (synthetic, scenario-based)}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Macro gains are plausible but contingent.} Scenario simulations show that adoption-driven productivity increases can raise aggregate GDP, yet the slope of the gains depends on diffusion speed, capital-labor substitution, and the share of benefits captured as rents rather than output. \cite{todo_macro_01}
+\item \textbf{Entry-level disruption is a leading risk.} Occupations with high exposure and high entry-level shares show larger synthetic declines in post-period employment indices, consistent with the career-ladder disruption mechanism. \cite{todo_labor_01}
+\item \textbf{Inequality channels run in opposite directions.} Wage dispersion can narrow or widen, but capital share and compute rents tilt wealth outcomes toward concentration unless offset by broad-based redistribution or participation mechanisms. \cite{todo_ineq_01}
+\item \textbf{Compute concentration is a strategic chokepoint.} High HHI values in cloud, GPU, and foundry markets imply vulnerability to shocks, export controls, and bundling practices. \cite{todo_compute_01}
+\item \textbf{Environmental externalities are nontrivial.} Training emissions are meaningful, but cumulative inference and data-center growth dominate long-run emissions and water use without mitigation. \cite{todo_env_01}
+\item \textbf{Alignment and governance must be coupled to deployment.} Safety evaluations and monitoring reduce risk only if integrated into procurement, oversight, and enforcement mechanisms. \cite{todo_align_01}
+\end{itemize}
+
+\subsection{Contributions}
+The report contributes:
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=*]
+\item A transparent mapping from claims in the AI-at-scale literature to measurable variables and indicators.
+\item A fully reproducible notebook pipeline that generates figures and tables for the report.
+\item A scenario simulator with explicit policy levers for retraining intensity, low-carbon siting, and concentration penalties.
+\item A structured alignment and governance framework that bridges technical safety metrics with policy design.
+\end{enumerate}
+
+\subsection{How to read this report}
+Sections~\ref{sec:data}--\ref{sec:methods} define the data and metrics. Sections~\ref{sec:macro}--\ref{sec:environment} quantify impacts on macroeconomics, labor, inequality, compute concentration, and environment. Sections~\ref{sec:alignment}--\ref{sec:governance} synthesize alignment and policy responses. The appendices provide a full data dictionary, parameter catalog, additional figures, and an extended glossary for quick reference.

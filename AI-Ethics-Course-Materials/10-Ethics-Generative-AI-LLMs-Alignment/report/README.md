@@ -1,10 +1,11 @@
 # Report Folder
 
-This folder contains the final technical report in IEEE format.
+This folder contains the IEEE-style report and modular section files.
 
 ## Main files
 
-- `AI_at_Scale_Report.tex`: IEEE-format LaTeX source (`IEEEtran`).
+- `AI_at_Scale_Report.tex`: main LaTeX entrypoint that `\input{}`s section files.
+- `sections/`: modular section and appendix files.
 - `AI_at_Scale_Report.pdf`: compiled report artifact.
 - `archive/`: older or alternate report exports.
 
@@ -16,20 +17,16 @@ From repository root:
 make report
 ```
 
-Or directly:
+To render the PDF as PNGs for visual QA:
 
 ```bash
-cd report
-pdflatex -interaction=nonstopmode -halt-on-error AI_at_Scale_Report.tex
-pdflatex -interaction=nonstopmode -halt-on-error AI_at_Scale_Report.tex
+make render
 ```
 
-## Figure linkage
+## Structure
 
-The report uses:
+Sections are defined in `report/sections/` and included by the main TeX file. Figures are loaded from `code/outputs/figures/` and tables from `code/outputs/tables/`.
 
-```tex
-\graphicspath{{../code/outputs/figures/}}
-```
+## Page target
 
-Keep the figures in that location for consistent builds.
+The report is intended to be 50+ pages in IEEE conference format. The page count is driven by extended appendices (scenario runs, policy catalog, alignment eval catalog, and literature matrix) and enforced by `scripts/check_repo.sh`.

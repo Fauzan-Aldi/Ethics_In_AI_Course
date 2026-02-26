@@ -20,3 +20,4 @@ report/*.toc
 report/*.synctex.gz
 
 tmp/
+tmp/pdfs/

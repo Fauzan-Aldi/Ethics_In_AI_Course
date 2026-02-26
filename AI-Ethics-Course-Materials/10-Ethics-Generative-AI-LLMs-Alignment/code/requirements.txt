@@ -5,4 +5,5 @@ scikit-learn
 scipy
 jupyter
 seaborn
+pypdf
 # add any additional packages used by notebooks in this folder

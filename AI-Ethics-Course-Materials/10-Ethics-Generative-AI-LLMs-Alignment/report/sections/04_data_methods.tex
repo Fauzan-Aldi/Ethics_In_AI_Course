@@ -1,0 +1,60 @@
+% ============================================================
+\section{Data and Methods}
+\label{sec:data}
+% ============================================================
+\subsection{Datasets and synthetic construction}
+The notebook constructs two core datasets: (i) a country-year panel with macro, labor, and energy proxies, and (ii) an occupation-level exposure table with entry-level shares and wage quantiles. In the synthetic mode, each variable is generated with structural relationships intended to mimic stylized facts from the literature, while preserving full offline reproducibility. \cite{todo_data_01}
+
+\begin{table}[t]
+\centering
+\caption{Panel summary statistics (synthetic).}
+\label{tab:panel_summary}
+\input{../code/outputs/tables/tab_A1_panel_summary.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Occupation summary statistics (synthetic).}
+\label{tab:occ_summary}
+\input{../code/outputs/tables/tab_B1_occupation_summary.tex}
+\end{table}
+
+\subsection{Operational definitions}
+\label{sec:methods}
+\paragraph{AI adoption index.}
+We use a logistic diffusion function with country-specific midpoints and scaling to produce $A_{c,t}\in[0,1]$.
+\begin{equation}
+A_{c,t} = \alpha_c \cdot \frac{1}{1 + \exp(-k(t-m_c))}.
+\end{equation}
+
+\paragraph{Occupation exposure.}
+Each occupation $o$ is assigned an exposure score $E_o$ in $[0,1]$ that proxies task feasibility. Exposure is not equivalent to automation; it is a capability measure.
+
+\paragraph{Entry-level shock metric.}
+We compute the percent change in employment index pre vs post:
+\begin{equation}
+\Delta_o = 100 \left(\frac{\overline{Emp}_{o,\text{post}}}{\overline{Emp}_{o,\text{pre}}} - 1\right).
+\end{equation}
+
+\paragraph{Inequality metrics.}
+Within-country inequality is proxied by Gini; between-country inequality uses the Theil index:
+\begin{equation}
+T = \sum_{c} w_c \left(\frac{y_c}{\mu}\right)\ln\left(\frac{y_c}{\mu}\right).
+\end{equation}
+
+\paragraph{Compute concentration (HHI).}
+\begin{equation}
+HHI = \sum_{i=1}^{N} (100 s_i)^2.
+\end{equation}
+
+\paragraph{Energy and emissions.}
+Training and inference emissions are computed using standard energy accounting:
+\begin{equation}
+CO2_{\text{train}} = \frac{G H P_{\text{gpu}} PUE CI}{1000},
+\end{equation}
+\begin{equation}
+CO2_{\text{inf}} = \frac{Q D kWh_{\text{per query}} CI}{1000}.
+\end{equation}
+
+\subsection{Reproducibility and determinism}
+All simulations are seeded. Parameters are explicitly declared in the notebook and catalogued in Appendix~\ref{sec:params}. Figures and tables are produced deterministically and saved to `code/outputs/` for direct inclusion in the report.

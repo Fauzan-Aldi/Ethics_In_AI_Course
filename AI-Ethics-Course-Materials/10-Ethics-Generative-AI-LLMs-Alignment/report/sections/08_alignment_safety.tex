@@ -1,0 +1,36 @@
+% ============================================================
+\section{Alignment and Safety}
+\label{sec:alignment}
+% ============================================================
+Alignment is treated as both a technical and institutional problem: systems must be robust to misuse and misalignment, and deployment must incorporate evaluation, monitoring, and enforcement mechanisms. \cite{todo_align_02}
+
+\subsection{Risk taxonomy}
+Figure~\ref{fig:risk_tax} summarizes a synthetic taxonomy of alignment and safety risks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_G1_alignment_risk_taxonomy.png}
+\caption{Alignment risk taxonomy (synthetic).}
+\label{fig:risk_tax}
+\end{figure}
+
+\subsection{Evaluation coverage}
+Figure~\ref{fig:eval_matrix} illustrates how evaluation and monitoring coverage can vary across capabilities.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_G2_eval_coverage_matrix.png}
+\caption{Evaluation coverage matrix (synthetic).}
+\label{fig:eval_matrix}
+\end{figure}
+
+\subsection{Alignment methods}
+\begin{table}[t]
+\centering
+\caption{Alignment methods and stages (synthetic).}
+\label{tab:align_methods}
+\input{../code/outputs/tables/tab_G1_alignment_methods.tex}
+\end{table}
+
+\subsection{Implications for deployment}
+The alignment literature highlights a crucial boundary between research progress and deployment safety. Without binding deployment constraints, technical alignment advances may not translate into reduced risk. This motivates the governance stack outlined in Section~\ref{sec:governance}.

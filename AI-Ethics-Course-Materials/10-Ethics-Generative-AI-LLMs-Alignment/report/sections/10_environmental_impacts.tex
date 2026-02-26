@@ -1,0 +1,45 @@
+% ============================================================
+\section{Environmental Impacts}
+\label{sec:environment}
+% ============================================================
+Environmental impacts are modeled via energy use, grid carbon intensity, and water usage. The synthetic framework mirrors the structure of published accounting methods while remaining fully reproducible offline. \cite{todo_env_02}
+
+\subsection{Training emissions}
+Figure~\ref{fig:train_emissions} shows training emissions across mitigation scenarios.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_E3_training_emissions_scenarios.png}
+\caption{Training emissions by scenario (synthetic).}
+\label{fig:train_emissions}
+\end{figure}
+
+\subsection{Inference emissions}
+Inference at scale can dominate long-run emissions. Figure~\ref{fig:inf_emissions} shows inference emissions across synthetic scenarios.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_E4_inference_emissions_scenarios.png}
+\caption{Inference emissions by scenario (synthetic).}
+\label{fig:inf_emissions}
+\end{figure}
+
+\subsection{Water use}
+Water use is a growing constraint in regions with data-center growth. Figure~\ref{fig:water_use} shows synthetic water-use scenarios.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_E5_water_use_scenarios.png}
+\caption{Inference water use by scenario (synthetic).}
+\label{fig:water_use}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Emissions parameter baselines.}
+\label{tab:em_params}
+\input{../code/outputs/tables/tab_E1_emissions_params.tex}
+\end{table}
+
+\subsection{Interpretation}
+Environmental risks are mitigable through low-carbon siting, efficiency standards, and demand-side governance. However, rebound effects can offset efficiency gains unless usage growth is managed. \cite{todo_env_03}

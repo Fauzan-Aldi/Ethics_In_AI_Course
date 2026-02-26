@@ -1,0 +1,87 @@
+% ============================================================
+\section{Appendix A: Data Dictionary}
+\label{sec:data_dictionary}
+% ============================================================
+\begin{longtable}{p{3.2cm}p{9.2cm}p{2.0cm}}
+\caption{Synthetic data dictionary used in the notebook and report.}\\
+\toprule
+\textbf{Variable} & \textbf{Description} & \textbf{Unit} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{Description} & \textbf{Unit} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{country} & Country code for each panel row & ISO-3 \\
+\texttt{year} & Calendar year & year \\
+\texttt{gdp\_usd} & GDP level proxy & index \\
+\texttt{gdp\_pc\_usd} & GDP per capita proxy & index \\
+\texttt{unemployment\_rate} & Unemployment rate proxy & fraction \\
+\texttt{gini} & Gini coefficient proxy & fraction \\
+\texttt{ai\_adoption\_index} & AI adoption index & 0-1 \\
+\texttt{datacenter\_twh} & Data-center electricity proxy & TWh \\
+\texttt{grid\_kgco2\_per\_kwh} & Grid carbon intensity proxy & kgCO2/kWh \\
+\texttt{datacenter\_tco2} & Data-center CO2 emissions proxy & tCO2 \\
+\texttt{occupation} & Occupation name & text \\
+\texttt{exposure\_llm} & LLM exposure score & 0-1 \\
+\texttt{share\_entry\_level} & Entry-level employment share & 0-1 \\
+\texttt{wage\_quantile} & Wage quantile proxy & 0-1 \\
+\texttt{sector} & Synthetic sector assignment & category \\
+\texttt{employment\_share} & Country-occupation employment share & fraction \\
+\texttt{employment\_index} & Synthetic employment index & index \\
+\texttt{pct\_change\_post\_vs\_pre} & Entry-level shock metric & percent \\
+\texttt{adoption\_mean} & Mean adoption by year & 0-1 \\
+\texttt{gdp\_total} & Sum GDP across countries & index \\
+\texttt{gdp\_pc\_mean} & Mean GDP per capita & index \\
+\texttt{unemp\_mean} & Mean unemployment & fraction \\
+\texttt{gini\_mean} & Mean Gini & fraction \\
+\texttt{dc\_twh\_total} & Sum data-center electricity & TWh \\
+\texttt{dc\_tco2\_total} & Sum data-center CO2 & tCO2 \\
+\texttt{retraining} & Retraining intensity & 0-1 \\
+\texttt{low\_carbon\_shift} & Low-carbon siting shift & 0-1 \\
+\texttt{concentration\_penalty} & Concentration penalty & 0-1 \\
+\texttt{cloud\_share} & Cloud market share & fraction \\
+\texttt{gpu\_share} & GPU market share & fraction \\
+\texttt{foundry\_share} & Foundry market share & fraction \\
+\texttt{cloud\_hhi} & Cloud HHI & index \\
+\texttt{gpu\_hhi} & GPU HHI & index \\
+\texttt{foundry\_hhi} & Foundry HHI & index \\
+\texttt{training\_gpus} & GPUs used for training & count \\
+\texttt{training\_hours} & Training duration & hours \\
+\texttt{training\_gpu\_kw} & GPU power draw & kW \\
+\texttt{training\_pue} & Power usage effectiveness & ratio \\
+\texttt{training\_ci} & Carbon intensity & kgCO2/kWh \\
+\texttt{training\_tco2} & Training emissions & tCO2 \\
+\texttt{queries\_per\_day} & Daily inference queries & count \\
+\texttt{kwh\_per\_query} & Energy per query & kWh \\
+\texttt{inference\_tco2} & Inference emissions & tCO2 \\
+\texttt{water\_l\_per\_kwh} & Water intensity proxy & liters/kWh \\
+\texttt{water\_m3} & Water use & m3 \\
+\texttt{capital\_share} & Capital income share & fraction \\
+\texttt{labor\_share} & Labor income share & fraction \\
+\texttt{productivity\_index} & Synthetic productivity index & index \\
+\texttt{case\_productivity} & Case study productivity change & fraction \\
+\texttt{case\_equity} & Case study equity change & fraction \\
+\texttt{case\_emissions} & Case study emissions change & fraction \\
+\texttt{risk\_likelihood} & Alignment risk likelihood score & 0-1 \\
+\texttt{risk\_severity} & Alignment risk severity score & 0-1 \\
+\texttt{coverage\_redteaming} & Red-teaming coverage & 0-1 \\
+\texttt{coverage\_evals} & Evaluation coverage & 0-1 \\
+\texttt{coverage\_monitoring} & Monitoring coverage & 0-1 \\
+\texttt{coverage\_policy} & Policy coverage & 0-1 \\
+\texttt{policy\_prevention} & Policy prevention intensity & 0-1 \\
+\texttt{policy\_mitigation} & Policy mitigation intensity & 0-1 \\
+\texttt{policy\_oversight} & Policy oversight intensity & 0-1 \\
+\texttt{compute\_cost\_index} & Synthetic compute cost index & index \\
+\texttt{scenario\_label} & Scenario name & text \\
+\texttt{scenario\_year} & Scenario year & year \\
+\texttt{alignment\_method} & Alignment method name & text \\
+\texttt{alignment\_stage} & Alignment stage & text \\
+\texttt{policy\_domain} & Policy domain & text \\
+\texttt{policy\_instrument} & Policy instrument & text \\
+\end{longtable}

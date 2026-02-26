@@ -1,0 +1,60 @@
+% ============================================================
+\section{Compute Concentration and Geopolitical Risk}
+\label{sec:compute}
+% ============================================================
+AI at scale depends on access to compute infrastructure, which is concentrated across a small number of cloud providers, GPU vendors, and advanced foundries. Concentration creates chokepoints that are both economic and geopolitical. \cite{todo_compute_02}
+
+\subsection{Market shares}
+Figures~\ref{fig:cloud_shares}--\ref{fig:foundry_shares} show synthetic market shares for cloud, GPU, and foundry segments.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{fig_D2_cloud_shares.png}
+\caption{Cloud market share (proxy).}
+\label{fig:cloud_shares}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{fig_D2_gpu_shares.png}
+\caption{GPU market share (proxy).}
+\label{fig:gpu_shares}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{fig_D2_foundry_shares.png}
+\caption{Advanced foundry market share (proxy).}
+\label{fig:foundry_shares}
+\end{figure}
+
+\subsection{HHI concentration}
+\begin{table}[t]
+\centering
+\caption{HHI summary for compute segments (proxy).}
+\label{tab:hhi_summary}
+\input{../code/outputs/tables/tab_D1_hhi_summary.tex}
+\end{table}
+
+\subsection{Compute cost curve}
+Figure~\ref{fig:compute_cost} illustrates a synthetic compute cost curve. Rapid cost declines increase deployment incentives but may amplify concentration by raising fixed-cost barriers. \cite{todo_compute_03}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_D3_compute_cost_curve.png}
+\caption{Compute cost curve (synthetic index).}
+\label{fig:compute_cost}
+\end{figure}
+
+\subsection{Chokepoints}
+Figure~\ref{fig:chokepoints} shows HHI-based concentration measures that proxy chokepoint severity.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig_D4_supply_chain_chokepoints.png}
+\caption{Supply-chain chokepoints (HHI).}
+\label{fig:chokepoints}
+\end{figure}
+
+\subsection{Policy implications}
+High concentration motivates antitrust scrutiny, supply-chain diversification, open standards, and strategic reserves. These policy levers intersect with national security and trade policy and require coordination to avoid fragmenting safety governance. \cite{todo_compute_04}

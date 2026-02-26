@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "AI at Scale: Ethics, Alignment, and Governance"
+authors:
+  - family-names: "TODO"
+    given-names: "Student"
+    orcid: ""
+version: "1.0.0"
+date-released: 2026-02-26
+url: ""
