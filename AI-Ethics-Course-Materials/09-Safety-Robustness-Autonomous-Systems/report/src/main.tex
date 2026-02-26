@@ -184,6 +184,144 @@ Use these questions to verify your understanding before writing answers:
   \item Which failure mode is most likely to appear first under scale and why?
 \end{enumerate}
 
+\section{Guided Walkthrough by Notebook Part}
+This section provides learning-oriented prompts for each part. Use it as a checklist to ensure your written answers include both \emph{technical} and
+\emph{governance} insight.
+
+\subsection{Part 1: Alignment methods}
+Focus on \textbf{definitions and contrasts}. You should be able to explain:
+\begin{itemize}[leftmargin=1.2em]
+  \item how RLHF uses preferences and why that creates a proxy,
+  \item how CIRL treats the reward as uncertain and why querying helps,
+  \item how Constitutional AI encodes rules and why it can reduce harmful outputs.
+\end{itemize}
+Common pitfall: describing methods as guarantees rather than \emph{tools with failure modes}.
+
+\subsection{Part 2: Toy RLHF and reward hacking}
+Focus on \textbf{how metrics can mislead}. Make sure to:
+\begin{itemize}[leftmargin=1.2em]
+  \item report accuracy/AUC with CIs,
+  \item show at least one explicit reward-hacking example,
+  \item explain why the reward model fails on that example.
+\end{itemize}
+Common pitfall: reporting numbers without a concrete failure example.
+
+\subsection{Part 3: CIRL-style value inference}
+Focus on \textbf{uncertainty and querying}. The key learning signal is that:
+\begin{itemize}[leftmargin=1.2em]
+  \item the agent should ask questions when it is unsure about human values,
+  \item the value of a query depends on the \emph{expected reduction} in mistakes,
+  \item queries have a cost, so you must justify when they are worth it.
+\end{itemize}
+Common pitfall: describing CIRL as ``just ask more'' instead of reasoning about trade-offs.
+
+\subsection{Part 4: Constitutional AI}
+Focus on \textbf{rule coverage and trade-offs}. Your answer should:
+\begin{itemize}[leftmargin=1.2em]
+  \item list 8+ rules with clear intent,
+  \item include one false positive and one false negative,
+  \item explain how you would update the constitution based on those errors.
+\end{itemize}
+Common pitfall: rules that are so broad they block safe content.
+
+\subsection{Part 5: Deepfakes and detection robustness}
+Focus on \textbf{distribution shift}. You should:
+\begin{itemize}[leftmargin=1.2em]
+  \item report in- and out-of-distribution metrics,
+  \item explain why performance drops in the shifted setting,
+  \item propose a mitigation (data augmentation, domain adaptation, or monitoring).
+\end{itemize}
+Common pitfall: treating the detector score as ground truth without considering adversarial adaptation.
+
+\subsection{Part 6: Misinformation diffusion}
+Focus on \textbf{system dynamics}. The key point is that:
+\begin{itemize}[leftmargin=1.2em]
+  \item small changes in ranking or bot fraction can cause large changes in reach,
+  \item platform incentives shape risk as much as model behavior,
+  \item mitigation requires both content-level and system-level interventions.
+\end{itemize}
+Common pitfall: attributing all misinformation spread to model quality alone.
+
+\subsection{Part 7: Data governance and transparency}
+Focus on \textbf{provenance and compliance}. Your answer should:
+\begin{itemize}[leftmargin=1.2em]
+  \item summarize sources, licenses, and opt-out handling,
+  \item describe a traceable compliance workflow,
+  \item note known gaps or limitations in the dataset.
+\end{itemize}
+Common pitfall: listing sources without indicating how rights and opt-outs are enforced.
+
+\subsection{Part 8: Scaling and governance thresholds}
+Focus on \textbf{thresholds and triggers}. Your answer should:
+\begin{itemize}[leftmargin=1.2em]
+  \item estimate a doubling time or trend,
+  \item define tiers and the requirements that increase at each tier,
+  \item justify why those thresholds are risk-appropriate.
+\end{itemize}
+Common pitfall: setting thresholds without linking them to harm severity.
+
+\subsection{Final mini-project}
+Focus on \textbf{end-to-end coherence}. The plan should:
+\begin{itemize}[leftmargin=1.2em]
+  \item define a threat model with concrete harms,
+  \item link evaluations to release gates,
+  \item include monitoring and incident response,
+  \item specify ownership and accountability.
+\end{itemize}
+Common pitfall: a plan that lists safeguards but does not explain how they are verified.
+
+\section{Metrics Primer and Interpretation Guide}
+This section consolidates the most common metrics and how to interpret them in safety contexts.
+
+\subsection{Core classification metrics}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Accuracy:} overall correctness; can be misleading under class imbalance.
+  \item \textbf{Precision:} fraction of predicted positives that are correct; critical when false positives are costly.
+  \item \textbf{Recall:} fraction of true positives detected; critical when false negatives are costly.
+  \item \textbf{F1 score:} harmonic mean of precision and recall; balances false positives and false negatives.
+\end{itemize}
+
+\subsection{ROC/AUC and thresholding}
+ROC curves summarize the trade-off between true positive rate and false positive rate across thresholds. AUC indicates separability but does not tell you
+which threshold to choose. In safety settings, thresholds should be chosen based on \emph{risk tolerance} rather than on a generic metric like max AUC.
+
+\subsection{Calibration metrics}
+Calibration measures whether model confidence matches empirical accuracy. Two common metrics are:
+\begin{equation}
+\text{Brier} = \frac{1}{n}\sum_{i=1}^{n}(p_i - y_i)^2,
+\end{equation}
+and expected calibration error (ECE), which bins predictions by confidence and compares bin accuracy to mean confidence. Lower values indicate better
+calibration.
+
+\subsection{Metrics and their failure modes}
+Table~\ref{tab:metrics-primer} summarizes common metrics, what they reveal, and when they can mislead.
+\begin{table*}[t]
+\centering
+\caption{Metrics primer: meaning and failure modes.}
+\label{tab:metrics-primer}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} p{5.4cm} Y}
+\toprule
+\textbf{Metric} & \textbf{What it captures} & \textbf{Common failure mode}\\
+\midrule
+Accuracy & Overall correctness & Hides class imbalance or rare but severe errors.\\
+Precision/recall & Trade-off between false positives and false negatives & Sensitive to class distribution shifts.\\
+ROC/AUC & Threshold-free separability & Can look strong even when threshold choice is unsafe.\\
+Brier/ECE & Calibration quality & Low error can still hide systematic bias.\\
+Refusal rate & Safety strictness & High refusal may hide capability or helpfulness loss.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Reporting template for metrics}
+When reporting a metric, use this template:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Metric value:} include a CI or repeated-run variance.
+  \item \textbf{Context:} specify in- or out-of-distribution.
+  \item \textbf{Interpretation:} explain what the metric indicates and what it could hide.
+  \item \textbf{Decision:} state whether it is sufficient to pass a release gate.
+\end{itemize}
+
 \section{Related Work and Governance Context}
 \subsection{Alignment and safety literature}
 Early safety literature emphasizes concrete failure modes (specification gaming, unsafe exploration, reward hacking) and the need for empirical safety work
