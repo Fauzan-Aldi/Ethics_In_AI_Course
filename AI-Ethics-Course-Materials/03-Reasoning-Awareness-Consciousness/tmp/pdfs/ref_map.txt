@@ -1,0 +1,75 @@
+1: iiif.library.cmu.edu | https://iiif.library.cmu.edu/file/Newell_box00024_fld01660_doc0003/Newell_box00024_fld01660_doc0003.pdf
+2: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+3: [2203.11171] Self-Consistency Improves Chain of Thought Reasoning in Language Models | https://arxiv.org/abs/2203.11171
+4: ruccs.rutgers.edu | https://ruccs.rutgers.edu/images/personal-zenon-pylyshyn/docs/jaf.pdf
+5: On the non-uniqueness problem in integrated information theory | https://academic.oup.com/nc/article/2023/1/niad014/7238704?utm_source=chatgpt.com
+6: home.csulb.edu | https://home.csulb.edu/~cwallis/382/readings/482/smolensky.proper.treat.pdf
+7: ceur-ws.org | https://ceur-ws.org/Vol-3819/paper3.pdf
+8: A review of neuro-symbolic AI integrating reasoning and ... | https://www.sciencedirect.com/science/article/pii/S2667305325000675?utm_source=chatgpt.com
+9: ceur-ws.org | https://ceur-ws.org/Vol-3819/paper3.pdf
+10: [2201.11903] Chain-of-Thought Prompting Elicits Reasoning in Large Language Models | https://arxiv.org/abs/2201.11903
+11: [2203.11171] Self-Consistency Improves Chain of Thought Reasoning in Language Models | https://arxiv.org/abs/2203.11171
+12: ReAct: Synergizing Reasoning and Acting in Language Models | https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com
+13: Transformer Circuits Thread | https://transformer-circuits.pub/
+14: In-context Learning and Induction Heads | https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html?utm_source=chatgpt.com
+15: [2503.08679] Chain-of-Thought Reasoning In The Wild Is Not Always Faithful | https://arxiv.org/abs/2503.08679
+16: [2503.08679] Chain-of-Thought Reasoning In The Wild Is Not Always Faithful | https://arxiv.org/abs/2503.08679
+17: [2206.07682] Emergent Abilities of Large Language Models | https://arxiv.org/abs/2206.07682
+18: [2304.15004] Are Emergent Abilities of Large Language Models a Mirage? | https://arxiv.org/abs/2304.15004
+19: Transformer Circuits Thread | https://transformer-circuits.pub/
+20: Integrated Information Theory 3.0 | https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1003588&utm_source=chatgpt.com
+21: Being No One | https://mitpress.mit.edu/9780262633086/being-no-one/?utm_source=chatgpt.com
+22: Integrated Information Theory 3.0 | https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1003588&utm_source=chatgpt.com
+23: The attention schema theory: a mechanistic account of ... - PMC | https://pmc.ncbi.nlm.nih.gov/articles/PMC4407481/?utm_source=chatgpt.com
+24: [1803.10122] World Models | https://arxiv.org/abs/1803.10122
+25: MISSING
+26: Processing | https://arxiv.org/abs/2510.24797
+27: Across generations, sizes, and types, large language models poorly report self-confidence in gastroenterology clinical reasoning tasks | npj Gut and Liver | https://www.nature.com/articles/s44355-026-00053-3
+28: The attention schema theory: a mechanistic account of ... - PMC | https://pmc.ncbi.nlm.nih.gov/articles/PMC4407481/?utm_source=chatgpt.com
+29: Consciousness and Intentionality | https://plato.stanford.edu/entries/consciousness-intentionality/?utm_source=chatgpt.com
+30: Functionalism - Stanford Encyclopedia of Philosophy | https://plato.stanford.edu/entries/functionalism/?utm_source=chatgpt.com
+31: Functionalism - Stanford Encyclopedia of Philosophy | https://plato.stanford.edu/entries/functionalism/?utm_source=chatgpt.com
+32: keithfrankish.github.io | https://keithfrankish.github.io/articles/Frankish_Illusionism%20as%20a%20theory%20of%20consciousness_eprint.pdf
+33: Across generations, sizes, and types, large language models poorly report self-confidence in gastroenterology clinical reasoning tasks | npj Gut and Liver | https://www.nature.com/articles/s44355-026-00053-3
+34: Global workspace theory of consciousness: toward a ... | https://pubmed.ncbi.nlm.nih.gov/16186014/?utm_source=chatgpt.com
+35: Global workspace theory of consciousness: toward a ... | https://pubmed.ncbi.nlm.nih.gov/16186014/?utm_source=chatgpt.com
+36: Integrated Information Theory 3.0 | https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1003588&utm_source=chatgpt.com
+37: On the non-uniqueness problem in integrated information theory | https://academic.oup.com/nc/article/2023/1/niad014/7238704?utm_source=chatgpt.com
+38: Integrated information theory (IIT) 4.0: Formulating the ... | https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1011465&utm_source=chatgpt.com
+39: Global workspace theory of consciousness: toward a ... | https://pubmed.ncbi.nlm.nih.gov/16186014/?utm_source=chatgpt.com
+40: keithfrankish.github.io | https://keithfrankish.github.io/articles/Frankish_Illusionism%20as%20a%20theory%20of%20consciousness_eprint.pdf
+41: Being No One | https://mitpress.mit.edu/9780262633086/being-no-one/?utm_source=chatgpt.com
+42: keithfrankish.github.io | https://keithfrankish.github.io/articles/Frankish_Illusionism%20as%20a%20theory%20of%20consciousness_eprint.pdf
+43: Adversarial testing of global neuronal workspace and integrated information theories of consciousness | Nature | https://www.nature.com/articles/s41586-025-08888-1
+44: The attention schema theory: a mechanistic account of ... - PMC | https://pmc.ncbi.nlm.nih.gov/articles/PMC4407481/?utm_source=chatgpt.com
+45: ReAct: Synergizing Reasoning and Acting in Language Models | https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com
+46: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+47: The Grounds of Moral Status | https://plato.stanford.edu/entries/grounds-moral-status/?utm_source=chatgpt.com
+48: The Grounds of Moral Status | https://plato.stanford.edu/entries/grounds-moral-status/?utm_source=chatgpt.com
+49: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+50: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+51: philarchive.org | https://philarchive.org/archive/SHECMA-6v1
+52: ReAct: Synergizing Reasoning and Acting in Language Models | https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com
+53: "Precautionary Principle" by Jonathan Birch | https://www.wellbeingintlstudiesrepository.org/animsent/vol2/iss16/1/?utm_source=chatgpt.com
+54: Taking AI Welfare Seriously | https://arxiv.org/html/2411.00986v1
+55: web.stanford.edu | https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf
+56: Moral Uncertainty | https://library.oapen.org/handle/20.500.12657/42728?utm_source=chatgpt.com
+57: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+58: globalprioritiesinstitute.org | https://globalprioritiesinstitute.org/wp-content/uploads/2019/Greaves_Cotton-Barratt_bargaining_theoretic_approach.pdf
+59: Moral Uncertainty | https://library.oapen.org/handle/20.500.12657/42728?utm_source=chatgpt.com
+60: On the non-uniqueness problem in integrated information theory | https://academic.oup.com/nc/article/2023/1/niad014/7238704?utm_source=chatgpt.com
+61: conscium.com | https://conscium.com/wp-content/uploads/2024/11/Principles-for-Conscious-AI.pdf
+62: [2308.08708] Consciousness in Artificial Intelligence: Insights from the Science of Consciousness | https://arxiv.org/abs/2308.08708
+63: Taking AI Welfare Seriously | https://arxiv.org/html/2411.00986v1
+64: ceur-ws.org | https://ceur-ws.org/Vol-3819/paper3.pdf
+65: web.stanford.edu | https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf
+66: ELIZA effect | https://en.wikipedia.org/wiki/ELIZA_effect?utm_source=chatgpt.com
+67: philarchive.org | https://philarchive.org/archive/SHECMA-6v1
+68: iiif.library.cmu.edu | https://iiif.library.cmu.edu/file/Newell_box00024_fld01660_doc0003/Newell_box00024_fld01660_doc0003.pdf
+69: Transformer Circuits Thread | https://transformer-circuits.pub/
+70: afirstlook.com | https://www.afirstlook.com/docs/mediaeq.pdf
+71: afirstlook.com | https://www.afirstlook.com/docs/mediaeq.pdf
+72: [2503.08679] Chain-of-Thought Reasoning In The Wild Is Not Always Faithful | https://arxiv.org/abs/2503.08679
+73: conscium.com | https://conscium.com/wp-content/uploads/2024/11/Principles-for-Conscious-AI.pdf
+74: Taking AI Welfare Seriously | https://arxiv.org/html/2411.00986v1
+75: Taking AI Welfare Seriously | https://arxiv.org/html/2411.00986v1
