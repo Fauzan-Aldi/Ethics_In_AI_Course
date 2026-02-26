@@ -1,0 +1,49 @@
+\section{Part 9 --- Governance, documentation, and accountability}
+% ============================================================
+
+This section extends the technical analysis with governance frameworks, documentation standards, and operational controls that make AI systems auditable and accountable in real deployments.
+
+\subsection{Policy frameworks and risk-based governance}
+Several widely adopted frameworks translate ethical principles into actionable governance:
+\begin{itemize}[leftmargin=*]
+\item \textbf{OECD AI Principles:} emphasize inclusive growth, human-centered values, transparency, robustness, and accountability. The OECD principles were adopted in 2019 and updated in 2024 to reflect newer policy guidance \cite{oecd_ai_principles}.
+\item \textbf{UNESCO Recommendation on the Ethics of AI:} articulates human rights, dignity, environmental well-being, and diversity as core values, with guidance for member states on implementation \cite{unesco_ai_ethics_2021}.
+\item \textbf{EU AI Act:} introduces a risk-based regulatory regime for AI, with stricter requirements for higher-risk uses \cite{eu_ai_act_2024}.
+\item \textbf{NIST AI RMF:} provides a lifecycle structure for mapping, measuring, managing, and governing AI risks \cite{nist_rmf}.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Selected governance frameworks and their focus.}
+\label{tab:governance_frameworks}
+\begin{tabular}{p{3.2cm}p{5.2cm}p{6.8cm}}
+\toprule
+\textbf{Framework} & \textbf{Scope} & \textbf{Emphasis} \\
+\midrule
+OECD AI Principles & Cross-sector policy guidance & Human-centered values, transparency, robustness, accountability \cite{oecd_ai_principles} \\
+UNESCO Recommendation & Global ethical guidance & Human rights, dignity, diversity, sustainability \cite{unesco_ai_ethics_2021} \\
+EU AI Act & Binding regulation & Risk-based obligations and oversight for higher-risk uses \cite{eu_ai_act_2024} \\
+NIST AI RMF & Lifecycle risk management & Map, measure, manage, govern \cite{nist_rmf} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Documentation standards}
+Transparency is operationalized through structured documentation artifacts:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Datasheets for Datasets:} document motivation, composition, collection process, recommended uses, and maintenance for datasets \cite{datasheets2018}.
+\item \textbf{Model Cards:} report model details, intended use, performance across groups, limitations, and ethical considerations \cite{model_cards2018}.
+\end{itemize}
+These documents create a baseline for auditing, reproducibility, and downstream accountability.
+
+\subsection{Impact assessment, auditing, and monitoring}
+Governance also requires institutional processes:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Risk assessment:} define intended use, foreseeable misuse, and harm scenarios prior to deployment (see Part 8).
+\item \textbf{Independent review:} conduct internal or external audits of data, metrics, and decision policies.
+\item \textbf{Ongoing monitoring:} track drift, subgroup performance, incident reports, and appeal outcomes.
+\end{itemize}
+These steps translate principles into enforceable controls and provide evidence for accountability.
+
+% ============================================================
