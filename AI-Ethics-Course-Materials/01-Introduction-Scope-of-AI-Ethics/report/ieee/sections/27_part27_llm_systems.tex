@@ -1,0 +1,44 @@
+\section{Part 27 --- Generative and LLM system engineering}
+% ============================================================
+
+Large language models introduce a distinct set of risks because they generate open-ended content. Safe deployment requires a system view that includes retrieval, tools, and user interaction design.
+
+\subsection{System architecture and context}
+Most production systems combine a base model with retrieval and tool calls. The retrieval layer changes the evidence base and can introduce stale or biased sources. Tool use expands capability but also expands attack surface. Therefore evaluation must test both the model and the surrounding system.
+
+\subsection{Hallucination and groundedness}
+Even when a model produces fluent outputs, it may not be grounded in evidence. A grounded system should provide citations or traceability for high-stakes outputs. When certainty is low, the system should abstain or request human verification \cite{truthfulqa2021,selfcheckgpt2023}.
+
+\subsection{Prompt injection and tool misuse}
+Prompt injection can cause a model to ignore system instructions or leak sensitive information. A practical defense strategy includes sandboxing tools, restricting actions, and validating tool outputs. These controls should be documented as part of the risk register.
+
+\subsection{Evaluation protocol for LLMs}
+Evaluation should include:
+\begin{enumerate}[leftmargin=*]
+\item Factuality tests with adversarial prompts.
+\item Robustness to prompt paraphrase.
+\item Safety tests for policy violations.
+\item Human review of borderline cases.
+\end{enumerate}
+The metrics should be reported over time, with monitoring for drift in model behavior.
+
+\subsection{LLM risk table}
+\begin{table*}[t]
+\centering
+\small
+\caption{LLM failure modes and mitigations.}
+\label{tab:llm_failure_modes}
+\begin{tabular}{p{3.0cm}p{6.0cm}p{6.0cm}}
+\toprule
+\textbf{Failure mode} & \textbf{Example} & \textbf{Mitigation} \\
+\midrule
+Hallucination & Invented citation or fact & Retrieval grounding, abstention \\
+Prompt injection & Tool misuse via hidden prompt & Tool sandboxing, input filtering \\
+Bias in responses & Stereotyped or exclusionary outputs & Bias audits, human review \\
+Data leakage & Memorized sensitive content & Privacy review, red team tests \\
+Over-trust & Users treat outputs as authoritative & UI warnings, verification steps \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
