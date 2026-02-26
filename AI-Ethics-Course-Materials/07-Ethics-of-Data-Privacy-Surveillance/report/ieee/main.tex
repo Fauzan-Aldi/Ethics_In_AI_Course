@@ -876,6 +876,8 @@ In accountability engineering, this concept cannot remain abstract. Teams must d
 
 A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
 
+\section{Deep Concept Encyclopedia (Part II): Governance and Lifecycle Continuity}
+
 \subsection{Manifest Verification}
 
 Manifest verification confirms that evidence files match expected checksums and supports tamper-evident accountability.
@@ -1205,6 +1207,679 @@ Delayed monitoring creates blind operation periods where harm can accumulate und
 \section{Summary of Extended Material}
 
 The expanded appendices provide deep conceptual, operational, and governance coverage intended to support complete understanding and practical implementation. Together with the main body, they form a long-form instructional and audit-ready reference for accountability engineering in privacy-sensitive AI systems.
+
+\section{Operationalized Regulatory Translation Playbook (Extended)}
+
+This extended section translates legal expectations into implementable engineering controls at a granularity that supports day-to-day delivery teams. The objective is to remove ambiguity between policy language and operational action. In many institutions, policy says ``ensure fairness'' or ``ensure human oversight,'' but there is no control specification that tells teams what must be measured, who must sign off, what artifact proves completion, and what thresholds are unacceptable. This section closes that gap with explicit obligation decomposition.
+
+\subsection{Obligation decomposition method}
+
+The decomposition method used in this report follows seven repeatable steps:
+\begin{enumerate}
+\item Parse the legal hook into a concrete obligation statement.
+\item Identify the risk hypothesis the obligation tries to reduce.
+\item Define one or more control activities that make the obligation testable.
+\item Assign accountable and responsible owners for each control.
+\item Define completion artifacts with stable schemas.
+\item Define failure thresholds and escalation rules.
+\item Define retention requirements and revalidation cadence.
+\end{enumerate}
+
+This method is intentionally operational. Teams are not allowed to stop at abstract mapping. Every obligation must end with a measurable control and auditable output. If an obligation cannot be mapped to a testable control, the governance process marks it as unresolved and blocks release until the gap is addressed.
+
+\subsection{Control decomposition patterns by jurisdiction}
+
+In EU-style risk regimes, lifecycle obligations require continuous evidence and post-deployment monitoring. Therefore, controls emphasize traceability and sustained compliance state, not one-time certification. In U.S. fragmented regimes, organizations often need to demonstrate reasonable process under multiple enforcement channels, so controls emphasize documentation fidelity, fairness audit completeness, and retained decision rationale. In UK-influenced human-review contexts, controls emphasize meaningful contestability, evidence of non-automated final decision pathways, and response-time guarantees for appeals. In China-oriented data-governance settings, controls emphasize purpose binding, consent/legal basis traceability, retention minimization, and stronger data access governance.
+
+A practical insight is that these regimes can be harmonized into one superset control library when designed around risk-reduction functions instead of legal wording. For example, ``record keeping,'' ``auditability,'' and ``traceability'' all map to shared control primitives: structured logs, immutable manifests, retention policy, and review signatures.
+
+\subsection{Escalation and exception handling model}
+
+Regulatory-aligned controls fail when exceptions are handled informally. This report uses an exception model with four states:
+\begin{itemize}
+\item \textbf{Compliant}: control completed, artifact valid, no unresolved high-severity risk.
+\item \textbf{Compliant with accepted residual risk}: control completed, unresolved medium risk accepted by accountable owner with explicit rationale and expiry.
+\item \textbf{Non-compliant temporary hold}: one or more mandatory controls incomplete; system restricted to controlled mode.
+\item \textbf{Non-compliant blocked}: unresolved high-severity risk or integrity violation; deployment prohibited.
+\end{itemize}
+
+Every exception must include scope, duration, owner, compensating controls, and closure criteria. This prevents ``silent policy debt,'' where unresolved issues become normalized.
+
+\subsection{Retention and defensibility design}
+
+Retention design is not only a legal storage question; it is an accountability reliability mechanism. If key evidence expires before disputes emerge, institutions lose the ability to verify process integrity. This report therefore recommends retention tiers: short-lived operational telemetry, medium-term audit artifacts, and long-lived governance decisions. Retention periods should reflect legal minima plus expected dispute horizon.
+
+Defensibility also depends on artifact integrity. Hash manifests, signed approvals, schema validation, and immutable version references are required to prove that evidence was not modified after decision points. Without these controls, reports can be challenged as post-hoc reconstructions.
+
+\begin{table*}[htbp]
+\caption{Extended Regulatory Translation Matrix with Owners and Evidence}
+\label{tab:extended_reg_translation}
+\centering
+\footnotesize
+\begin{tabular}{p{1.5cm}p{2.8cm}p{2.9cm}p{2.4cm}p{2.3cm}p{3.2cm}}
+\toprule
+Scope & Obligation Intent & Engineering Control & Accountable Owner & Cadence & Required Evidence \\
+\midrule
+EU high-risk logic & Continuous risk management & Lifecycle risk register with severity gating & AI project owner & Weekly + release & AIA updates, risk delta log, release approvals \\
+EU high-risk logic & Technical documentation & Versioned model + data documentation schemas & Model lead & Per release & Model card, datasheet, schema validator output \\
+EU high-risk logic & Post-market monitoring & Drift + fairness monitors with alert thresholds & MLOps lead & Daily + weekly review & Monitoring snapshots, alert tickets, closure records \\
+US process enforcement & Bias process quality & Subgroup audit before any production decisioning & Compliance owner & Per model update & Bias audit report, mitigation report, sign-off \\
+US process enforcement & Reasonable care proof & Decision gate checklist with blocker logic & Program manager & Per release & Gate checklist, unresolved risk list, executive decision log \\
+US process enforcement & Candidate transparency & User notice + appeal policy publication control & Legal/compliance lead & Quarterly & Notice text versioning, policy publication logs \\
+UK oversight principles & Meaningful human review & Human override workflow with rationale capture & HR operations lead & Daily operations & Override logs, reviewer identity, reason codes \\
+UK oversight principles & Contestability & SLA-backed appeal intake and response control & Appeals owner & Weekly SLA review & Appeal timestamps, status logs, resolution quality checks \\
+CN data-governance style & Purpose limitation & Feature-purpose mapping and forbidden use checks & Data governance lead & Per dataset revision & Purpose registry, access policy, audit trail \\
+CN data-governance style & Retention control & Retention timers with documented deletion workflow & Data steward & Monthly & Retention reports, deletion evidence, exceptions \\
+Cross-jurisdiction & Traceability & Immutable evidence manifest with hashes & Engineering lead & Per release + audit & Manifest files, checksum validation logs \\
+Cross-jurisdiction & Governance clarity & RACI matrix and decision authority records & Executive sponsor & Quarterly & RACI artifact, governance meeting minutes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Full Artifact Schema Library and Content Requirements}
+
+This section defines detailed schema expectations for every core artifact used in accountability-by-design programs. The objective is to remove ambiguity and increase comparability across teams, model versions, and audit cycles. Institutions commonly produce artifacts that look complete but omit critical fields. The schema library below prevents that failure pattern.
+
+\subsection{AIA minimum schema and rationale}
+
+An Algorithmic Impact Assessment must include:
+\begin{itemize}
+\item System identity, objective, and bounded scope.
+\item Harm taxonomy covering direct, indirect, individual, and collective harms.
+\item Stakeholder map including affected groups and power asymmetries.
+\item Legal hook mapping by jurisdiction with interpretation notes.
+\item Controls inventory linked to owners and evidence expectations.
+\item Residual risk decisions with acceptance authority and expiry dates.
+\item Monitoring and incident assumptions with thresholds.
+\end{itemize}
+
+The AIA is not a static intake form. It should be treated as a living governance contract that evolves with system behavior and context changes.
+
+\subsection{Datasheet minimum schema and rationale}
+
+The datasheet should provide operationally useful transparency:
+\begin{itemize}
+\item Collection process and generation assumptions.
+\item Target definition and label provenance.
+\item Feature dictionary with allowed values and risk notes.
+\item Missingness profile and imputation strategy.
+\item Protected-attribute handling strategy for audits.
+\item Known data gaps and representativeness limitations.
+\item Recommended and forbidden use conditions.
+\item Retention and access policy links.
+\end{itemize}
+
+Teams should include examples of known failure slices. This supports proactive guardrails during deployment.
+
+\subsection{Model card minimum schema and rationale}
+
+The model card should include:
+\begin{itemize}
+\item Model type, training objective, and version lineage.
+\item Training, validation, and test split description.
+\item Performance metrics with confidence intervals.
+\item Threshold policy and operational interpretation.
+\item Subgroup metrics and disparity commentary.
+\item Calibration behavior and probability-use guidance.
+\item Robustness and stress-test outcomes.
+\item Deployment constraints and monitoring requirements.
+\end{itemize}
+
+A model card without threshold and subgroup interpretation is not decision-ready for high-impact use.
+
+\subsection{Evaluation report schema}
+
+Evaluation reports should be standardized into five blocks:
+\begin{enumerate}
+\item \textbf{Setup}: data snapshots, version pins, random seeds.
+\item \textbf{Core metrics}: AUROC, AP, Brier, ECE, threshold confusion matrix.
+\item \textbf{Fairness}: selection rate, TPR/FPR gaps, sensitivity analysis.
+\item \textbf{Robustness}: shift tests, missingness stress, adversarial perturbation.
+\item \textbf{Decision}: release recommendation with gate status.
+\end{enumerate}
+
+The most common failure is reporting global metrics without threshold behavior. This report explicitly requires threshold-centric outcomes.
+
+\subsection{Bias audit report schema}
+
+The bias audit report should include both baseline and post-mitigation states. Required fields:
+\begin{itemize}
+\item Subgroup definitions and support counts.
+\item Metric results per subgroup and disparity deltas.
+\item Mitigation approach, configuration, and assumptions.
+\item Trade-off analysis describing gains and degradations.
+\item Governance interpretation and acceptability statement.
+\item Required follow-up actions before release.
+\end{itemize}
+
+This schema avoids the ``single-number fairness'' trap by requiring explicit trade-off narrative.
+
+\subsection{Robustness and red-team report schema}
+
+Robustness reports should document:
+\begin{itemize}
+\item Scenarios tested and why they matter.
+\item Severity assumptions and scenario realism class.
+\item Metric degradation under each perturbation.
+\item Failure signatures and root-cause hypotheses.
+\item Containment controls and monitoring hooks.
+\item Required remediation prior to deployment.
+\end{itemize}
+
+Institutions should separate exploratory stress tests from required deployment-gate stress tests.
+
+\subsection{Monitoring report schema}
+
+A complete monitoring report includes:
+\begin{itemize}
+\item Window and sampling design.
+\item Drift statistics (KS, PSI, distribution snapshots).
+\item Calibration drift and threshold outcome drift.
+\item Subgroup trend analysis and alert rationale.
+\item Alert volume, false-alert burden, and operator workload.
+\item Actions taken and unresolved risk items.
+\end{itemize}
+
+Monitoring reports should explicitly note what the team decided, not only what changed.
+
+\subsection{Incident report schema}
+
+Incident reports need operational depth:
+\begin{itemize}
+\item Discovery channel and timeline.
+\item Impact scope and severity classification.
+\item Immediate containment decisions.
+\item Root-cause analysis with evidence references.
+\item Corrective action plan with owners and deadlines.
+\item Verification evidence and reopening criteria.
+\item Governance lessons and control updates.
+\end{itemize}
+
+This structure supports repeatability and post-incident learning.
+
+\subsection{Compliance mapping schema}
+
+Compliance mapping should be machine-readable and review-friendly:
+\begin{itemize}
+\item Jurisdiction and legal hook identifier.
+\item Control statement.
+\item Artifact reference path.
+\item Owner, reviewer, and approval timestamp.
+\item Evidence quality score (completeness, integrity, recency).
+\item Open issues and remediation status.
+\end{itemize}
+
+Mappings should be automatically checked for missing references and stale links.
+
+\subsection{RACI and governance artifact schema}
+
+RACI artifacts should include:
+\begin{itemize}
+\item Decision domain (release, audit, incident, policy change).
+\item Activity definition and trigger conditions.
+\item Assigned responsible and accountable roles.
+\item Consultation and notification requirements.
+\item Escalation fallback owner.
+\item Decision record location and retention class.
+\end{itemize}
+
+RACI matrices are only useful when tied to real decisions and logs.
+
+\section{Advanced Quantitative Methods and Statistical Assurance}
+
+This section extends the methodology from metric reporting toward statistically defensible decision support. In high-impact settings, point estimates can be misleading, especially for small subgroups and unstable thresholds. Decision policy should therefore incorporate uncertainty, support size, and harm asymmetry.
+
+\subsection{Uncertainty-aware metric reporting}
+
+For each key metric, teams should report confidence intervals via bootstrap or analytic approximation. For subgroup selection rate $\hat{p}$ with support $n$, Wilson intervals provide better coverage than naive normal approximations in small samples. When subgroup supports are low, disparity interpretation should explicitly include uncertainty bounds and decision sensitivity to plausible variation.
+
+Let $\Delta_{SR}=\hat{p}_a-\hat{p}_b$ denote a selection-rate gap. Governance decisions should use both point gap and interval overlap. A point gap near threshold with wide intervals should trigger additional data collection or conservative deployment constraints.
+
+\subsection{Threshold selection as constrained optimization}
+
+Threshold policy is represented as:
+\begin{equation}
+t^* = \arg\max_t \left[ U(t) - \lambda_1 H_{fp}(t) - \lambda_2 H_{fn}(t) - \lambda_3 D(t) \right],
+\end{equation}
+where $U(t)$ captures operational utility, $H_{fp}$ and $H_{fn}$ represent false-positive and false-negative harm functions, and $D(t)$ is a disparity penalty. Weights $\lambda_i$ reflect policy priorities and must be approved by governance owners, not selected ad hoc by model developers.
+
+The optimization output should never be used alone. It must be checked against minimum constraints such as calibration quality and subgroup fairness gates.
+
+\subsection{Calibration diagnostics beyond one curve}
+
+Calibration plots are useful but insufficient. Teams should also report:
+\begin{itemize}
+\item Bin-wise calibration residuals with support counts.
+\item ECE and maximum calibration error.
+\item Calibration-by-subgroup to detect uneven reliability.
+\item Threshold-local calibration quality near operating region.
+\end{itemize}
+
+In many systems, global calibration appears acceptable while threshold-local reliability is poor in the operational probability range. This mismatch can produce unstable decision behavior.
+
+\subsection{Subgroup reliability and support safeguards}
+
+Subgroup metrics should be released only when supports meet minimum thresholds defined in policy. Low-support groups should be flagged as ``uncertain'' rather than treated as acceptable. A defensible policy includes:
+\begin{itemize}
+\item Minimum subgroup support for disparity interpretation.
+\item Required interval width for fairness claims.
+\item Action requirements when support is insufficient.
+\end{itemize}
+
+This prevents false confidence from sparse data.
+
+\subsection{Temporal stability and drift sensitivity}
+
+Release decisions should include temporal stress tests:
+\begin{itemize}
+\item Rolling-window performance deltas.
+\item Drift indicators for key features.
+\item Trend slope of subgroup disparities.
+\item Alert precision under synthetic perturbations.
+\end{itemize}
+
+A model can be strong at one time point but unstable across nearby windows. Stability is therefore a first-class deployment criterion.
+
+\subsection{Error budget framing for accountability}
+
+Borrowing from reliability engineering, teams can define accountability error budgets. Example:
+\begin{itemize}
+\item Maximum tolerated unresolved high-severity incidents per quarter: 0.
+\item Maximum tolerated uninvestigated drift alerts older than SLA: 0.
+\item Maximum tolerated fairness gate violations in production window: 0.
+\item Maximum tolerated missing evidence artifacts at release: 0.
+\end{itemize}
+
+Error budgets simplify executive communication and align technical operation with governance expectations.
+
+\begin{table}[htbp]
+\caption{Statistical Assurance Add-ons for High-Impact Decisions}
+\label{tab:stat_assurance_addons}
+\centering
+\footnotesize
+\begin{tabular}{p{2.0cm}p{1.7cm}p{3.6cm}}
+\toprule
+Topic & Minimum Rule & Governance Use \\
+\midrule
+Subgroup support & $n \ge 100$ or justify & Avoid unreliable disparity claims \\
+SR gap reporting & Point + interval & Separate true disparity from noise \\
+Threshold policy & Utility + harm constraints & Prevent accuracy-only decisions \\
+Calibration check & Global + local region & Ensure probability quality where used \\
+Drift review & Weekly trend + alert SLA & Detect silent degradation early \\
+Mitigation reporting & Pre/post trade-off table & Make fairness trade-offs explicit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Detailed Monitoring and Incident Runbooks}
+
+This section presents an operational runbook model that institutions can directly adapt. The goal is predictable behavior under uncertainty. Mature accountability programs do not rely on heroics; they rely on scripted, rehearsed responses that preserve traceability and reduce decision latency under pressure.
+
+\subsection{Daily monitoring runbook}
+
+Daily operations should include:
+\begin{enumerate}
+\item Validate telemetry completeness and data freshness.
+\item Review drift dashboard for threshold breaches.
+\item Review threshold outcomes and subgroup trends.
+\item Triage alerts by severity and potential harm exposure.
+\item Record triage rationale and assigned owners.
+\item Confirm no stale high-severity tickets remain unresolved.
+\end{enumerate}
+
+Daily review should be short, disciplined, and documented. The objective is early detection and consistent triage quality.
+
+\subsection{Weekly governance operations runbook}
+
+Weekly cadence should include:
+\begin{enumerate}
+\item Aggregate alert metrics and false-alert burden.
+\item Review unresolved incidents and blocker age.
+\item Compare subgroup trends to previous weeks.
+\item Review override behavior and disagreement rates.
+\item Confirm completion of corrective action milestones.
+\item Update residual risk register and acceptance status.
+\end{enumerate}
+
+Weekly reviews provide continuity between operational teams and governance stakeholders.
+
+\subsection{Monthly assurance runbook}
+
+Monthly assurance should include:
+\begin{enumerate}
+\item Random sample audit of decision logs.
+\item Artifact integrity check against manifest hashes.
+\item Access control review for sensitive evidence stores.
+\item Policy conformance check for retention/deletion workflows.
+\item Training compliance check for reviewers and operators.
+\item Executive dashboard update with risk narrative.
+\end{enumerate}
+
+This cadence detects process drift before it becomes compliance failure.
+
+\subsection{Incident severity rubric}
+
+Incident severity should be determined by potential harm scope, persistence, and reversibility:
+\begin{itemize}
+\item \textbf{S1 Critical}: broad high-impact harm risk or integrity compromise; immediate controlled mode required.
+\item \textbf{S2 High}: significant subgroup or process failure with active exposure; rapid containment required.
+\item \textbf{S3 Medium}: moderate operational anomaly with limited direct harm exposure; timed remediation required.
+\item \textbf{S4 Low}: minor documentation or telemetry defect; tracked remediation acceptable.
+\end{itemize}
+
+Severity should not be based only on metric magnitude; social impact context matters.
+
+\subsection{Incident response workflow in practice}
+
+A complete incident flow has five states: detect, contain, diagnose, remediate, verify. Each state must include timestamp, owner, evidence references, and exit criteria. Containment should prioritize harm reduction even before full root-cause confidence is achieved. Diagnosis should differentiate data, model, and process failures. Remediation should include both direct fixes and preventive control improvements. Verification should include quantitative checks and governance sign-off.
+
+\subsection{Drill design and readiness testing}
+
+Tabletop exercises are required for reliable incident response. Suggested quarterly drills:
+\begin{itemize}
+\item Simulated fairness alarm with conflicting metrics.
+\item Simulated integrity mismatch in evidence manifest.
+\item Simulated legal inquiry requiring rapid evidence retrieval.
+\item Simulated reviewer overload with appeal backlog growth.
+\end{itemize}
+
+Drill outcomes should be scored on response speed, evidence quality, and decision clarity.
+
+\begin{table}[htbp]
+\caption{Runbook KPI Dashboard (Example)}
+\label{tab:runbook_kpis}
+\centering
+\footnotesize
+\begin{tabular}{p{2.2cm}p{1.2cm}p{3.7cm}}
+\toprule
+KPI & Target & Why It Matters \\
+\midrule
+Alert triage SLA & $<$24h & Prevents prolonged blind operation \\
+S1 containment time & $<$4h & Limits active harm exposure \\
+Incident closure quality score & $\ge$4/5 & Measures remediation rigor \\
+Stale blocker count & 0 & Enforces release discipline \\
+Manifest integrity failures & 0 & Preserves evidence trust \\
+Appeal response SLA & $<$7 days & Supports procedural justice \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Human Oversight, Interface Design, and Organizational Behavior}
+
+Human oversight quality depends on workflow and interface design as much as policy language. When review interfaces are rushed, overloaded, or poorly explained, humans may rubber-stamp model outputs. Accountability programs must therefore engineer for high-quality human judgment.
+
+\subsection{Design principles for reviewer interfaces}
+
+Reviewer tools should expose:
+\begin{itemize}
+\item Model recommendation and confidence with calibration caveats.
+\item Key factors used in the recommendation in interpretable language.
+\item Relevant historical context for candidate evaluation.
+\item Clear override mechanism with mandatory reason code.
+\item Appeal and escalation buttons integrated into workflow.
+\end{itemize}
+
+Interfaces should avoid anchoring reviewers to one dominant signal. Balanced presentation reduces automation bias.
+
+\subsection{Cognitive bias controls}
+
+Common oversight failures include anchoring bias, confirmation bias, and fatigue-driven shortcuts. Mitigations include randomized recommendation placement, periodic blind-review samples, disagreement quality audits, and workload caps. Teams should monitor override rates and justification quality to detect deteriorating review practice.
+
+\subsection{Reviewer capability and accountability}
+
+Meaningful oversight requires trained reviewers with role clarity. Training should cover metric interpretation, fairness risks, privacy constraints, and escalation policy. Reviewer performance should be audited for both consistency and rationale quality. Accountability is weakened when reviewers are nominally responsible but unsupported.
+
+\subsection{Procedural justice and candidate trust}
+
+High-impact hiring systems must preserve process dignity. Candidates should receive clear notice that AI-supported ranking is used, what input categories are considered, and how appeal works. Appeal pathways should be practical, timely, and understandable. Contestability that exists only on paper erodes trust and can increase legal exposure.
+
+\subsection{Executive incentives and governance health}
+
+Governance quality degrades when incentives reward speed without control fidelity. Executive dashboards should include control-quality indicators, not only throughput and model performance. Leadership accountability should include explicit ownership for unresolved risk and incident recurrence.
+
+\begin{table}[htbp]
+\caption{Human Oversight Failure Patterns and Controls}
+\label{tab:human_oversight_patterns}
+\centering
+\footnotesize
+\begin{tabular}{p{2.4cm}p{2.2cm}p{2.5cm}}
+\toprule
+Observed Pattern & Operational Risk & Recommended Control \\
+\midrule
+High auto-accept rate & Rubber-stamping risk & Mandatory rationale audit sample \\
+Sparse override reasons & Weak contestability evidence & Structured reason code taxonomy \\
+Review backlog growth & Delayed justice risk & Capacity scaling + queue guardrails \\
+Large reviewer variance & Inconsistent outcomes & Calibration sessions + policy refresh \\
+Appeal closure delays & Trust and compliance risk & SLA alerts + escalation owner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Institutional Maturity Model and Adoption Economics}
+
+Institutions often ask how to stage accountability investments realistically. This section provides a maturity model with economic framing so organizations can prioritize controls that reduce the largest risks earliest while building long-term governance capacity.
+
+\subsection{Maturity levels}
+
+\begin{itemize}
+\item \textbf{Level 0 -- Ad hoc}: no stable artifacts, no monitoring, owner ambiguity.
+\item \textbf{Level 1 -- Documented}: basic artifacts exist, but controls are inconsistently executed.
+\item \textbf{Level 2 -- Controlled}: release gates, monitoring thresholds, and incident flow are enforced.
+\item \textbf{Level 3 -- Integrated}: controls are automated, evidence is reproducible, governance cadence is stable.
+\item \textbf{Level 4 -- Optimizing}: program uses incident learning and metrics to continuously improve controls.
+\end{itemize}
+
+Most institutions can reach Level 2 quickly if they prioritize schema standardization, release gates, and incident playbooks.
+
+\subsection{Cost-benefit framing}
+
+Short-term costs include tooling integration, documentation effort, reviewer training, and governance time. Benefits include reduced rework, lower incident severity, faster audit response, and stronger legal defensibility. Over time, mature programs reduce total cost by preventing expensive late-stage failures and regulatory disruptions.
+
+\subsection{Capability sequencing strategy}
+
+A practical sequencing strategy:
+\begin{enumerate}
+\item Establish artifact schemas and ownership.
+\item Implement gate automation and manifest integrity checks.
+\item Launch monitoring and incident runbooks.
+\item Expand fairness and robustness depth.
+\item Institutionalize quarterly assurance and control updates.
+\end{enumerate}
+
+This sequence yields early risk reduction while preserving delivery momentum.
+
+\subsection{Metrics for maturity progression}
+
+Progress metrics should include:
+\begin{itemize}
+\item Percentage of releases with complete artifact packs.
+\item Percentage of blocker risks resolved before release.
+\item Incident recurrence rate after corrective actions.
+\item Average time to retrieve complete audit evidence.
+\item Stability of subgroup outcomes over time.
+\end{itemize}
+
+Maturity should be evaluated by control execution quality, not presentation quality.
+
+\begin{table}[htbp]
+\caption{Maturity-Level Operational Characteristics}
+\label{tab:maturity_levels_extended}
+\centering
+\footnotesize
+\begin{tabular}{p{1.0cm}p{2.1cm}p{2.6cm}p{1.8cm}}
+\toprule
+Level & Governance State & Technical State & Release Risk \\
+\midrule
+L0 & Informal ownership & Fragmented metrics & Very high \\
+L1 & Basic documentation & Partial evaluations & High \\
+L2 & Enforced gate policy & Stable monitoring + incident flow & Moderate \\
+L3 & Cross-functional cadence & Automated controls + reproducibility & Lower \\
+L4 & Continuous improvement culture & Preventive control optimization & Managed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Comprehensive Evidence Field Dictionary}
+
+This dictionary provides a practical field-level reference for building complete evidence packs. Teams can adapt field names to local systems, but semantic meaning should remain stable across versions.
+
+\subsection{AIA field dictionary}
+
+\begin{itemize}
+\item \texttt{system\_id}: globally unique identifier.
+\item \texttt{system\_name}: human-readable system label.
+\item \texttt{owner\_org}: primary organization entity.
+\item \texttt{intended\_use}: bounded positive use statement.
+\item \texttt{forbidden\_use}: disallowed scenarios.
+\item \texttt{decision\_context}: business process location.
+\item \texttt{affected\_groups}: directly and indirectly affected populations.
+\item \texttt{risk\_taxonomy}: categorized harm hypotheses.
+\item \texttt{control\_set}: linked controls by risk.
+\item \texttt{residual\_risk}: unresolved risk statements.
+\item \texttt{acceptance\_owner}: role that accepted residual risk.
+\item \texttt{acceptance\_expiry}: date requiring re-approval.
+\item \texttt{monitoring\_assumptions}: expected drift and alert boundaries.
+\item \texttt{incident\_protocol\_ref}: reference to incident workflow.
+\item \texttt{review\_history}: prior revisions and approvals.
+\end{itemize}
+
+\subsection{Datasheet field dictionary}
+
+\begin{itemize}
+\item \texttt{dataset\_name}: canonical dataset label.
+\item \texttt{dataset\_version}: immutable dataset version.
+\item \texttt{generation\_method}: collection or synthesis process.
+\item \texttt{time\_coverage}: represented time horizon.
+\item \texttt{geographic\_scope}: regional representativeness.
+\item \texttt{feature\_list}: fields and data types.
+\item \texttt{label\_definition}: target variable semantics.
+\item \texttt{label\_source}: provenance and adjudication method.
+\item \texttt{missingness\_profile}: per-feature missing rates.
+\item \texttt{imputation\_policy}: missing-data handling.
+\item \texttt{protected\_attribute\_policy}: collection/use restrictions.
+\item \texttt{known\_biases}: documented representational risks.
+\item \texttt{recommended\_uses}: approved use contexts.
+\item \texttt{prohibited\_uses}: restricted contexts.
+\item \texttt{retention\_policy\_ref}: storage and deletion rules.
+\end{itemize}
+
+\subsection{Model card field dictionary}
+
+\begin{itemize}
+\item \texttt{model\_name}: model label.
+\item \texttt{model\_version}: immutable build version.
+\item \texttt{training\_objective}: optimized objective function.
+\item \texttt{algorithm\_family}: model class and assumptions.
+\item \texttt{feature\_pipeline\_version}: preprocessing lineage.
+\item \texttt{train\_split\_description}: data partition strategy.
+\item \texttt{validation\_protocol}: tuning and evaluation approach.
+\item \texttt{performance\_summary}: global metric outcomes.
+\item \texttt{threshold\_policy}: selected operating threshold and rationale.
+\item \texttt{fairness\_summary}: subgroup results and concerns.
+\item \texttt{calibration\_summary}: probability reliability findings.
+\item \texttt{robustness\_summary}: stress-test outcomes.
+\item \texttt{monitoring\_requirements}: required production checks.
+\item \texttt{deployment\_constraints}: limitations and blockers.
+\item \texttt{contact\_owner}: accountable maintainer.
+\end{itemize}
+
+\subsection{Evaluation and audit field dictionary}
+
+\begin{itemize}
+\item \texttt{evaluation\_run\_id}: run identifier.
+\item \texttt{code\_commit}: source version hash.
+\item \texttt{data\_snapshot\_id}: dataset snapshot reference.
+\item \texttt{seed\_value}: reproducibility seed.
+\item \texttt{auroc}: ranking discrimination score.
+\item \texttt{average\_precision}: PR summary score.
+\item \texttt{brier\_score}: probability quality score.
+\item \texttt{ece}: calibration error estimate.
+\item \texttt{threshold}: operating decision cutoff.
+\item \texttt{tp}, \texttt{fp}, \texttt{tn}, \texttt{fn}: confusion counts.
+\item \texttt{subgroup\_metrics}: fairness metric map.
+\item \texttt{mitigation\_method}: post-processing or reweighting approach.
+\item \texttt{tradeoff\_summary}: improvements and degradations.
+\item \texttt{release\_recommendation}: go/no-go decision.
+\item \texttt{reviewer\_signoff}: approved reviewer identity and time.
+\end{itemize}
+
+\subsection{Monitoring and incident field dictionary}
+
+\begin{itemize}
+\item \texttt{monitoring\_window}: time range covered.
+\item \texttt{feature\_drift\_ks}: KS drift statistic per feature.
+\item \texttt{feature\_drift\_psi}: PSI drift statistic per feature.
+\item \texttt{selection\_rate\_trend}: subgroup selection trajectory.
+\item \texttt{alert\_id}: unique alert identifier.
+\item \texttt{alert\_severity}: triage class.
+\item \texttt{alert\_status}: open, contained, resolved, verified.
+\item \texttt{incident\_id}: linked incident ticket.
+\item \texttt{containment\_action}: immediate risk-reduction action.
+\item \texttt{root\_cause\_class}: data, model, process, governance.
+\item \texttt{corrective\_action\_id}: remediation work item.
+\item \texttt{verification\_evidence}: proof remediation worked.
+\item \texttt{closure\_decision}: closure rationale and approver.
+\item \texttt{reopen\_criteria}: explicit conditions for reopening.
+\item \texttt{postmortem\_link}: lessons-learned reference.
+\end{itemize}
+
+\subsection{Governance and integrity field dictionary}
+
+\begin{itemize}
+\item \texttt{decision\_log\_id}: governance decision identifier.
+\item \texttt{decision\_domain}: release, policy, incident, audit.
+\item \texttt{raci\_activity}: mapped governance activity.
+\item \texttt{accountable\_role}: final decision authority.
+\item \texttt{responsible\_role}: execution role.
+\item \texttt{consulted\_roles}: required consultation parties.
+\item \texttt{informed\_roles}: required notification parties.
+\item \texttt{manifest\_version}: artifact integrity manifest version.
+\item \texttt{artifact\_path}: canonical storage path.
+\item \texttt{sha256}: integrity checksum.
+\item \texttt{approval\_signature}: approval evidence token.
+\item \texttt{approval\_timestamp}: formal sign-off time.
+\item \texttt{retention\_class}: storage lifecycle category.
+\item \texttt{deletion\_event\_id}: controlled deletion record.
+\item \texttt{audit\_trace\_id}: chain identifier for audits.
+\end{itemize}
+
+\section{Extended Practical Guidance for Course and Institutional Use}
+
+This project can be used in both academic and institutional settings as a complete accountability engineering blueprint. In academic settings, instructors can assign different teams to own different artifact families, then run integrated review exercises that simulate real governance. In institutional settings, teams can adopt the schemas and runbooks incrementally, starting with release gates and monitoring before expanding to full lifecycle governance.
+
+\subsection{Suggested course deployment sequence}
+
+For course delivery, a practical sequence is:
+\begin{enumerate}
+\item Week 1-2: legal hook interpretation and risk taxonomy design.
+\item Week 3-4: data documentation and model card drafting.
+\item Week 5-6: fairness and robustness evaluation with trade-off discussion.
+\item Week 7: monitoring and incident workflow exercise.
+\item Week 8: governance panel simulation and release decision memo.
+\end{enumerate}
+
+This sequence forces students to connect ethical principles with operational decisions.
+
+\subsection{Suggested institutional pilot sequence}
+
+For institutional pilots, begin with one bounded system, one governance forum, and one stable artifact schema library. Pilot goals should include complete release evidence, alert triage discipline, and documented incident closure. After two or three successful cycles, expand scope to additional models and integrate controls into standard delivery workflows.
+
+\subsection{Evidence quality scoring rubric}
+
+Institutions can score artifact quality across five dimensions:
+\begin{itemize}
+\item \textbf{Completeness}: required fields present and populated.
+\item \textbf{Clarity}: statements are specific and operational.
+\item \textbf{Integrity}: versions and hashes are verifiable.
+\item \textbf{Recency}: artifacts reflect current system state.
+\item \textbf{Decision relevance}: content supports real release decisions.
+\end{itemize}
+
+Scoring artifacts this way improves consistency and reduces audit preparation burden.
+
+\subsection{What ``complete'' means in accountability practice}
+
+In this report, complete does not mean perfect prediction performance. It means the system is fully governed: obligations are translated into controls, controls are executed and evidenced, unresolved risks are surfaced and owned, incidents are handled with discipline, and deployment decisions follow precommitted policy. This is the practical meaning of accountability-by-design.
 
 \begin{thebibliography}{00}
 \bibitem{eu_ai_act} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024.
