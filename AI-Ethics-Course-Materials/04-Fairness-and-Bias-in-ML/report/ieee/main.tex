@@ -1116,6 +1116,54 @@ Manage & Mitigation selection, monitoring, and incident response \\
 \item Conduct annual governance reviews
 \end{itemize}
 
+\section{Extended mitigation playbook}
+
+This appendix expands mitigation tactics into more concrete action items. It is intended as a checklist that can be adapted to different domains.
+
+\subsection*{Pre-processing actions}
+\begin{itemize}[leftmargin=*]
+\item Audit data sources for representation gaps and missing groups.
+\item Perform targeted data collection to correct under-coverage.
+\item Evaluate measurement error rates by group.
+\item Standardize labeling protocols and verify inter-annotator agreement.
+\item Reweight or resample to mitigate extreme class imbalance.
+\item Remove or transform known proxy variables when justified.
+\item Document any imputation or cleaning rules that may shift distributions.
+\item Version datasets and track changes over time.
+\end{itemize}
+
+\subsection*{In-processing actions}
+\begin{itemize}[leftmargin=*]
+\item Add fairness penalties to reduce TPR or FPR gaps.
+\item Use constrained optimization to enforce parity targets.
+\item Calibrate model scores using group-aware techniques.
+\item Compare multiple model classes for stability of fairness metrics.
+\item Track hyperparameter sensitivity of fairness outcomes.
+\item Validate robustness under synthetic bias perturbations.
+\item Use interpretable models where appropriate for transparency.
+\end{itemize}
+
+\subsection*{Post-processing actions}
+\begin{itemize}[leftmargin=*]
+\item Evaluate group-conditional thresholds and document trade-offs.
+\item Use randomized decision rules when parity cannot be met deterministically.
+\item Apply score binning to reduce instability near cutoffs.
+\item Monitor post-processing impacts on downstream stakeholders.
+\item Provide explicit justification for any differential treatment.
+\end{itemize}
+
+\subsection*{Governance actions}
+\begin{itemize}[leftmargin=*]
+\item Establish fairness policy targets and review cadence.
+\item Require sign-off for changes to data, model, or thresholds.
+\item Publish model cards, datasheets, and impact assessments.
+\item Maintain an escalation path for incident response.
+\item Provide training for decision-makers on model limitations.
+\item Define recourse, appeals, and override procedures.
+\item Track feedback and complaints from affected groups.
+\item Conduct periodic independent audits where feasible.
+\end{itemize}
+
 \section{Extended concept notes}
 
 \subsection*{Independence, separation, and sufficiency}

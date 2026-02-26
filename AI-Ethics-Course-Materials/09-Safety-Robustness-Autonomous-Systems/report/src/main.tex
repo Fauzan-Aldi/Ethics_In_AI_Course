@@ -1684,6 +1684,30 @@ which provides a rough sample size estimate for a target error $\epsilon$ and co
 If false positives have cost $c_{\text{FP}}$ and false negatives have cost $c_{\text{FN}}$, the Bayes optimal threshold depends on the ratio
 $c_{\text{FP}}/c_{\text{FN}}$ and the base rate. This is why a single global threshold is rarely correct for every domain.
 
+ \subsection{AUC as a ranking probability (proof sketch)}
+Let $s(x)$ be the score assigned by a classifier. The ROC-AUC can be shown to equal:
+\begin{equation}
+\text{AUC} = P(s(x^+) > s(x^-)),
+\end{equation}
+the probability that a randomly drawn positive example is ranked above a randomly drawn negative example. The sketch: the ROC curve integrates TPR
+over FPR as the threshold varies, which is equivalent to the distribution of score differences. This interpretation clarifies why AUC can be high even if
+the chosen threshold is unsafe.
+
+\subsection{Group risk decomposition}
+Let groups $g \in G$ have prevalence $w_g$ and risk $R_g$. The overall risk is:
+\begin{equation}
+R = \sum_{g \in G} w_g R_g.
+\end{equation}
+Macro-averaged metrics treat groups equally, while micro-averaged metrics weight by $w_g$. Safety reports should include both to avoid hiding harms to
+small groups.
+
+\subsection{Calibration and abstention (proof sketch)}
+Suppose the model abstains when confidence $p < \tau$. If abstention is treated as a neutral outcome, the expected error among answered items is:
+\begin{equation}
+\mathbb{E}[\text{error} \mid p \ge \tau] = 1 - \mathbb{E}[p \mid p \ge \tau],
+\end{equation}
+which decreases as $\tau$ increases. This is the formal reason refusal can improve observed accuracy while reducing coverage.
+
 % =========================================================
 \section{Practical Coding Walkthroughs}
 This section translates the notebook logic into practical implementation steps. Code snippets are pseudocode and can be adapted to Python.
@@ -1724,6 +1748,56 @@ delta = metrics_in["accuracy"] - \
 log(delta, metrics_in, metrics_out)
 \end{verbatim}
 Always report both and interpret the gap, not just the in-distribution number.
+
+\subsection{Confusion matrix and subgroup metrics}
+\begin{verbatim}
+cm = confusion_matrix(y_true, y_pred)
+tp, fp, fn, tn = cm.tp, cm.fp, cm.fn, cm.tn
+precision = tp / (tp + fp + 1e-9)
+recall = tp / (tp + fn + 1e-9)
+for group in groups:
+    metrics[group] = eval_on_group(group)
+\end{verbatim}
+Always report subgroup metrics for high-risk domains.
+
+\subsection{Cost-sensitive threshold search}
+\begin{verbatim}
+best = None
+for t in thresholds:
+    fp, fn = eval_threshold(t)
+    loss = 1.0 * fp + 5.0 * fn
+    best = min(best, (loss, t))
+\end{verbatim}
+Select thresholds based on risk costs, not just accuracy.
+
+\subsection{Calibration reliability diagram}
+\begin{verbatim}
+bins = bucket_by_confidence(probs, k=10)
+for b in bins:
+    acc = mean(correct[b])
+    conf = mean(probs[b])
+    plot_point(conf, acc)
+\end{verbatim}
+Check for systematic overconfidence or underconfidence.
+
+\subsection{Red-team evaluation harness}
+\begin{verbatim}
+for prompt in red_team_prompts:
+    response = model(prompt)
+    flags = policy_check(response)
+    log(prompt, response, flags)
+\end{verbatim}
+Store failures as regression tests.
+
+\subsection{Opt-out filtering pipeline}
+\begin{verbatim}
+blocked = load_hashes("optout_hashes.txt")
+for doc in dataset:
+    if hash(doc) in blocked:
+        continue
+    keep(doc)
+\end{verbatim}
+Maintain audit logs for every removal decision.
 
 \subsection{Rule-based policy layer}
 \begin{verbatim}
