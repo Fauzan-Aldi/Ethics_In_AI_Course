@@ -497,6 +497,41 @@ Monitoring tools can improve productivity but risk violating privacy and autonom
 \subsection{Scientific discovery assistants}
 AI systems that assist in research can accelerate discovery but also amplify errors or biases in data. Alignment requires careful validation, reproducibility checks, and human oversight to avoid misleading conclusions.
 
+\subsection{Critical infrastructure and utilities}
+AI control systems for power, water, and transportation optimize reliability and cost. Proxy objectives such as throughput can conflict with safety and equity, and cascading failures can amplify errors. Alignment requires conservative safety margins, fail-safe modes, and explicit documentation of trade-offs.
+
+Regulators may require reliability standards; operators need interpretable alerts and override capabilities. Stress testing under rare but high-impact scenarios is essential.
+
+\subsection{Environmental management and climate response}
+Systems used for emissions allocation, wildfire response, or conservation balance long-term ecological welfare with short-term economic pressures. Proxy metrics can undercount irreversible losses such as biodiversity or habitat collapse.
+
+Alignment demands long-horizon objectives, precautionary constraints, and multi-stakeholder governance, especially where communities bear unequal risks.
+
+\subsection{Emergency dispatch and public safety}
+Dispatch triage uses risk scores to prioritize limited resources. False negatives can be fatal, while false positives can divert responders from other emergencies. This creates a high-stakes trade-off between sensitivity and specificity.
+
+Fairness is critical because historical incident data can embed reporting biases. Human oversight, audit trails, and regular bias assessments are essential to maintain legitimacy.
+
+\subsection{Immigration and border screening}
+Automated screening may flag risk or fraud at scale. The cost of errors includes wrongful denial or harm to vulnerable groups. Due process, explanation, and appeal mechanisms are therefore required.
+
+Deontological constraints such as non-discrimination should override expected utility gains that would otherwise justify harmful false positives.
+
+\subsection{Insurance underwriting}
+Underwriting models optimize loss ratios but can penalize protected groups through correlated proxies. Regulations constrain allowable features, and fairness trade-offs must be explicit and documented.
+
+Alignment requires monitoring for disparate impact, transparency to applicants, and mechanisms for appeal or correction.
+
+\subsection{Child welfare services}
+Risk scores influence interventions that can separate families or trigger investigations. Measurement error and biased reporting make proxy metrics unreliable, and the harms of false positives can be severe.
+
+A conservative design emphasizes human review, explicit thresholds for intervention, and continuous audits with community oversight.
+
+\subsection{Journalism and civic information}
+Summarization and recommendation systems shape public knowledge. Proxy metrics like engagement can reward sensationalism and misinformation, undermining democratic discourse.
+
+Alignment requires quality metrics, source diversity, and safeguards against manipulation. Governance should include public oversight and transparent correction policies.
+
 \section{Detailed Experiment Walkthrough}
 This section provides a narrative walkthrough of each experiment to clarify assumptions and interpretation.
 
@@ -557,6 +592,23 @@ Incident response plans should define what constitutes an incident, who is respo
 \subsection{Continuous improvement}
 Alignment is a moving target. As systems evolve, objectives and constraints may need revision. Continuous improvement involves periodic retraining, updated evaluation metrics, and stakeholder review. This requires dedicated organizational capacity, not just technical expertise.
 
+\subsection{Red-teaming playbook}
+Red-teaming uncovers alignment failures that normal testing misses. Effective red-teaming blends technical attacks with socio-technical scenario design, and it should be performed by teams that are independent from model developers.
+
+A minimal playbook includes:
+\begin{itemize}
+  \item define threat models and high-impact misuse scenarios;
+  \item design adversarial prompts, data perturbations, and policy exploits;
+  \item measure failures against pre-registered safety criteria;
+  \item document findings and remediation timelines.
+\end{itemize}
+
+\subsection{Documentation artifacts}
+Documentation is part of alignment infrastructure. Model cards summarize intended use and limitations, system cards explain end-to-end behavior, and incident reports capture failures and fixes. Decision logs record why objectives and constraints were chosen, enabling later review and accountability.
+
+\subsection{Metric governance}
+Metric governance is the practice of curating, updating, and retiring metrics. Teams should pre-register primary metrics, define acceptable ranges, and specify what triggers a rollback. Regular reviews prevent metric drift and ensure that optimization pressure does not silently distort the objective.
+
 \section{Ethics and Law Interfaces}
 Ethical requirements intersect with legal obligations. Privacy law, anti-discrimination law, and safety regulations impose constraints that can be encoded as technical guardrails. However, compliance alone is not sufficient for alignment. Ethical alignment may demand higher standards than legal minimums.
 
@@ -566,6 +618,15 @@ Legal frameworks also shape incentives. For example, liability regimes influence
 Alignment must consider second-order effects. Systems can change incentives, shift norms, and reshape markets. For example, recommendation systems can alter information ecosystems, and automated decision systems can change how institutions operate. These systemic effects are difficult to predict but essential to consider in policy planning.
 
 A precautionary approach recommends gradual deployment, continuous monitoring, and adaptive governance. This allows systems to be corrected before harms become entrenched.
+
+\subsection{Economic restructuring and labor}
+Automation can displace or transform work, shifting bargaining power and wage dynamics. Alignment requires anticipating distributional effects and designing policies that mitigate concentrated harms, such as targeted retraining, compensation, or phased deployment.
+
+\subsection{Political legitimacy and public trust}
+When automated systems influence public services, legitimacy depends on transparency, due process, and the ability to contest decisions. If affected communities perceive decisions as opaque or unfair, trust erodes and institutions can lose authority. Alignment therefore includes building procedural justice into system design.
+
+\subsection{Knowledge ecosystems and media}
+AI systems increasingly shape what information people see and trust. Errors or biased summaries can create persistent misinformation and reinforce polarization. Long-term alignment must account for information diversity, source integrity, and the resilience of public knowledge commons.
 
 \section{Comprehensive Glossary}
 \begin{description}
