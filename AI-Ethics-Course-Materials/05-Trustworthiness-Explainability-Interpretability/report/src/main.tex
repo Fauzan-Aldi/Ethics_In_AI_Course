@@ -1211,6 +1211,195 @@ This template can be used as a structured report outline for students or auditor
 
 \newpage
 
+\section{34. Worked examples and mini case studies (step-by-step)}
+This section provides concrete worked examples that mirror the notebook but are explained in a reusable, educational format.
+
+\subsection{Worked example A: two-feature linear model (SHAP by hand)}
+Consider a linear model $f(x) = w_0 + w_1 x_1 + w_2 x_2$ and a baseline $x^{(0)}$. For linear models, SHAP values can be derived directly:
+\begin{equation}
+\phi_1 = w_1 (x_1 - x^{(0)}_1), \quad \phi_2 = w_2 (x_2 - x^{(0)}_2)
+\end{equation}
+The explanation is fully determined by the coefficients and the baseline. This illustrates two key ideas:
+\begin{itemize}[nosep]
+\item SHAP depends on the baseline (or background distribution).
+\item Attributions in linear models are stable because the model is additive.
+\end{itemize}
+If the baseline changes, the attributions change even though the model did not. This is the simplest illustration of distribution dependence.
+
+\subsection{Worked example B: LIME as weighted least squares}
+Suppose we want to explain a single instance $x$ using LIME. LIME generates perturbed samples $z_i$ near $x$, assigns weights $\pi_x(z_i)$ based on distance, and fits a sparse surrogate $g$ by solving:
+\begin{equation}
+\arg\min_g \sum_i \pi_x(z_i)\big(f(z_i) - g(z_i)\big)^2 + \Omega(g)
+\end{equation}
+If $\Omega(g)$ is an $L_1$ penalty, the solution is sparse. The key educational point is that this is a \emph{local regression}, and its quality depends on the sampling distribution. A high local $R^2$ indicates fidelity; a low $R^2$ means the explanation is unreliable.
+
+\subsection{Worked example C: local-to-global failure}
+Imagine two subgroups, A and B. For A, the model relies mostly on feature $x_1$. For B, the model relies mostly on $x_2$. If we compute SHAP explanations only for subgroup A (for example because those are the errors), then aggregate them, we will incorrectly conclude that $x_1$ is globally dominant. The fix is to stratify and report subgroup-specific summaries.
+
+\subsection{Worked example D: causal vs observational}
+Consider a simple confounding SCM: $Z \rightarrow X$ and $Z \rightarrow Y$. Observationally, $X$ and $Y$ are correlated. Intervening on $X$ while holding $Z$ fixed does not change $Y$, which means the causal effect is zero. This illustrates why attribution methods should not be interpreted as causal without additional assumptions.
+
+\subsection{Worked example E: trust calibration}
+Suppose an AI is correct 80\% of the time. A user without explanations accepts AI outputs 75\% of the time. With explanations, acceptance increases to 95\%. If the error rate does not change, the explanation increased misuse: the user now accepts more wrong answers. The explanation looks helpful but reduces calibrated reliance. This is a minimal example of trust theater.
+
+\newpage
+
+\section{35. Deeper math and proof sketches}
+This section provides concise mathematical foundations for key methods. The goal is to strengthen conceptual understanding, not to provide full proofs.
+
+\subsection{Shapley values and SHAP}
+Given a model $f$ and a set of features $N$, the Shapley value for feature $i$ is:
+\begin{equation}
+\phi_i(f) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(|N|-|S|-1)!}{|N|!}
+\big(f_{S \cup \{i\}}(x) - f_S(x)\big)
+\end{equation}
+This value satisfies four axioms: efficiency, symmetry, dummy, and additivity. SHAP adapts this to ML by defining $f_S(x)$ using conditional or marginal expectations over missing features. The choice of expectation determines the explanation semantics.
+
+\subsection{Kernel SHAP weights}
+Kernel SHAP approximates the Shapley values by weighting coalitions:
+\begin{equation}
+w(S) = \frac{(|N|-1)}{\binom{|N|}{|S|}\,|S|(|N|-|S|)}
+\end{equation}
+This weighting recovers the Shapley solution in expectation when the linear regression is solved on the masked samples.
+
+\subsection{Proof sketch: linear models yield linear attributions}
+For linear $f(x)$ and additive features, the Shapley value reduces to the coefficient times the deviation from baseline. The proof uses linearity and the symmetry axiom. Each feature's marginal contribution is constant across coalitions because adding $x_i$ always changes the output by $w_i(x_i - x_i^{(0)})$. Summing weighted contributions yields the simple closed form.
+
+\subsection{LIME as a regularized estimator}
+The LIME objective is a weighted least squares with a regularizer. If $\Omega(g)$ is convex, the solution is unique and stable; if the weights $\pi_x$ are too concentrated, the estimator becomes high variance. This explains why LIME can be unstable for small neighborhoods or small sample sizes.
+
+\subsection{Conditional vs marginal SHAP}
+When features are correlated, conditional expectations respect feature dependencies while marginal expectations break them. Conditional SHAP is more faithful to the data distribution but less aligned with interventional semantics. Marginal SHAP is closer to an intervention but can generate unrealistic imputations. This tradeoff is the mathematical core of the ``correlation ambiguity'' problem.
+
+\subsection{A simple stability bound (informal)}
+If an explanation method is Lipschitz continuous with constant $L$ and the input perturbation is bounded by $\epsilon$, then the explanation change is bounded by $L\epsilon$. Instability arises when the method has a large effective $L$ (e.g., due to sharp kernels or poorly conditioned regressions). This is why stability tests are essential in practice.
+
+\newpage
+
+\section{36. Practical coding walkthroughs (aligned with the notebook)}
+This section provides concrete code patterns for reproducing the main figures and evaluation steps. All outputs should be saved to \path{report/figs/}.
+
+\subsection{Step 1: project paths and reproducibility}
+\begin{lstlisting}
+import os, random, numpy as np
+import torch
+
+SEED = 7
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
+figdir = os.path.abspath("../report/figs")
+os.makedirs(figdir, exist_ok=True)
+\end{lstlisting}
+
+\subsection{Step 2: SHAP summary and stability}
+\begin{lstlisting}
+import shap
+
+explainer = shap.Explainer(model, background)
+shap_values = explainer(X_test)
+
+shap.summary_plot(shap_values, X_test, show=False)
+plt.savefig(os.path.join(figdir, "shap_beeswarm.png"), dpi=200)
+\end{lstlisting}
+To test stability, repeat with multiple backgrounds and compute rank correlations of absolute attributions.
+
+\subsection{Step 3: LIME explanation and OOD check}
+\begin{lstlisting}
+from lime.lime_tabular import LimeTabularExplainer
+
+lime = LimeTabularExplainer(
+    training_data=X_train,
+    feature_names=feature_names,
+    class_names=["malignant", "benign"],
+    mode="classification"
+)
+exp = lime.explain_instance(x0, model.predict_proba, num_features=8)
+fig = exp.as_pyplot_figure()
+fig.savefig(os.path.join(figdir, "lime_bar_chart.png"), dpi=200)
+\end{lstlisting}
+Compute a histogram of distances between LIME perturbations and real data points to detect OOD sampling.
+
+\subsection{Step 4: subgroup analysis}
+\begin{lstlisting}
+subgroup_a = X_test[mask_a]
+subgroup_b = X_test[mask_b]
+
+shap_a = explainer(subgroup_a)
+shap_b = explainer(subgroup_b)
+
+mean_a = np.mean(np.abs(shap_a.values), axis=0)
+mean_b = np.mean(np.abs(shap_b.values), axis=0)
+\end{lstlisting}
+Plot the resulting heatmap to reveal heterogeneity.
+
+\subsection{Step 5: causal SCM simulation}
+\begin{lstlisting}
+z = np.random.normal(size=n)
+x = z + np.random.normal(size=n)
+y = z + np.random.normal(size=n)
+
+obs = np.mean(y[x > np.quantile(x, 0.8)])
+do_x = 2.0
+y_do = z + np.random.normal(size=n)
+\end{lstlisting}
+Compare $E[Y|X]$ and $E[Y|do(X)]$ to show divergence.
+
+\subsection{Step 6: attention and ablation}
+\begin{lstlisting}
+base_prob = model.predict_proba(x)[1]
+for i in range(len(tokens)):
+    x_ablated = ablate_token(x, i)
+    p = model.predict_proba(x_ablated)[1]
+    delta = base_prob - p
+\end{lstlisting}
+Plot the deltas as a token influence bar chart and compare to attention weights.
+
+\newpage
+
+\section{37. Domain-specific material (health, finance, NLP, vision)}
+This section provides domain-specific guidance grounded in the report's epistemic principles.
+
+\subsection{Health: clinical risk prediction}
+Clinical models face high stakes and complex causal structures. A robust explainability plan should include:
+\begin{itemize}[nosep]
+\item calibrated reliance studies with clinicians,
+\item subgroup audits by site, age, and sex,
+\item feasibility constraints on recourse (e.g., lab values cannot be changed directly),
+\item explicit statements that SHAP/LIME are model-facing, not causal.
+\end{itemize}
+Explanations should be coupled with uncertainty estimates and a deferral protocol.
+
+\subsection{Finance: credit and lending}
+Regulatory requirements often demand explanations for adverse decisions. A defensible approach should:
+\begin{itemize}[nosep]
+\item document proxy audits for protected attributes,
+\item provide actionable recourse with feasible constraints,
+\item maintain audit logs and versioned explanations.
+\end{itemize}
+Counterfactual suggestions should be checked for actionability and fairness.
+
+\subsection{NLP: text classification and moderation}
+Text models are sensitive to tokenization and context. Recommended practices:
+\begin{itemize}[nosep]
+\item pair token attributions with ablation tests,
+\item test adversarial paraphrases to assess stability,
+\item avoid equating attention with explanation without intervention tests.
+\end{itemize}
+Explanations should highlight uncertainty when the input is out-of-distribution or ambiguous.
+
+\subsection{Vision: medical imaging and surveillance}
+Visual explanations can create strong but misleading narratives. Recommended practices:
+\begin{itemize}[nosep]
+\item use multiple saliency methods and compare them,
+\item validate with occlusion and counterfactual editing,
+\item enforce domain alignment (e.g., clinically relevant regions).
+\end{itemize}
+Avoid presenting heatmaps as causal evidence unless validated by intervention tests.
+
+\newpage
+
 \appendices
 
 \section{Glossary of key terms}
