@@ -17,6 +17,7 @@ This topic is a complete, reproducible mini project on the macroeconomic, labor,
     AI_at_Scale_Assignment.ipynb
     requirements.txt
     data/
+    src/
     outputs/
   report/
     AI_at_Scale_Report.tex
