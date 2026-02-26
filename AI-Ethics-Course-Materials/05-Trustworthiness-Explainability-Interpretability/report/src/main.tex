@@ -840,6 +840,201 @@ Reports should separate empirical results (what was observed) from normative cla
 
 \newpage
 
+\section{21. Counterfactual explanations and recourse (expanded)}
+Counterfactual explanations answer a contrastive question: ``What minimal change would have changed the prediction?'' They are closely tied to recourse, which focuses on feasible actions that a person or organization can take to obtain a different outcome. Unlike feature attributions, counterfactuals are inherently \emph{action-oriented} and therefore require explicit feasibility and ethics constraints.
+
+\subsection{Formal definition and optimization objective}
+A standard formulation defines a counterfactual $x^{*}$ as a minimal perturbation of an instance $x$ that changes the model's output to a desired target:
+\begin{equation}
+x^{*} = \arg\min_{x'} \; d(x, x') + \lambda \mathcal{L}(f(x'), y^{\text{target}})
+\end{equation}
+where $d(\cdot)$ is a distance or cost metric and $\mathcal{L}$ enforces the target prediction. This formulation makes explicit the tradeoff between proximity and validity. In practice, the choice of $d$ encodes a normative claim about what changes are acceptable.
+
+\subsection{Actionability and feasibility constraints}
+Counterfactuals must satisfy constraints to be meaningful:
+\begin{itemize}[nosep]
+\item \textbf{Immutable features:} Age or protected attributes should not be changed.
+\item \textbf{Directional constraints:} Some features can only increase (e.g., education years).
+\item \textbf{Domain constraints:} Feature values must remain within realistic ranges.
+\item \textbf{Causal constraints:} Changes should respect causal dependencies (e.g., income and occupation).
+\item \textbf{Cost constraints:} Some changes may be infeasible due to cost or time.
+\end{itemize}
+Without these constraints, counterfactuals can be numerically valid but ethically or physically impossible.
+
+\subsection{Evaluation metrics for counterfactual quality}
+Counterfactual methods should be evaluated on multiple dimensions, not just whether they flip the prediction. Table~\ref{tab:cf_metrics} summarizes common metrics.
+
+\begin{table}[H]
+\centering
+\caption{Counterfactual quality metrics and interpretation.}
+\label{tab:cf_metrics}
+\begin{tabular}{p{0.28\linewidth} p{0.66\linewidth}}
+\toprule
+Metric & Interpretation \\
+\midrule
+Validity & Does the counterfactual achieve the target prediction? \\
+Proximity & How small is the change relative to the original input? \\
+Sparsity & How many features need to change? \\
+Diversity & Are multiple distinct recourse options provided? \\
+Feasibility & Are changes within realistic and ethical constraints? \\
+Plausibility & Is the counterfactual likely under the data distribution? \\
+Actionability & Can a user or institution implement the changes? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Failure modes and reporting}
+Common failure modes include infeasible feature changes, counterfactuals that rely on proxies for protected attributes, and recourse suggestions that are inconsistent with domain rules. Reports should document feasibility constraints, causal assumptions, and a small set of human-reviewed examples.
+
+\newpage
+
+\section{22. Uncertainty, calibration, and selective prediction}
+Explainability is incomplete without uncertainty. Explanations that appear crisp but ignore uncertainty can drive overconfidence and misuse.
+
+\subsection{Why uncertainty is part of explanation}
+Uncertainty communicates the limits of a model's knowledge. When predictions are uncertain, explanations should be framed as tentative and should not be used as decisive evidence. This is especially important in high-stakes domains where false certainty can cause harm.
+
+\subsection{Calibration diagnostics}
+Calibration measures the alignment between predicted probabilities and empirical outcomes. Diagnostics include reliability diagrams and calibration error metrics. If a model is miscalibrated, explanations based on its probabilities can be misleading because the underlying confidence is unreliable.
+
+\subsection{Selective prediction and abstention}
+Selective prediction allows a model to abstain on uncertain cases. The key tradeoff is coverage (fraction of cases predicted) versus risk (error rate on predicted cases). Explanations for abstention should indicate which features or uncertainty signals triggered the deferral, ensuring that deferral itself is interpretable rather than opaque.
+
+\subsection{Distribution-free uncertainty}
+Conformal prediction provides prediction sets with guaranteed coverage under exchangeability assumptions. While conformal methods are not explanations in the classical sense, they provide actionable uncertainty bounds that can be reported alongside explanations, reducing overconfidence and improving calibrated reliance.
+
+\subsection{Reporting guidance}
+Reports should include calibration plots, abstention thresholds, and a narrative that links uncertainty to explanation scope. If uncertainty is high, explanations should be explicitly marked as tentative and not used for causal claims.
+
+\newpage
+
+\section{23. Robustness and distribution shift}
+Explainability methods assume a stable data distribution. When distributions shift, explanations can become unreliable even if accuracy drops only modestly.
+
+\subsection{Shift taxonomy}
+Common shifts include:
+\begin{itemize}[nosep]
+\item \textbf{Covariate shift:} $P(X)$ changes while $P(Y|X)$ remains stable.
+\item \textbf{Label shift:} $P(Y)$ changes while $P(X|Y)$ remains stable.
+\item \textbf{Concept drift:} $P(Y|X)$ changes due to evolving causal mechanisms.
+\end{itemize}
+Each type of shift has different implications for explainability. Covariate shift can invalidate local explanations, while concept drift undermines the model itself.
+
+\subsection{Stress testing protocol}
+A minimal robustness protocol includes:
+\begin{itemize}[nosep]
+\item simulate shifts by perturbing feature distributions,
+\item compare explanation stability across shifted and original distributions,
+\item identify features whose attributions change disproportionately.
+\end{itemize}
+Large attribution shifts without corresponding changes in prediction can signal explanation fragility.
+
+\subsection{Monitoring explanation drift}
+In deployment, monitor:
+\begin{itemize}[nosep]
+\item distributional drift in inputs,
+\item shifts in top-$k$ attribution ranks,
+\item changes in explanation variance for a fixed set of sentinel cases.
+\end{itemize}
+When drift exceeds thresholds, re-run the evaluation pipeline and re-validate explanations.
+
+\subsection{Reporting guidance}
+Reports should explicitly state whether explanations were computed under the same distribution as deployment, and should include a plan for re-validation under drift.
+
+\newpage
+
+\section{24. Explanations for text, vision, time series, and multimodal systems}
+The notebook focuses on tabular data, but explainability methods generalize with domain-specific caveats.
+
+\subsection{Text models}
+Token attributions (gradients, perturbation, or attention proxies) can be unstable due to subword tokenization and contextual embeddings. Explanations should be accompanied by perturbation tests that remove or replace tokens and quantify the change in output. For recourse, counterfactual text generation must enforce semantic and grammatical constraints to avoid unrealistic edits.
+
+\subsection{Vision models}
+Saliency maps and occlusion tests can highlight regions correlated with predictions, but they are sensitive to smoothing choices and adversarial patterns. A robust protocol includes occlusion sensitivity, counterfactual editing, and checks that highlighted regions align with domain knowledge (e.g., clinically relevant anatomy).
+
+\subsection{Time series}
+Time series explanations must respect temporal structure. Window-based attributions should be validated by temporal ablations (removing or masking segments) and by frequency-domain perturbations when relevant (e.g., in sensor signals). Attribution aggregation across time should consider whether explanations are local or global over the sequence.
+
+\subsection{Multimodal systems}
+Multimodal systems can hide spurious reliance on one modality. Explanations should therefore include cross-modal ablations (e.g., remove text while keeping image) to test which modalities drive predictions. Aggregated explanations should separate modality-specific contributions.
+
+\newpage
+
+\section{25. Explanation delivery and interface design}
+An explanation is not only a computation but also a communication artifact. Poor presentation can negate epistemic value even if the underlying method is sound.
+
+\subsection{Layered explanations}
+Provide explanations at multiple depths:
+\begin{itemize}[nosep]
+\item a short, human-readable summary,
+\item a detailed quantitative view (attributions, stability metrics),
+\item an audit trail linking to model and explainer versions.
+\end{itemize}
+This layered approach serves both end users and auditors without conflating their needs.
+
+\subsection{Visualization principles}
+Explanations should avoid visual bias and misinterpretation. Practical rules include:
+\begin{itemize}[nosep]
+\item use consistent scales and ordering across plots,
+\item annotate that attributions are model-facing, not causal,
+\item avoid overly saturated colors that imply certainty,
+\item show uncertainty or stability ranges when possible.
+\end{itemize}
+
+\subsection{Communicating uncertainty and limits}
+Every explanation should include a short statement of its scope and failure modes. For example: ``This attribution reflects the model's behavior on the training distribution. It may not hold under drift.'' This reduces over-trust and aligns user expectations with epistemic limits.
+
+\subsection{UI pitfalls and fixes}
+Table~\ref{tab:ui_pitfalls} summarizes common interface pitfalls.
+\begin{table}[H]
+\centering
+\caption{Common explanation UI pitfalls and mitigations.}
+\label{tab:ui_pitfalls}
+\begin{tabular}{p{0.42\linewidth} p{0.5\linewidth}}
+\toprule
+Pitfall & Mitigation \\
+\midrule
+Single, fixed explanation view & Provide layered views and optional detail. \\
+No uncertainty cues & Display stability or confidence bands. \\
+Overly technical jargon & Use short, plain-language summaries. \\
+No link to evidence & Link to metrics and test results. \\
+Static explanations under drift & Recompute explanations for sentinel cases. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\section{26. Cross-domain case studies (expanded)}
+This section maps the report's principles to three illustrative domains. The goal is not to claim domain expertise but to show how the epistemic framework adapts.
+
+\subsection{Clinical risk scoring}
+In clinical contexts, the explanandum is typically a risk prediction used to allocate limited resources. Explanations should prioritize calibrated reliance and must avoid implying that model-facing attributions are causal. A strong report includes subgroup audits (age, sex, site), recourse suggestions with feasibility constraints, and an explicit warning that counterfactuals do not substitute for causal medical evidence.
+
+\subsection{Credit and lending}
+In lending, explanations are used for compliance and contestability. A recourse-based explanation should provide feasible actions (e.g., reduce revolving utilization) rather than immutable traits. Proxy discrimination is a major risk; reports should document proxy tests and include audits that evaluate whether sensitive attributes influence outcomes indirectly.
+
+\subsection{Public sector decision support}
+When models are used in public sector settings (e.g., triage, benefits, or compliance), explanations are part of accountability. Here, the report must emphasize audit trails, versioning, and legal defensibility. Explanation outputs should be reproducible and accompanied by a clear statement of limitations and failure modes.
+
+\subsection{Education and hiring}
+In education or hiring, explanations must account for selection effects and feedback loops. For example, if a model predicts performance and influences admissions, the model alters the distribution it is trained on. Explanation pipelines should therefore include causal reasoning or at least explicit warnings about feedback-driven bias.
+
+\newpage
+
+\section{27. Open problems and research directions}
+Despite rapid progress, major open problems remain:
+\begin{itemize}[nosep]
+\item \textbf{Causal faithfulness:} connecting post-hoc explanations to causal mechanisms.
+\item \textbf{Scalable mechanistic interpretability:} interpreting large models without ad hoc probes.
+\item \textbf{Human-centered evaluation:} measuring calibrated reliance at scale.
+\item \textbf{Robustness under shift:} maintaining explanation validity as environments evolve.
+\item \textbf{Policy alignment:} translating technical evidence into compliance and contestability processes.
+\end{itemize}
+These gaps justify continued research and caution against treating any single method as a complete solution.
+
+\newpage
+
 \appendices
 
 \section{Glossary of key terms}
@@ -873,6 +1068,217 @@ For each deployment, produce a short report with:
 \item Evaluation tests performed and results.
 \item Known failure modes and scope limitations.
 \item Governance artifacts (model card, explainer card, versioned notebook).
+\end{itemize}
+
+
+
+\section{Worked example: hospital triage deployment}
+This appendix provides a narrative example of how the concepts above translate into a deployment plan. The setting is a hospital emergency department triage model that predicts the risk of pneumonia complications. The goal is not to propose a real clinical system but to make the structure of an explainability plan concrete.
+
+\subsection{Context and decision points}
+The model is used to rank patients for additional testing. The primary decision point is whether to order a chest X-ray and lab panel for borderline cases. The model does not make final decisions; clinicians remain responsible. The explanation plan must therefore support decision support, accountability, and contestability.
+
+\subsection{Explanation plan}
+The following explanations are provided:
+\begin{itemize}[nosep]
+\item \textbf{Local attributions:} For each patient, a ranked list of influential features from the logistic regression baseline (model-facing).
+\item \textbf{Counterfactual recourse:} A minimal feature change that would alter the predicted risk, subject to clinical feasibility constraints.
+\item \textbf{Global summaries:} Feature importance and subgroup stratification for audit reports.
+\item \textbf{Mechanistic checks:} Periodic internal tests that manipulate synthetic records to validate that known causal factors (e.g., oxygen saturation) affect outputs in the expected direction.
+\end{itemize}
+
+\subsection{Evaluation protocol}
+The evaluation plan mirrors the core report:
+\begin{itemize}[nosep]
+\item Faithfulness: deletion/insertion on the logistic regression model to confirm attribution sensitivity.
+\item Stability: seed and background checks for LIME/SHAP, along with near-neighbor invariance tests.
+\item Scope alignment: subgroup comparisons to detect heterogeneity in attribution patterns.
+\item Human factors: clinician simulation study measuring error detection, time to decision, and calibrated reliance.
+\end{itemize}
+
+\subsection{Governance and accountability}
+Every model version is linked to a specific explainer configuration and logged with a version hash. If a decision is contested, the audit trail includes: input features, model version, explanation output, and evaluation status (last stability and faithfulness check). This reduces ambiguity in accountability contexts.
+
+\section{Extended audit questionnaire}
+The questions below provide a practical checklist for reviewing an explainability report in high-stakes settings. A mature submission should be able to answer all questions with evidence rather than rhetoric.
+
+\begin{itemize}[nosep]
+\item What is the explanandum and who is the audience?
+\item Are explanations model-facing or world-facing, and is that distinction explicit?
+\item Which explanations are local and which are global? How was the global summary constructed?
+\item What is the background distribution used for SHAP, and why is it appropriate?
+\item How sensitive are SHAP results to background changes?
+\item What is the LIME neighborhood definition and sample size? Why is it defensible?
+\item What is the surrogate fidelity score, and how is it reported?
+\item Are perturbations out-of-distribution? How was this checked?
+\item Are explanation results stable across seeds?
+\item Are explanations consistent across subgroups or sites?
+\item Do explanations change under small, plausibly irrelevant perturbations?
+\item Are any features proxies for protected attributes?
+\item Are causal claims made? If so, what evidence supports them?
+\item Is recourse feasible, or does it violate constraints or causal structure?
+\item Is there a documented failure mode analysis?
+\item Was explanation gaming considered or tested?
+\item Is there a clear mapping from explanation outputs to operational decisions?
+\item Are human factors evaluated with calibrated reliance rather than satisfaction alone?
+\item Are placebo controls used in human studies?
+\item Is the system robust to distribution drift?
+\item Are explanation pipelines versioned and reproducible?
+\item Is there an incident response plan for contested decisions?
+\item Are all figures and metrics reproducible from code?
+\item Are the limitations stated clearly in the report?
+\end{itemize}
+
+\section{Example narrative for a single decision}
+The following paragraph illustrates how to present a local explanation without overstating causal claims. Consider a patient with borderline vital signs who receives a risk score of 0.62. The report states: "The model's prediction is influenced primarily by oxygen saturation, respiratory rate, and age. These attributions describe how the model computed its score under the current training distribution. They do not imply that changing age would causally alter risk." A counterfactual note may add: "If oxygen saturation were 4 points higher, the model would reduce its risk score below 0.5, holding other inputs fixed." This phrasing is explicit about model-facing claims and avoids causal overreach. If clinicians ask whether increasing oxygen saturation would causally lower risk, the report points to the causal evaluation section and the limits of observational attributions.
+
+
+\section{Extended human evaluation protocol}
+This appendix provides a more detailed human evaluation protocol suitable for high-stakes decision support. The goal is to measure whether explanations improve calibrated reliance rather than simply increasing subjective trust.
+
+\subsection{Study design}
+A minimal design includes three conditions: (1) model output only, (2) model output with explanations, and (3) placebo explanations. Participants complete a fixed set of cases with ground truth labels. The primary outcome is decision accuracy; secondary outcomes include time to decision and self-reported confidence. Calibration is computed by comparing confidence with correctness.
+
+\subsection{Measures}
+Key measures include:
+\begin{itemize}[nosep]
+\item \textbf{Decision accuracy:} fraction of correct decisions by participants.
+\item \textbf{Error detection:} ability to identify model errors on known failure cases.
+\item \textbf{Calibration:} agreement between confidence and correctness.
+\item \textbf{Misuse/disuse:} rate at which participants accept incorrect model outputs or reject correct ones.
+\item \textbf{Over-trust index:} excess reliance in the explanation condition relative to the no-explanation baseline.
+\end{itemize}
+
+\subsection{Interpretation}
+If explanations improve accuracy and calibration relative to the baseline, they provide evidence for decision support. If explanations increase trust but do not improve accuracy, they are likely serving as persuasive artifacts rather than epistemic aids \cite{eiband2019placebo, bucincka2020proxy}. The placebo condition is critical for detecting this failure mode.
+
+\section{Quantitative evaluation worksheet}
+The worksheet below can be used to record and interpret evaluation results in a standardized way.
+
+\begin{table}[H]
+\centering
+\caption{Example evaluation worksheet (fill in with observed values).}
+\begin{tabular}{p{0.58\linewidth} p{0.32\linewidth}}
+\toprule
+Metric & Observed value \\
+\midrule
+Decision accuracy (no explanation) & \\ 
+Decision accuracy (with explanation) & \\ 
+Calibration error (no explanation) & \\ 
+Calibration error (with explanation) & \\ 
+Error detection rate (no explanation) & \\ 
+Error detection rate (with explanation) & \\ 
+Misuse rate (with explanation) & \\ 
+Disuse rate (with explanation) & \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Decision criteria}
+A deployment-ready explanation system should meet all of the following criteria:
+\begin{itemize}[nosep]
+\item Accuracy improves or remains stable relative to baseline.
+\item Calibration error decreases in the explanation condition.
+\item Misuse/disuse does not increase beyond an acceptable threshold.
+\item Placebo explanations do not produce the same improvements as real explanations.
+\end{itemize}
+
+\subsection{Reporting guidance}
+When reporting results, include the full distribution of participant performance rather than only averages. Explain whether improvements are uniform or concentrated in specific subgroups. If explanations help novices but confuse experts, the deployment plan should specify targeted use.
+
+
+\section{Algorithmic outline for explanation evaluation}
+This appendix provides a concrete algorithmic outline for an explanation pipeline. The goal is to show how the conceptual steps translate into reproducible procedures.
+
+\subsection{Pipeline pseudocode}
+\begin{lstlisting}
+Input: dataset D, model class M, explainer E
+Output: explanation report R
+
+1. Split D into train/test with stratification.
+2. Train model M on train split; evaluate on test.
+3. Generate local explanations for selected instances.
+4. Generate global summaries by aggregating locals.
+5. Evaluate faithfulness via deletion/insertion tests.
+6. Evaluate stability across seeds and backgrounds.
+7. Evaluate scope alignment across subgroups.
+8. Log all settings, versions, and artifacts.
+9. Produce report R with figures and limitations.
+\end{lstlisting}
+
+\subsection{Operationalization}
+Each step in the pseudocode corresponds to a section in the report. The notebook implements steps 1--4, while steps 5--7 are partly implemented and partly described as required work. The artifact logging step is implemented by saving figures to \path{report/figs/} and preserving the LaTeX source in \path{report/src/main.tex}. For deployment, this algorithm should be executed in a controlled environment with versioned datasets and a deterministic seed.
+
+\section{Scenario matrix and risk assessment}
+A risk assessment should enumerate plausible failure scenarios and the corresponding mitigation. Table~\ref{tab:scenario_matrix} provides a minimal matrix.
+
+\begin{table}[H]
+\centering
+\caption{Scenario matrix for explanation risks and mitigations.}
+\label{tab:scenario_matrix}
+\begin{tabular}{p{0.32\linewidth} p{0.6\linewidth}}
+\toprule
+Scenario & Mitigation \\
+\midrule
+Distribution shift in inputs & Monitor drift and restrict explanations to in-distribution regions. \\
+Proxy discrimination & Run subgroup analysis and proxy audits. \\
+Unstable LIME results & Increase sample size and report fidelity; fall back to proxy methods if unstable. \\
+SHAP background sensitivity & Report multiple backgrounds and compare rank correlations. \\
+Explanation gaming & Use adversarial scaffolds and internal intervention tests. \\
+Over-trust from visuals & Include uncertainty statements and calibrated reliance studies. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Extended subgroup audit narrative}
+This narrative illustrates how to report subgroup heterogeneity without overstating conclusions. Suppose the dataset is partitioned by age group (younger vs older). The report should present separate attribution summaries for each group and clearly state any differences. If the top features differ, the report should avoid claiming a single global explanation. Instead, it should state: "The model's behavior differs across age strata; explanations are reported separately and should not be aggregated without additional evidence." This phrasing avoids the common error of treating a population-average explanation as universal.
+
+The audit should also document whether the subgroup differences are statistically stable across seeds and backgrounds. If they are not, the report should treat the differences as tentative and provide a plan for additional data collection or targeted experiments.
+
+
+\section{Extended explanation properties and examples}
+This appendix elaborates on explanation properties with concrete examples. The goal is to make abstract criteria like faithfulness and stability tangible.
+
+\subsection{Faithfulness example}
+Consider a model that predicts a positive outcome based primarily on feature $X_1$. A faithful explanation should rank $X_1$ highly and show a large prediction drop if $X_1$ is removed. A low-fidelity explanation might instead emphasize correlated feature $X_2$. In that case, deletion tests would show that removing $X_2$ has little effect, revealing the explanation's failure.
+
+\subsection{Stability example}
+Stability is tested by re-running explanations under small perturbations. Suppose two near-identical inputs yield radically different feature rankings; this indicates instability. In contrast, a stable explanation shows gradual changes that track known changes in the input. Stability is therefore a property of the explanation method relative to the data distribution, not an absolute guarantee.
+
+\subsection{Scope alignment example}
+A global explanation derived from a biased sample can be misleading. For example, if local explanations are computed only for error cases, the aggregated explanation will over-represent failure modes. The correct response is to stratify sampling and explicitly state the sampling protocol in the report.
+
+\subsection{Example explanation write-up}
+The following paragraph illustrates a clear, scope-aligned explanation:
+"For the selected instance, the model's prediction is most sensitive to features $X_1$ and $X_3$ under the current training distribution. When $X_1$ is perturbed within a small neighborhood, the prediction changes by approximately 0.12 on average, while perturbing $X_4$ changes it by less than 0.01. These statements are model-facing and do not imply causal effects in the world. We validated stability by re-running the explanation across three random seeds and observed consistent top-5 feature overlap."
+
+This style distinguishes empirical evidence from causal claims and ties the explanation to specific tests.
+
+
+\section{Common pitfalls and recommended fixes}
+This appendix lists common pitfalls observed in explainability reports, along with pragmatic fixes. The list is intended as a quick review checklist before submission.
+
+\begin{itemize}[nosep]
+\item \textbf{Pitfall:} Treating SHAP values as causal effects. \textbf{Fix:} Explicitly label them as model-facing attributions and document background choice.
+\item \textbf{Pitfall:} Aggregating local explanations into a global claim without sampling justification. \textbf{Fix:} Use stratified sampling and report subgroup differences.
+\item \textbf{Pitfall:} Ignoring explanation instability across seeds. \textbf{Fix:} Report rank correlations and top-$k$ overlap across runs.
+\item \textbf{Pitfall:} Using LIME without reporting surrogate fidelity. \textbf{Fix:} Include local $R^2$ or classification accuracy on neighborhood points.
+\item \textbf{Pitfall:} Over-trusting attention weights as explanations. \textbf{Fix:} Include a faithfulness test (e.g., attention removal) or treat attention as descriptive only.
+\item \textbf{Pitfall:} OOD perturbations in LIME. \textbf{Fix:} Compare perturbation distributions to real data using OOD histograms.
+\item \textbf{Pitfall:} Missing versioning and reproducibility. \textbf{Fix:} Record package versions and export figures to fixed paths.
+\item \textbf{Pitfall:} Confusing audience needs. \textbf{Fix:} State the target audience and adjust explanation form accordingly.
+\item \textbf{Pitfall:} Reporting only a single example. \textbf{Fix:} Provide multiple representative cases, including errors.
+\item \textbf{Pitfall:} Ignoring subgroup heterogeneity. \textbf{Fix:} Include subgroup-specific explanation summaries.
+\item \textbf{Pitfall:} Lack of governance and audit trail. \textbf{Fix:} Provide logs, model cards, and explainer cards.
+\item \textbf{Pitfall:} Failing to separate empirical results from normative claims. \textbf{Fix:} Use explicit language and list limitations.
+\item \textbf{Pitfall:} Claims of trust improvements without evidence. \textbf{Fix:} Include calibrated reliance studies or simulations.
+\item \textbf{Pitfall:} Overlooking explanation gaming. \textbf{Fix:} Include adversarial scaffolds or red-team tests.
+\item \textbf{Pitfall:} Counterfactuals that violate constraints. \textbf{Fix:} Enforce feasibility and causal dependencies.
+\item \textbf{Pitfall:} Lack of explicit background distribution. \textbf{Fix:} Report how the background was selected and why.
+\item \textbf{Pitfall:} Silent assumptions about missing data. \textbf{Fix:} Document imputation and preprocessing steps.
+\item \textbf{Pitfall:} Confusing confidence with correctness. \textbf{Fix:} Report calibration metrics and reliability plots.
+\item \textbf{Pitfall:} Under-reporting uncertainty. \textbf{Fix:} Include stability and sensitivity analyses.
+\item \textbf{Pitfall:} Using global explanations for individual decisions. \textbf{Fix:} Provide local explanations for case-level decisions.
 \end{itemize}
 
 \section*{Grading rubric (suggested, explained)}
