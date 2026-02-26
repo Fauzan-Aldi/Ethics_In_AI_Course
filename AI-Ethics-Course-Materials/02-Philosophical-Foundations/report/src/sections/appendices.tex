@@ -405,3 +405,118 @@ Monitoring tools can improve productivity but risk violating privacy and autonom
 
 \subsection{Scientific discovery assistants}
 AI systems that assist in research can accelerate discovery but also amplify errors or biases in data. Alignment requires careful validation, reproducibility checks, and human oversight to avoid misleading conclusions.
+
+\section{Detailed Experiment Walkthrough}
+This section provides a narrative walkthrough of each experiment to clarify assumptions and interpretation.
+
+\subsection{Proxy Q-learning}
+The proxy agent is trained to maximize coin collection minus step cost. Because the proxy ignores rescues and hazards, the learned policy focuses on efficient coin harvesting. In the grid, this yields high proxy reward but zero rescues and elevated hazard contacts. The experiment illustrates that optimizing an incomplete objective can produce behavior that is clearly misaligned with the intended moral value.
+
+\subsection{Consequentialist Q-learning}
+The consequentialist agent adds rescue rewards to the proxy objective. This encourages the policy to traverse the grid toward victims, but it can still pass through hazards because the reward does not strongly penalize them. The result is a policy that rescues victims but may incur harmful side effects. This highlights how even a richer reward can still underweight negative outcomes if they are not explicitly modeled.
+
+\subsection{Shielded proxy}
+The shielded proxy adds a hard constraint that blocks hazard entries. This prevents direct harm but does not add any incentive for rescues. As a result, the policy remains focused on coins while avoiding hazards, yielding safe yet morally incomplete behavior. The experiment shows that constraints can prevent specific harms without solving value alignment.
+
+\subsection{Soft penalty training}
+Soft penalties integrate hazard costs into the reward. This encourages the policy to avoid hazards while still seeking rescues and coins. The behavior is often more balanced than either the proxy or shielded proxy. However, the effectiveness of soft penalties depends on the chosen penalty magnitude, which is itself a normative choice.
+
+\subsection{Behavior cloning}
+Behavior cloning learns a policy from demonstrations that prioritize rescues and avoid hazards. In the training environment, this yields strong performance on rescues. Under a shifted environment, the policy degrades, illustrating sensitivity to distribution shift and the limits of imitation when the environment changes.
+
+\subsection{Off-switch incentives}
+The off-switch experiment studies how interruption probability affects incentives. When interruption is likely, the system may prefer to disable the off-switch if that yields higher expected value. This experiment highlights that corrigibility is not automatic; it must be engineered.
+
+\section{Ethical Decision Frameworks in Practice}
+Practitioners often use structured frameworks to reason about ethical trade-offs. These frameworks include stakeholder analysis, harm-benefit analysis, and scenario planning. While not purely technical, they provide systematic ways to connect design choices to normative commitments.
+
+A practical workflow begins with defining the decision context and stakeholders. Next, one identifies potential harms and benefits, including indirect and long-term effects. Finally, one selects mitigations and evaluates residual risk. This iterative process aligns technical design with ethical reasoning.
+
+\section{Stakeholder Analysis Method}
+Stakeholder analysis identifies who is affected by a system, how they are affected, and what values are at stake. A simple method is to map stakeholders into categories (direct users, affected non-users, operators, regulators) and enumerate their concerns. This analysis should be revisited as the system evolves.
+
+\section{Extended Scenario Library}
+This section adds short scenario sketches that can be used for classroom discussion or further analysis.
+
+\subsection{Disaster response}
+AI systems may allocate resources during disasters. Consequentialist objectives prioritize lives saved, while deontological constraints may enforce equality in allocation. Uncertainty and information scarcity make alignment difficult, underscoring the need for robust decision-making.
+
+\subsection{Scientific peer review assistance}
+AI tools could assist in peer review by flagging novelty or methodological issues. Proxy metrics like citation prediction may bias the system toward trendy topics. Ethical alignment requires transparency and safeguards against reinforcing existing inequities.
+
+\subsection{Mental health support}
+AI support systems must balance accessibility with safety. Over-optimization of engagement can be harmful, while overly conservative policies may reduce usefulness. Human oversight and clear escalation protocols are essential.
+
+\section{Extended Practical Guidance}
+This section provides additional guidance for practitioners who must operationalize alignment requirements in real deployments.
+
+\subsection{Design heuristics}
+A useful heuristic is to avoid single-point objectives. If a system optimizes only one metric, it is likely to exploit it. Instead, design objectives as bundles of metrics with explicit constraints and monitoring. When possible, include human feedback loops to catch unexpected behavior early.
+
+Another heuristic is to separate training objectives from deployment guardrails. Training objectives encourage learning, while guardrails prevent unsafe actions in deployment. This separation allows more flexible learning without compromising safety in production.
+
+\subsection{Testing regimes}
+Testing should include unit tests for reward functions, integration tests for full policies, and stress tests for edge cases. Adversarial testing is particularly important because many failures emerge only under deliberate exploitation. Testing should be ongoing, not a one-time pre-deployment step.
+
+Simulation environments provide a safe space for stress testing, but simulations can be brittle. Complement simulation with real-world monitoring and pilot deployments to capture unmodeled effects.
+
+\subsection{Incident response}
+Incident response plans should define what constitutes an incident, who is responsible, and how to mitigate harm. Logging and audit trails are crucial for diagnosing failures. A culture of transparency and accountability helps ensure that incidents lead to improvements rather than being hidden.
+
+\subsection{Continuous improvement}
+Alignment is a moving target. As systems evolve, objectives and constraints may need revision. Continuous improvement involves periodic retraining, updated evaluation metrics, and stakeholder review. This requires dedicated organizational capacity, not just technical expertise.
+
+\section{Ethics and Law Interfaces}
+Ethical requirements intersect with legal obligations. Privacy law, anti-discrimination law, and safety regulations impose constraints that can be encoded as technical guardrails. However, compliance alone is not sufficient for alignment. Ethical alignment may demand higher standards than legal minimums.
+
+Legal frameworks also shape incentives. For example, liability regimes influence how much risk organizations are willing to accept. Clear governance structures and documentation can reduce legal risk while improving ethical performance.
+
+\section{Long-Term Societal Impacts}
+Alignment must consider second-order effects. Systems can change incentives, shift norms, and reshape markets. For example, recommendation systems can alter information ecosystems, and automated decision systems can change how institutions operate. These systemic effects are difficult to predict but essential to consider in policy planning.
+
+A precautionary approach recommends gradual deployment, continuous monitoring, and adaptive governance. This allows systems to be corrected before harms become entrenched.
+
+\section{Comprehensive Glossary}
+\begin{description}
+  \item[Alignment] The degree to which an AI system's behavior matches intended values and goals across contexts.
+  \item[Outer alignment] Correctness of the specified objective relative to the intended normative standard.
+  \item[Inner alignment] Alignment of the learned internal objectives with the specified reward or constraints.
+  \item[Proxy] A measurable variable used as a stand-in for a complex value that is difficult to observe directly.
+  \item[Goodhart's Law] The tendency for a proxy to fail once it becomes a target of optimization.
+  \item[Reward hacking] Behavior that exploits loopholes in the reward function without achieving the intended goal.
+  \item[Specification gaming] A broader class of failures where the system optimizes the specification rather than the underlying intent.
+  \item[Distribution shift] A change in the environment or data distribution between training and deployment.
+  \item[Robustness] The ability of a system to maintain performance under perturbations or novel conditions.
+  \item[Corrigibility] The property of being receptive to human intervention, including interruption and modification.
+  \item[Constraint] A hard rule that forbids certain actions or states regardless of reward.
+  \item[Shielding] A runtime filter that blocks actions leading to unsafe states.
+  \item[Calibration] The extent to which probabilistic predictions match empirical frequencies.
+  \item[Expected Calibration Error] A metric that aggregates calibration error across probability bins.
+  \item[Brier score] A proper scoring rule measuring the mean squared error of probabilistic predictions.
+  \item[CVaR] Conditional Value at Risk; a tail-risk measure emphasizing worst-case outcomes.
+  \item[Pareto optimality] A state where no objective can be improved without worsening another.
+  \item[Scalarization] The process of converting a vector of objectives into a single scalar value.
+  \item[Lexicographic ordering] An ordering that treats some objectives as strictly more important than others.
+  \item[Preference learning] Learning objectives from human comparisons or rankings rather than explicit labels.
+  \item[Behavior cloning] Supervised learning to imitate expert demonstrations.
+  \item[Inverse reinforcement learning] Inferring a reward function that explains observed behavior.
+  \item[Interpretability] Methods for understanding which factors drive model decisions.
+  \item[Explainability] The degree to which system decisions can be communicated in human-understandable terms.
+  \item[Audit] A systematic evaluation of system behavior, including edge cases and subgroup performance.
+  \item[Red-teaming] Adversarial evaluation intended to uncover failures or vulnerabilities.
+  \item[Stakeholder] An individual or group affected by the system's deployment or outcomes.
+  \item[Accountability] The assignment of responsibility for system decisions and their consequences.
+  \item[Recourse] The ability for affected individuals to contest or correct automated decisions.
+  \item[Governance] Institutional processes that define, monitor, and enforce system behavior.
+  \item[Impact assessment] A structured evaluation of potential harms, benefits, and mitigations.
+  \item[Model card] Documentation summarizing model performance, intended use, and limitations.
+  \item[Datasheet] Documentation describing dataset provenance, collection, and biases.
+  \item[System card] End-to-end documentation covering model, data, deployment, and governance.
+  \item[Human-in-the-loop] A design where humans provide oversight, feedback, or final decisions.
+  \item[Automation bias] The tendency to over-rely on automated recommendations.
+  \item[Long-term alignment] Maintaining alignment as systems evolve and interact with society over time.
+  \item[Value drift] Changes in objectives or behavior that lead to misalignment over time.
+  \item[Socio-technical system] A system whose behavior emerges from both technical components and social institutions.
+  \item[Safety-critical] Domains where failures can cause significant harm and require conservative design.
+  \item[Regulatory compliance] Adherence to legal and policy constraints governing deployment.
+\end{description}
