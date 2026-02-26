@@ -1,0 +1,3 @@
+scenario,demographic_parity_gap,predictive_parity_gap,tpr_gap,fpr_gap,equalized_odds_max_gap,group_ece_gap,eq_odds_gap_ci_lower,eq_odds_gap_ci_upper
+threshold_0_50,0.3,0.375,0.0,0.6,0.6,0.006,0.0,1.0
+threshold_0_65,0.3,0.166667,0.4,0.2,0.4,0.006,0.125,1.0

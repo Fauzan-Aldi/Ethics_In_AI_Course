@@ -1,0 +1,7 @@
+step,name,owner,artifact
+1,pre_deploy_validation,ml_policy,evaluation_ledger
+2,gate_review,governance_board,gate_decision_log
+3,staged_rollout,platform_ops,rollout_risk_memo
+4,runtime_monitoring,safety_ops,monitoring_snapshot
+5,incident_response,incident_commander,incident_packet
+6,post_release_audit,internal_audit,audit_summary

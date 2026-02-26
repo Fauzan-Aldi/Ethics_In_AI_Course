@@ -10,9 +10,9 @@ This topic is a large, reproducible research package on human AI interaction usi
 - Governance requirements: release gates, monitoring, incident response
 
 ## Layout
-- `code/notebooks/human_ai/` - active notebooks (assignment and research)
+- `code/notebooks/human_ai/` - active notebooks (canonical, assignment, advanced, math tutorial, domain lab, governance tutorial)
 - `code/artifacts/human_ai/canonical/` - canonical notebook outputs and analysis
-- `code/src/human_ai_toolkit/` - reusable metrics, thresholds, PAC Bayes, case studies
+- `code/src/human_ai_toolkit/` - reusable metrics, thresholds, PAC Bayes, fairness, OPE, governance, and case-study modules
 - `code/tools/` - notebook and artifact validators and generators
 - `code/tests/` - unit tests for metrics and contract checks
 - `code/docs/notebooks/` - full notebook cell walkthroughs
@@ -30,6 +30,10 @@ make all
 ## Key outputs
 - Executed notebook:
   - `code/artifacts/human_ai/canonical/run/human_ai_interaction_paperready_v4.executed.ipynb`
+- Expanded analysis artifacts:
+  - `code/artifacts/human_ai/canonical/analysis/fairness_worked_examples.csv`
+  - `code/artifacts/human_ai/canonical/analysis/ope_worked_examples.csv`
+  - `code/artifacts/human_ai/canonical/analysis/governance_gate_examples.csv`
 - Canonical IEEE PDF:
   - `report/canonical/ieee_human_ai/output/human_ai_interaction_ieee.pdf`
 - Long form report:
