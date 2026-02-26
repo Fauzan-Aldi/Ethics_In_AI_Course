@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MAIN_TEX = ROOT / "report" / "ieee" / "main.tex"
 PDF_PATH = ROOT / "report" / "ieee" / "output" / "Accountability_Frameworks_AI_IEEE_Report.pdf"
 
-MIN_PAGES = 20
+MIN_PAGES = 50
 MIN_SECTION_COUNT = 20
 
 REQUIRED_SECTION_KEYWORDS = [
@@ -116,4 +116,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
