@@ -1,0 +1,191 @@
+\section{Risk Management Methodology}
+Accountability programs are effective only when they are grounded in a repeatable risk methodology. In practice, this
+means defining a taxonomy of harms, assessing likelihood and severity, and documenting both mitigations and residual
+risk acceptance. Standards such as the NIST AI RMF and ISO/IEC 23894 emphasize the need for continuous risk management
+throughout the lifecycle rather than a one-time compliance exercise \cite{nist_airmf,iso_23894}.
+
+\subsection{Risk taxonomy}
+A practical taxonomy should cover both technical and socio-legal harms. Common categories include:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Safety harms:} physical injury, unsafe recommendations, failure in safety-critical contexts.
+  \item \textbf{Discrimination and bias:} disparate impact across protected groups and proxy discrimination.
+  \item \textbf{Privacy and data misuse:} unlawful processing, re-identification, or leakage of sensitive attributes.
+  \item \textbf{Security abuse:} prompt injection, model extraction, data poisoning, or adversarial manipulation.
+  \item \textbf{Deception and misinformation:} hallucinations, false claims, or fabricated sources.
+  \item \textbf{Economic and social harm:} unfair denial of opportunities, wage effects, or chilling effects.
+\end{itemize}
+
+The taxonomy should be tied to the system's domain and the rights it affects. For hiring, lending, and healthcare,
+discrimination and safety risks should be prioritized. For generative systems, misinformation, unsafe outputs, and
+prompt injection are more prominent concerns \cite{nist_genai_profile,g7_code}.
+
+\subsection{Risk scoring and acceptance}
+A simple scoring model can capture likelihood, severity, and detectability. Each risk receives a score and an owner,
+and mitigation steps are recorded with expected impact. Where residual risk remains, an explicit acceptance decision
+is required. This is not a procedural formality; it is the legal and operational record that demonstrates informed
+decision-making and due care \cite{eu_ai_act,iso_42001}.
+
+\subsection{Risk registers as living artifacts}
+Risk registers should be versioned and linked to model releases. A risk register that is not updated when data,
+model architecture, or deployment context changes is not defensible. Registries should capture:
+\begin{itemize}[leftmargin=*]
+  \item risk description and scope;
+  \item likelihood and severity ratings;
+  \item mitigations and test evidence;
+  \item residual risk and approval sign-off;
+  \item review cadence and triggers for re-evaluation.
+\end{itemize}
+
+\section{Jurisdictional Obligations and Control Mapping}
+While national regimes differ, they converge on common operational expectations: transparency, logging, human oversight,
+robust testing, and post-market monitoring. The sections below summarize the dominant patterns and explain how to map
+requirements into concrete controls.
+
+\subsection{European Union}
+The EU AI Act adopts a risk-based framework with additional obligations for high-risk systems, including technical
+documentation, logging, transparency, human oversight, and post-market monitoring \cite{eu_ai_act}. Providers must
+retain evidence that the system meets performance and safety requirements, and deployers must ensure proper use and
+monitoring. The Product Liability Directive extends expectations for software and AI-enabled systems, reinforcing the
+need to preserve evidence of diligence and defect detection \cite{eu_pld}.
+
+Operationally, compliance requires a documented AIA, a model card, evaluation evidence, and monitoring reports that
+are capable of supporting audit or litigation discovery. Evidence must demonstrate that foreseeable risks were
+identified, mitigated, and monitored.
+
+\subsection{United States}
+The US approach is fragmented across federal enforcement, state legislation, and sectoral rules. State statutes such
+as Colorado SB24-205 establish specific duties for high-risk AI systems, and city rules such as NYC Local Law 144
+require bias audits in employment decision tools \cite{co_sb24_205,nyc_ll144}. Executive policy signals such as Executive
+Order 14179 highlight expectations for innovation balanced with accountability \cite{eo_14179}. The practical outcome
+is a de facto requirement for documentation, bias testing, and audit-ready evidence for high-impact deployments.
+
+\subsection{United Kingdom}
+The UK emphasizes principles-based regulation and transparency in public-sector AI. The Algorithmic Transparency
+Recording Standard provides a structured method to document system purpose, data, and evaluation evidence \cite{uk_atrs}.
+The broader regulatory whitepaper encourages innovation while requiring risk assessments and operational safeguards
+\cite{uk_whitepaper}. These expectations translate into robust documentation, monitoring, and a clear description of
+human oversight mechanisms.
+
+\subsection{China}
+China has issued rules for algorithmic governance and generative AI services, emphasizing content safety, transparency,
+and accountability for platform providers \cite{china_genai_measures}. In practice, this implies stronger content
+moderation, logging, and reporting requirements for deployed systems, particularly those that affect public discourse
+or user rights.
+
+\subsection{International instruments}
+International instruments from OECD, UNESCO, the Council of Europe, and the G7 provide convergence points around
+fairness, transparency, and human rights protections \cite{oecd,unesco,coe_convention,g7_code}. While not uniformly
+binding, these instruments strongly influence procurement and policy expectations, especially in public sector
+deployments.
+
+\section{Data Governance and Privacy Controls}
+Data governance is a foundational pillar of accountability. It is the primary mechanism for controlling bias,
+preventing privacy violations, and ensuring reproducibility. Datasheets are used to capture provenance, consent
+constraints, and collection methods \cite{datasheets}. Key controls include:
+\begin{itemize}[leftmargin=*]
+  \item data lineage tracking (sources, transformations, and labels);
+  \item access control and audit logging for sensitive datasets;
+  \item dataset versioning and retention policies;
+  \item quality checks for missingness, imbalance, and contamination;
+  \item legal basis documentation for data use and processing.
+\end{itemize}
+
+Privacy controls should be aligned with the system's risk tier and deployment context. At minimum, teams should
+record whether personal data is used, how consent is obtained, and how deletion requests are handled. These elements
+become critical evidence when challenged by regulators or litigants.
+
+\section{Evaluation Methodology and Fairness Metrics}
+Evaluation is the linchpin between design intent and operational evidence. A credible evaluation report should include
+both performance and fairness analysis, with explicit thresholds and decision criteria. Suggested elements include:
+\begin{itemize}[leftmargin=*]
+  \item overall accuracy, precision, recall, and calibration;
+  \item subgroup performance comparisons across protected attributes;
+  \item robustness tests against distribution shift;
+  \item security tests against adversarial manipulation or prompt injection;
+  \item documentation of known limitations and uncertainty.
+\end{itemize}
+
+Fairness metrics should be selected based on decision context. For binary classification in employment or lending,
+common measures include disparate impact, equal opportunity, and false positive rate parity. In ranking systems,
+position-based fairness and exposure metrics may be more appropriate. The chosen metric must be justified, recorded,
+and traced to policy decisions.
+
+\section{Human Oversight and User Rights}
+Human oversight is not a checkbox; it is a designed control. Effective oversight requires defined escalation paths,
+clear human responsibilities, and meaningful authority to override or pause automated outcomes. Oversight mechanisms
+should also align with user rights such as contestability and access to explanation where applicable.
+
+Transparency measures vary by jurisdiction but typically include notices to affected individuals, explanations of how
+decisions are made, and pathways for appeal. These requirements directly inform system design: logging must capture
+the context of decisions, and interfaces must allow users to challenge outcomes.
+
+\section{Security, Abuse, and Red-Teaming}
+Security controls are a growing part of accountability, especially for generative AI and foundation models. Teams
+should incorporate adversarial testing, prompt injection evaluations, and abuse monitoring into the lifecycle.
+For high-impact systems, red-teaming should be treated as a formal evaluation component with documented outcomes
+and mitigations \cite{nist_genai_profile}.
+
+Key practices include:
+\begin{itemize}[leftmargin=*]
+  \item red-team exercises for harmful and edge-case prompts;
+  \item abuse monitoring and rate limiting for public-facing models;
+  \item prompt and output logging with privacy safeguards;
+  \item rollback and containment plans for detected misuse.
+\end{itemize}
+
+\section{Supplier and Third-Party Governance}
+Many organizations rely on external models or components. Accountability therefore extends to supplier governance,
+including contractual controls and evidence sharing. A defensible program will require:
+\begin{itemize}[leftmargin=*]
+  \item vendor model cards and evaluation documentation;
+  \item change notification obligations and update transparency;
+  \item incident reporting expectations and response timelines;
+  \item audit rights for critical components.
+\end{itemize}
+
+Supplier risk should be tracked in the same risk register as internal systems, with explicit ownership and escalation
+paths. For foundation models, organizations should document the scope of reliance and the controls they apply to
+mitigate downstream risks.
+
+\section{Change Control and Lifecycle Management}
+Accountability depends on the ability to explain and reproduce model behavior across time. Change control ensures that
+updates to data, code, or configuration are reviewed and documented. Core practices include:
+\begin{itemize}[leftmargin=*]
+  \item versioned model registry with signed artifacts;
+  \item reproducible training pipelines with fixed seeds and environment snapshots;
+  \item explicit release gates requiring evidence bundle approval;
+  \item rollback procedures that are tested and documented.
+\end{itemize}
+
+Change logs should capture what changed, why it changed, and who approved it. This becomes essential evidence in
+incident analysis and legal discovery.
+
+\section{Organizational Governance and Culture}
+Accountability programs fail when treated as a compliance-only exercise. Effective programs embed accountability
+into engineering culture, with training, incentives, and executive sponsorship. Recommended practices include:
+\begin{itemize}[leftmargin=*]
+  \item mandatory training on risk and documentation for AI developers;
+  \item periodic audits and reviews of high-impact systems;
+  \item reporting channels for employees to raise accountability concerns;
+  \item performance metrics tied to evidence quality and incident response.
+\end{itemize}
+
+Organizations should formalize governance through policies that define prohibited uses, escalation requirements,
+and minimum evidence thresholds for deployment.
+
+\section{Extended Case Study: FairHire}
+The FairHire example illustrates an end-to-end accountability program for a hiring model deployed across multiple
+jurisdictions. The system uses a scoring model to rank applicants for interview review. The accountability process
+includes:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Scoping:} the AIA defines intended use, out-of-scope uses, and a risk classification of high impact.
+  \item \textbf{Data governance:} a datasheet documents synthetic data provenance, potential proxy features, and
+  consent assumptions.
+  \item \textbf{Evaluation:} the evaluation report records overall metrics and subgroup parity thresholds.
+  \item \textbf{Release gate:} a sign-off is required from compliance and the hiring team.
+  \item \textbf{Monitoring:} drift metrics and disparity indicators are tracked post-deployment.
+  \item \textbf{Incident response:} a playbook defines escalation to compliance and HR leadership.
+\end{enumerate}
+
+The case demonstrates how evidence artifacts enable rapid investigation of complaints and provide defensible records
+for audits and legal disputes.

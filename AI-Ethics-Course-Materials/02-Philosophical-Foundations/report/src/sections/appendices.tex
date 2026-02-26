@@ -576,3 +576,54 @@ A precautionary approach recommends gradual deployment, continuous monitoring, a
   \item[Precautionary principle] The idea that lack of certainty is not a reason to ignore potential harm.
   \item[Accountability mechanisms] Processes that ensure responsibility and remediation.
 \end{description}
+
+\section{Extended Comparative Analysis}
+\subsection{Consequentialism vs. deontology in system design}
+Consequentialist systems emphasize aggregate outcomes and often map naturally to reward maximization. Deontological systems emphasize constraints and rights, which can be expressed as hard rules or safety filters. In practice, many systems require both: consequences provide flexibility, while constraints prevent unacceptable actions.
+
+The trade-off is between optimization power and safety guarantees. Consequentialism can exploit proxies, while deontology can be brittle when constraints are incomplete. Hybrid designs typically yield the most reliable performance.
+
+\subsection{Virtue ethics vs. rule-based systems}
+Virtue ethics emphasizes learned dispositions and context sensitivity, which aligns with imitation learning. Rule-based systems emphasize explicit constraints, which are easier to audit but may fail in ambiguous contexts. The comparison highlights a tension between flexibility and explicit accountability.
+
+In practice, virtue-style policies benefit from diverse demonstrations, while rule-based systems benefit from explicit exception handling. Combining the two can yield better generalization without sacrificing transparency.
+
+\subsection{Soft vs. hard constraints}
+Soft constraints encode prohibitions as penalties, allowing violations when incentives are strong. Hard constraints forbid violations entirely. Soft constraints provide flexibility but risk catastrophic failures if penalties are miscalibrated.
+
+Hard constraints reduce catastrophic risk but can cause inefficiency or brittleness. A common practice is to use hard constraints for safety-critical rules and soft constraints for less critical trade-offs.
+
+\subsection{Proxy metrics vs. direct evaluation}
+Proxy metrics are often necessary, but they can diverge from the intended value. Direct evaluation, such as human review, is expensive but more reliable. The trade-off is cost versus fidelity.
+
+A robust approach uses proxies for scale and direct evaluation for calibration and audit. This layered approach mitigates Goodhart effects while keeping evaluation feasible.
+
+\subsection{Interpretability vs. performance}
+Highly interpretable models may be less accurate than complex black-box models, but they are easier to audit. Performance-optimized models may be more effective but harder to explain and regulate.
+
+The choice depends on domain risk. In high-stakes settings, interpretability can outweigh marginal performance gains. In low-stakes settings, performance may dominate.
+
+\subsection{Risk sensitivity vs. expected value}
+Expected-value optimization can ignore tail risks. Risk-sensitive optimization, such as CVaR, prioritizes worst-case outcomes. The trade-off is between average performance and catastrophic risk reduction.
+
+For safety-critical applications, risk sensitivity is often justified. For routine applications, expected value may be sufficient.
+
+\subsection{Short-term vs. long-term objectives}
+Short-term optimization can produce immediate gains but undermine long-term welfare. Long-term objectives require careful discounting and may be harder to optimize.
+
+Balancing short and long horizons is a normative decision. In many applications, long-term impacts should be weighted more heavily than typical commercial objectives would imply.
+
+\subsection{Individual vs. collective welfare}
+Consequentialist aggregation can prioritize collective welfare, but it can obscure individual rights. Deontological constraints can protect individuals but may reduce aggregate welfare. The tension is central to many policy debates.
+
+In AI systems, explicit protections for individuals (privacy, non-discrimination) can mitigate this conflict without abandoning aggregate objectives.
+
+\subsection{Transparency vs. security}
+Transparency supports accountability and trust, but it can expose systems to gaming or adversarial abuse. Security measures can reduce vulnerability but may limit transparency.
+
+Balanced approaches involve selective transparency: disclose general principles and performance metrics while protecting sensitive implementation details.
+
+\subsection{Automation vs. human judgment}
+Automation increases scale and consistency but may miss context-specific nuances. Human judgment provides flexibility but can introduce bias or inconsistency. The best systems often integrate both.
+
+Human-in-the-loop designs are especially valuable in high-stakes domains, while automation can handle routine cases with clear rules.

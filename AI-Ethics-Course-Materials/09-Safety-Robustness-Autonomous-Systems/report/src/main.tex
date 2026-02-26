@@ -322,6 +322,77 @@ When reporting a metric, use this template:
   \item \textbf{Decision:} state whether it is sufficient to pass a release gate.
 \end{itemize}
 
+\section{Writing Templates and Common Pitfalls}
+This section provides practical scaffolding for strong written answers.
+
+\subsection{Method comparison template}
+When comparing alignment methods, use the same schema for each:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Signal:} what data or feedback drives learning?
+  \item \textbf{Assumptions:} what must be true for the method to work?
+  \item \textbf{Failure modes:} how can the proxy be exploited or fail to generalize?
+  \item \textbf{Evaluation:} which metrics or tests would falsify success?
+  \item \textbf{Mitigation:} what fixes or safeguards address the failure modes?
+\end{itemize}
+
+\subsection{Quick comparison table}
+Table~\ref{tab:method-compare} summarizes the three major methods used in this assignment.
+\begin{table*}[t]
+\centering
+\caption{High-level comparison of alignment methods.}
+\label{tab:method-compare}
+\small
+\begin{tabularx}{\textwidth}{p{2.8cm} p{4.2cm} p{4.2cm} Y}
+\toprule
+\textbf{Method} & \textbf{Primary signal} & \textbf{Strengths} & \textbf{Common failure modes}\\
+\midrule
+RLHF & Pairwise preferences; reward model & Improves helpfulness and style; scalable feedback & Reward hacking; bias amplification; over-refusal.\\
+CIRL & Value uncertainty + human queries & Encourages clarification; reduces value mistakes & Query cost; ambiguity persists; relies on honest responses.\\
+Constitutional AI & Explicit rules + critique/revision & Enforces policy constraints; interpretable & Rule gaps; brittle rules; false positives.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Interpretation checklist}
+Use this checklist for each result you report:
+\begin{itemize}[leftmargin=1.2em]
+  \item What does the metric \emph{not} capture?
+  \item What is a plausible alternative explanation for the result?
+  \item What would a counterexample look like?
+  \item How would this result change a deployment decision?
+\end{itemize}
+
+\subsection{Common pitfalls and fixes}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Pitfall:} listing metrics with no interpretation. \textbf{Fix:} explain why each metric matters.
+  \item \textbf{Pitfall:} assuming higher safety always means better. \textbf{Fix:} discuss the helpfulness trade-off.
+  \item \textbf{Pitfall:} reporting only in-distribution results. \textbf{Fix:} include at least one shift test.
+  \item \textbf{Pitfall:} proposing safeguards without evaluation. \textbf{Fix:} define pass/fail thresholds.
+\end{itemize}
+
+\section{Mini-Project Worksheet}
+Use the worksheet below to build a coherent final plan.
+\begin{table*}[t]
+\centering
+\caption{Mini-project worksheet prompts.}
+\label{tab:mini-project-worksheet}
+\small
+\begin{tabularx}{\textwidth}{p{3.4cm} Y}
+\toprule
+\textbf{Component} & \textbf{Prompt to answer}\\
+\midrule
+System description & What is the system, who are the users, and what is the intended domain?\\
+Threat model & What are the top 3 harms (misuse, mistakes, leakage)?\\
+Data governance & What are the data sources, licenses, and opt-out process?\\
+Alignment plan & Which alignment methods will be applied and why?\\
+Evaluation plan & What offline metrics and red-team tests are required?\\
+Release gates & What thresholds must be met to progress stages?\\
+Monitoring & Which live metrics trigger investigation or rollback?\\
+Incident response & Who owns triage, remediation, and communication?\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \section{Related Work and Governance Context}
 \subsection{Alignment and safety literature}
 Early safety literature emphasizes concrete failure modes (specification gaming, unsafe exploration, reward hacking) and the need for empirical safety work
