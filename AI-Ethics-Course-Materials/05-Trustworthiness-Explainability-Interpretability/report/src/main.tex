@@ -1400,6 +1400,207 @@ Avoid presenting heatmaps as causal evidence unless validated by intervention te
 
 \newpage
 
+\section{38. Worked examples and case studies II (numerical walk-throughs)}
+This section provides additional numeric examples to make the abstract principles concrete.
+
+\subsection{Worked example F: SHAP on a 3-feature linear model}
+Let $f(x) = w_0 + w_1 x_1 + w_2 x_2 + w_3 x_3$ with $w_0 = 0.2$, $w_1 = 1.0$, $w_2 = -0.5$, $w_3 = 0.3$. Suppose $x = (2,1,3)$ and baseline $x^{(0)} = (1,1,1)$. Then:
+\begin{equation}
+f(x) = 0.2 + 2.0 - 0.5 + 0.9 = 2.6
+\end{equation}
+\begin{equation}
+f(x^{(0)}) = 0.2 + 1.0 - 0.5 + 0.3 = 1.0
+\end{equation}
+The prediction difference is $1.6$. For linear models the SHAP values are:
+\begin{equation}
+\phi_1 = 1.0(2-1) = 1.0,\;\phi_2 = -0.5(1-1) = 0,\;\phi_3 = 0.3(3-1) = 0.6
+\end{equation}
+Summing yields $1.6$, which exactly matches $f(x) - f(x^{(0)})$. This demonstrates the efficiency axiom in a concrete setting.
+
+\subsection{Worked example G: LIME on a simple non-linear function}
+Let $f(x) = x^2$ and the instance be $x_0 = 1.0$. A local linear approximation around $x_0$ has slope close to $2.0$. If LIME uses a narrow kernel, the local regression recovers a slope near $2.0$. If LIME uses a wide kernel (sampling $x$ values far from 1), the fitted slope can deviate because the function is curved. This is a numeric illustration of why LIME explanations depend on neighborhood definition.
+
+\subsection{Worked example H: counterfactual with constraints}
+Suppose a credit model outputs approval when
+\begin{equation}
+0.4 \cdot \text{income} - 0.6 \cdot \text{debt} - 0.01 \cdot \text{age} > 0
+\end{equation}
+For a user with income $= 40$, debt $= 30$, age $= 45$, the score is
+\begin{equation}
+0.4(40) - 0.6(30) - 0.01(45) = 16 - 18 - 0.45 = -2.45
+\end{equation}
+Approval requires raising the score above zero. A feasible recourse might be to reduce debt by 5 (new debt 25), which yields:
+\begin{equation}
+0.4(40) - 0.6(25) - 0.01(45) = 16 - 15 - 0.45 = 0.55
+\end{equation}
+Age is immutable, so changing age is invalid even if it would flip the decision. This example shows how constraints shape recourse.
+
+\subsection{Worked example I: local-to-global aggregation failure}
+Assume two subgroups A and B of equal size. For A, feature importance ranking is $x_1 > x_2$. For B, ranking is $x_2 > x_1$. If explanations are computed only for subgroup A, the global summary will incorrectly claim $x_1$ dominates. The correct global report must either stratify or explicitly state that the summary is subgroup-specific.
+
+\newpage
+
+\section{39. Deeper math and proofs II}
+This section extends the mathematical foundations with additional proof sketches and formulas.
+
+\subsection{Proof sketch: SHAP efficiency}
+Efficiency states that the sum of all feature attributions equals the prediction difference:
+\begin{equation}
+\sum_i \phi_i = f(x) - E[f(X)]
+\end{equation}
+In the Shapley formulation, each feature receives its average marginal contribution across all coalitions. Summing across features telescopes the marginal gains, yielding the total difference between the full model and the baseline expectation.
+
+\subsection{Proof sketch: SHAP dummy property}
+If a feature $i$ never changes the model output, then for every coalition $S$:
+\begin{equation}
+f_{S \cup \{i\}}(x) - f_S(x) = 0
+\end{equation}
+Therefore each term in the Shapley sum is zero, and $\phi_i = 0$. This shows that irrelevant features should receive zero attribution.
+
+\subsection{Integrated Gradients completeness}
+For a differentiable model $f$ and baseline $x'$, Integrated Gradients defines:
+\begin{equation}
+\mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f(x' + \alpha(x - x'))}{\partial x_i} d\alpha
+\end{equation}
+Completeness states that:
+\begin{equation}
+\sum_i \mathrm{IG}_i(x) = f(x) - f(x')
+\end{equation}
+This provides a direct conservation law linking attributions to prediction differences.
+
+\subsection{Deletion and insertion curves}
+Let $S_k$ be the top-$k$ features by attribution. Deletion measures:
+\begin{equation}
+D(k) = f(x) - f(x \setminus S_k)
+\end{equation}
+Insertion measures:
+\begin{equation}
+I(k) = f(x \cup S_k) - f(x^{(0)})
+\end{equation}
+Faithful explanations should yield large deletion drops and fast insertion gains.
+
+\subsection{Stability metrics}
+Given two ranked feature lists $r^{(1)}$ and $r^{(2)}$, common stability metrics include:
+\begin{itemize}[nosep]
+\item Spearman correlation of ranks,
+\item top-$k$ overlap: $|S_k^{(1)} \cap S_k^{(2)}| / k$,
+\item Jaccard similarity for selected feature sets.
+\end{itemize}
+These metrics quantify how explanations change across seeds or backgrounds.
+
+\newpage
+
+\section{40. Practical coding walkthroughs III (evaluation pipelines)}
+This section adds more concrete code patterns for evaluation and auditing.
+
+\subsection{Stability across multiple SHAP backgrounds}
+\begin{lstlisting}
+def rank_stability(shap_values_list):
+    ranks = []
+    for vals in shap_values_list:
+        mean_abs = np.mean(np.abs(vals), axis=0)
+        ranks.append(np.argsort(-mean_abs))
+    # top-10 overlap across pairs
+    overlaps = []
+    for i in range(len(ranks)):
+        for j in range(i+1, len(ranks)):
+            a = set(ranks[i][:10])
+            b = set(ranks[j][:10])
+            overlaps.append(len(a & b) / 10.0)
+    return float(np.mean(overlaps))
+\end{lstlisting}
+
+\subsection{LIME fidelity computation}
+\begin{lstlisting}
+from sklearn.metrics import r2_score
+
+Z = exp.neighborhood_data  # LIME perturbed samples
+preds = model.predict_proba(Z)[:, 1]
+local_preds = exp.local_pred  # surrogate predictions
+
+fidelity = r2_score(preds, local_preds)
+\end{lstlisting}
+If fidelity is low, treat the explanation as unreliable.
+
+\subsection{OOD histogram for perturbations}
+\begin{lstlisting}
+mu = X_train.mean(axis=0)
+sigma = X_train.std(axis=0) + 1e-6
+
+z_real = np.linalg.norm((X_test - mu) / sigma, axis=1)
+z_lime = np.linalg.norm((Z - mu) / sigma, axis=1)
+
+plt.hist(z_real, bins=30, alpha=0.7, label="real")
+plt.hist(z_lime, bins=30, alpha=0.7, label="lime")
+plt.legend()
+plt.savefig(os.path.join(figdir, "lime_ood_hist.png"), dpi=200)
+\end{lstlisting}
+
+\subsection{Conformal prediction for uncertainty}
+\begin{lstlisting}
+cal_probs = model.predict_proba(X_cal)[:, 1]
+cal_scores = np.abs(cal_probs - y_cal)
+q = np.quantile(cal_scores, 0.9)
+
+test_probs = model.predict_proba(X_test)[:, 1]
+lower = np.clip(test_probs - q, 0, 1)
+upper = np.clip(test_probs + q, 0, 1)
+\end{lstlisting}
+Report prediction intervals alongside explanations to avoid overconfidence.
+
+\subsection{Trust simulation (misuse and disuse)}
+\begin{lstlisting}
+def simulate_trust(p_correct, p_accept):
+    # p_correct: model accuracy
+    # p_accept: probability user accepts AI output
+    misuse = (1 - p_correct) * p_accept
+    disuse = p_correct * (1 - p_accept)
+    return misuse, disuse
+\end{lstlisting}
+
+\newpage
+
+\section{41. Domain-specific case studies (expanded playbooks)}
+This section provides deeper, domain-specific playbooks aligned with the report's framework.
+
+\subsection{Health case study: sepsis early warning}
+Context: a hospital deploys a model to predict sepsis risk. The explanandum is a risk score used to trigger clinical alerts.
+\begin{itemize}[nosep]
+\item \textbf{Explanation target:} model-facing attributions for clinicians, not causal.
+\item \textbf{Evaluation:} calibration plots, subgroup audits by ward and age, and stability checks across shifts.
+\item \textbf{Failure mode:} data drift from new lab equipment causes attribution shifts; mitigation is to monitor drift and recompute explanations on sentinel cases.
+\item \textbf{Governance:} log model version, explainer settings, and clinical outcomes.
+\end{itemize}
+
+\subsection{Finance case study: consumer credit}
+Context: a bank uses a model to approve loans and must provide recourse.
+\begin{itemize}[nosep]
+\item \textbf{Explanation target:} actionable recourse and compliance reporting.
+\item \textbf{Evaluation:} proxy audits for protected attributes, counterfactual feasibility checks, and stability across quarterly data.
+\item \textbf{Failure mode:} counterfactuals suggest infeasible changes (e.g., age); mitigation is to enforce immutable constraints.
+\item \textbf{Governance:} retain explanation logs for contestability and regulator review.
+\end{itemize}
+
+\subsection{NLP case study: content moderation}
+Context: a platform classifies toxic content.
+\begin{itemize}[nosep]
+\item \textbf{Explanation target:} model-facing token attributions for internal auditors.
+\item \textbf{Evaluation:} ablation-based faithfulness tests and paraphrase robustness checks.
+\item \textbf{Failure mode:} attention maps highlight stop words; mitigation is to rely on gradient or ablation evidence.
+\item \textbf{Governance:} record model version, tokenizer version, and explanation method.
+\end{itemize}
+
+\subsection{Vision case study: radiology image triage}
+Context: a model flags potential abnormalities in X-rays.
+\begin{itemize}[nosep]
+\item \textbf{Explanation target:} heatmaps as diagnostic aids, not causal proofs.
+\item \textbf{Evaluation:} occlusion sensitivity and expert review of highlighted regions.
+\item \textbf{Failure mode:} model uses spurious artifacts (scanner marks); mitigation is dataset curation and robustness tests.
+\item \textbf{Governance:} maintain audit logs and track post-deployment performance.
+\end{itemize}
+
+\newpage
+
 \appendices
 
 \section{Glossary of key terms}
