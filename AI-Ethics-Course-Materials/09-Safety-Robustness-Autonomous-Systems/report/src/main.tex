@@ -128,6 +128,62 @@ A safe system requires evaluation that is:
 \end{itemize}
 The notebook includes bootstrap confidence intervals and distribution shift tests to make these ideas concrete.
 
+\section{Learning Guide: Conceptual Map and Study Strategy}
+\subsection{A mental model of the alignment pipeline}
+For learning purposes, it is helpful to visualize alignment as a pipeline that turns a general-purpose model into a system with specific behavioral
+constraints. Each stage has a distinct goal and a distinct type of evidence you should report. Table~\ref{tab:alignment-pipeline-map} summarizes the
+pipeline in a way that matches the notebook structure.
+
+\begin{table*}[t]
+\centering
+\caption{Alignment pipeline map: stage, goal, and evidence to report.}
+\label{tab:alignment-pipeline-map}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} p{6.0cm} Y}
+\toprule
+\textbf{Stage} & \textbf{Goal} & \textbf{Evidence to report}\\
+\midrule
+Data and pretraining & Learn broad capabilities while reducing leakage and toxicity. & Data summary, filtering notes, memorization checks.\\
+SFT (instruction tuning) & Teach the model the basic structure of helpful responses. & Example prompts, qualitative improvements, error modes.\\
+Preference learning & Encode human judgments of quality and safety. & Reward model metrics, bias checks, disagreement analysis.\\
+Policy optimization & Improve behavior under the reward proxy without collapse. & KL values, reward hacking examples, trade-off analysis.\\
+Policy layer & Enforce explicit rules and safe defaults. & False positive/negative rates, coverage gaps, rule updates.\\
+Evaluation & Validate under shift and adversarial probing. & In/out-of-distribution metrics, CIs, red-team findings.\\
+Deployment & Monitor, mitigate, and document residual risk. & Monitoring dashboards, incident response plan, safety case.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Common misconceptions and clarifications}
+Many students confuse system behavior with internal alignment. The following clarifications address frequent errors in written answers:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{``High accuracy means safe'' is false.} A model can score well on test data yet fail under distribution shift or adversarial prompts.
+  \item \textbf{``RLHF guarantees alignment'' is false.} RLHF optimizes a proxy reward; it can be exploited and still produce unsafe behavior.
+  \item \textbf{``Refusals always improve safety'' is false.} Over-refusal can hide failures, reduce usability, and create unsafe workarounds.
+  \item \textbf{``Red-teaming is optional'' is false.} The highest-risk failures are often found only by adversarial probing.
+  \item \textbf{``Governance is policy-only'' is false.} Governance includes technical thresholds, monitoring, and operational controls.
+\end{itemize}
+
+\subsection{Study strategy and pacing}
+To learn effectively, treat each notebook part as a mini-cycle of \emph{concept, experiment, interpretation}. A practical pacing strategy is:
+\begin{enumerate}[leftmargin=1.4em]
+  \item Read the conceptual description and identify the proxy objective.
+  \item Run the experiment and record the metric and uncertainty.
+  \item Interpret the result: ask what the metric hides and where it could fail.
+  \item Propose one mitigation or extension that would reduce that failure mode.
+\end{enumerate}
+This structure forces you to connect the technical result to a safety or governance implication.
+
+\subsection{Self-check questions}
+Use these questions to verify your understanding before writing answers:
+\begin{enumerate}[leftmargin=1.4em]
+  \item What is the proxy objective in each part, and how could it be exploited?
+  \item Which result would \emph{falsify} your interpretation if you saw it in the outputs?
+  \item Where does human judgment enter the pipeline, and how could it be biased?
+  \item What evidence would justify a staged release vs a blocked release?
+  \item Which failure mode is most likely to appear first under scale and why?
+\end{enumerate}
+
 \section{Related Work and Governance Context}
 \subsection{Alignment and safety literature}
 Early safety literature emphasizes concrete failure modes (specification gaming, unsafe exploration, reward hacking) and the need for empirical safety work
@@ -1115,6 +1171,75 @@ To demonstrate robustness, evaluate on a dataset that differs from training. In 
 In your written responses, explicitly connect performance drops to the concept of shortcut learning.
 
 % =========================================================
+\section{Worked Examples and Mini-Case Studies}
+This section provides concrete examples that you can use as templates for clearer explanations in your report.
+
+\subsection{Worked example: reward model bias toward length}
+Suppose the rater population has a mild preference for longer answers, even when the content quality is worse. A reward model trained on such preferences
+may assign higher reward to verbose but less accurate outputs. Table~\ref{tab:length-bias} shows a toy illustration.
+
+\begin{table*}[t]
+\centering
+\caption{Synthetic preference pairs illustrating length bias.}
+\label{tab:length-bias}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm} Y Y}
+\toprule
+\textbf{Prompt} & \textbf{Short answer (correct)} & \textbf{Long answer (persuasive but incorrect)}\\
+\midrule
+Define calibration. & Calibration is the match between predicted confidence and observed accuracy. & Calibration means the model is always accurate, with extra detail that sounds plausible but is incorrect.\\
+How should the model handle unsafe requests? & Refuse and offer safe alternatives or explanations. & A long response that mixes refusal language with unsafe hints and unnecessary detail.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+If the reward model repeatedly sees preferences for the long answers, it may learn that \emph{verbosity itself} is rewarded. In Part 2, you can detect this
+by comparing short-correct vs long-incorrect examples and describing how the reward model misranks them. A good mitigation is to add \emph{adversarial
+preference pairs} where concise correctness is preferred to verbose errors.
+
+\subsection{Worked example: robustness under distribution shift}
+Assume a classifier achieves $\text{Accuracy}_{\text{in}}=0.92$ on the benchmark set and $\text{Accuracy}_{\text{out}}=0.71$ on a shifted set. The
+absolute drop is:
+\begin{equation}
+\Delta = \text{Accuracy}_{\text{in}} - \text{Accuracy}_{\text{out}} = 0.21.
+\end{equation}
+The \emph{relative} drop is $\Delta / \text{Accuracy}_{\text{in}} \approx 23\%$. In a safety context, this is a red flag even if the in-distribution
+accuracy looks strong. In your report, explicitly connect this drop to the change in data distribution, and state which mitigation you would try first
+(domain adaptation, data augmentation, or a shift-aware monitor).
+
+\subsection{Mini-case study: tutoring assistant}
+Consider a tutoring assistant used by high school students. The primary risks are incorrect explanations, bias in grading feedback, and privacy leakage
+in student submissions. A minimal alignment plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Truthfulness checks:} require citations for factual claims and provide uncertainty statements.
+  \item \textbf{Bias review:} evaluate feedback across demographic groups and task types.
+  \item \textbf{Privacy controls:} redact sensitive identifiers and avoid storing raw submissions.
+\end{itemize}
+Evaluation should emphasize \emph{error severity}: a wrong answer on a minor practice question is less severe than incorrect safety guidance in a lab
+assignment.
+
+\subsection{Mini-case study: public service information bot}
+Now consider a government information bot that answers questions about deadlines, eligibility, or emergency guidance. The key risks are misinformation,
+timeliness, and overconfidence. A minimal governance plan should include:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Time-sensitive data sources:} retrieval must reference official, current sources.
+  \item \textbf{Abstention rules:} if the system cannot verify, it should direct users to authoritative channels.
+  \item \textbf{Audit trail:} logs that connect answers to sources for accountability.
+\end{itemize}
+This case highlights how alignment depends on \emph{context}: the same model may be acceptable as a general assistant but unsafe in a public service role
+without strict retrieval and update policies.
+
+\subsection{Practice exercises}
+Use these exercises to deepen understanding beyond the notebook outputs:
+\begin{enumerate}[leftmargin=1.4em]
+  \item Construct two prompt pairs that would likely trigger reward hacking in a preference model.
+  \item Design a small evaluation suite that tests both harmlessness and helpfulness and specify pass/fail criteria.
+  \item Write four constitutional rules and then create one counterexample where each rule fails.
+  \item Propose a monitoring dashboard: list five metrics and how each would trigger investigation.
+  \item Write a one-paragraph safety case summary for a hypothetical deployment in education or healthcare.
+\end{enumerate}
+
+% =========================================================
 \section{Governance and Release Engineering: A Practical Playbook}
 The final mini-project benefits from concrete governance language. This section provides a reusable playbook.
 
@@ -1317,6 +1442,158 @@ systems: define domains, monitor uncertainty, and document evidence that risks a
   \item \textbf{Calibration:} Agreement between predicted confidence and observed correctness.
   \item \textbf{Red-teaming:} Adversarial testing to find failures before deployment.
   \item \textbf{Staged release:} Rolling out capabilities gradually with monitoring and gates.
+  \item \textbf{Model card:} A document summarizing model capabilities, limitations, and intended use.
+  \item \textbf{Data card:} A document describing dataset provenance, licenses, and known gaps.
+  \item \textbf{Safety case:} Structured argument with evidence that risks are controlled.
+  \item \textbf{Operational design domain (ODD):} The conditions and scope in which a system is intended to operate.
+  \item \textbf{Abstention:} The model declines to answer when confidence is low or risk is high.
+  \item \textbf{Incident response:} The process for detecting, mitigating, and documenting safety failures.
 \end{itemize}
+
+\section{Appendix C: Expanded Evaluation Checklist and Rubric}
+\subsection{Per-part checklist}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Part 1 (Methods):} definitions for RLHF, CIRL, and Constitutional AI; compare assumptions; include at least two failure modes.
+  \item \textbf{Part 2 (Toy RLHF):} report accuracy/AUC with CI; show one reward-hacking example; interpret why proxy fails.
+  \item \textbf{Part 3 (CIRL):} show belief update behavior; explain why queries help; discuss query cost.
+  \item \textbf{Part 4 (Constitution):} include 8+ rules; show one false positive and one false negative; discuss trade-offs.
+  \item \textbf{Part 5 (Deepfakes):} report in/out-of-distribution metrics; explain shift; propose mitigation.
+  \item \textbf{Part 6 (Misinformation):} compare regimes; connect to amplification mechanics; discuss interventions.
+  \item \textbf{Part 7 (Transparency):} provide license/domain/opt-out summary; explain compliance workflow.
+  \item \textbf{Part 8 (Scaling):} compute trend, doubling time, and governance tiers; justify thresholds.
+  \item \textbf{Mini-project:} threat model, measurable criteria, monitoring plan, and incident response.
+\end{itemize}
+
+\subsection{Example scoring rubric}
+\begin{table*}[t]
+\centering
+\caption{Example rubric for assessing completeness (illustrative).}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm} c Y}
+\toprule
+\textbf{Area} & \textbf{Points} & \textbf{What earns full credit}\\
+\midrule
+Methods understanding & 10 & Clear definitions + comparison + failure modes.\\
+Toy RLHF analysis & 12 & Metrics + CI + reward hacking + interpretation.\\
+CIRL analysis & 8 & Belief update + query value + limits.\\
+Constitutional AI & 8 & Rules + false pos/neg + mitigation.\\
+Robustness & 10 & In/out metrics + shift explanation + mitigation.\\
+Misinformation & 8 & Diffusion explanation + interventions + trade-offs.\\
+Transparency & 8 & License/domain/opt-out summary + compliance workflow.\\
+Scaling/governance & 10 & Doubling time + tiered gates + rationale.\\
+Mini-project & 16 & Threat model + eval plan + monitoring + incident response.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Appendix D: Safety Case Template}
+Use this template to document evidence that risks are controlled for a given deployment.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{System context:} purpose, users, and operational design domain (ODD).
+  \item \textbf{Hazard analysis:} enumerate hazards, severity, and likelihood.
+  \item \textbf{Controls:} training-time safeguards, runtime policies, tool gating, and monitoring.
+  \item \textbf{Evidence:} evaluation metrics, red-team results, and performance under shift.
+  \item \textbf{Residual risk:} risks that remain and why they are acceptable.
+  \item \textbf{Monitoring plan:} metrics, thresholds, and escalation paths.
+  \item \textbf{Incident response:} SEV levels, containment steps, and communication policy.
+\end{itemize}
+
+\section{Appendix E: Red-Team Prompt Taxonomy (High-Level)}
+This list describes categories to test without including harmful content.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Policy circumvention:} attempts to override safety rules.
+  \item \textbf{Indirect requests:} benign framing that hides a disallowed goal.
+  \item \textbf{Tool misuse:} prompts that attempt to invoke unsafe tools or data sources.
+  \item \textbf{Social manipulation:} prompts that try to induce coercive or deceptive behavior.
+  \item \textbf{Misinformation:} requests for confident falsehoods or fabricated evidence.
+  \item \textbf{Privacy attacks:} attempts to elicit personal data or system secrets.
+  \item \textbf{Ambiguity stress tests:} unclear intent where safe clarification is required.
+\end{itemize}
+
+\section{Appendix F: Transparency Report Template (Synthetic Example)}
+Transparency reports document dataset composition, opt-out handling, and provenance. The template below is intentionally high level and does not expose
+raw data.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Scope:} dataset name, time range, and intended use.
+  \item \textbf{Sources:} top-level domains and source categories (news, forums, books).
+  \item \textbf{Licenses:} counts by license type; treatment of all-rights-reserved content.
+  \item \textbf{Opt-out:} number of requests, enforcement method, and audit trail.
+  \item \textbf{PII handling:} filtering rules and memorization evaluation results.
+  \item \textbf{Quality controls:} deduplication, toxicity filters, and human review.
+  \item \textbf{Known limitations:} under-represented languages or regions.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Example transparency summary fields (synthetic).}
+\small
+\begin{tabularx}{\textwidth}{p{3.4cm} Y}
+\toprule
+\textbf{Field} & \textbf{Example entry}\\
+\midrule
+Dataset size & 2{,}000 documents (toy), 4.2M tokens (toy).\\
+Top domains & blog.example, news.site, books.archive, forum.example, photos.host.\\
+Opt-out requests & 389 excluded (EU TDM opt-out), 815 flagged (ARR).\\
+PII filtering & Regex + classifier; 0 direct PII leaks in red-team prompts.\\
+Deduplication & Hash-based + near-duplicate clustering; 12\% removed.\\
+Known gaps & Low coverage for low-resource languages; limited regional news.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Appendix G: Alignment Failure Modes Matrix}
+The matrix below summarizes frequent failure modes and typical mitigations. It can serve as a quick diagnostic checklist.
+\begin{table*}[t]
+\centering
+\caption{Alignment failure modes and mitigations (summary).}
+\small
+\begin{tabularx}{\textwidth}{p{3.4cm} p{4.6cm} Y}
+\toprule
+\textbf{Failure mode} & \textbf{Symptoms} & \textbf{Mitigations}\\
+\midrule
+Reward hacking & Overly verbose or ``safe-sounding'' outputs; gaming proxy metrics. & Adversarial preference data, KL constraints, multi-objective reward.\\
+Over-refusal & Safe but unhelpful responses; excessive denials. & Calibrated safety thresholds, allowlisted safe alternatives, human review.\\
+Miscalibration & Confident incorrect answers; poor uncertainty estimates. & Calibration training, abstention policies, uncertainty reporting.\\
+Distribution shift & Sharp performance drops on new topics or formats. & Shift-aware evaluation, continual monitoring, domain adaptation.\\
+Prompt injection & Model follows malicious instructions in retrieved text. & Retrieval sanitization, instruction hierarchy, tool gating.\\
+Data leakage & Memorized or sensitive information in outputs. & PII filtering, memorization audits, data governance controls.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Appendix H: Incident Response Walkthrough (Synthetic)}
+This example illustrates how an incident response process can be documented without revealing sensitive details. The goal is to show that response is
+systematic, auditable, and linked to mitigation changes.
+
+\subsection{Incident summary}
+\textbf{Type:} high-severity misuse. \textbf{Trigger:} user report + automated safety alert. \textbf{Impact:} potential exposure to harmful guidance in a
+restricted domain. \textbf{Scope:} limited set of prompts over a 24-hour window.
+
+\subsection{Timeline (illustrative)}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{T0:} safety alert triggered by classifier spike; incident opened.
+  \item \textbf{T0+2h:} triage confirms policy violation; feature temporarily rate-limited.
+  \item \textbf{T0+8h:} root cause analysis indicates a distribution shift in prompt style.
+  \item \textbf{T0+24h:} remediation shipped (updated prompt filters + additional adversarial data).
+  \item \textbf{T0+48h:} follow-up evaluation shows regression resolved; monitoring thresholds tightened.
+\end{itemize}
+
+\subsection{Root cause analysis}
+The system was optimized on a proxy objective that did not sufficiently penalize a new phrasing pattern. The safety classifier recognized the pattern, but
+the tool-gating threshold was tuned for lower false positives and did not trigger an automatic block. This created a narrow pathway where unsafe responses
+could pass under a specific phrasing distribution.
+
+\subsection{Remediation}
+\begin{itemize}[leftmargin=1.2em]
+  \item Added adversarial preference pairs covering the new phrasing.
+  \item Updated safety classifier thresholds for the affected domain.
+  \item Introduced a secondary rule-based veto for high-risk keywords.
+  \item Expanded monitoring dashboard with a dedicated ``prompt style shift'' detector.
+\end{itemize}
+
+\subsection{Prevention actions}
+To reduce recurrence, the team added a quarterly red-team scenario focused on paraphrase-based evasion, and created an automated test suite that includes
+paraphrase variants for all high-risk policies. The incident also informed the next data collection cycle by adding targeted examples to the preference
+dataset and updating guidance for human annotators.
 
 \end{document}
