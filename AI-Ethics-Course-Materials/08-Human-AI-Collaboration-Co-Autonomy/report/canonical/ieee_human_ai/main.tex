@@ -2073,6 +2073,178 @@ $\bar{H}_t$ & Drift statistic & Rolling window harm average used for alerting lo
 \bottomrule
 \end{longtable}
 
+\section*{Extended Domain Scenario Workbook (50-page Companion)}
+\subsection*{Workbook Purpose}
+This companion extends the case portfolio into operational drill format. Each row specifies objective, dominant failure mode, measurable indicators, and decision triggers. Teams can use the workbook during design reviews, release meetings, and incident retrospectives.
+
+\begin{longtable}{@{}p{2.2cm}p{2.8cm}p{3.1cm}p{3.2cm}p{2.8cm}p{2.6cm}@{}}
+\toprule
+Domain & Deployment context & Primary risk & Control bundle & Runtime indicator set & Escalation trigger \\
+\midrule
+Healthcare & Triage support in emergency intake & False negatives in high-severity cohorts & HITL for severe uncertainty bands; subgroup calibration; clinician override & FN trend by severity, queue delay to clinician review, worst-group harm & Any severe-cohort FN breach for two windows \\
+Education & Adaptive tutoring and progression & Over-optimization for easy-content engagement & Mastery-constrained objective; unassisted checkpoints; reflection prompts & Retention score drift, challenge-depth index, regret about time-use & Retention drops below cohort baseline by policy margin \\
+Elections & Information ranking in election window & Misinformation amplification under virality pressure & Provenance weighting; HOTL for high-virality low-verification items; distribution throttles & Unverified-claim spread rate, correction latency, cohort exposure disparity & Election-integrity alert over 3 rolling windows \\
+Autonomy & Shared-control mobility assistant & Over-trust and delayed human handoff & Confidence-gated handoff policy; explicit role-boundary prompts; near-miss logging & Handoff response time, disengagement frequency, near-miss severity score & Near-miss cluster with calibration drift \\
+Cybersecurity & SOC alert triage and containment & Critical incident misses under alert floods & NP-thresholding for critical classes; analyst-first defer policy; burst throttling & Time-to-detect, time-to-contain, stale critical alert age & Critical recall drops below floor for one shift \\
+Hiring/HR & Resume screening and ranking & Disparate impact and proxy discrimination & Fairness-constrained shortlist policy; explanation artifacts; human adjudication for borderline cases & Adverse-impact ratio, appeal backlog, subgroup precision/recall & Adverse-impact policy breach at weekly audit \\
+Biometric ID & Access control and identity verification & Security false accepts or inequitable false rejects & Context-specific thresholds; secondary verification; environment-wise recalibration & FAR/FRR by subgroup and sensor condition, dispute volume & FAR breach in high-security zone \\
+Autonomous vehicles & ODD-bounded perception-planning stack & Tail-risk failures in rare edge conditions & ODD enforcement; uncertainty fallback planner; replay audit of disengagements & Near-miss rate, ODD violation count, perception uncertainty drift & Tail-risk incident cluster above gate \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Domain Playbook Drill Questions}
+For each domain, reviewers should answer:
+\begin{enumerate}[leftmargin=1.2em]
+  \item Which metric can improve while true user value worsens?
+  \item Which risk is irreversible and therefore requires stronger pre-gating?
+  \item Which cohort absorbs most residual risk under current thresholds?
+  \item Which rollback action can be executed within 30 minutes?
+  \item Which artifact proves the decision was evidence-based?
+\end{enumerate}
+
+\subsection*{Domain-by-Domain Learning Tasks}
+\begin{longtable}{@{}p{2.2cm}p{4.8cm}p{3.8cm}p{4.1cm}@{}}
+\toprule
+Domain & Quantitative task & Governance task & Expected competency \\
+\midrule
+Healthcare & Recompute triage threshold under asymmetric FN/FP costs & Draft HITL escalation policy for severe uncertainty bins & Safety-critical thresholding literacy \\
+Education & Compare retention and autonomy metrics across UI variants & Define learning-quality gate set with owner assignments & Multi-metric policy design \\
+Elections & Simulate virality burst and correction-lag dynamics & Build emergency integrity freeze protocol & Incident readiness in civic-risk contexts \\
+Autonomy & Evaluate handoff latency distribution under weather shift & Specify handoff SLO and replay-audit workflow & Trust calibration and fallback design \\
+Cybersecurity & Optimize NP threshold under SOC load constraint & Author containment SLA and evidence package & Reliability under adversarial drift \\
+Hiring/HR & Compute subgroup error disparities and confidence intervals & Prepare adverse-impact review memo and decision log & Fairness-aware operational governance \\
+Biometric ID & Evaluate FAR/FRR by subgroup and sensor condition & Define secondary verification fallback and dispute process & Identity-system safety and due process \\
+Autonomous vehicles & Analyze near-miss clustering and ODD boundary breaches & Draft go/no-go checklist for ODD expansion & Tail-risk governance in autonomous systems \\
+\bottomrule
+\end{longtable}
+
+\section*{Supplementary Quantitative Derivations}
+\subsection*{Bayes Decision Threshold with Asymmetric Error Costs}
+Let $p(x)=\Pr(Y=1\mid x)$ and binary action $a\in\{0,1\}$. With false-positive cost $c_{FP}$ and false-negative cost $c_{FN}$:
+\begin{align}
+\mathbb{E}[C\mid a=1,x] &= c_{FP}(1-p(x)),\\
+\mathbb{E}[C\mid a=0,x] &= c_{FN}p(x).
+\end{align}
+Choose $a=1$ when $\mathbb{E}[C\mid a=1,x]\le\mathbb{E}[C\mid a=0,x]$, giving:
+\begin{equation}
+p(x)\ge t^{*}=\frac{c_{FP}}{c_{FP}+c_{FN}}.
+\end{equation}
+This threshold appears throughout high-stakes modules where missed harmful events are significantly costlier than false alarms.
+
+\subsection*{Neyman-Pearson Feasibility Under Finite Samples}
+Given $n_0$ negative examples and empirical false-positive estimate $\widehat{\mathrm{FPR}}(t)$, Hoeffding gives:
+\begin{equation}
+\Pr\left(\mathrm{FPR}(t) - \widehat{\mathrm{FPR}}(t) > \epsilon\right)\le e^{-2n_0\epsilon^2}.
+\end{equation}
+For confidence $1-\beta$:
+\begin{equation}
+\epsilon(\beta,n_0)=\sqrt{\frac{\ln(1/\beta)}{2n_0}}.
+\end{equation}
+To satisfy policy budget $\alpha$ with high probability, enforce:
+\begin{equation}
+\widehat{\mathrm{FPR}}(t)\le \alpha-\epsilon(\beta,n_0).
+\end{equation}
+This conservative rule is useful when safety audits require explicit finite-sample guarantees.
+
+\subsection*{Calibration and Brier Decomposition Intuition}
+For binary outcomes and calibrated probability forecasts:
+\begin{equation}
+\text{Brier} = \underbrace{\text{Calibration loss}}_{\text{reliability}} - \underbrace{\text{Resolution}}_{\text{useful separation}} + \underbrace{\text{Uncertainty}}_{\text{base rate term}}.
+\end{equation}
+Operational implication: reducing Brier score can come from either better calibration or better resolution; governance reports should disclose both to avoid over-claiming reliability improvements.
+
+\subsection*{Threshold Frontier Worked Table}
+\begin{longtable}{@{}p{1.8cm}p{2.1cm}p{2.1cm}p{2.1cm}p{2.1cm}p{2.1cm}p{2.1cm}@{}}
+\toprule
+Threshold & Precision & Recall & FPR & FNR & Review load & Policy verdict \\
+\midrule
+0.30 & 0.63 & 0.94 & 0.31 & 0.06 & 0.46 & reject (review overload) \\
+0.40 & 0.70 & 0.90 & 0.22 & 0.10 & 0.35 & conditionally feasible \\
+0.50 & 0.78 & 0.82 & 0.12 & 0.18 & 0.25 & preferred baseline \\
+0.60 & 0.84 & 0.73 & 0.07 & 0.27 & 0.18 & reject (FN risk too high) \\
+0.70 & 0.89 & 0.61 & 0.03 & 0.39 & 0.11 & reject (safety recall failure) \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Worked Example: Confidence-corrected Group Constraints}
+Suppose two groups have estimates:
+\begin{align}
+\widehat{\mathrm{FPR}}_{g1}(t)&=0.07,\quad n_{0,g1}=600,\\
+\widehat{\mathrm{FPR}}_{g2}(t)&=0.09,\quad n_{0,g2}=220.
+\end{align}
+With $\beta=0.05$, confidence corrections are:
+\begin{align}
+\epsilon_{g1}&=\sqrt{\frac{\ln(20)}{2\cdot 600}}=0.050,\\
+\epsilon_{g2}&=\sqrt{\frac{\ln(20)}{2\cdot 220}}=0.083.
+\end{align}
+Upper confidence bounds:
+\begin{align}
+\mathrm{UCB}_{g1}&=0.12,\\
+\mathrm{UCB}_{g2}&=0.173.
+\end{align}
+If policy budget is $\alpha_g=0.15$, group $g2$ fails despite similar point estimate scale. This is why sample-size-aware confidence corrections are necessary in fairness-sensitive threshold reviews.
+
+\section*{Repository Code Walkthrough (File-Level)}
+\subsection*{Code Package and Tooling Map}
+\begin{longtable}{@{}p{5.0cm}p{4.8cm}p{5.6cm}@{}}
+\toprule
+File & Primary responsibility & Learning value and produced outputs \\
+\midrule
+\texttt{code/src/human\_ai\_toolkit/contracts.py} & Defines canonical paths and artifact contracts & Centralizes repository invariants used by checks and generators \\
+\texttt{code/src/human\_ai\_toolkit/metrics.py} & Implements CTR/harm/confusion/calibration/cost metrics & Supports worked numerical examples and policy evaluation math \\
+\texttt{code/src/human\_ai\_toolkit/thresholds.py} & Implements threshold sweeps, objective selection, NP constraints & Enables explicit threshold trade-off studies and safety budgeting \\
+\texttt{code/src/human\_ai\_toolkit/pac\_bayes.py} & Provides PAC-Bayes bound utilities and KL inversion helpers & Connects theoretical guarantees to executable quantitative artifacts \\
+\texttt{code/src/human\_ai\_toolkit/case\_studies.py} & Encodes multi-domain case modules and evaluators & Generates domain-level comparison rows for healthcare, elections, autonomy, and more \\
+\texttt{code/tools/run\_worked\_examples.py} & Produces analysis CSV/MD outputs from toolkit modules & Writes reproducible worked examples under canonical analysis path \\
+\texttt{code/tools/generate\_notebook\_walkthrough.py} & Builds cell-by-cell notebook walkthrough docs & Exports learning artifacts mapping notebook cells to code intent \\
+\texttt{code/tools/check\_notebook\_contract.py} & Verifies notebook structure, anchors, and executed snapshot consistency & Prevents accidental degradation of canonical notebook contract \\
+\texttt{code/tools/check\_canonical\_artifacts.py} & Validates canonical and derived analysis artifacts & Enforces file existence and format sanity across outputs \\
+\texttt{code/tests/test\_metrics.py} & Unit tests for core metric equations & Verifies reliability of confusion and calibration calculations \\
+\texttt{code/tests/test\_thresholds.py} & Unit tests for threshold and NP selection behavior & Guards FPR-budget semantics and threshold objective logic \\
+\texttt{code/tests/test\_pac\_bayes.py} & Unit tests for bound utility functions & Confirms monotonicity and range properties of theoretical bounds \\
+\texttt{code/tests/test\_case\_studies.py} & Unit tests for domain coverage and evaluator output schema & Ensures domain modules remain complete and contract-stable \\
+\texttt{scripts/build\_code\_artifacts.sh} & Runs worked-example and walkthrough generation commands & One-command regeneration of learning-centric code artifacts \\
+\texttt{scripts/check\_code\_contracts.sh} & Runs notebook/artifact checks plus unit tests & Integrates code quality gates into repository-wide \texttt{make check} flow \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Generated Analysis Artifact Semantics}
+\begin{longtable}{@{}p{5.3cm}p{4.8cm}p{5.3cm}@{}}
+\toprule
+Artifact & Semantic meaning & How to use in learning/review \\
+\midrule
+\texttt{analysis/domain\_case\_studies\_summary.csv} & Consolidated domain metrics under shared NP policy budget & Compare domains by base-rate, calibration, and cost-sensitive outcomes \\
+\texttt{analysis/metric\_worked\_examples.csv} & Threshold-indexed confusion and calibration calculations & Recreate hand calculations and inspect threshold sensitivity \\
+\texttt{analysis/threshold\_selection\_examples.csv} & Explicit NP budget sweeps and selected thresholds & Teach policy selection under hard false-positive limits \\
+\texttt{analysis/pac\_bayes\_examples.csv} & Numeric PAC-Bayes bound values across complexity/sample regimes & Show how uncertainty guarantees tighten with larger data \\
+\texttt{analysis/domain\_governance\_checklist.md} & Domain-specific audit artifacts, standards mapping, compliance workflow & Convert quantitative outputs into deployment governance checklists \\
+\texttt{docs/notebooks/*\_cell\_walkthrough.md} & Per-cell intent and key symbol map for each active notebook & Step-by-step self-study and instructor-led walkthrough support \\
+\bottomrule
+\end{longtable}
+
+\subsection*{End-to-End Build Trace for Learners}
+Learners can interpret repository execution as a three-stage loop:
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Generation stage:} notebook execution and code analysis artifact generation.
+  \item \textbf{Publication stage:} canonical report compilation to PDF.
+  \item \textbf{Assurance stage:} structural, duplicate, manifest, rendering, and code-contract checks.
+\end{enumerate}
+This loop mirrors real deployment pipelines where model, reporting, and governance checks are inseparable.
+
+\subsection*{Checklist: Evidence Needed Before Claiming Readiness}
+\begin{longtable}{@{}p{4.9cm}p{5.0cm}p{5.5cm}@{}}
+\toprule
+Readiness claim & Minimum evidence & Validation command or artifact \\
+\midrule
+Canonical notebook reproducibility & Executed notebook snapshot with stable cell count & \texttt{check\_notebook\_contract.py} pass output \\
+Canonical artifact completeness & Required CSV/TEX/PNG files plus run notebook file & \texttt{check\_canonical\_artifacts.py} pass output \\
+Domain module completeness & Eight required domain modules evaluated without schema gaps & \texttt{domain\_case\_studies\_summary.csv} rows and unit tests \\
+Math utility reliability & Metric, threshold, and PAC-Bayes tests all passing & \texttt{python -m unittest discover} output \\
+Pipeline integrity & End-to-end check target passes including PDF render & \texttt{make check} output with no errors \\
+Audit traceability & Archive manifests and duplicate policy enforced & \texttt{check\_manifest\_consistency.sh} and \texttt{check\_duplicates.sh} passes \\
+\bottomrule
+\end{longtable}
+
 \section*{References}
 \begin{thebibliography}{18}
 \bibitem{thalerSunstein}
