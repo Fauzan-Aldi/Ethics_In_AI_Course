@@ -15,6 +15,7 @@ from .governance import aia_summary, write_dataframe, write_json, write_markdown
 from .metrics import classification_metrics
 from .modeling import model_summary_dict, predict_label, predict_proba, train_baseline
 from .monitoring import monitoring_snapshot
+from .operations import deployment_gate_check, incident_ticket_template
 from .robustness import run_robustness_suite
 
 
@@ -227,6 +228,12 @@ def run_complete_pipeline(cfg: PipelineConfig | None = None) -> Dict[str, object
         baseline_metrics=baseline_metrics,
         fairness_gaps=baseline_gaps,
     )
+    release_gate = deployment_gate_check(
+        baseline_metrics=mitigated_metrics,
+        fairness_gaps=mitigated_gaps,
+        monitoring_alert_count=int((monitoring_df["status"] == "alert").sum()),
+    )
+    incident_template = incident_ticket_template()
 
     summary_md = _build_pipeline_summary(
         cfg=cfg,
@@ -254,6 +261,8 @@ def run_complete_pipeline(cfg: PipelineConfig | None = None) -> Dict[str, object
     write_json(out_dir / "fairness_gaps_baseline.json", baseline_gaps)
     write_json(out_dir / "fairness_gaps_mitigated.json", mitigated_gaps)
     write_json(out_dir / "aia_risk_assessment.json", risk_summary)
+    write_json(out_dir / "release_gate_decision.json", release_gate)
+    write_json(out_dir / "incident_ticket_template.json", incident_template)
 
     write_dataframe(out_dir / "fairness_table_baseline.csv", fairness_baseline)
     write_dataframe(out_dir / "fairness_table_mitigated.csv", fairness_mitigated)
@@ -277,5 +286,6 @@ def run_complete_pipeline(cfg: PipelineConfig | None = None) -> Dict[str, object
         "mitigated_threshold": mitigated_threshold,
         "robustness": robustness_df,
         "monitoring": monitoring_df,
+        "release_gate": release_gate,
         "output_dir": out_dir,
     }
