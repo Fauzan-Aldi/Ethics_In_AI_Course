@@ -1,0 +1,26 @@
+\section{Appendix O: Monitoring dashboard metrics}
+% ============================================================
+
+Operational monitoring should track technical performance, fairness, and system abuse signals. The table below lists a core set of metrics for routine review.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Monitoring metrics by category.}
+\label{tab:monitoring_metrics}
+\begin{tabular}{p{3.2cm}p{6.2cm}p{6.0cm}}
+\toprule
+\textbf{Category} & \textbf{Example metrics} & \textbf{Notes} \\
+\midrule
+Performance & Accuracy, AUC, loss, error rate & Compare to baseline and thresholds \\
+Fairness & TPR/FPR by group, demographic parity & Report with confidence intervals \\
+Calibration & ECE, reliability curve drift & Monitor after retraining \cite{guo2017} \\
+Drift & Input feature shift, label shift & Trigger re-evaluation \cite{dataset_shift2009} \\
+Coverage & Abstention rate, selective risk & Monitor risk--coverage curve \\
+Security & Abuse rate, anomaly score & Tied to incident response \cite{nist_rmf} \\
+Privacy & Access logs, retention compliance & Align with GDPR policies \cite{gdpr2016} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================
