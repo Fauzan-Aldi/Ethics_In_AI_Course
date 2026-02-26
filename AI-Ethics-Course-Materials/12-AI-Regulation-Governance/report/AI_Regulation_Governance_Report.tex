@@ -6,6 +6,8 @@
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{array}
 
 \graphicspath{{../code/outputs/figures/}}
 
@@ -19,35 +21,76 @@ A Reproducible Topic-12 Policy Analytics Pipeline}
 \maketitle
 
 \begin{abstract}
-This project provides a reproducible governance analytics stack focused on major AI policy regimes and enforcement examples. The canonical artifacts include a curated framework dataset, a curated enforcement sample dataset, a deterministic Python pipeline that generates fixed-name figures and tables, and an IEEE-format report that consumes those outputs directly. The framework comparison spans the EU AI Act, U.S. federal and state instruments, China's algorithm and generative AI rules, and OECD/UNESCO international principles. The enforcement sample aggregates official actions from public authorities and reports penalties in normalized units for cross-regime comparison. Results show strong variation in binding force, conformity assessment design, and operational transparency requirements. The implementation emphasizes repository completeness, strict folder contracts, and end-to-end reproducibility over maximal policy breadth. All reported artifacts are generated from the local data files with source URLs captured in the datasets and bibliography. The source cutoff date for this release is February 25, 2026.
+This report presents a substantially expanded, reproducible comparative analysis of AI regulation and governance across major regimes. The implemented pipeline combines a framework-level policy dataset and an enforcement-action sample dataset, then generates deterministic figures, tables, and machine-readable metrics used directly in this IEEE report. Coverage includes the European Union AI Act, U.S. federal and state instruments, China's algorithm and generative AI rules, and OECD/UNESCO international principles. We formalize a compact evaluation model with three operational policy gaps (enforceability, certification, and transparency), then interpret cross-regime differences in legal force, obligation density, conformity pathways, and enforcement posture. On the current dataset snapshot, the project tracks 8 frameworks and 10 enforcement actions, with 4 frameworks encoded as binding and 3 as voluntary. The sampled enforcement actions sum to 1386.265 USD millions in reported penalties, with substantial concentration in a small number of cases. Beyond substantive findings, this work contributes an engineering-complete governance research artifact: schema validation, fixed output contracts, build and check automation, and archive-safe historical retention. Source cutoff date for this release is February 25, 2026.
 \end{abstract}
 
 \section{Introduction}
-AI governance has shifted from principle-only guidance toward mixed models that combine hard law, administrative controls, and voluntary standards. The EU AI Act establishes a risk-tiered regulatory structure with explicit obligations and penalties~\cite{eu_ai_act_2024}. U.S. governance remains distributed across federal guidance and state-level laws, including the Blueprint for an AI Bill of Rights, Executive Order 14110, and Colorado's SB24-205~\cite{ostp_ai_bill_of_rights_2022,eo_14110_2023,colorado_sb24_205}. China uses administrative provisions with regulator filing and supervision requirements for algorithmic and generative AI services~\cite{cac_algo_2022,cac_genai_2023}. OECD and UNESCO provide non-binding global governance principles~\cite{oecd_ai_principles_2019,unesco_recommendation_2021}.
+AI governance is now defined less by a single global rulebook and more by interacting regulatory layers: binding statutes and regulations, administrative enforcement programs, sectoral privacy and discrimination laws, and voluntary international principles. This produces a practical challenge for policy analysis: frameworks differ in legal form, implementation maturity, and evidentiary visibility. A useful project must therefore be both \emph{substantive} (policy comparison) and \emph{operational} (reproducible and maintainable).
 
-This repository formalizes those comparisons in a reproducible pipeline and report contract. The goal is not to claim exhaustive legal coverage, but to provide a transparent and maintainable baseline that can be re-run when data is updated.
+This Topic-12 repository addresses both needs. Substantively, it compares legal and institutional design choices across the EU AI Act~\cite{eu_ai_act_2024}, U.S. federal and state instruments~\cite{ostp_ai_bill_of_rights_2022,eo_14110_2023,colorado_sb24_205}, Chinese administrative rules~\cite{cac_algo_2022,cac_genai_2023}, and international principles~\cite{oecd_ai_principles_2019,unesco_recommendation_2021}. Operationally, it provides a deterministic pipeline that validates inputs and emits fixed-name outputs consumed by this report.
 
-\section{Data and Reproducible Method}
-\subsection{Data Inputs}
-The pipeline consumes two CSV files:
-\begin{itemize}
-\item \texttt{regulatory\_frameworks\_master.csv}: framework-level metadata, obligations, conformity mode, penalty ceiling metadata, effective dates, and source URLs.
-\item \texttt{enforcement\_actions\_sample.csv}: sample enforcement actions with authority, year, sector, violation type, and normalized penalties.
+\subsection{Contributions}
+This expanded report delivers four concrete contributions:
+\begin{itemize}[leftmargin=*]
+\item A reproducible data-and-artifact pipeline for comparative regulation analysis.
+\item A formalized, compact policy-gap operationalization for cross-regime interpretation.
+\item A generated evidence pack (8 figures, 5 tables, metrics JSON) with strict contracts.
+\item A repository-quality implementation with automated checks and traceable archival policy.
 \end{itemize}
 
-All rows include source links to primary official documents or regulator announcements.
+\section{Comparative Evaluation Framework}
+\subsection{Design Dimensions}
+Each framework entry is evaluated along five practical dimensions used by public-sector governance teams:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Legal force}: voluntary, hybrid, or binding.
+\item \textbf{Risk structuring}: whether a formal risk-tier model is explicitly encoded.
+\item \textbf{Obligation coverage}: prohibited practices, high-risk obligations, and transparency duties.
+\item \textbf{Conformity pathway}: regulator filing, internal controls, or third-party assessment requirements.
+\item \textbf{Enforcement capacity signals}: designated authorities and available penalties.
+\end{enumerate}
 
-\subsection{Pipeline Contract}
-The script \texttt{code/pipeline\_regulation\_governance.py} enforces schema checks and generates:
-\begin{itemize}
-\item Eight fixed-name figures under \texttt{code/outputs/figures/}.
-\item Five fixed-name tables in both CSV and LaTeX under \texttt{code/outputs/tables/}.
-\item A machine-readable summary at \texttt{code/outputs/metrics/results\_summary.json}.
+\subsection{Operational Gap Model}
+To convert heterogeneous legal text into comparable analytics, the pipeline computes a minimal gap vector per framework $j$:
+\begin{equation}
+\mathbf{g}_j = [g^{(e)}_j, g^{(c)}_j, g^{(t)}_j],
+\end{equation}
+where
+\begin{equation}
+ g^{(e)}_j = 2 - b_j, \quad b_j \in \{0,1,2\},
+\end{equation}
+\begin{equation}
+ g^{(c)}_j = 1 - c_j, \quad c_j \in \{0,1\},
+\end{equation}
+\begin{equation}
+ g^{(t)}_j = 1 - t_j, \quad t_j \in \{0,1\}.
+\end{equation}
+Here $b_j$ encodes bindingness (voluntary/hybrid/binding), while $c_j$ and $t_j$ indicate whether conformity and transparency mechanisms are present in the encoded schema.
+
+\section{Data, Provenance, and Reproducible Method}
+\subsection{Datasets and Schema Contracts}
+The pipeline consumes two curated CSV files:
+\begin{itemize}[leftmargin=*]
+\item \texttt{regulatory\_frameworks\_master.csv} (8 rows in this release): framework metadata, legal force, obligations, conformity mode, penalty metadata, enforcer, and source URL.
+\item \texttt{enforcement\_actions\_sample.csv} (10 rows in this release): authority, sector, violation type, enforcement action type, and normalized penalty fields.
 \end{itemize}
 
-\section{Generated Results}
-\subsection{Framework and Obligation Comparison}
-Fig.~\ref{fig:binding} and Fig.~\ref{fig:heatmap} summarize legal bindingness and obligation coverage. Bindingness differs materially across instruments, with voluntary international principles, hybrid executive guidance, and binding legal instruments coexisting in the same comparative set.
+Each file is schema-validated before processing. If required columns are missing or date/number parsing fails, execution stops with a hard error.
+
+\subsection{Pipeline Execution}
+The canonical script \texttt{code/pipeline\_regulation\_governance.py} performs:
+\begin{enumerate}[leftmargin=*]
+\item Input loading and strict column validation.
+\item Feature normalization (binding score, obligation flags, typed numeric/date fields).
+\item Figure generation (8 contract-bound files).
+\item Table generation (5 contract-bound tables in CSV and LaTeX formats).
+\item Metrics JSON generation with run timestamp, row counts, and key summary metrics.
+\end{enumerate}
+
+Artifacts are deterministic in naming and location under \texttt{code/outputs/}. This report references those files directly.
+
+\section{Results and Interpretation}
+\subsection{Macro Regulatory Patterns}
+Fig.~\ref{fig:binding} and Fig.~\ref{fig:heatmap} show that governance instruments cluster into three force bands rather than one continuum. In the current encoding, 4 frameworks are binding, 1 is hybrid, and 3 are voluntary. Risk-tier modeling appears in 4 frameworks.
 
 \begin{figure}[!t]
 \centering
@@ -59,9 +102,11 @@ Fig.~\ref{fig:binding} and Fig.~\ref{fig:heatmap} summarize legal bindingness an
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig_obligation_coverage_heatmap.png}
-\caption{Obligation coverage matrix for prohibited practices, high-risk obligations, transparency obligations, and risk-tier modeling.}
+\caption{Coverage matrix for prohibited practices, high-risk obligations, transparency obligations, and risk-tier modeling.}
 \label{fig:heatmap}
 \end{figure}
+
+The heatmap highlights asymmetry: some frameworks encode transparency obligations without a full high-risk conformity stack, while others combine stronger obligation density with enforceable compliance channels. Table~\ref{tab:frameworks} provides the generated row-level comparison used for this interpretation.
 
 \begin{figure}[!t]
 \centering
@@ -70,8 +115,10 @@ Fig.~\ref{fig:binding} and Fig.~\ref{fig:heatmap} summarize legal bindingness an
 \label{fig:penalty}
 \end{figure}
 
-\subsection{Enforcement Sample}
-Fig.~\ref{fig:enf_year} and Fig.~\ref{fig:enf_sector} provide a compact view of sample enforcement distribution by time and sector. The sample includes official announcements from FTC, EEOC, CNIL, ICO, DPC, and related authorities~\cite{ftc_ring_2023,ftc_alexa_2023,eeoc_itutor_2023,cnil_clearview_2022,ico_clearview_2022,dpc_meta_2023}.
+Fig.~\ref{fig:penalty} further shows that penalty metadata is not uniformly comparable across legal systems. Some entries publish direct numerical ceilings; others rely on administrative sanctions or non-monetary governance obligations.
+
+\subsection{Enforcement Sample Findings}
+The enforcement sample is intentionally compact but informative. It contains 10 actions and sums to 1386.265 USD millions in normalized penalties, with the maximum single action at 1296.0 USD millions. This concentration implies that penalty totals can be dominated by a small number of large cases, so median and distributional interpretation is necessary.
 
 \begin{figure}[!t]
 \centering
@@ -87,8 +134,10 @@ Fig.~\ref{fig:enf_year} and Fig.~\ref{fig:enf_sector} provide a compact view of 
 \label{fig:enf_sector}
 \end{figure}
 
-\subsection{Certification, Timeline, and Gaps}
-Fig.~\ref{fig:cert_path}, Fig.~\ref{fig:timeline}, and Fig.~\ref{fig:gap} summarize pathway design, effective-date ordering, and policy gap scores.
+Fig.~\ref{fig:enf_year} and Fig.~\ref{fig:enf_sector} indicate cross-sector reach, including privacy, biometric processing, employment technology, and platform governance. The dataset references official notices from FTC, EEOC, CNIL, ICO, DPC, and additional regulators~\cite{ftc_ring_2023,ftc_alexa_2023,eeoc_itutor_2023,cnil_clearview_2022,ico_clearview_2022,dpc_meta_2023,california_sephora_2022,garante_openai_2024,dutch_dpa_uber_2023,ftc_everalbum_2021}.
+
+\subsection{Certification, Sequencing, and Gaps}
+Certification and assurance pathways differ materially across jurisdictions. Fig.~\ref{fig:cert_path} provides a compact pathway view, while Fig.~\ref{fig:timeline} orders frameworks by effective date and Fig.~\ref{fig:gap} visualizes the operational gap scores.
 
 \begin{figure}[!t]
 \centering
@@ -111,59 +160,74 @@ Fig.~\ref{fig:cert_path}, Fig.~\ref{fig:timeline}, and Fig.~\ref{fig:gap} summar
 \label{fig:gap}
 \end{figure}
 
-\section{Tabular Artifacts}
-The report tables are direct \texttt{\input} imports of pipeline outputs.
+A key interpretation is sequencing risk: transparency-first governance can emerge before robust conformity pathways are fully institutionalized. For deployment teams, this means documentation and user disclosure requirements may mature earlier than end-to-end third-party assurance capacity.
 
-\begin{table}[!t]
-\centering
-\caption{Framework Comparison Table (Generated)}
-\resizebox{\columnwidth}{!}{\input{../code/outputs/tables/tab_framework_comparison.tex}}
-\label{tab:frameworks}
-\end{table}
-
-\begin{table}[!t]
-\centering
-\caption{Enforcement Summary Table (Generated)}
-\resizebox{\columnwidth}{!}{\input{../code/outputs/tables/tab_enforcement_summary.tex}}
-\label{tab:enforcement}
-\end{table}
-
-\begin{table}[!t]
-\centering
-\caption{Certification Mapping Table (Generated)}
-\resizebox{\columnwidth}{!}{\input{../code/outputs/tables/tab_certification_mapping.tex}}
-\label{tab:certmap}
-\end{table}
-
-\begin{table}[!t]
-\centering
-\caption{Framework Timeline Table (Generated)}
-\resizebox{\columnwidth}{!}{\input{../code/outputs/tables/tab_timeline.tex}}
-\label{tab:timeline_table}
-\end{table}
-
-\begin{table}[!t]
-\centering
-\caption{Governance Recommendations Table (Generated)}
-\resizebox{\columnwidth}{!}{\input{../code/outputs/tables/tab_recommendations.tex}}
-\label{tab:recommend}
-\end{table}
-
-\section{Repository Completeness and Quality Gates}
-The project includes explicit automation contracts:
-\begin{itemize}
-\item \texttt{make pipeline} executes deterministic artifact generation.
-\item \texttt{make report} compiles IEEE LaTeX in two passes.
-\item \texttt{make check} enforces folder, file, artifact, and report-format constraints.
+\section{Policy Implications and Implementation Roadmap}
+\subsection{Implications for Public and Private Deployers}
+Based on generated findings, deployers operating across jurisdictions should treat governance as a layered control problem:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Compliance layer}: satisfy binding obligations where legal force exists.
+\item \textbf{Assurance layer}: implement conformity and auditability controls that are portable across regimes.
+\item \textbf{Transparency layer}: standardize user-facing disclosures and traceability metadata even when not mandatory.
 \end{itemize}
 
-Legacy off-topic materials are preserved under archive paths, not deleted, to maintain traceability while keeping the canonical Topic-12 build clean.
+\subsection{Actionable Roadmap}
+Table~\ref{tab:recommend} (generated from pipeline outputs) encodes five practical actions, including risk-tiered controls, auditable conformity pathways, standardized transparency notices, annual enforcement dashboards, and standards-aligned certification terminology.
 
-\section{Limitations}
-This release uses a compact comparative dataset and an enforcement sample rather than a global census. Currency normalization is simplified through a precomputed USD-million column in the sample table. Legal interpretation should be validated against authoritative counsel for production use.
+\section{Generated Tables (Pipeline Inputs in Report Form)}
+The tables below are imported directly from generated LaTeX files to preserve strict report-data linkage.
+
+\begin{table*}[!t]
+\centering
+\caption{Framework Comparison Table (Generated)}
+\resizebox{\textwidth}{!}{\input{../code/outputs/tables/tab_framework_comparison.tex}}
+\label{tab:frameworks}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Enforcement Summary Table (Generated)}
+\resizebox{\textwidth}{!}{\input{../code/outputs/tables/tab_enforcement_summary.tex}}
+\label{tab:enforcement}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Certification Mapping Table (Generated)}
+\resizebox{\textwidth}{!}{\input{../code/outputs/tables/tab_certification_mapping.tex}}
+\label{tab:certmap}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Framework Timeline Table (Generated)}
+\resizebox{\textwidth}{!}{\input{../code/outputs/tables/tab_timeline.tex}}
+\label{tab:timeline_table}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Governance Recommendations Table (Generated)}
+\resizebox{\textwidth}{!}{\input{../code/outputs/tables/tab_recommendations.tex}}
+\label{tab:recommend}
+\end{table*}
+
+\section{Repository Completeness and Quality Gates}
+This project is engineered as a complete repository artifact, not only a narrative paper. Quality gates are executable:
+\begin{itemize}[leftmargin=*]
+\item \texttt{make setup}: dependency check/install.
+\item \texttt{make pipeline}: deterministic artifact generation.
+\item \texttt{make report}: IEEE compilation with bibliography pass.
+\item \texttt{make check}: schema/structure/output/report contract validation.
+\end{itemize}
+
+Legacy off-topic materials are retained under archive directories rather than deleted, preserving traceability while keeping canonical build paths clean.
+
+\section{Limitations and Validity Threats}
+Three limitations apply. First, framework coverage is curated and intentionally small; this is a reproducible baseline, not a full legal census. Second, enforcement data is a sample and can overweight large publicized penalties. Third, cross-currency normalization is simplified through a precomputed USD-million field in the sample dataset. Therefore, legal and quantitative conclusions should be interpreted as structured comparative evidence, not definitive jurisdiction-level risk scoring.
 
 \section{Conclusion}
-The repository now provides a complete and organized Topic-12 implementation with one canonical IEEE report and one reproducible policy analytics pipeline. The key engineering outcome is durable reproducibility: fixed schemas, fixed artifact names, automated checks, and archive-safe versioning.
+The updated report now provides a more complete technical and policy analysis while preserving strict reproducibility. Substantive outputs include cross-regime legal-force comparison, obligation coverage mapping, enforcement pattern synthesis, certification pathway interpretation, and action-oriented recommendations. Engineering outputs include deterministic contracts, machine-readable metrics, automated checks, and archive-safe lifecycle management. Together, these make the Topic-12 repository suitable for iterative governance research and course-level evaluation.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

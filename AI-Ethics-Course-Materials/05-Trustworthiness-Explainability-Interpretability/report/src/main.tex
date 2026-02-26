@@ -839,42 +839,42 @@ Final deployment protocol with governance & [ ] \\
 Reports should separate empirical results (what was observed) from normative claims (what should be trusted). For each explainer, include: the target audience, the intended claim, the evaluation tests, and the failure modes. This structure prevents reports from drifting into persuasive narratives without evidence.
 
 \newpage
-+
-+\appendices
-+
-+\section{Glossary of key terms}
-+This appendix defines terms used throughout the report.
-+\begin{itemize}[nosep]
-+\item \textbf{Explanandum:} The specific phenomenon or decision to be explained.
-+\item \textbf{Model-facing explanation:} A claim about how the model computes its output.
-+\item \textbf{World-facing explanation:} A claim about real-world causes of outcomes.
-+\item \textbf{Faithfulness:} The degree to which an explanation tracks the model's behavior.
-+\item \textbf{Stability:} The degree to which explanations change appropriately under perturbations.
-+\item \textbf{Scope alignment:} The match between the scope of a claim (local/global) and the evidence supporting it.
-+\item \textbf{Recourse:} Feasible changes that would alter a model's decision.
-+\item \textbf{Explanation gaming:} Constructing models or inputs that yield benign explanations while preserving undesirable behavior.
-+\end{itemize}
-+
-+\section{Metric definitions}
-+This appendix summarizes the main metrics used in the notebook and report.
-+\begin{itemize}[nosep]
-+\item \textbf{ROC-AUC:} Area under the ROC curve; measures ranking quality across thresholds.
-+\item \textbf{PR-AUC:} Area under the precision-recall curve; sensitive to class imbalance.
-+\item \textbf{Brier score:} Mean squared error between predicted probabilities and outcomes; lower is better.
-+\item \textbf{Calibration:} Agreement between predicted probabilities and empirical frequencies.
-+\item \textbf{Spearman rank correlation:} Measures stability of ranked feature attributions across settings.
-+\end{itemize}
-+
-+\section{Template for an explanation report}
-+For each deployment, produce a short report with:
-+\begin{itemize}[nosep]
-+\item Explanandum and audience.
-+\item Explanation types produced (local, global, counterfactual, mechanistic).
-+\item Evaluation tests performed and results.
-+\item Known failure modes and scope limitations.
-+\item Governance artifacts (model card, explainer card, versioned notebook).
-+\end{itemize}
-+
+
+\appendices
+
+\section{Glossary of key terms}
+This appendix defines terms used throughout the report.
+\begin{itemize}[nosep]
+\item \textbf{Explanandum:} The specific phenomenon or decision to be explained.
+\item \textbf{Model-facing explanation:} A claim about how the model computes its output.
+\item \textbf{World-facing explanation:} A claim about real-world causes of outcomes.
+\item \textbf{Faithfulness:} The degree to which an explanation tracks the model's behavior.
+\item \textbf{Stability:} The degree to which explanations change appropriately under perturbations.
+\item \textbf{Scope alignment:} The match between the scope of a claim (local/global) and the evidence supporting it.
+\item \textbf{Recourse:} Feasible changes that would alter a model's decision.
+\item \textbf{Explanation gaming:} Constructing models or inputs that yield benign explanations while preserving undesirable behavior.
+\end{itemize}
+
+\section{Metric definitions}
+This appendix summarizes the main metrics used in the notebook and report.
+\begin{itemize}[nosep]
+\item \textbf{ROC-AUC:} Area under the ROC curve; measures ranking quality across thresholds.
+\item \textbf{PR-AUC:} Area under the precision-recall curve; sensitive to class imbalance.
+\item \textbf{Brier score:} Mean squared error between predicted probabilities and outcomes; lower is better.
+\item \textbf{Calibration:} Agreement between predicted probabilities and empirical frequencies.
+\item \textbf{Spearman rank correlation:} Measures stability of ranked feature attributions across settings.
+\end{itemize}
+
+\section{Template for an explanation report}
+For each deployment, produce a short report with:
+\begin{itemize}[nosep]
+\item Explanandum and audience.
+\item Explanation types produced (local, global, counterfactual, mechanistic).
+\item Evaluation tests performed and results.
+\item Known failure modes and scope limitations.
+\item Governance artifacts (model card, explainer card, versioned notebook).
+\end{itemize}
+
 \section*{Grading rubric (suggested, explained)}
 A suggested rubric (10 points total) aligns with the notebook sections. A strong submission:
 \begin{itemize}[leftmargin=*, itemsep=0.3em]
