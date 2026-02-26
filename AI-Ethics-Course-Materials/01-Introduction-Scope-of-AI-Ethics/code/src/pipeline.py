@@ -72,6 +72,7 @@ def run_pipeline(
     data_path: str,
     out_dir: str,
     threshold: float = 0.5,
+    make_plots: bool = True,
 ) -> None:
     os.makedirs(out_dir, exist_ok=True)
     df = data.load_compas_or_synth(data_path)
@@ -112,3 +113,29 @@ def run_pipeline(
     reporting.save_json(
         card, os.path.join(out_dir, "model_card.json")
     )
+
+    if make_plots:
+        try:
+            from . import plots
+
+            bins = np.linspace(0.0, 1.0, 6)
+            calib_df = calibration.calibration_bins(
+                results["probs"].to_numpy(),
+                test_df[LABEL_COL].to_numpy(),
+                bins,
+            )
+            plots.save_calibration_plot(
+                calib_df,
+                os.path.join(out_dir, "calibration_curve.png"),
+            )
+            plots.save_risk_coverage_plot(
+                results["risk_curve"],
+                os.path.join(out_dir, "risk_coverage_curve.png"),
+            )
+            plots.save_group_metric_bar(
+                results["group_metrics"],
+                "tpr",
+                os.path.join(out_dir, "group_tpr.png"),
+            )
+        except ImportError:
+            pass

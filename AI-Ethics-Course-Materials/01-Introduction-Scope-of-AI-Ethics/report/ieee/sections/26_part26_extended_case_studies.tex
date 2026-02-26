@@ -1,0 +1,40 @@
+\section{Part 26 --- Extended case studies by domain}
+% ============================================================
+
+This section provides richer narratives for common deployment settings. Each case study highlights how technical metrics, operational workflows, and institutional incentives interact. The goal is not to prescribe a single policy but to make the trade-offs concrete.
+
+\subsection{Health: sepsis risk and early warning}
+Hospitals use early warning systems to flag patients at risk of sepsis or deterioration. The benefits are clear: earlier detection can improve outcomes. However, false positives create alert fatigue and may desensitize clinicians. False negatives carry severe harm. A deployment-ready system must show subgroup calibration, stable performance across wards, and a workflow that preserves clinician autonomy. An effective policy uses tiered alerts with human review, explicit override mechanisms, and periodic recalibration.
+
+\subsection{Finance: credit underwriting and fraud detection}
+Credit underwriting systems decide whether applicants receive loans and at what rates. These systems face fairness constraints because historical data encode structural inequality. A model can have high overall accuracy but still impose disproportionate denial rates on a protected group. Fraud detection has a different profile: severe class imbalance and high operational cost for investigating false positives. Thresholds must be chosen by cost-sensitive analysis and justified in a written decision memo.
+
+\subsection{NLP: content moderation and summarization}
+Moderation tools enforce platform policy. The risk is dual: over-enforcement can silence marginalized voices, and under-enforcement can allow harmful content. In summarization, hallucinated or misleading outputs can misinform users. Both settings require human review workflows, abstention or escalation for uncertain cases, and continuous red-team testing.
+
+\subsection{Vision: biometrics and medical imaging}
+Vision models often perform unevenly across lighting, skin tone, or device type. In biometrics, false matches can produce severe consequences; therefore systems should be deployed with strict confidence thresholds, audit logs, and documented opt-out procedures. In medical imaging, models must be validated across equipment vendors and patient subgroups, and the output must be integrated into clinical workflows that preserve clinician accountability.
+
+\subsection{Public sector: benefits eligibility and risk scoring}
+Public sector systems influence access to housing, welfare, or legal services. Errors in these domains can deny critical support or increase surveillance. Transparency and recourse are essential. A policy baseline should include public documentation, periodic audits, and an appeals process with clear timelines.
+
+\subsection{Domain summary table}
+\begin{table*}[t]
+\centering
+\small
+\caption{Domain case study summary.}
+\label{tab:case_study_summary}
+\begin{tabular}{p{2.4cm}p{5.0cm}p{5.0cm}p{3.2cm}}
+\toprule
+\textbf{Domain} & \textbf{Decision context} & \textbf{Primary risks} & \textbf{Key metrics} \\
+\midrule
+Health & Early warning, triage & Alert fatigue, missed care & Sensitivity, calibration \\
+Finance & Credit, fraud & Disparate impact, cost & TPR, PPV, cost score \\
+NLP & Moderation, summarization & Harmful content, hallucination & Precision, abstention rate \\
+Vision & Biometrics, imaging & Misidentification, privacy & FPR, subgroup accuracy \\
+Public sector & Benefits, risk scores & Denial errors, surveillance & Recourse rate, audit findings \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

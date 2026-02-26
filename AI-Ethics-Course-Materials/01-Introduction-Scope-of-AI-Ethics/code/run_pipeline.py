@@ -36,12 +36,22 @@ def parse_args() -> argparse.Namespace:
         default=0.5,
         help="Decision threshold for positive class.",
     )
+    parser.add_argument(
+        "--no-plots",
+        action="store_true",
+        help="Disable plot generation.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    run_pipeline(args.data, args.out, args.threshold)
+    run_pipeline(
+        args.data,
+        args.out,
+        args.threshold,
+        make_plots=not args.no_plots,
+    )
 
 
 if __name__ == "__main__":
