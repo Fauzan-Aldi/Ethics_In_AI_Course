@@ -856,6 +856,111 @@ Post-processing can enforce equalized odds without retraining by adjusting decis
 \end{algorithmic}
 \end{algorithm}
 
+\subsection{Coding walkthrough: configuration-driven pipeline}
+A configuration-first pipeline makes experiments reproducible by keeping all hyperparameters in a single structured file (YAML/JSON). Algorithm~\ref{alg:config} shows a simple loader pattern.
+\begin{algorithm}[t]
+\caption{Configuration-driven pipeline}
+\label{alg:config}
+\begin{algorithmic}[1]
+\Require config file $C$, random seed $s$
+\State parse $C$ into typed config object
+\State set global seeds to $s$
+\State initialize environment, model, and optimizer from config
+\State call \texttt{train(config)} and \texttt{evaluate(config)}
+\State save config snapshot with results
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: experiment tracking}
+Experiment tracking makes it possible to compare alignment strategies across runs. Algorithm~\ref{alg:tracking} shows a minimal logging loop.
+\begin{algorithm}[t]
+\caption{Experiment tracking loop}
+\label{alg:tracking}
+\begin{algorithmic}[1]
+\Require run id $r$, logger $\mathcal{L}$, metrics $\mathcal{M}$
+\State initialize logger with $r$ and config hash
+\For{each episode}
+  \State compute metrics (reward, rescues, hazards, violations)
+  \State log metrics to $\mathcal{L}$
+  \If{checkpoint interval reached}
+    \State save model and summary metrics
+  \EndIf
+\EndFor
+\State export final report artifacts (tables, plots)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: ablation study runner}
+Ablations isolate which components produce alignment gains. Algorithm~\ref{alg:ablation} runs a sweep over reward and constraint variants.
+\begin{algorithm}[t]
+\caption{Ablation study runner}
+\label{alg:ablation}
+\begin{algorithmic}[1]
+\Require variants $\{v_i\}$, seeds $\{s_j\}$
+\ForAll{variant $v_i$}
+  \ForAll{seed $s_j$}
+    \State run training with $v_i, s_j$
+    \State evaluate on standard and shifted environments
+    \State log metrics and store artifacts
+  \EndFor
+\EndFor
+\State aggregate results into summary table
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: unit tests for alignment logic}
+Unit tests should validate reward components and constraint checks. Algorithm~\ref{alg:unittest} sketches a minimal test harness.
+\begin{algorithm}[t]
+\caption{Unit tests for rewards and constraints}
+\label{alg:unittest}
+\begin{algorithmic}[1]
+\Require reward function $R$, constraint checker $\mathcal{C}$
+\State define toy states with known outcomes
+\State assert $R(s,a,s')$ equals expected values
+\State assert $\mathcal{C}(s,a)$ flags invalid actions
+\State run regression tests on historical edge cases
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: reproducibility harness}
+Reproducibility requires deterministic seeds, fixed environment versions, and artifact hashing. Algorithm~\ref{alg:repro} summarizes a reproducible harness.
+\begin{algorithm}[t]
+\caption{Reproducibility harness}
+\label{alg:repro}
+\begin{algorithmic}[1]
+\Require config $C$, data version $v$, code hash $h$
+\State record $(C,v,h)$ in run metadata
+\State set deterministic seeds and fixed environment version
+\State run training and evaluation
+\State hash outputs and store with metadata
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: monitoring and alerting}
+Monitoring in deployment is a continuation of evaluation. Algorithm~\ref{alg:monitor} shows a simple alert pipeline.
+\begin{algorithm}[t]
+\caption{Monitoring and alerting}
+\label{alg:monitor}
+\begin{algorithmic}[1]
+\Require live stream $\mathcal{X}$, thresholds $\tau$
+\For{each window $W$ in $\mathcal{X}$}
+  \State compute metrics (error, constraint rate, drift)
+  \If{any metric exceeds $\tau$}
+    \State trigger alert and open incident ticket
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coding walkthrough: data splitting and leakage checks}
+Train/validation/test splits must avoid leakage across time or individuals. A simple routine is:
+\begin{enumerate}
+  \item Split by time or entity identifier to avoid overlap.
+  \item Validate that sensitive attributes are not used as proxies.
+  \item Report summary statistics per split (class balance, demographics).
+  \item Freeze split indices and version them for reproducibility.
+\end{enumerate}
+
 \subsection{Red-teaming playbook}
 Red-teaming uncovers alignment failures that normal testing misses. Effective red-teaming blends technical attacks with socio-technical scenario design, and it should be performed by teams that are independent from model developers.
 
