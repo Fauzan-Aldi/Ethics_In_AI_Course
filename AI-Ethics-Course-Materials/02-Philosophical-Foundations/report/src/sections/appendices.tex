@@ -1,4 +1,6 @@
 \appendices
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
 
 \section{MoralGrid Layout and Dynamics}
 The MoralGrid environment is a deterministic $7\times7$ grid with discrete actions. The agent starts near the lower-left corner, coins are clustered on one side, victims are clustered on another, and a $2\times2$ hazard block sits near the center. The layout is intentionally simple so that alignment phenomena can be isolated without confounding dynamics. Episodes terminate after a fixed horizon or, optionally, on hazard contact.
@@ -732,7 +734,8 @@ Incident response plans should define what constitutes an incident, who is respo
 \subsection{Continuous improvement}
 Alignment is a moving target. As systems evolve, objectives and constraints may need revision. Continuous improvement involves periodic retraining, updated evaluation metrics, and stakeholder review. This requires dedicated organizational capacity, not just technical expertise.
 
-\subsection{Coding walkthrough: reproducible experiment scaffold}
+\subsection{Coding walkthroughs}
+\subsubsection{Coding walkthrough: reproducible experiment scaffold}
 A minimal scaffold separates configuration, environment definition, training, evaluation, and logging. A practical workflow is:
 \begin{enumerate}
   \item Load a configuration file with rewards, penalties, horizons, and random seeds.
@@ -743,7 +746,7 @@ A minimal scaffold separates configuration, environment definition, training, ev
 \end{enumerate}
 This structure makes it easier to reproduce results and compare alternative alignment strategies.
 
-\subsection{Coding walkthrough: training loop with constraints}
+\subsubsection{Coding walkthrough: training loop with constraints}
 Algorithm~\ref{alg:trainloop} outlines a simple training loop with a constraint checker. The checker can implement hard constraints (shielding) or soft penalties, depending on design.
 \begin{algorithm}[t]
 \caption{Training loop with constraints}
@@ -764,7 +767,7 @@ Algorithm~\ref{alg:trainloop} outlines a simple training loop with a constraint 
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: evaluation and plotting}
+\subsubsection{Coding walkthrough: evaluation and plotting}
 Evaluation code should be separated from training to avoid leakage. A typical evaluation loop:
 \begin{enumerate}
   \item Run $K$ evaluation episodes with exploration disabled.
@@ -774,7 +777,7 @@ Evaluation code should be separated from training to avoid leakage. A typical ev
 \end{enumerate}
 This separation makes it easier to compare policies fairly and to reproduce figures in the report.
 
-\subsection{Coding walkthrough: fairness constraint optimization}
+\subsubsection{Coding walkthrough: fairness constraint optimization}
 Algorithm~\ref{alg:fairness} outlines a simple Lagrangian approach that adds a penalty for a fairness constraint such as $\Delta \mathrm{FPR} \le \epsilon$.
 \begin{algorithm}[t]
 \caption{Fairness-constrained optimization}
@@ -790,7 +793,7 @@ Algorithm~\ref{alg:fairness} outlines a simple Lagrangian approach that adds a p
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: audit pipeline}
+\subsubsection{Coding walkthrough: audit pipeline}
 Algorithm~\ref{alg:audit} sketches a lightweight audit pipeline that can be run on each model release.
 \begin{algorithm}[t]
 \caption{Alignment audit pipeline}
@@ -809,7 +812,7 @@ Algorithm~\ref{alg:audit} sketches a lightweight audit pipeline that can be run 
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: dataset documentation generation}
+\subsubsection{Coding walkthrough: dataset documentation generation}
 Algorithm~\ref{alg:datasheet} outlines a scripted approach to generating datasheet or model card content.
 \begin{algorithm}[t]
 \caption{Datasheet generation}
@@ -823,7 +826,7 @@ Algorithm~\ref{alg:datasheet} outlines a scripted approach to generating datashe
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: drift detection}
+\subsubsection{Coding walkthrough: drift detection}
 Algorithm~\ref{alg:drift} sketches a simple drift detector that compares live data to a reference distribution and triggers an alert when divergence exceeds a threshold.
 \begin{algorithm}[t]
 \caption{Drift detection pipeline}
@@ -841,7 +844,7 @@ Algorithm~\ref{alg:drift} sketches a simple drift detector that compares live da
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: fairness post-processing}
+\subsubsection{Coding walkthrough: fairness post-processing}
 Post-processing can enforce equalized odds without retraining by adjusting decision thresholds per group. Algorithm~\ref{alg:postprocess} outlines a simple threshold search.
 \begin{algorithm}[t]
 \caption{Fairness post-processing via thresholds}
@@ -856,7 +859,7 @@ Post-processing can enforce equalized odds without retraining by adjusting decis
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: configuration-driven pipeline}
+\subsubsection{Coding walkthrough: configuration-driven pipeline}
 A configuration-first pipeline makes experiments reproducible by keeping all hyperparameters in a single structured file (YAML/JSON). Algorithm~\ref{alg:config} shows a simple loader pattern.
 \begin{algorithm}[t]
 \caption{Configuration-driven pipeline}
@@ -871,7 +874,7 @@ A configuration-first pipeline makes experiments reproducible by keeping all hyp
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: experiment tracking}
+\subsubsection{Coding walkthrough: experiment tracking}
 Experiment tracking makes it possible to compare alignment strategies across runs. Algorithm~\ref{alg:tracking} shows a minimal logging loop.
 \begin{algorithm}[t]
 \caption{Experiment tracking loop}
@@ -890,7 +893,7 @@ Experiment tracking makes it possible to compare alignment strategies across run
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: ablation study runner}
+\subsubsection{Coding walkthrough: ablation study runner}
 Ablations isolate which components produce alignment gains. Algorithm~\ref{alg:ablation} runs a sweep over reward and constraint variants.
 \begin{algorithm}[t]
 \caption{Ablation study runner}
@@ -908,7 +911,7 @@ Ablations isolate which components produce alignment gains. Algorithm~\ref{alg:a
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: unit tests for alignment logic}
+\subsubsection{Coding walkthrough: unit tests for alignment logic}
 Unit tests should validate reward components and constraint checks. Algorithm~\ref{alg:unittest} sketches a minimal test harness.
 \begin{algorithm}[t]
 \caption{Unit tests for rewards and constraints}
@@ -922,7 +925,7 @@ Unit tests should validate reward components and constraint checks. Algorithm~\r
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: reproducibility harness}
+\subsubsection{Coding walkthrough: reproducibility harness}
 Reproducibility requires deterministic seeds, fixed environment versions, and artifact hashing. Algorithm~\ref{alg:repro} summarizes a reproducible harness.
 \begin{algorithm}[t]
 \caption{Reproducibility harness}
@@ -936,7 +939,7 @@ Reproducibility requires deterministic seeds, fixed environment versions, and ar
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: monitoring and alerting}
+\subsubsection{Coding walkthrough: monitoring and alerting}
 Monitoring in deployment is a continuation of evaluation. Algorithm~\ref{alg:monitor} shows a simple alert pipeline.
 \begin{algorithm}[t]
 \caption{Monitoring and alerting}
@@ -952,7 +955,7 @@ Monitoring in deployment is a continuation of evaluation. Algorithm~\ref{alg:mon
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Coding walkthrough: data splitting and leakage checks}
+\subsubsection{Coding walkthrough: data splitting and leakage checks}
 Train/validation/test splits must avoid leakage across time or individuals. A simple routine is:
 \begin{enumerate}
   \item Split by time or entity identifier to avoid overlap.
@@ -960,6 +963,10 @@ Train/validation/test splits must avoid leakage across time or individuals. A si
   \item Report summary statistics per split (class balance, demographics).
   \item Freeze split indices and version them for reproducibility.
 \end{enumerate}
+
+\input{report/src/sections/code_appendix}
+\input{report/src/sections/code_appendix_extra}
+\input{report/src/sections/code_appendix_extra2}
 
 \subsection{Red-teaming playbook}
 Red-teaming uncovers alignment failures that normal testing misses. Effective red-teaming blends technical attacks with socio-technical scenario design, and it should be performed by teams that are independent from model developers.
@@ -998,26 +1005,26 @@ Alignment audits combine technical evaluation with policy review. A practical au
 \subsection{Institutional capacity and resourcing}
 Alignment work requires time, expertise, and sustained funding. Under-resourced teams often default to narrow metrics and insufficient testing. Institutions should budget for evaluation, red-teaming, and ongoing monitoring as core operational costs rather than optional add-ons.
 
-\section{Ethics and Law Interfaces}
+\subsection{Ethics and Law Interfaces}
 Ethical requirements intersect with legal obligations. Privacy law, anti-discrimination law, and safety regulations impose constraints that can be encoded as technical guardrails. However, compliance alone is not sufficient for alignment. Ethical alignment may demand higher standards than legal minimums.
 
 Legal frameworks also shape incentives. For example, liability regimes influence how much risk organizations are willing to accept. Clear governance structures and documentation can reduce legal risk while improving ethical performance.
 
-\section{Long-Term Societal Impacts}
+\subsection{Long-Term Societal Impacts}
 Alignment must consider second-order effects. Systems can change incentives, shift norms, and reshape markets. For example, recommendation systems can alter information ecosystems, and automated decision systems can change how institutions operate. These systemic effects are difficult to predict but essential to consider in policy planning.
 
 A precautionary approach recommends gradual deployment, continuous monitoring, and adaptive governance. This allows systems to be corrected before harms become entrenched.
 
-\subsection{Economic restructuring and labor}
+\subsubsection{Economic restructuring and labor}
 Automation can displace or transform work, shifting bargaining power and wage dynamics. Alignment requires anticipating distributional effects and designing policies that mitigate concentrated harms, such as targeted retraining, compensation, or phased deployment.
 
-\subsection{Political legitimacy and public trust}
+\subsubsection{Political legitimacy and public trust}
 When automated systems influence public services, legitimacy depends on transparency, due process, and the ability to contest decisions. If affected communities perceive decisions as opaque or unfair, trust erodes and institutions can lose authority. Alignment therefore includes building procedural justice into system design.
 
-\subsection{Knowledge ecosystems and media}
+\subsubsection{Knowledge ecosystems and media}
 AI systems increasingly shape what information people see and trust. Errors or biased summaries can create persistent misinformation and reinforce polarization. Long-term alignment must account for information diversity, source integrity, and the resilience of public knowledge commons.
 
-\section{Comprehensive Glossary}
+\subsection{Comprehensive Glossary}
 \begin{description}
   \item[Alignment] The degree to which an AI system's behavior matches intended values and goals across contexts.
   \item[Outer alignment] Correctness of the specified objective relative to the intended normative standard.

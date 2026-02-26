@@ -1,0 +1,855 @@
+\subsection{Extended Code Patterns and Domain Pipelines}
+
+This section extends the code appendix with domain-specific and operational pipelines. The emphasis is on how alignment objectives are encoded in concrete software components: retrieval constraints for NLP, subgroup calibration for vision, and governance hooks for regulated environments. Each module below is presented as an implementable pattern with explicit checks, failure modes, and logging requirements.
+
+These patterns are intentionally modular. Teams can adopt a subset while preserving interfaces. The key principle is that every alignment control should be auditable: inputs are validated, outputs are versioned, and logs capture both decisions and uncertainty. Where feasible, modules should support a dry-run mode that computes metrics without affecting production behavior.
+
+\subsubsection{Retrieval and grounding pipeline}
+
+This module is designed to tie each generated claim to evidence passages. It is a concrete embodiment of the alignment objective grounded generation and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Citation verification}
+
+This module is designed to validate that citations support each factual statement. It is a concrete embodiment of the alignment objective evidence integrity and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Hallucination detection}
+
+This module is designed to detect unsupported claims using consistency checks. It is a concrete embodiment of the alignment objective factual reliability and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def hallucination_detection(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('hallucination_detection_count', len(batch))
+
+    log.artifact('hallucination_detection', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Toxicity and safety filtering}
+
+This module is designed to filter unsafe or disallowed content before release. It is a concrete embodiment of the alignment objective policy compliance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Prompt policy enforcement}
+
+This module is designed to apply policy rules to prompts and system messages. It is a concrete embodiment of the alignment objective prompt governance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Prompt versioning and rollback}
+
+This module is designed to track prompt changes and allow safe reversions. It is a concrete embodiment of the alignment objective prompt stability and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def prompt_versioning_and_rollback(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('prompt_versioning_and_rollback_count', len(batch))
+
+    log.artifact('prompt_versioning_and_rollback', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{NLP redaction and privacy}
+
+This module is designed to remove PII from inputs and outputs. It is a concrete embodiment of the alignment objective privacy protection and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Vision dataset bias audit}
+
+This module is designed to measure dataset imbalance and representation gaps. It is a concrete embodiment of the alignment objective data equity and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Vision threshold calibration}
+
+This module is designed to tune subgroup thresholds to align error rates. It is a concrete embodiment of the alignment objective fairness tuning and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def vision_threshold_calibration(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('vision_threshold_calibration_count', len(batch))
+
+    log.artifact('vision_threshold_calibration', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Multimodal consistency checks}
+
+This module is designed to ensure text and image outputs agree. It is a concrete embodiment of the alignment objective cross-modal alignment and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Human labeling platform integration}
+
+This module is designed to capture labels with quality and bias checks. It is a concrete embodiment of the alignment objective label governance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Active learning loop}
+
+This module is designed to select informative samples for review. It is a concrete embodiment of the alignment objective sample efficiency and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def active_learning_loop(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('active_learning_loop_count', len(batch))
+
+    log.artifact('active_learning_loop', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Shadow deployment}
+
+This module is designed to evaluate models on live data without user impact. It is a concrete embodiment of the alignment objective safe evaluation and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{A/B testing with guardrails}
+
+This module is designed to compare variants with safety constraints. It is a concrete embodiment of the alignment objective controlled experimentation and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Canary release}
+
+This module is designed to roll out to a small cohort with strict monitoring. It is a concrete embodiment of the alignment objective risk containment and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def canary_release(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('canary_release_count', len(batch))
+
+    log.artifact('canary_release', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Latency and safety budget}
+
+This module is designed to balance response time with safety checks. It is a concrete embodiment of the alignment objective operational trade-offs and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Rate limiting and abuse detection}
+
+This module is designed to detect misuse and throttle risky patterns. It is a concrete embodiment of the alignment objective misuse prevention and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Caching with privacy controls}
+
+This module is designed to cache outputs while respecting privacy rules. It is a concrete embodiment of the alignment objective data minimization and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def caching_with_privacy_controls(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('caching_with_privacy_controls_count', len(batch))
+
+    log.artifact('caching_with_privacy_controls', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Data retention enforcement}
+
+This module is designed to purge data according to retention policies. It is a concrete embodiment of the alignment objective compliance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Access logging and audit trails}
+
+This module is designed to record privileged access with tamper-evident logs. It is a concrete embodiment of the alignment objective accountability and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Explainability generation}
+
+This module is designed to produce model explanations with fidelity checks. It is a concrete embodiment of the alignment objective explanation quality and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def explainability_generation(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('explainability_generation_count', len(batch))
+
+    log.artifact('explainability_generation', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Counterfactual evaluation}
+
+This module is designed to estimate how outputs change under perturbations. It is a concrete embodiment of the alignment objective robustness testing and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Model inversion defense}
+
+This module is designed to reduce leakage from outputs and gradients. It is a concrete embodiment of the alignment objective security hygiene and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Adversarial training harness}
+
+This module is designed to augment training with adversarial examples. It is a concrete embodiment of the alignment objective robustness and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def adversarial_training_harness(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('adversarial_training_harness_count', len(batch))
+
+    log.artifact('adversarial_training_harness', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Reward hacking detection}
+
+This module is designed to detect proxy exploitation in logs. It is a concrete embodiment of the alignment objective alignment safety and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Simulation-to-real transfer}
+
+This module is designed to validate policies under sim-to-real shift. It is a concrete embodiment of the alignment objective transfer safety and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Domain adaptation}
+
+This module is designed to update models under distribution shift. It is a concrete embodiment of the alignment objective adaptation control and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def domain_adaptation(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('domain_adaptation_count', len(batch))
+
+    log.artifact('domain_adaptation', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Safety sandbox}
+
+This module is designed to test risky behaviors in isolated environments. It is a concrete embodiment of the alignment objective containment and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Offline simulation harness}
+
+This module is designed to replay historical data for evaluation. It is a concrete embodiment of the alignment objective offline validation and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Disaster recovery drill}
+
+This module is designed to test restoration procedures and data integrity. It is a concrete embodiment of the alignment objective resilience and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def disaster_recovery_drill(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('disaster_recovery_drill_count', len(batch))
+
+    log.artifact('disaster_recovery_drill', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Incident postmortem automation}
+
+This module is designed to generate structured postmortems from logs. It is a concrete embodiment of the alignment objective learning from failure and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Stakeholder feedback intake}
+
+This module is designed to collect and triage stakeholder reports. It is a concrete embodiment of the alignment objective responsiveness and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Regulatory reporting}
+
+This module is designed to assemble compliance reports and evidence. It is a concrete embodiment of the alignment objective regulatory readiness and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def regulatory_reporting(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('regulatory_reporting_count', len(batch))
+
+    log.artifact('regulatory_reporting', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Bias mitigation pipeline}
+
+This module is designed to apply reweighting or resampling to reduce bias. It is a concrete embodiment of the alignment objective bias reduction and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Equalized odds solver}
+
+This module is designed to compute thresholds to match error rates. It is a concrete embodiment of the alignment objective fairness constraints and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Calibration pipeline}
+
+This module is designed to fit post-hoc calibration models. It is a concrete embodiment of the alignment objective probability accuracy and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def calibration_pipeline(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('calibration_pipeline_count', len(batch))
+
+    log.artifact('calibration_pipeline', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Uncertainty-aware thresholding}
+
+This module is designed to use uncertainty to defer decisions. It is a concrete embodiment of the alignment objective risk control and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Model registry}
+
+This module is designed to register versions with metadata and approvals. It is a concrete embodiment of the alignment objective model governance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{License compliance checker}
+
+This module is designed to verify data and model licenses. It is a concrete embodiment of the alignment objective legal compliance and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def license_compliance_checker(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('license_compliance_checker_count', len(batch))
+
+    log.artifact('license_compliance_checker', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Dependency scanning}
+
+This module is designed to scan third-party packages for vulnerabilities. It is a concrete embodiment of the alignment objective supply chain security and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Data schema migration}
+
+This module is designed to upgrade schemas with backward compatibility. It is a concrete embodiment of the alignment objective data stability and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Feature store integration}
+
+This module is designed to serve consistent features to training and inference. It is a concrete embodiment of the alignment objective feature consistency and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def feature_store_integration(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('feature_store_integration_count', len(batch))
+
+    log.artifact('feature_store_integration', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Feedback moderation queue}
+
+This module is designed to route high-risk feedback to reviewers. It is a concrete embodiment of the alignment objective feedback safety and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{User recourse workflow}
+
+This module is designed to support appeals and corrections. It is a concrete embodiment of the alignment objective procedural justice and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\subsubsection{Content provenance watermarking}
+
+This module is designed to attach provenance markers to outputs. It is a concrete embodiment of the alignment objective traceability and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
+
+\begin{verbatim}
+
+def content_provenance_watermarking(ctx, batch):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate batch and policy
+
+    validate_batch(batch, cfg)
+
+    # run module logic
+
+    result = run_module(batch, cfg)
+
+    # record metrics and artifacts
+
+    log.metric('content_provenance_watermarking_count', len(batch))
+
+    log.artifact('content_provenance_watermarking', result)
+
+    return result
+
+\end{verbatim}
+
+\subsubsection{Privacy budget accounting}
+
+This module is designed to track privacy loss for DP pipelines. It is a concrete embodiment of the alignment objective privacy guarantees and should be implemented as a standalone service or library function with explicit inputs and outputs. The key requirement is that the module can be audited: every decision should be traceable to a configuration version and input batch identifier.
+
+Implementation outline: load configuration and policy thresholds, validate inputs, execute the core transformation, and emit a structured output that includes uncertainty or confidence scores. If the module rejects inputs, it should return a standardized error that upstream systems can handle.
+
+Operational notes: the module should publish metrics that reveal drift, error rates, and policy violations. For example, retrieval modules should log evidence coverage, while fairness modules should log subgroup disparity. These metrics form the basis for alerts and periodic audits.
+
+Testing and validation: unit tests should cover boundary cases; integration tests should exercise end-to-end flows; and regression tests should lock in known-safe behaviors. Common pitfalls include missing metadata, silent fallbacks that mask failures, or optimization that degrades the very metric the module is meant to protect.
