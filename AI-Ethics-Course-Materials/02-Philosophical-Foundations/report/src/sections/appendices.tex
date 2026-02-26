@@ -101,6 +101,24 @@ Pluralism recognizes that multiple ethical theories can be reasonable. Moral unc
 
 Pluralism can also be operationalized through multi-objective optimization. Instead of collapsing values into a single scalar, the system can track a vector of outcomes and evaluate trade-offs explicitly. Pareto analysis identifies non-dominated solutions, allowing decision-makers to choose according to policy priorities.
 
+\subsection{Care ethics and relational values}
+Care ethics emphasizes relationships, dependency, and the moral importance of attending to concrete contexts. The focus is less on abstract rules and more on sustaining trust, empathy, and responsiveness to those who are vulnerable.
+
+In AI systems, care ethics motivates design choices that prioritize user support and relational harm prevention. This can include conservative defaults, explicit consent flows, and mechanisms that allow affected individuals to communicate needs or corrections in real time.
+
+\subsection{Capability approach}
+The capability approach evaluates wellbeing in terms of what people are able to do and be, rather than their utility or resources alone. This shifts attention from aggregate outcomes to the real freedoms and opportunities people have.
+
+For AI alignment, a capability framing suggests evaluating whether systems expand or constrain meaningful choices, particularly for marginalized groups. It also highlights distributional impacts: a system can improve average welfare while reducing capabilities for some individuals.
+
+\subsection{Rights, dignity, and non-discrimination}
+Rights-based approaches emphasize that certain protections are non-negotiable. Respect for dignity, privacy, and equality can be encoded as constraints that override aggregate utility. This aligns with legal standards but can require stricter safeguards than minimum compliance.
+
+In technical terms, rights-based alignment requires explicit detection of rights violations, clear non-discrimination policies, and robust redress mechanisms. These safeguards often reduce optimization flexibility but protect individuals from irreversible harms.
+
+\subsection{Procedural justice and legitimacy}
+Procedural justice focuses on whether decision processes are fair, transparent, and contestable. Even when outcomes are disputed, fair procedures can sustain legitimacy and public trust. This motivates explainability, appeal mechanisms, and human oversight as alignment requirements, not optional features.
+
 \section{Alignment Failure Mode Catalog}
 This catalog provides a structured list of failure modes with short descriptions and mitigation hints. It is intended as a checklist for audits.
 
@@ -608,6 +626,26 @@ Documentation is part of alignment infrastructure. Model cards summarize intende
 
 \subsection{Metric governance}
 Metric governance is the practice of curating, updating, and retiring metrics. Teams should pre-register primary metrics, define acceptable ranges, and specify what triggers a rollback. Regular reviews prevent metric drift and ensure that optimization pressure does not silently distort the objective.
+
+\subsection{Audit methodology}
+Alignment audits combine technical evaluation with policy review. A practical audit should include both quantitative tests and structured qualitative checks. The following questions provide a compact audit template:
+\begin{itemize}
+  \item Are objectives, constraints, and proxies documented with version control?
+  \item Are stakeholder groups identified and consulted in objective design?
+  \item Are calibration and Goodhart risks evaluated with independent labels?
+  \item Are subgroup performance metrics reported and compared to baselines?
+  \item Are distribution shifts simulated and monitored in deployment?
+  \item Are fail-safe modes and manual overrides tested in drills?
+  \item Are incident response procedures defined, rehearsed, and resourced?
+  \item Are data sources documented with provenance and consent details?
+  \item Are privacy and security risks assessed under adversarial scenarios?
+  \item Are governance roles, approvals, and escalation paths explicit?
+  \item Are changes to objectives reviewed and logged with rationale?
+  \item Are downstream uses constrained to intended scope?
+\end{itemize}
+
+\subsection{Institutional capacity and resourcing}
+Alignment work requires time, expertise, and sustained funding. Under-resourced teams often default to narrow metrics and insufficient testing. Institutions should budget for evaluation, red-teaming, and ongoing monitoring as core operational costs rather than optional add-ons.
 
 \section{Ethics and Law Interfaces}
 Ethical requirements intersect with legal obligations. Privacy law, anti-discrimination law, and safety regulations impose constraints that can be encoded as technical guardrails. However, compliance alone is not sufficient for alignment. Ethical alignment may demand higher standards than legal minimums.
