@@ -1,0 +1,27 @@
+\section{Appendix B: Calibration and reliability metrics}
+% ============================================================
+
+Calibration evaluates whether predicted probabilities reflect true frequencies. Two standard metrics are the Brier score and Expected Calibration Error (ECE).
+
+\subsection{Brier score}
+The Brier score is the mean squared error between predicted probabilities and outcomes \cite{brier1950}:
+\[
+\text{Brier} = \frac{1}{n}\sum_{i=1}^n (\hat{p}_i - y_i)^2.
+\]
+Lower values indicate better calibration and overall probabilistic accuracy.
+
+\subsection{Expected Calibration Error (ECE)}
+ECE bins predictions into $K$ confidence bins and compares accuracy to confidence:
+\[
+\text{ECE} = \sum_{k=1}^K \frac{n_k}{n}\left|\text{acc}(B_k) - \text{conf}(B_k)\right|.
+\]
+ECE highlights systematic over- or under-confidence.
+
+\subsection{Post-hoc calibration}
+Temperature scaling is a simple post-hoc calibration technique for probabilistic models \cite{guo2017}. For logits $z$, a calibrated probability is computed with a temperature $T>0$:
+\[
+\hat{p} = \text{softmax}(z / T).
+\]
+The temperature is fit on a validation set to minimize negative log-likelihood.
+
+% ============================================================

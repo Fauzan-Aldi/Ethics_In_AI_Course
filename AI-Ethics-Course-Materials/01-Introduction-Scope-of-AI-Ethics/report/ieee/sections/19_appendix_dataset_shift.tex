@@ -1,0 +1,13 @@
+\section{Appendix D: Dataset shift taxonomy}
+% ============================================================
+
+Dataset shift refers to changes between training and deployment distributions \cite{dataset_shift2009}. Common types include:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Covariate shift:} $P(X)$ changes but $P(Y\mid X)$ is stable.
+\item \textbf{Label shift:} $P(Y)$ changes but $P(X\mid Y)$ is stable.
+\item \textbf{Concept shift:} the conditional $P(Y\mid X)$ changes, often due to policy, environment, or feedback.
+\end{itemize}
+
+Detection often requires monitoring summary statistics, subgroup performance, and drift tests. Mitigations include reweighting, domain adaptation, and retraining with updated data.
+
+% ============================================================

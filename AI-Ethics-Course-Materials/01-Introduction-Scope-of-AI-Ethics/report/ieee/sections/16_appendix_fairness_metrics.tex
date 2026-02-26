@@ -1,0 +1,36 @@
+\section{Appendix A: Fairness metrics and trade-offs}
+% ============================================================
+
+This appendix summarizes common fairness definitions for binary classification. Let $G$ be a sensitive group attribute, $Y$ the true label, and $\hat{Y}$ the prediction.
+
+\subsection{Core definitions}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Demographic parity:} $\Pr(\hat{Y}=1 \mid G=g)$ equal across groups.
+\item \textbf{Equal opportunity:} $\Pr(\hat{Y}=1 \mid Y=1, G=g)$ equal across groups \cite{hardt2016}.
+\item \textbf{Equalized odds:} $\Pr(\hat{Y}=1 \mid Y=y, G=g)$ equal for both $y=0$ and $y=1$ \cite{hardt2016}.
+\item \textbf{Predictive parity:} $\Pr(Y=1 \mid \hat{Y}=1, G=g)$ equal across groups.
+\item \textbf{Calibration within groups:} $\Pr(Y=1 \mid \hat{p}(X)=s, G=g) = s$ for all $s$.
+\end{itemize}
+
+\subsection{Impossibility results}
+When base rates differ across groups, several fairness notions cannot be satisfied simultaneously. In particular, predictive parity, equalized odds, and calibration cannot all hold at once \cite{kleinberg2017,chouldechova2017}. This is not an engineering bug, but a mathematical constraint.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Summary of fairness criteria and what they constrain.}
+\label{tab:fairness_defs}
+\begin{tabular}{p{3.2cm}p{6.2cm}p{5.8cm}}
+\toprule
+\textbf{Criterion} & \textbf{Constraint} & \textbf{Typical implication} \\
+\midrule
+Demographic parity & Equal positive rates across groups & May ignore differences in base rates \\
+Equal opportunity & Equal true positive rates & Aligns benefits for qualified individuals \cite{hardt2016} \\
+Equalized odds & Equal TPR and FPR & Requires different thresholds if base rates differ \cite{hardt2016} \\
+Predictive parity & Equal precision & Conflicts with equalized odds when base rates differ \cite{kleinberg2017} \\
+Calibration & Predicted probabilities match outcomes & Can conflict with error-rate parity \cite{chouldechova2017} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================

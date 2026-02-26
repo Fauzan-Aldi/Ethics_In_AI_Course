@@ -1,0 +1,25 @@
+\section{Appendix C: Selective prediction and risk--coverage}
+% ============================================================
+
+Selective prediction allows a model to abstain on uncertain cases. A confidence-based policy keeps instances where predicted probability is far from 0.5:
+\[
+\text{keep}(x) = \mathbb{1}[\hat{p}(x) \ge c \ \vee\ \hat{p}(x) \le 1-c],
+\]
+with $c \in [0.5, 1)$.
+
+\subsection{Risk--coverage trade-off}
+Define coverage and selective risk as:
+\[
+\Coverage(c)=\Pr(\text{keep}(X)=1),\quad
+\Risk(c)=1-\Pr(\hat{Y}=Y \mid \text{keep}(X)=1).
+\]
+Selective classification evaluates performance along the risk--coverage curve \cite{geifman2017}.
+
+\subsection{Practical considerations}
+Selective prediction is most appropriate when:
+\begin{itemize}[leftmargin=*]
+\item mistakes are costly and abstention can trigger safer review, and
+\item the abstention rate is monitored for group-level disparities.
+\end{itemize}
+
+% ============================================================
