@@ -1,0 +1,47 @@
+\section{Part 10 --- Interpretability, transparency, and explanation}
+% ============================================================
+
+Interpretability connects model behavior to human understanding and governance. It supports debugging, accountability, contestability, and responsible use, but it also introduces risks when explanations are misleading or taken as guarantees.
+
+\subsection{Local vs. global explanations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Local explanations} describe why a model produced a specific prediction for an individual instance.
+\item \textbf{Global explanations} summarize overall model behavior, such as feature effects or decision rules.
+\end{itemize}
+Local explanations can support case-by-case review, while global explanations inform policy and model selection.
+
+\subsection{Post-hoc explanation methods}
+Two widely used post-hoc approaches are LIME and SHAP. LIME fits a sparse linear surrogate model around a single input to explain local behavior \cite{lime2016}. SHAP uses Shapley values from cooperative game theory to attribute contributions of each feature \cite{shap2017}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Comparison of LIME and SHAP for tabular models.}
+\label{tab:lime_shap}
+\begin{tabular}{p{3.0cm}p{5.2cm}p{6.8cm}}
+\toprule
+\textbf{Method} & \textbf{Idea} & \textbf{Strengths / Limitations} \\
+\midrule
+LIME \cite{lime2016} & Fit a sparse local surrogate around the instance & Fast, model-agnostic, but sensitive to sampling and kernel choice \\
+SHAP \cite{shap2017} & Feature attributions based on Shapley values & Theoretically grounded, but can be computationally expensive \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Limits and pitfalls}
+Explanations are not the same as faithful causal accounts. They may be:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Locally valid but globally misleading:} a local surrogate may not generalize.
+\item \textbf{Sensitive to data artifacts:} small changes can alter the explanation even if the prediction is stable.
+\item \textbf{Over-trusted by users:} explanations can create an illusion of transparency without real reliability.
+\end{itemize}
+
+\subsection{Governance use cases}
+Interpretability is most effective when paired with governance controls:
+\begin{itemize}[leftmargin=*]
+\item Use explanations to triage errors and identify spurious correlations.
+\item Provide human reviewers with explanations and uncertainty, not explanations alone.
+\item Log explanations for auditing and contestability in high-stakes decisions.
+\end{itemize}
+
+% ============================================================

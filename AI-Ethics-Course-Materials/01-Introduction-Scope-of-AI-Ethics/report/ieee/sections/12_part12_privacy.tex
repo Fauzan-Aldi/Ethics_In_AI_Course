@@ -1,0 +1,20 @@
+\section{Part 12 --- Privacy and data protection}
+% ============================================================
+
+Privacy is both a legal and ethical constraint. AI systems can inadvertently leak sensitive information, amplify surveillance, or violate consent norms. Two key frameworks are regulatory requirements and formal privacy guarantees.
+
+\subsection{Regulatory principles}
+The GDPR establishes legal principles for personal data processing, including purpose limitation, data minimization, and transparency \cite{gdpr2016}. For AI systems, these principles translate into constraints on data collection, retention, and downstream reuse.
+
+\subsection{Differential privacy}
+Differential privacy provides a formal guarantee that the inclusion of a single record does not significantly change the output of an analysis \cite{dwork2006}.
+A randomized mechanism $M$ is $(\epsilon, \delta)$-differentially private if for all neighboring datasets $D, D'$ and all outputs $S$:
+\[
+\Pr[M(D) \in S] \le e^{\epsilon} \Pr[M(D') \in S] + \delta.
+\]
+This formalism supports privacy-preserving analytics and training, but it introduces utility trade-offs that must be transparently managed.
+
+\subsection{Operational privacy risks}
+Common risks include membership inference, model inversion, and leakage through outputs or logs. Governance responses include access control, auditing, data minimization, and privacy-by-design reviews.
+
+% ============================================================

@@ -1,0 +1,23 @@
+\section{Part 11 --- LLM hallucinations and epistemic risk}
+% ============================================================
+
+Large language models (LLMs) can generate fluent but false statements. This failure mode is often called \emph{hallucination}, and it is ethically significant because users may treat confident outputs as evidence.
+
+\subsection{Evidence of imitative falsehoods}
+TruthfulQA evaluates whether models produce true answers to questions that humans often answer incorrectly. The benchmark shows that high-capability models can still generate false but plausible responses \cite{truthfulqa2021}.
+
+\subsection{Detection and self-consistency}
+SelfCheckGPT proposes a black-box method that samples multiple generations and checks for consistency to flag likely hallucinations \cite{selfcheckgpt2023}. While not perfect, this approach shows that self-agreement is a useful signal for epistemic reliability.
+
+\subsection{Mitigation strategies}
+Practical mitigations combine technical and procedural controls:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Retrieval and verification:} ground responses in external sources, and verify key claims.
+\item \textbf{Abstention policies:} decline to answer when confidence is low or evidence is missing.
+\item \textbf{Human review:} require expert validation in high-stakes contexts.
+\item \textbf{UI design:} clearly label generated text and present uncertainty to avoid over-trust.
+\end{itemize}
+
+The central governance problem is not only whether a model can hallucinate, but whether institutional workflows interpret outputs as authoritative without adequate validation.
+
+% ============================================================
