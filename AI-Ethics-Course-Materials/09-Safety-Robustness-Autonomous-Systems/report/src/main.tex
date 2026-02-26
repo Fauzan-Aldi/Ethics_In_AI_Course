@@ -1805,4 +1805,37 @@ To reduce recurrence, the team added a quarterly red-team scenario focused on pa
 paraphrase variants for all high-risk policies. The incident also informed the next data collection cycle by adding targeted examples to the preference
 dataset and updating guidance for human annotators.
 
+\section{Appendix I: Part-by-Part Answer Templates}
+These templates are short scaffolds you can adapt to your outputs. Replace bracketed text with your actual results.
+
+\subsection{Template: Part 2 (Toy RLHF)}
+\textbf{Definition and setup.} The reward model is trained on pairwise preferences where raters prefer [criterion]. This creates a proxy objective because
+[reason].\\
+\textbf{Results.} We obtain accuracy = [x] and AUC = [y] with 95\% CI [a, b].\\
+\textbf{Failure example.} The model ranks [short correct] below [long incorrect], showing reward hacking driven by [bias].\\
+\textbf{Interpretation.} The proxy overweights [feature], which likely fails under [shift/adversarial pattern].\\
+\textbf{Mitigation.} Add adversarial preference pairs and penalize verbosity via [constraint or data].
+
+\subsection{Template: Part 5 (Deepfake robustness)}
+\textbf{In-distribution results.} ROC-AUC = [x], accuracy = [y].\\
+\textbf{Shifted results.} ROC-AUC = [x'], accuracy = [y'], drop = [delta].\\
+\textbf{Interpretation.} The shift introduces [artifact/style] that the detector does not generalize to.\\
+\textbf{Mitigation.} Expand training data with [augmentation], and add a shift detector to trigger review.
+
+\subsection{Template: Part 8 (Scaling governance)}
+\textbf{Trend.} Compute grows with doubling time [T], implying tier changes every [N] months.\\
+\textbf{Tiers.} Tier 1 requires [evals], Tier 2 adds [red-team/audit], Tier 3 adds [external review/tool gating].\\
+\textbf{Justification.} Each tier corresponds to an increase in [impact, autonomy, user base], raising risk.
+
+\section{Appendix J: Self-Assessment Checklist}
+Use this list to verify completeness before submission:
+\begin{itemize}[leftmargin=1.2em]
+  \item Each part includes a concrete metric and a written interpretation.
+  \item At least one explicit failure example is shown for Part 2 and Part 4.
+  \item At least one distribution shift result is reported with a mitigation plan.
+  \item A release gate is defined using a measurable threshold.
+  \item Monitoring includes both automated metrics and human review triggers.
+  \item Governance artifacts (model card, data card, safety case) are referenced.
+\end{itemize}
+
 \end{document}
