@@ -1,34 +1,30 @@
 # 04-Fairness-and-Bias-in-ML
 
-**Topic description:** Statistical fairness, bias sources and measurement, mitigation, case studies
+## Purpose
+This topic provides an end to end treatment of algorithmic fairness, from metric definitions to governance implications. It emphasizes that fairness is not a single metric but a set of competing moral trade offs, and that bias can enter at every stage of the pipeline.
 
-## Structure
+## What this topic covers
+- Statistical fairness definitions: independence, separation, sufficiency
+- Base rates and impossibility results
+- Threshold trade offs and post processing
+- Measurement bias, label bias, and deployment feedback
+- Documentation and governance tools (model cards, datasheets, AIA)
 
-- `code/` – Jupyter notebooks, requirements, and generated artifacts
-- `report/` – IEEE-format report and archived legacy reports
+## Folder structure
+- `code/` - assignment and advanced research notebooks
+- `report/` - IEEE report sources plus archived long form reports
 
-## Quickstart
+## Where to start
+1. Read the long form report in `report/archive/fairness_full_report.pdf`.
+2. Work through the assignment notebook in `code/fairness_bias_structural_inequality_assignment.ipynb`.
+3. Use the advanced notebooks for research grade audits and stress tests.
 
-### Notebooks
+## Key artifacts
+- `report/archive/fairness_full_report.pdf`
+- `code/fairness_bias_structural_inequality_assignment.ipynb`
+- `code/fairness_advanced_research_notebook.ipynb`
+- `code/fairness_advanced_research_notebook_LONGPLUS.ipynb`
 
-1. Install dependencies:
-   ```bash
-   python -m pip install -r code/requirements.txt
-   ```
-2. Launch Jupyter and open any notebook in `code/`.
-
-Artifacts from the advanced notebooks are written to `code/fairness_advanced_artifacts/`.
-
-### Report (IEEE format)
-
-1. Build the report:
-   ```bash
-   cd report/ieee
-   make
-   ```
-2. Output: `report/ieee/main.pdf`
-
-## Notes
-
-- Legacy report sources and PDFs are stored in `report/archive/`.
-- See the repository root README for general course information, build commands, and contribution guidelines.
+## Usage
+- See `code/README.md` for notebook details, dependencies, and outputs.
+- See `report/README.md` for LaTeX build instructions.

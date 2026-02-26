@@ -1,26 +1,29 @@
 # Code
 
-## Notebooks
+This folder contains the assignment notebook and two advanced research notebooks for fairness analysis.
 
+## Notebooks
 - `fairness_bias_structural_inequality_assignment.ipynb`
-  - Main assignment notebook introducing fairness metrics and structural inequality.
+  - Core assignment: compute fairness metrics, analyze base rates, and write a governance focused analysis.
 - `fairness_advanced_research_notebook.ipynb`
-  - Advanced notebook with extended metrics, stress tests, and trade-offs.
+  - Research grade notebook with subgroup auditing, causal stress testing, multi calibration, fairness regularization, and dynamic feedback.
 - `fairness_advanced_research_notebook_LONGPLUS.ipynb`
-  - Extended version with additional experiments and appendix content.
+  - Extended version with additional experiments and appendix material.
 
 ## Dependencies
-
-Install Python requirements from this folder:
-
 ```bash
-python -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-## Artifacts
-
-The advanced notebooks write outputs (plots, tables, JSON/CSV) to:
-
+## Outputs
+Advanced notebooks write plots, tables, and JSON or CSV artifacts to:
 - `code/fairness_advanced_artifacts/`
 
-These are generated at runtime and are ignored by `.gitignore`.
+These artifacts are generated at runtime and are safe to delete.
+
+## Run
+```bash
+jupyter lab
+```

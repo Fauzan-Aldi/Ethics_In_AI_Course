@@ -1,20 +1,28 @@
 # Report
 
-## IEEE Report (Current)
+This folder contains the IEEE report source and archived long form fairness reports.
 
-Source and build files live in `report/ieee/`.
+## Structure
+- `ieee/` - IEEE report source (`main.tex`) and build artifacts
+- `archive/` - long form reports and legacy LaTeX sources
 
-Build:
+## Canonical outputs
+- `report/ieee/main.pdf` (IEEE format)
+- `report/archive/fairness_full_report.pdf` (long form narrative)
 
+## Build (IEEE)
 ```bash
 cd report/ieee
 make
 ```
 
-Output:
+If `make` is unavailable:
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+bibtex main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
 
-- `report/ieee/main.pdf`
-
-## Archive (Legacy)
-
-Older report sources and PDFs are kept in `report/archive/` for reference.
+## Notes
+The long form report is often easier to read for conceptual grounding, while the IEEE version is the canonical submission format.
