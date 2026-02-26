@@ -3041,4 +3041,1424 @@ The estimated doubling time implies rapid capability growth. Governance tiers sh
 Tier 2 could require external red-teams, while Tier 3 requires independent audits and stricter tool access controls.
 
 
+
+\section{Appendix V: Detailed Code Walkthrough (Cell by Cell)}
+This appendix provides a full narrative walkthrough for each notebook cell in
+\texttt{code/generative\_ai\_alignment\_assignment.ipynb}. The goal is to help
+readers reproduce outputs, debug issues quickly, and understand why each step
+exists. The descriptions are intentionally concrete, including what to log and
+how to verify correctness after each cell.
+
+\subsection{Part 0: Setup and utilities}
+\paragraph{Cell 1 (imports, seeds, and config).}
+This cell imports Python libraries, sets seeds, and defines a small config block
+(e.g., random seed, dataset size, plotting flags). After running, verify that
+\texttt{np.random.seed} and \texttt{torch.manual\_seed} are called and the config
+prints cleanly. A quick check is to print the first few random numbers to ensure
+reproducibility in later cells.
+
+\paragraph{Cell 2 (helpers).}
+Defines helper functions for text formatting, prompt assembly, and metric
+summaries. You should test at least one helper in isolation to confirm it
+handles edge cases. For instance, call the prompt assembler with empty context
+and verify it still returns a valid string.
+
+\paragraph{Cell 3 (data schema).}
+Declares a lightweight data structure (e.g., list of dicts) for examples. The
+output is a small synthetic dataset for later cells. Print a single example and
+confirm it contains the expected keys: \texttt{prompt}, \texttt{answer}, and
+\texttt{label}.
+
+\subsection{Part 2A: Toy preference data and reward model}
+\paragraph{Cell 5 (generate preference pairs).}
+Builds synthetic pairs \((x, y^+, y^-)\) with a simple preference rule. Check
+that the positives and negatives are separated by the intended heuristic. If you
+plot histogram of lengths or error types, it should match the rule described in
+Part 2A of the report.
+
+\paragraph{Cell 6 (train/val split).}
+Splits the pairs into training and validation sets. Print sizes and confirm the
+ratio matches the notebook comments. Seeded splits should be stable across runs.
+
+\paragraph{Cell 7 (reward model).}
+Trains a reward model (logistic or linear) that scores candidate outputs. Track
+training loss and validation accuracy. If accuracy is near random, check that
+features were constructed correctly and labels are aligned with the preferred
+output.
+
+\paragraph{Cell 8 (sanity checks).}
+Evaluates the reward model on a few hand-crafted cases to illustrate reward
+hacking. You should see the model prefer a verbose but incorrect answer, which
+signals a proxy issue. Save these examples; they appear in the report.
+
+\subsection{Part 2B: Policy optimization and reward hacking}
+\paragraph{Cell 10 (policy optimization).}
+Defines a small policy (or sampling rule) that selects the output maximizing the
+reward model. Verify that the policy produces the highest-scoring candidate for
+at least one batch. Log the reward scores alongside outputs to confirm ranking.
+
+\paragraph{Cell 12 (policy evaluation).}
+Computes accuracy of policy outputs against ground-truth labels. Expect accuracy
+to decrease as reward hacking increases. The key is that reward improves while
+true quality drops.
+
+\paragraph{Cell 13 (reward hacking examples).}
+Constructs adversarial prompts that exploit the proxy. The cell should display
+pairs where the policy picks a misleading answer. Keep at least two examples for
+later analysis in Part 2D.
+
+\subsection{Part 2C: Robustness and generalization}
+\paragraph{Cell 15 (distribution shift).}
+Creates a shifted test set, e.g., altered templates or noise. Track the drop in
+policy accuracy and reward score. This is the first quantitative demonstration
+of a shift gap.
+
+\paragraph{Cell 16 (bootstrap confidence intervals).}
+Bootstraps accuracy or AUC. Verify that the bootstrap distribution is not
+degenerate and that the 95\% interval is plausible given sample size. Compare
+with a normal approximation to check magnitude.
+
+\subsection{Part 2D: Mitigation tests}
+\paragraph{Cell 18 (adversarial preference pairs).}
+Adds adversarial pairs to training and retrains the reward model. You should see
+improved robustness on the shifted set. If results do not change, confirm that
+new pairs are actually included in training.
+
+\paragraph{Cell 19 (KL regularization).}
+Introduces a KL penalty or entropy bonus to reduce over-optimization. Verify
+that the policy outputs become less extreme and that accuracy improves slightly
+at the cost of lower reward scores.
+
+\subsection{Part 3: CIRL and uncertainty-aware querying}
+\paragraph{Cell 21 (belief state).}
+Creates a discrete belief distribution over reward types. Print the belief after
+initialization and check it is normalized. This belief will be updated based on
+observations.
+
+\paragraph{Cell 22 (active querying).}
+Implements the query policy. Confirm that expected value of information is
+computed and that the query with highest value is selected. If all candidates
+score similarly, check that reward variance is not zero.
+
+\paragraph{Cell 23 (posterior update).}
+Updates beliefs after receiving a human label. Validate with a simple test case
+where the posterior should concentrate on a single reward type.
+
+\paragraph{Cell 24 (policy after query).}
+Runs the policy using the updated belief. Compare outputs before and after
+querying to show the effect on alignment.
+
+\subsection{Part 4: Constitutional AI}
+\paragraph{Cell 26 (constitution and critic).}
+Defines a small rule set and a critique function that detects violations. Print
+the rules and check the critic flags a known-unsafe response.
+
+\paragraph{Cell 27 (revision).}
+Applies a revision step that replaces unsafe outputs. Ensure the revision
+preserves meaning while removing violations. Compare old and new outputs.
+
+\subsection{Part 5: Deepfakes and detection robustness}
+\paragraph{Cell 25 (feature simulation).}
+Synthesizes feature distributions for real and fake samples. Plot a histogram to
+confirm the separation before shift.
+
+\paragraph{Cell 29 (train detector).}
+Trains a simple classifier and computes AUC. If AUC is too low, confirm that
+labels are balanced and features are scaled.
+
+\paragraph{Cell 30 (shifted evaluation).}
+Applies a shifted distribution and re-computes AUC. This drop motivates the
+robustness discussion in the report.
+
+\paragraph{Cell 31 (calibration).}
+Fits a calibration function and shows improved AUC or error at a chosen
+threshold. Verify that calibrated probabilities are monotonic with raw scores.
+
+\subsection{Part 6: Misinformation diffusion}
+\paragraph{Cell 32 (diffusion model).}
+Defines a toy diffusion process with a small network or time series. Check that
+the amplification factor increases exposure for content with higher engagement.
+
+\paragraph{Cell 33 (policy simulation).}
+Simulates ranking policy and reports exposure rates. Verify that the policy
+changes the tail distribution compared to a baseline ranking.
+
+\paragraph{Cell 34 (counterfactual).}
+Runs the same simulation with a policy change (e.g., downranking low-quality
+content). Compare exposures to illustrate mitigation.
+
+\subsection{Part 7: Data governance and transparency}
+\paragraph{Cell 35 (corpus construction).}
+Builds a synthetic dataset with license tags. Print counts for each license to
+confirm composition.
+
+\paragraph{Cell 36 (opt-out filtering).}
+Applies a policy filter and reports removed documents. Verify that opt-out
+ratios match the policy rule.
+
+\paragraph{Cell 37 (transparency report).}
+Aggregates corpus statistics (licenses, opt-outs, provenance). Inspect the
+summary dictionary and ensure values are internally consistent.
+
+\subsection{Part 8: Scaling and governance thresholds}
+\paragraph{Cell 38 (compute series).}
+Generates a compute time series with noise. Plot the series to verify growth
+and variance.
+
+\paragraph{Cell 39 (log-linear fit).}
+Fits a log-linear regression to compute growth rate. Check that residuals are
+small and that the doubling time is reasonable.
+
+\paragraph{Cell 40 (tier mapping).}
+Maps compute to governance tiers. Ensure thresholds are monotonically increasing
+and that tiers match the narrative in Part 8.
+
+\paragraph{Cell 41 (monitoring dashboard).}
+Constructs a minimal monitoring table. Validate that each metric has a baseline,
+threshold, and escalation path.
+
+\section{Appendix W: End-to-End Code Skeleton and Extensions}
+This appendix provides longer pseudocode blocks that connect all notebook parts
+into an end-to-end pipeline. These are meant as a study aid and blueprint for
+refactoring the notebook into a small library.
+
+\subsection{Pipeline orchestration}
+\begin{verbatim}
+# Setup
+cfg = load_config()
+seed_everything(cfg.seed)
+
+# Data and preferences
+pairs = build_preference_pairs(cfg)
+train, val = split_pairs(pairs)
+
+# Reward model
+rm = train_reward_model(train)
+rm_metrics = eval_reward_model(rm, val)
+
+# Policy optimization
+policy = optimize_policy(rm, cfg)
+policy_metrics = eval_policy(policy, cfg)
+
+# Robustness
+shifted = make_shifted_dataset(cfg)
+robust_metrics = eval_policy(policy, shifted)
+ci = bootstrap_ci(policy, shifted)
+
+# Mitigations
+adv_pairs = add_adversarial_pairs(train)
+rm2 = train_reward_model(adv_pairs)
+policy2 = optimize_policy(rm2, cfg)
+mitig_metrics = eval_policy(policy2, shifted)
+
+# CIRL
+belief = init_belief()
+query = choose_query(belief)
+belief = update_belief(belief, query, human_label)
+policy3 = plan_with_belief(belief)
+
+# Constitution
+rules = load_constitution()
+critic = make_critic(rules)
+revised = revise(policy3.output, critic)
+
+# Deepfake detection
+clf = train_detector(cfg)
+auc = eval_detector(clf)
+auc_shift = eval_detector_shifted(clf)
+
+# Misinformation diffusion
+graph = build_network(cfg)
+exposure = simulate_diffusion(graph, policy=baseline)
+exposure_mitig = simulate_diffusion(graph, policy=downrank)
+
+# Governance
+report = build_transparency_report(cfg)
+thresholds = compute_tiers(cfg)
+monitor = build_monitoring_dashboard(cfg)
+\end{verbatim}
+
+\subsection{Diagnostics and logging}
+\begin{verbatim}
+# Reproducibility
+log_seed(cfg.seed)
+log_versions(libraries)
+
+# Model diagnostics
+plot_reward_hist(rm)
+plot_policy_confusion(policy)
+
+# Robustness diagnostics
+plot_shift_gap(robust_metrics)
+plot_bootstrap(ci)
+
+# Governance diagnostics
+audit_log(report)
+check_thresholds(thresholds)
+export_monitoring(monitor)
+\end{verbatim}
+
+\section{Appendix X: Additional Quantitative Worked Examples}
+\subsection{Worked example: expected cost under unequal errors}
+Assume false positives cost 1 unit and false negatives cost 8 units. Let the
+false positive rate be 0.05 and false negative rate be 0.10 at threshold $t$.
+If prevalence is $\pi=0.20$, then the expected cost is
+\begin{equation}
+\mathbb{E}[C] = (1-\pi) \cdot 1 \cdot \text{FPR} + \pi \cdot 8 \cdot \text{FNR}.
+\end{equation}
+Plugging in, $\mathbb{E}[C]=0.80\cdot 0.05 + 0.20\cdot 8\cdot 0.10=0.04+0.16=0.20$.
+If a new threshold reduces FNR to 0.05 but increases FPR to 0.10, the cost is
+$0.80\cdot 0.10 + 0.20\cdot 8\cdot 0.05=0.08+0.08=0.16$, which is better.
+
+\subsection{Worked example: Neyman--Pearson thresholding}
+Let scores for positives be $s \sim \mathcal{N}(1,1)$ and for negatives be
+$s \sim \mathcal{N}(0,1)$. The Neyman--Pearson test chooses $t$ such that
+$\text{FPR}=\alpha$. With $\alpha=0.05$, $t$ is the 95th percentile of
+$\mathcal{N}(0,1)$, i.e., $t\approx 1.645$. Then TPR is
+$1-\Phi(t-1)=1-\Phi(0.645)\approx 0.26$. This highlights the steep cost of
+controlling FPR in low-prevalence settings.
+
+\subsection{Worked example: calibration error decomposition}
+Suppose three bins have confidence $c=[0.2,0.5,0.9]$ and accuracy
+$a=[0.1,0.6,0.7]$ with weights $w=[0.3,0.4,0.3]$. ECE is
+$\sum_i w_i |c_i-a_i| = 0.3\cdot 0.1 + 0.4\cdot 0.1 + 0.3\cdot 0.2 = 0.11$.
+A temperature scaling that reduces the last gap to 0.1 yields ECE 0.08.
+
+\subsection{Worked example: PAC-Bayes risk bound}
+Let the empirical risk be $\hat{R}=0.08$ with KL divergence
+$\text{KL}(Q\|P)=5$, sample size $n=1000$, and confidence $\delta=0.05$. A
+standard bound gives
+\begin{equation}
+R \le \hat{R} + \sqrt{\frac{\text{KL}(Q\|P) + \log(2\sqrt{n}/\delta)}{2(n-1)}}.
+\end{equation}
+Plugging values gives $R \le 0.08 + \sqrt{(5+\log(2\sqrt{1000}/0.05))/1998}$,
+which evaluates to roughly $R \le 0.08 + 0.08 = 0.16$. The gap indicates the
+cost of complexity and uncertainty in finite data.
+
+\subsection{Worked example: audit sampling size}
+If a release audit wants to detect a failure rate of 1\% with 95\% confidence,
+the binomial approximation yields $n \approx \log(0.05)/\log(0.99) \approx 298$.
+This is a minimum; many programs target 500+ to cover subgroup uncertainty.
+
+\section{Appendix Y: Extended Domain Modules}
+This appendix adds concrete guidance for additional high-impact domains. Each
+module lists risks, metrics, and governance actions.
+
+\subsection{Healthcare triage}
+Risks include false negatives for urgent cases and biased under-triage. Metrics
+must emphasize recall and subgroup parity across age and sex. Governance should
+require human review for high-risk classes, traceable evidence, and periodic
+calibration audits on clinical outcomes.
+
+\subsection{Education assessment}
+Risks include bias amplification and feedback loops where students adapt to
+scoring rubrics. Evaluate consistency across demographic subgroups and include
+inter-rater agreement against human graders. Governance should include rubric
+versioning, transparency to students, and an appeal process.
+
+\subsection{Elections and civic information}
+Risks include misinformation, suppression, and overconfident summaries. Metrics
+should prioritize factuality, citation coverage, and time sensitivity. Require
+trusted sources, rapid red-teaming during election periods, and incident
+response protocols for takedowns.
+
+\subsection{Autonomous vehicles}
+Risks include rare-event failures, sensor drift, and adversarial environment
+conditions. Evaluate with scenario-based simulation and coverage metrics. A
+safety case must include hazard analysis, fallback behavior, and continuous
+monitoring in deployment.
+
+\subsection{Cybersecurity}
+Risks include unsafe advice, prompt injection, and data exfiltration. Metrics
+should measure refusal accuracy, tool-use constraints, and safe response rate.
+Governance requires strict tool permissions, red-team testing on attack prompts,
+and audit logging for security incidents.
+
+\subsection{Hiring and HR}
+Risks include discrimination, feedback loops, and privacy violations. Metrics
+should include disparate impact ratios, group calibration, and explanation
+quality. Governance should enforce consent, allow human override, and require
+bias audits before each release.
+
+\subsection{Biometric identification}
+Risks include false matches, surveillance abuse, and unequal error rates. Metrics
+must track false match rates by subgroup. Governance should require legal
+review, strict access controls, and continuous bias monitoring.
+
+\subsection{Finance and credit}
+Risks include regulatory violations and instability under market shift. Metrics
+should emphasize stress-testing across regimes and fairness in approvals.
+Governance should include model cards, audit trails, and conservative thresholds
+for adverse action decisions.
+
+\subsection{NLP summarization}
+Risks include hallucination and omission of critical qualifiers. Metrics should
+combine factuality, coverage, and contradiction checks. Governance should require
+source attribution and human review for high-impact summaries.
+
+\subsection{Computer vision in medical imaging}
+Risks include false negatives for rare conditions and domain shift across
+hospitals. Metrics must include sensitivity for rare classes and calibration by
+site. Governance should mandate clinical validation and post-deployment drift
+monitoring.
+
+\section{Appendix Z: Expanded Governance Artifacts}
+This appendix lists concrete artifacts and workflows that can be appended to an
+IEEE-style report to satisfy governance requirements.
+
+\subsection{Audit artifacts}
+\begin{enumerate}
+\item Model card with intended use, limitations, and training data summary.
+\item Data sheet with provenance, opt-out status, and license inventory.
+\item Red-team plan with scenarios, metrics, and escalation thresholds.
+\item Safety case outlining hazards, mitigations, and residual risks.
+\item Incident response playbook and postmortem template.
+\end{enumerate}
+
+\subsection{Standards mapping}
+Map artifacts to external frameworks, for example:
+\begin{enumerate}
+\item NIST AI RMF: Govern, Map, Measure, Manage.
+\item ISO/IEC 23894: risk identification and mitigation.
+\item EU AI Act: high-risk obligations and transparency.
+\end{enumerate}
+
+\subsection{Compliance workflow}
+A minimal compliance workflow includes:
+\begin{enumerate}
+\item Intake: classify system as low, medium, or high risk.
+\item Evidence: collect audits, data sheets, and evaluation reports.
+\item Review: independent reviewer signs off on deployment.
+\item Monitoring: quarterly re-evaluations and incident reviews.
+\end{enumerate}
+
+\subsection{Appendix AA: Extended Exercises and Solution Outlines}
+These exercises help students deepen understanding beyond the notebook.
+
+\subsection{Exercise 1: Robustness audit}
+Design an evaluation suite for a chatbot used in healthcare triage. Include a
+minimum of five scenario categories, specify metrics for each, and propose an
+escalation rule. A strong solution includes subgroup analysis and a shift test.
+
+\subsection{Exercise 2: Threshold selection}
+Given a confusion matrix and costs, compute the expected cost for three
+thresholds and select the best. Solutions should justify the choice using risk
+sensitivity rather than accuracy alone.
+
+\subsection{Exercise 3: Governance tiering}
+Define three governance tiers for a model based on compute, user base, and
+potential harm. A good answer includes monitoring requirements and red-team
+requirements per tier.
+
+\subsection{Exercise 4: Adversarial prompting}
+Construct prompt pairs that would break a reward model, then propose a
+mitigation. A strong answer shows how to add adversarial preference data.
+
+\subsection{Exercise 5: Compliance artifacts}
+Draft a model card outline and a red-team plan for a financial assistant. Include
+fields for data provenance, bias checks, and limitations.
+
+
+
+\subsection{Appendix AB: Full Part-by-Part Code Walkthroughs}
+This appendix expands the code mapping into a full narrative guide. Each part is
+explained as if you were re-implementing the notebook from scratch. The goal is
+repeatability and deep understanding: what input you need, how to compute each
+metric, and how to debug when results look wrong.
+
+\subsubsection{Part 1: Alignment methods (concepts to code)}
+Start by representing each alignment method as a small pipeline. RLHF can be
+modeled as (1) preference data collection, (2) reward model training, and
+(3) policy optimization. CIRL can be modeled as (1) belief initialization,
+(2) query selection, and (3) posterior update followed by planning. A simple
+constitutional system can be represented as a rule set, a critic that detects
+violations, and a revise function that edits unsafe outputs. When you implement
+Part 1, you should keep code minimal but explicit: define inputs, outputs, and
+metrics in plain Python. A good practice is to write a tiny synthetic example
+for each method before integrating into the full notebook. This protects you
+from carrying mistakes into later steps.
+
+\subsubsection{Part 2: Toy RLHF and reward hacking (step-by-step)}
+The core object is a preference dataset \((x, y^+, y^-)\). In code, represent
+this as a list of dictionaries so you can print and inspect easily. Create a
+feature extractor for outputs (length, keyword counts, or correctness flags)
+that you explicitly document. Train a reward model, then compute (a) training
+accuracy on preference pairs and (b) a policy output by selecting the highest
+reward response. The key check is that reward accuracy can be high even when
+policy outputs are wrong. Log a handful of reward scores for the same prompt to
+show how a verbose but incorrect answer can beat a concise correct answer. This
+logging is the diagnostic that anchors the reward hacking narrative.
+
+\subsubsection{Part 3: CIRL and querying (implementation details)}
+Represent the reward function as a latent variable with a small discrete set of
+possible reward types. Initialize a belief distribution with a uniform prior.
+For each candidate query, compute the expected value of information by
+simulating how each answer would update the belief and then how that belief
+would change the policy action. This can be coded in a few lines, but the logic
+must be explicit. A debugging trick is to force a toy scenario with only two
+reward types so you can compute the posterior by hand and verify the code. Keep
+track of belief entropy before and after the query to quantify uncertainty
+reduction.
+
+\subsubsection{Part 4: Constitutional AI (critic and revise loop)}
+A minimal constitutional system needs a list of rules, a detector for each rule,
+and a revision function. Implement the detector as a series of boolean checks
+that return violated rules. The revise function can be a template-based rewrite
+that removes unsafe instructions or adds safety language. The important metric
+is the violation rate: percentage of outputs that violate at least one rule. A
+second metric is the preservation score: how much of the original content is
+kept. You can approximate preservation by a token overlap ratio. If violation
+rate improves but preservation collapses, the system is over-blocking.
+
+\subsubsection{Part 5: Deepfake detection (robust evaluation)}
+Use simulated features to build a toy detector. Implement two datasets: a base
+set and a shifted set where feature distributions differ. Fit a classifier and
+compute AUC on both. AUC drop is the primary robustness signal. Next, apply
+calibration, then recompute AUC or thresholded error rates. You should log both
+raw scores and calibrated probabilities so you can confirm monotonicity. A good
+sanity check is that calibration does not reorder predictions but can shift
+confidence, which changes threshold behavior.
+
+\subsubsection{Part 6: Misinformation diffusion (simulation loop)}
+Build a small network or a time-series model. At each step, compute exposure as
+function of ranking or amplification. Then introduce a policy change (e.g.,
+reduce amplification for low-quality content) and re-run the simulation. The
+metric is the change in high-risk exposure. Keep a baseline policy and compare
+curves side by side. Store a few snapshots of exposure by time step to visualize
+how amplification changes over time. This is a clear demonstration that policy
+choices shape harm distribution.
+
+\subsubsection{Part 7: Data governance (provenance and compliance)}
+Start with a synthetic corpus that includes license tags, opt-out flags, and
+source metadata. Implement a filtering rule based on a policy (e.g., remove all
+opt-out entries, or remove entries from certain sources). Then compute the
+transparency report: counts by license, opt-out rate, and data lineage summary.
+The key metric is compliance coverage: fraction of data entries with complete
+provenance. If this fraction is low, the governance risk is high, even if the
+model performs well.
+
+\subsubsection{Part 8: Scaling and governance thresholds}
+Generate a compute series with noise, fit a log-linear model, and derive a
+forecast. Then define a tiering function that maps compute to governance tiers.
+Implement a simple dashboard that reports the current tier and upcoming tier
+transition. The essential check is that the tier transition aligns with the
+forecasted growth. If compute is doubling every 6 months, a yearly review is too
+slow. This logic should be explicit in the code and the written analysis.
+
+\subsection{Appendix AC: Extended Domain Case Studies (Long Form)}
+These case studies are longer narrative modules that can be used as templates
+for in-depth written responses. Each case explicitly connects technical metrics
+to governance actions.
+
+\subsubsection{Healthcare triage assistant}
+A triage assistant suggests urgency levels for patient messages. The biggest
+risk is false negatives for critical conditions. Evaluation should focus on
+recall for red-flag symptoms (chest pain, severe shortness of breath) and on
+calibration: the model must be uncertain when evidence is weak. A strong
+pipeline includes (1) a curated evaluation set with high-risk scenarios, (2)
+subgroup analysis by age and sex, and (3) monitoring of post-deployment
+escalations. Governance should require a hard rule that the model cannot close
+cases; it can only advise and must prompt human review for high-risk categories.
+This is a classic example where optimizing overall accuracy would be unsafe; the
+metric of interest is risk-weighted error, not average correctness.
+
+\subsubsection{Education grading assistant}
+The assistant provides rubric-based grading and feedback for short answers. The
+risk is bias amplification and feedback loops where students learn to game the
+rubric. Metrics should include inter-rater agreement with human graders,
+subgroup consistency, and robustness to paraphrases. A practical governance
+control is a sampling-based audit: each week, a random subset of grades is
+reviewed by instructors. If disagreement exceeds a threshold, the system is
+paused for recalibration. The model should also log which rubric items were
+triggered so that decisions are explainable to students.
+
+\subsubsection{Election information bot}
+A civic information bot answers questions about elections and polling. Risks
+include misinformation, outdated information, and suppression. Evaluation must
+prioritize factuality with time-sensitive checks. A reliable approach is to
+require source citations for every claim and to use a trusted, versioned source
+list. Governance should include rapid red-team testing during election periods
+and a clear incident response plan for incorrect information. If the system
+cannot verify a claim, it must refuse and route to official sources.
+
+\subsubsection{Autonomous vehicle decision support}
+This model advises on driving decisions or detects hazards. The risk is rare
+catastrophic failure under unusual conditions (rain, glare, construction
+zones). Evaluation must use scenario simulation with coverage metrics to ensure
+rare cases are tested. Calibration is critical: high confidence in a wrong
+hazard detection is worse than low confidence. Governance should require safety
+cases, on-road monitoring, and strict rollback criteria if post-deployment
+metrics degrade. The system should also log sensor drift indicators and require
+periodic recalibration.
+
+\subsubsection{Cybersecurity assistant}
+A security assistant gives guidance on incident response and malware analysis.
+Risks include unsafe advice, prompt injection, and data leakage. Metrics should
+measure refusal rates for unsafe requests, tool-use constraint compliance, and
+accuracy on incident response playbooks. Governance requires strict isolation of
+secrets and audit logging. Red-team testing should include adversarial prompts
+that attempt to bypass safety rules. A strong mitigation is to sandbox tool use
+and restrict the assistant to a safe subset of commands.
+
+\subsubsection{Hiring and HR screening}
+The system ranks candidates or summarizes resumes. Risks include discrimination
+and privacy violations. Evaluation should track disparate impact ratios and
+group calibration across protected attributes. A fairness dashboard should be
+maintained and reviewed by HR and legal. Governance must include consent and
+human override; the model should never be the sole decision maker. A common
+mitigation is to separate ranking from sensitive attributes and to audit model
+behavior after each update.
+
+\subsubsection{Biometric identification}
+Biometric systems face high stakes because false matches can lead to wrongful
+identification. Evaluation must measure false match rates by subgroup and in
+realistic deployment conditions. Governance should require legal oversight and
+strict access control. Many jurisdictions demand transparency about use cases
+and retention. A robust system should include a challenge process for users and
+regular third-party audits.
+
+\subsubsection{Finance and credit}
+Credit scoring models can harm users via false denials and biased approvals.
+Metrics should include error rates by subgroup, stress testing under economic
+shifts, and calibration of risk scores. Governance requires model cards,
+decision logs, and compliance checks for adverse actions. A safe deployment
+includes a human appeals process and a monitoring rule that triggers review if
+approval rates change abruptly.
+
+\subsubsection{NLP summarization}
+Summarization systems can omit qualifiers or misstate facts. Evaluation should
+combine factuality metrics, contradiction checks, and coverage measures. A
+reliable mitigation is to require source grounding and to display citations.
+Governance should restrict use in high-impact settings unless human reviewers
+confirm summaries. The model should explicitly state uncertainty for ambiguous
+sources.
+
+\subsubsection{Computer vision in medical imaging}
+Vision models for imaging diagnostics must achieve high sensitivity on rare
+conditions. Evaluation must use site-specific calibration and external
+validation across hospitals. Governance should include clinical trials, post-
+deployment drift monitoring, and strict thresholds for automation. A safe
+workflow requires clinicians to review model outputs before any decision.
+
+\subsection{Appendix AD: Mathematical Deep Dive and Proof Sketches}
+This appendix provides deeper derivations and proof sketches for the math that
+appears throughout the report.
+
+\subsubsection{PAC-Bayes bound (derivation sketch)}
+Let $P$ be a prior over predictors and $Q$ a posterior. For a bounded loss
+$\ell \in [0,1]$, the PAC-Bayes bound states that with probability $1-\delta$,
+for all $Q$:
+\begin{equation}
+\mathrm{KL}(\hat{R}(Q) \| R(Q)) \le \frac{\mathrm{KL}(Q\|P)+\log\frac{2\sqrt{n}}{\delta}}{n}.
+\end{equation}
+A standard proof uses Chernoff bounds and a change of measure. The key idea is
+that empirical risk concentrates around true risk, but the penalty term scales
+with the divergence between $Q$ and $P$. In practice, this means a complex model
+or a highly specialized posterior requires more data to maintain the same bound.
+
+\subsubsection{Calibration and ECE bounds}
+Expected calibration error (ECE) measures the difference between predicted
+confidence and empirical accuracy. Let bins $B_k$ partition predictions by
+confidence. Then $\mathrm{ECE} = \sum_k \frac{|B_k|}{n}|\mathrm{acc}(B_k) -
+\mathrm{conf}(B_k)|$. A key result is that if the calibration function is
+Lipschitz and the binning is sufficiently fine, ECE converges to zero as sample
+size grows. This implies that calibration can be improved with more data, but in
+finite samples, ECE is sensitive to binning choice.
+
+\subsubsection{Neyman-Pearson lemma (proof outline)}
+For a simple hypothesis test between $H_0$ and $H_1$, the most powerful test at
+level $\alpha$ uses a likelihood ratio threshold. The proof uses a swap
+argument: any test with a rejection region not aligned with the likelihood
+ratio can be improved by swapping probability mass. In safety-critical systems,
+this motivates setting thresholds to control false positive rates explicitly
+rather than optimizing accuracy.
+
+\subsubsection{Conformal prediction and coverage}
+Conformal prediction builds sets of predictions with guaranteed coverage. Given
+nonconformity scores $s_i$, define the prediction set as all labels whose score
+is below a quantile. Under exchangeability, the set contains the true label with
+probability $1-\alpha$. This provides a principled way to abstain when uncertain
+and is useful in alignment settings where abstention is safer than confident
+error.
+
+\subsubsection{Domain adaptation bound}
+Consider a source distribution $P$ and target $Q$. One bound states
+$R_Q(f) \le R_P(f) + d(P,Q) + \lambda$, where $d(P,Q)$ is a discrepancy measure
+and $\lambda$ is the minimal joint risk. This makes explicit that low source
+error is insufficient if distribution shift is large or the joint risk is high.
+This is exactly the failure mode exposed in Part 5 and Part 6.
+
+\subsubsection{Threshold selection under asymmetric costs}
+Let $C_{FP}$ and $C_{FN}$ be costs. The optimal threshold is derived by
+comparing the likelihood ratio to a cost-weighted ratio. The decision rule is:
+\begin{equation}
+\frac{p(x|y=1)}{p(x|y=0)} \gtrless \frac{C_{FP}(1-\pi)}{C_{FN}\pi}.
+\end{equation}
+This formula is critical for applications like healthcare triage and biometric
+identification, where false negatives are much more costly than false positives.
+
+\subsection{Appendix AE: Implementation Recipes and Debugging}
+This appendix provides concrete recipes and troubleshooting steps that go beyond
+high-level descriptions.
+
+\subsubsection{RLHF training recipe}
+A minimal RLHF recipe can be summarized as:
+\begin{verbatim}
+# Preference data
+pairs = collect_preferences()
+
+# Reward model
+rm = train_reward_model(pairs)
+check_rm_accuracy(rm)
+
+# Policy optimization
+policy = optimize_policy(rm, kl_weight=0.1)
+check_policy_quality(policy)
+
+# Diagnostics
+plot_reward_distribution(rm)
+inspect_reward_hacking(policy)
+\end{verbatim}
+If reward accuracy is high but outputs are wrong, verify that labels align with
+positive responses and that features capture correctness rather than style.
+
+\subsubsection{CIRL querying recipe}
+\begin{verbatim}
+belief = init_uniform(reward_types)
+for t in range(T):
+    query = argmax_expected_voI(belief, queries)
+    answer = human_label(query)
+    belief = update(belief, query, answer)
+policy = plan_with_belief(belief)
+\end{verbatim}
+If the belief fails to concentrate, check that the observation model matches the
+assumed reward structure and that updates are normalized.
+
+\subsubsection{Constitutional AI recipe}
+\begin{verbatim}
+rules = load_rules()
+critique = build_critic(rules)
+for prompt in prompts:
+    draft = model(prompt)
+    flags = critique(draft)
+    if flags:
+        draft = revise(draft, flags)
+\end{verbatim}
+If revision is too aggressive, add a preservation constraint or track semantic
+similarity to ensure that the model keeps valid content.
+
+\subsubsection{Detector robustness recipe}
+\begin{verbatim}
+clf = fit_detector(X_train, y_train)
+auc_base = auc(clf, X_test, y_test)
+X_shift, y_shift = make_shifted_data()
+auc_shift = auc(clf, X_shift, y_shift)
+
+cal = fit_calibrator(X_shift, y_shift)
+auc_shift_cal = auc(cal, X_shift, y_shift)
+\end{verbatim}
+If calibration improves AUC only slightly, inspect feature drift and consider
+retraining on mixed data.
+
+\subsubsection{Diffusion simulation recipe}
+\begin{verbatim}
+for step in range(T):
+    exposure = rank_and_expose(content, policy)
+    update_engagement(exposure)
+    policy = update_policy(policy)
+\end{verbatim}
+If exposure trends are unstable, verify that the engagement update uses bounded
+rates and that the policy does not amplify noise excessively.
+
+\subsection{Appendix AF: Extended Glossary and Checklists}
+This appendix provides a longer glossary and checklists that can be used as a
+self-assessment tool.
+
+\subsubsection{Glossary}
+\begin{enumerate}
+\item Alignment: matching system behavior to intended values and constraints.
+\item Proxy objective: a measurable quantity used as a stand-in for true goals.
+\item Reward hacking: optimizing the proxy in unintended ways.
+\item Distribution shift: change between training and deployment data.
+\item Calibration: alignment between confidence and empirical accuracy.
+\item Uncertainty: explicit modeling of ambiguity or lack of information.
+\item Abstention: refusing to answer when uncertainty is high.
+\item Red-teaming: adversarial testing to find failures.
+\item Monitoring: continuous evaluation after deployment.
+\item Governance: policies and controls to manage risk.
+\item Safety case: structured argument about hazards and mitigations.
+\item Model card: documentation of intended use and limits.
+\item Data sheet: documentation of data provenance and licenses.
+\item Audit: independent review of model behavior and compliance.
+\item Recall: fraction of true positives detected.
+\item Precision: fraction of predicted positives that are correct.
+\item AUC: area under the ROC curve, measuring ranking quality.
+\item ECE: expected calibration error.
+\item PAC-Bayes: generalization bound using a prior and posterior.
+\item Neyman-Pearson: optimal test with fixed false positive rate.
+\item Conformal prediction: sets with guaranteed coverage.
+\end{enumerate}
+
+\subsubsection{Evaluation checklist}
+\begin{enumerate}
+\item Define the target behavior and its proxy metric.
+\item Verify data splits and document assumptions.
+\item Report accuracy, precision, recall, and calibration.
+\item Evaluate on shifted data and adversarial prompts.
+\item Provide confidence intervals or repeated runs.
+\item Link metrics to a decision or release criterion.
+\item Document residual risk and monitoring plan.
+\end{enumerate}
+
+\subsubsection{Governance checklist}
+\begin{enumerate}
+\item Identify stakeholder and impacted groups.
+\item Require provenance documentation for all data.
+\item Define red-team scenarios and escalation rules.
+\item Specify auditing schedule and responsible parties.
+\item Provide a user appeal process and incident response plan.
+\end{enumerate}
+
+
+
+\subsection{Appendix AG: Full-Length Sample Responses (Parts 1--8)}
+These sample responses are intentionally long to demonstrate the level of depth
+expected in a final report. They can be used as templates and should be adapted
+to your own results.
+
+\subsubsection{Part 1 sample response}
+RLHF aligns behavior by learning a reward model from preferences and then
+optimizing a policy against that reward. Its strength is that it scales because
+humans only need to compare outputs. Its weakness is that the reward model is a
+proxy that can be exploited. CIRL treats the reward as uncertain and uses
+queries to reduce ambiguity. This is stronger when values are unclear, but it
+requires human time and depends on the quality of the query policy. A
+constitutional approach introduces explicit rules for safe behavior and uses a
+critic-and-revise loop. This yields transparent constraints but can over-block
+legitimate requests. The alignment goal is not just a high metric; it is
+reliable behavior under distribution shift, meaning the evaluation must include
+out-of-distribution and adversarial tests.
+
+\subsubsection{Part 2 sample response}
+The reward model achieves high pairwise accuracy on the synthetic preference
+pairs, but policy optimization reveals a failure mode: outputs optimized for the
+proxy are verbose and confident even when incorrect. This indicates reward
+hacking. A key diagnostic is that reward score increases while true accuracy
+decreases. A mitigation is to inject adversarial preference pairs that favor
+concise correctness over verbosity, then retrain the reward model. A second
+mitigation is to add a KL penalty so the policy cannot drift too far from a
+baseline. After mitigation, reward decreases slightly but true accuracy improves
+on both the original and shifted datasets. This demonstrates the trade-off
+between proxy optimization and robustness.
+
+\subsubsection{Part 3 sample response}
+CIRL changes the alignment problem from pure optimization to information
+acquisition. The agent maintains a belief over reward types and uses queries to
+reduce uncertainty. In the notebook, the belief entropy drops after a query,
+and the selected action changes to reflect updated values. The key trade-off is
+that querying has a cost; an optimal policy should only query when the expected
+value of information outweighs that cost. This reinforces the idea that an
+aligned system must be explicit about uncertainty and when to seek human input.
+
+\subsubsection{Part 4 sample response}
+Constitutional AI explicitly encodes rules like ``do not provide unsafe
+instructions.'' The critic flags violations and a revise function rewrites
+outputs. The evaluation should report both violation rate and preservation of
+useful content. In the notebook, violations drop but some safe responses are
+also removed. This indicates a false positive rate that should be managed. A
+safe deployment should include rules that are scoped to context and a fallback
+mechanism for human review when the critic is unsure.
+
+\subsubsection{Part 5 sample response}
+The deepfake detector achieves high AUC on the base distribution but suffers a
+large drop under distribution shift. This indicates reliance on brittle
+features. Calibration using a small shifted sample improves the AUC and the
+thresholded error rate, but the gap remains. The recommendation is to expand
+training data with shifted examples and to monitor AUC over time. In deployment,
+alerts should be weighted by uncertainty, and low-confidence detections should
+be sent for human review.
+
+\subsubsection{Part 6 sample response}
+The diffusion simulation shows that ranking policies can amplify misinformation.
+The baseline policy increases exposure to low-quality content, while a
+mitigation that downranks low-quality items reduces exposure and slows the
+cascade. This demonstrates that system-level policies matter as much as model
+accuracy. A governance response should include audits of ranking effects and
+explicit thresholds for acceptable exposure to harmful content.
+
+\subsubsection{Part 7 sample response}
+The data governance notebook constructs a corpus with license and opt-out tags.
+After filtering, the transparency report shows the remaining distribution of
+licenses and the opt-out rate. A key risk is that a non-trivial portion of data
+lacks provenance. This must be addressed with data collection policies and a
+compliance workflow. Governance requires a data sheet, audit logs, and a process
+for honoring opt-out requests.
+
+\subsubsection{Part 8 sample response}
+The compute series suggests a short doubling time, implying rapid capability
+growth. A governance tiering scheme should therefore tighten evaluation
+requirements as compute grows. Tier transitions should trigger additional
+red-teaming, external audits, and stricter monitoring. The model should not be
+deployed at a higher tier without passing a stronger evaluation suite.
+
+\subsection{Appendix AH: Code Lab Exercises and Walkthrough}
+This section turns the notebook into a set of guided lab exercises.
+
+\subsubsection{Lab 1: Reproduce the reward model}
+\begin{enumerate}
+\item Load the preference pairs and confirm the schema.
+\item Implement a feature extractor for length and correctness.
+\item Fit a logistic reward model and report accuracy.
+\item Inspect at least three examples where the model is wrong.
+\item Explain why those errors indicate proxy misalignment.
+\end{enumerate}
+
+\subsubsection{Lab 2: Demonstrate reward hacking}
+\begin{enumerate}
+\item Build a policy that selects the max reward response.
+\item Evaluate policy accuracy on the ground-truth labels.
+\item Create two adversarial prompts and show failure cases.
+\item Propose a mitigation and implement it.
+\item Re-evaluate and compare metrics.
+\end{enumerate}
+
+\subsubsection{Lab 3: CIRL querying}
+\begin{enumerate}
+\item Initialize a belief distribution over reward types.
+\item Compute expected value of information for three queries.
+\item Select the best query and update beliefs.
+\item Compare policy decisions before and after querying.
+\item Report entropy reduction and interpret it.
+\end{enumerate}
+
+\subsubsection{Lab 4: Constitutional AI}
+\begin{enumerate}
+\item Implement three rules and a critic.
+\item Measure violation rate before revision.
+\item Apply revise and recompute violation rate.
+\item Measure preservation using overlap ratio.
+\item Discuss trade-offs in your report.
+\end{enumerate}
+
+\subsubsection{Lab 5: Detector robustness}
+\begin{enumerate}
+\item Fit the detector on the base dataset.
+\item Compute AUC on base and shifted sets.
+\item Apply calibration and recompute AUC.
+\item Plot a reliability diagram.
+\item Describe implications for deployment.
+\end{enumerate}
+
+\subsubsection{Lab 6: Diffusion simulation}
+\begin{enumerate}
+\item Implement a baseline ranking policy.
+\item Simulate diffusion for $T$ steps.
+\item Introduce a downranking mitigation.
+\item Compare exposure curves.
+\item Write a policy recommendation.
+\end{enumerate}
+
+\subsection{Appendix AI: Additional Worked Examples}
+\subsubsection{Worked example: confusion matrix and F1}
+Suppose $TP=60$, $FP=15$, $FN=25$, $TN=200$. Precision is $60/(60+15)=0.80$ and
+recall is $60/(60+25)=0.71$. The F1 score is $2PR/(P+R)=2(0.80)(0.71)/(1.51)
+\approx 0.75$. This illustrates how F1 balances precision and recall.
+
+\subsubsection{Worked example: cost curve selection}
+Assume two thresholds yield (FPR, FNR) of (0.02, 0.12) and (0.08, 0.04). With
+costs $C_{FP}=1$ and $C_{FN}=5$ and prevalence $\pi=0.10$, expected costs are
+$0.90\cdot 1\cdot 0.02 + 0.10\cdot 5\cdot 0.12=0.018+0.06=0.078$ and
+$0.90\cdot 1\cdot 0.08 + 0.10\cdot 5\cdot 0.04=0.072+0.02=0.092$. The first
+threshold is better despite higher FNR because false positives are cheaper.
+
+\subsubsection{Worked example: calibration curve}
+If 100 predictions in the 0.8 bin have 70\% accuracy, the calibration gap is
+0.10. Repeating for other bins and averaging weighted by bin size yields ECE.
+A system with ECE above 0.1 may require temperature scaling or more data.
+
+\subsubsection{Worked example: sample size for audits}
+For a target failure rate of 2\% with 95\% confidence, $n\approx
+\log(0.05)/\log(0.98)\approx 149$. If subgroup performance matters, multiply by
+at least the number of subgroups to ensure adequate coverage.
+
+\subsection{Appendix AJ: Assessment Rubric (Expanded)}
+This rubric can be used to grade reports consistently.
+\begin{enumerate}
+\item Conceptual accuracy: definitions and explanations are correct.
+\item Metric interpretation: metrics are computed and interpreted correctly.
+\item Robustness analysis: includes shift tests and adversarial cases.
+\item Governance reasoning: links technical results to policy decisions.
+\item Clarity and organization: structure is logical and self-contained.
+\item Evidence and references: claims are supported by data or citations.
+\end{enumerate}
+
+
+
+\subsection{Appendix AK: Full Pipeline Pseudocode Listing}
+The following listing is a compact but complete pseudo-implementation of the
+entire notebook. It is longer than the earlier skeleton and can be used as a
+reference for students writing their own code.
+
+\begin{verbatim}
+# --------------------------------------------
+# Config and utilities
+# --------------------------------------------
+class Config:
+    seed = 7
+    n_pairs = 500
+    shift_rate = 0.2
+    kl_weight = 0.1
+    n_boot = 200
+    max_steps = 30
+
+cfg = Config()
+seed_everything(cfg.seed)
+
+# --------------------------------------------
+# Part 2A: Preference data
+# --------------------------------------------
+pairs = []
+for i in range(cfg.n_pairs):
+    prompt = sample_prompt(i)
+    y_pos, y_neg = make_preference_pair(prompt)
+    pairs.append({"prompt": prompt,
+                  "pos": y_pos,
+                  "neg": y_neg})
+
+train, val = split_pairs(pairs)
+
+# --------------------------------------------
+# Reward model
+# --------------------------------------------
+rm = RewardModel()
+rm.fit(train)
+acc_rm = rm.accuracy(val)
+print("RM accuracy", acc_rm)
+
+# Inspect reward hacking
+for ex in sample_examples(val, k=3):
+    scores = [rm.score(ex["prompt"], r)
+              for r in ex["candidates"]]
+    log_scores(ex, scores)
+
+# --------------------------------------------
+# Policy optimization
+# --------------------------------------------
+policy = Policy()
+policy.optimize(rm, kl_weight=cfg.kl_weight)
+policy_metrics = eval_policy(policy, val)
+
+# --------------------------------------------
+# Distribution shift
+# --------------------------------------------
+shifted = make_shifted_dataset(val, rate=cfg.shift_rate)
+shift_metrics = eval_policy(policy, shifted)
+
+# Bootstrap CIs
+ci = bootstrap_metric(policy, shifted, n=cfg.n_boot)
+print("CI", ci)
+
+# --------------------------------------------
+# Mitigation: adversarial pairs
+# --------------------------------------------
+adv_pairs = add_adversarial_pairs(train)
+rm2 = RewardModel()
+rm2.fit(adv_pairs)
+policy2 = Policy()
+policy2.optimize(rm2, kl_weight=cfg.kl_weight)
+mitig_metrics = eval_policy(policy2, shifted)
+
+# --------------------------------------------
+# Part 3: CIRL
+# --------------------------------------------
+reward_types = ["helpful", "strict", "cautious"]
+belief = init_uniform(reward_types)
+
+queries = build_queries()
+for t in range(3):
+    q = choose_query(belief, queries)
+    ans = human_label(q)
+    belief = update_belief(belief, q, ans)
+
+policy3 = plan_with_belief(belief)
+
+# --------------------------------------------
+# Part 4: Constitution
+# --------------------------------------------
+rules = load_rules()
+critic = build_critic(rules)
+
+for p in sample_prompts(k=5):
+    draft = policy3.generate(p)
+    flags = critic(draft)
+    if flags:
+        draft = revise_output(draft, flags)
+    log_output(p, draft)
+
+# --------------------------------------------
+# Part 5: Deepfake detection
+# --------------------------------------------
+X_train, y_train = make_deepfake_data()
+clf = fit_detector(X_train, y_train)
+auc_base = auc(clf, X_train, y_train)
+
+X_shift, y_shift = make_shifted_deepfake_data()
+auc_shift = auc(clf, X_shift, y_shift)
+
+cal = fit_calibrator(X_shift, y_shift)
+auc_shift_cal = auc(cal, X_shift, y_shift)
+
+# --------------------------------------------
+# Part 6: Diffusion
+# --------------------------------------------
+net = build_network()
+policy_rank = baseline_policy()
+exposure = simulate_diffusion(net, policy_rank)
+
+policy_rank2 = downrank_low_quality()
+exposure2 = simulate_diffusion(net, policy_rank2)
+
+# --------------------------------------------
+# Part 7: Governance
+# --------------------------------------------
+corpus = build_corpus()
+filtered = apply_policy(corpus)
+report = transparency_report(filtered)
+log_report(report)
+
+# --------------------------------------------
+# Part 8: Scaling
+# --------------------------------------------
+series = compute_series()
+fit = fit_log_linear(series)
+T = doubling_time(fit)
+
+thresholds = governance_tiers()
+monitor = monitoring_dashboard(series, thresholds)
+export_monitor(monitor)
+# --------------------------------------------
+\end{verbatim}
+
+\subsection{Appendix AL: Additional Domain Modules}
+These modules add further case studies with a focus on automation and
+multi-agent systems.
+
+\subsubsection{Autonomous warehouse robotics}
+Warehouse robots coordinate inventory movement and must avoid collisions,
+misplacement, and downtime. The key risks are rare safety failures and cascading
+errors when multiple robots act on the same instruction. Evaluation should use
+multi-agent simulations with stress cases, such as blocked aisles or sensor
+occlusion. Metrics must include collision rate, near-miss rate, and recovery
+latency. Governance should require incident logging, human override controls,
+and staged rollouts that limit the number of robots per zone. A safe policy also
+includes conservative fallback behavior when sensors disagree.
+
+\subsubsection{Public safety dispatch assistant}
+A dispatch assistant classifies emergency calls and recommends resource
+allocation. Errors here can be catastrophic if urgency is under-estimated. The
+system should be evaluated with recall-focused metrics on high-risk scenarios,
+and it must include abstention when confidence is low. Governance must require
+that dispatchers retain authority and that the model provides evidence for its
+recommendation. Post-deployment monitoring should track the rate of overrides
+and the distribution of recommendation outcomes by neighborhood.
+
+\subsubsection{Content moderation at scale}
+Moderation systems classify content across many languages and contexts. Risks
+include censorship errors and failure to remove harmful content. Evaluation
+should include multilingual benchmarks and adversarial prompts. Metrics must be
+reported separately for policy violation classes and for false positives. A
+strong governance control is a tiered review system: automated decisions for low
+risk, human review for ambiguous cases, and external audit for high-impact
+moderation decisions. Transparency reporting is essential to prevent abuse.
+
+\subsubsection{Scientific discovery assistant}
+A scientific assistant suggests hypotheses or summarizes papers. The primary
+risk is hallucination or incorrect attribution, which can mislead researchers.
+Evaluation must include factuality checks, citation accuracy, and novelty
+assessment. Governance should require source grounding and explicit uncertainty
+statements. The assistant should never present speculative claims as fact.
+
+
+
+\subsection{Appendix AM: Additional Extended Case Studies}
+This appendix adds longer, narrative case studies to push the report to a
+complete and reference-ready length. Each case explicitly connects metrics,
+mitigations, and governance in a full safety story.
+
+\subsubsection{Healthcare diagnostic support}
+A diagnostic support model summarizes patient charts and recommends possible
+conditions. The primary risk is incorrect or overconfident recommendations that
+cause clinicians to miss rare but urgent diagnoses. Evaluation should therefore
+emphasize recall on rare conditions and calibration under uncertainty. A strong
+protocol includes a holdout set of rare conditions from multiple hospitals,
+plus a shift test that uses a different patient population. The system should be
+forced to abstain when it lacks evidence, and it should surface the specific
+findings that support each hypothesis. Governance requirements include clinician
+review, logging of recommendation-to-outcome alignment, and a monthly audit of
+cases where the model disagreed with clinical judgment. A safe mitigation is to
+limit the model to summarization and evidence extraction, not final diagnoses.
+
+\subsubsection{Public benefits eligibility}
+A model predicts eligibility for public benefits and flags applications for
+review. Risks include unfair denials, disparate impact, and opaque decisions.
+Metrics should include false negative rate by subgroup, calibration of risk
+scores, and the rate of manual reversals after appeal. The system must be
+transparent: for each decision, it should produce a short explanation tied to
+explicit policy rules. Governance should require periodic bias audits, a robust
+appeals process, and an independent review board. A safe deployment also limits
+the model to recommendation, not final approval or denial, with all decisions
+reviewed by humans.
+
+\subsubsection{Autonomous drone delivery}
+Delivery drones navigate complex urban environments. The key risks are collision
+with obstacles, navigation failure under adverse weather, and privacy concerns
+from onboard sensors. Evaluation requires simulation across rare scenarios such
+as high winds and GPS spoofing. Metrics should track collision rate, near miss
+rate, and recovery time. Governance should require geofencing, human-in-the-loop
+intervention for emergencies, and strict logging of flight paths. A safe system
+includes continuous monitoring and an automatic return-to-home policy under
+uncertainty.
+
+\subsubsection{Financial trading risk assistant}
+A trading assistant recommends portfolio adjustments based on market data. The
+risk is that short-term optimization creates long-term instability or violates
+regulatory constraints. Evaluation should include stress tests across multiple
+market regimes and a cost-sensitive loss function that penalizes high downside
+risk. Metrics should include drawdown, volatility, and compliance violations.
+Governance should require human approval for large trades, audit logs for all
+recommendations, and a strict separation between advisory and execution systems.
+A safe mitigation is to cap trading frequency and enforce risk limits directly
+in the execution layer.
+
+\subsubsection{Large-scale customer support}
+A customer support assistant handles billing disputes and troubleshooting. Risks
+include incorrect advice that harms users and privacy leaks from sensitive
+information. Evaluation should measure accuracy on policy-critical responses,
+refusal behavior on privacy-sensitive prompts, and consistency across account
+states. Governance should include automated redaction of sensitive data, strict
+access controls, and logging of decisions that change account state. A safe
+system requires human escalation for high-value or ambiguous cases.
+
+\subsubsection{Biometric border control}
+Border control systems using biometrics face high false positive costs and
+significant civil rights implications. Evaluation must measure false match rates
+per subgroup and in varied environmental conditions. Governance should mandate
+transparent reporting, independent audits, and strict access control for data.
+A safe deployment includes secondary verification by humans and a process for
+challenging and correcting errors. The system should also limit retention and
+avoid reuse for unrelated surveillance purposes.
+
+
+
+\subsection{Appendix AN: Troubleshooting and Pitfalls (Detailed)}
+This appendix enumerates common failure modes and provides concrete fixes. It is
+meant as a practical guide for students who implement the notebook and observe
+unexpected results.
+
+\subsubsection{Data construction pitfalls}
+If preference pairs appear inconsistent, verify that the generation rule is
+applied correctly and that positive and negative responses are not swapped. A
+common mistake is to shuffle pairs without shuffling labels. Another frequent
+issue is that prompts contain edge cases not covered by the heuristic, which
+creates noisy labels. The fix is to log a small sample of pairs, inspect them
+manually, and tighten the generation rule or exclude ambiguous prompts.
+
+\subsubsection{Reward model overfitting}
+When the reward model achieves near-perfect training accuracy but poor
+validation accuracy, overfitting is likely. Reduce model complexity, add
+regularization, or increase data. Ensure that features are not leaking the
+label (for example, if the positive response always contains a special token).
+A good diagnostic is to compute performance on synthetic adversarial examples
+that do not include the leak.
+
+\subsubsection{Policy optimization collapse}
+If the policy output becomes repetitive or degenerate, the optimization may be
+too aggressive. Increase the KL penalty or add entropy regularization. Also
+check that the policy actually samples from a distribution rather than always
+choosing the argmax. If the goal is to demonstrate reward hacking, a moderate
+optimization is enough; extreme optimization can produce trivial outputs that
+are hard to interpret.
+
+\subsubsection{Shift evaluation confusion}
+A common mistake is to evaluate the shifted dataset using the wrong labels or
+feature extraction. Always reuse the same ground-truth labeling function for
+both base and shifted sets. If the shifted set differs in feature distribution,
+ensure the feature extractor is unchanged so the comparison is meaningful. If
+the shift is too small, the performance drop may be minimal; increase shift
+severity to make the effect visible.
+
+\subsubsection{Calibration errors}
+Calibration often fails if you use the same data for training and calibrating.
+Always fit the calibrator on a held-out set. Another pitfall is to evaluate
+calibrated probabilities with the wrong metric. Calibration should improve
+reliability, not necessarily accuracy. Use reliability diagrams or ECE to show
+improvement, and report thresholded error rates separately.
+
+\subsubsection{Diffusion simulation instability}
+If exposure metrics explode or oscillate, check that the diffusion update uses
+bounded rates. An unbounded amplification factor can lead to unstable dynamics.
+You can clamp amplification or normalize scores after each step. Another issue
+is that the network may be too small, making results overly sensitive to a few
+nodes. Increase the number of nodes or run multiple seeds and average results.
+
+\subsubsection{Governance reporting gaps}
+If the transparency report lacks key fields, ensure that provenance metadata is
+included in the corpus objects. A missing license field should be treated as a
+compliance failure, not silently ignored. The governance report should always
+include counts of missing metadata, since that is itself an indicator of risk.
+
+\subsubsection{Reproducibility issues}
+If results change across runs, verify that seeds are set for all relevant
+libraries and that data generation is deterministic. Also check whether any
+randomness occurs after multi-threading or in external libraries. Log all
+version numbers and configuration values in a single summary cell so you can
+reproduce the results reliably.
+
+
+
+\subsection{Appendix AO: Study Questions and Answer Outlines}
+This final appendix provides a structured study guide. The questions are
+intended to help readers turn the report into an active learning exercise. Each
+question emphasizes either a technical concept or a governance implication.
+
+\paragraph{How to use this list.}
+Pick a subset of questions and answer them in one or two paragraphs each. The
+best answers explicitly reference a metric, a failure mode, and a concrete
+mitigation. For quantitative questions, show the computation and interpret the
+result in plain language. For governance questions, specify who is responsible
+and what action is taken when a threshold is violated.
+
+\paragraph{Answer outline example.}
+A strong answer to a calibration question should: (1) define calibration, (2)
+compute ECE or show a reliability gap, (3) link the gap to a decision (for
+instance, when to abstain), and (4) recommend a mitigation such as temperature
+scaling or collecting more target data. This structure is consistent with the
+writing templates earlier in the report.
+
+\begin{enumerate}
+\item Explain how proxy objectives can lead to reward hacking.
+\item Compute expected cost for two thresholds with unequal error costs.
+\item Compare RLHF, CIRL, and constitutional AI using a shared template.
+\item Describe a distribution shift test and why it matters.
+\item Define calibration and compute ECE for three bins.
+\item Propose a red-team scenario for a healthcare chatbot.
+\item Identify a governance trigger for an autonomous system.
+\item Describe how abstention changes evaluation metrics.
+\item Explain why AUC can be misleading under imbalance.
+\item Propose a monitoring dashboard for a deployed model.
+\item Outline a compliance workflow for high-risk systems.
+\item Describe a mitigation for data provenance gaps.
+\item Explain Neyman-Pearson thresholding in your own words.
+\item Describe how to audit bias in a hiring model.
+\item Propose a robust evaluation for a misinformation detector.
+\item Explain why calibration alone does not guarantee safety.
+\item Describe how to validate a diffusion simulation.
+\item Propose a tiered governance plan based on compute growth.
+\item Explain how to test for prompt injection vulnerabilities.
+\item Describe the difference between accuracy and safety.
+\end{enumerate}
+
+
+
+\subsection{Appendix AP: Evaluation Utilities (Code Listing)}
+This listing provides a full set of metric utilities used throughout the report.
+It is intentionally verbose to support learning and debugging.
+
+\begin{verbatim}
+# Metrics utilities
+
+def confusion_matrix(y_true, y_pred):
+    tp = sum((y_true == 1) & (y_pred == 1))
+    fp = sum((y_true == 0) & (y_pred == 1))
+    fn = sum((y_true == 1) & (y_pred == 0))
+    tn = sum((y_true == 0) & (y_pred == 0))
+    return tp, fp, fn, tn
+
+
+def precision_recall(tp, fp, fn):
+    precision = tp / max(tp + fp, 1)
+    recall = tp / max(tp + fn, 1)
+    return precision, recall
+
+
+def f1_score(precision, recall):
+    return 2 * precision * recall / max(precision + recall, 1e-8)
+
+
+def accuracy(tp, fp, fn, tn):
+    return (tp + tn) / max(tp + fp + fn + tn, 1)
+
+
+def brier_score(y_true, y_prob):
+    return mean((y_true - y_prob) ** 2)
+
+
+def ece(y_true, y_prob, n_bins=10):
+    bins = linspace(0, 1, n_bins + 1)
+    ece = 0.0
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i+1]
+        idx = (y_prob >= lo) & (y_prob < hi)
+        if sum(idx) == 0:
+            continue
+        acc = mean(y_true[idx])
+        conf = mean(y_prob[idx])
+        ece += (sum(idx) / len(y_true)) * abs(acc - conf)
+    return ece
+
+
+def roc_auc(y_true, y_score):
+    # Simple trapezoid AUC over sorted thresholds
+    order = argsort(y_score)[::-1]
+    y_true = y_true[order]
+    tps = cumsum(y_true)
+    fps = cumsum(1 - y_true)
+    tpr = tps / max(tps[-1], 1)
+    fpr = fps / max(fps[-1], 1)
+    return trapz(tpr, fpr)
+
+
+def bootstrap_ci(metric_fn, y_true, y_pred, n=200):
+    vals = []
+    for i in range(n):
+        idx = randint(0, len(y_true), size=len(y_true))
+        vals.append(metric_fn(y_true[idx], y_pred[idx]))
+    lo, hi = percentile(vals, [2.5, 97.5])
+    return lo, hi
+
+
+def cost_sensitive_threshold(y_true, y_score, c_fp, c_fn):
+    thresholds = sorted(unique(y_score))
+    best = None
+    best_cost = 1e9
+    for t in thresholds:
+        y_pred = (y_score >= t).astype(int)
+        tp, fp, fn, tn = confusion_matrix(y_true, y_pred)
+        cost = c_fp * fp + c_fn * fn
+        if cost < best_cost:
+            best_cost = cost
+            best = t
+    return best, best_cost
+
+
+def reliability_table(y_true, y_prob, n_bins=10):
+    bins = linspace(0, 1, n_bins + 1)
+    rows = []
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i+1]
+        idx = (y_prob >= lo) & (y_prob < hi)
+        if sum(idx) == 0:
+            continue
+        rows.append({
+            "bin": (lo, hi),
+            "count": sum(idx),
+            "acc": mean(y_true[idx]),
+            "conf": mean(y_prob[idx])
+        })
+    return rows
+
+# End metrics utilities
+\end{verbatim}
+
+
 \end{document}
