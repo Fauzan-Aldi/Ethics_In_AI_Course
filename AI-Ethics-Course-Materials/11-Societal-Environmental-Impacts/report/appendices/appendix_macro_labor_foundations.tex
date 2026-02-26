@@ -1,0 +1,453 @@
+\section{Extended Macroeconomic and Labor Foundations}
+
+This appendix expands the macroeconomic and labor content into a full analytic handbook.
+The goal is to help readers connect theoretical models, empirical signals,
+and policy decisions without treating any single model as final truth.
+
+\subsection{Modeling primitives for AI-at-scale analysis}
+
+A practical policy model starts from a compact set of primitives.
+Keeping the primitives explicit makes disagreement tractable,
+because analysts can isolate where assumptions diverge.
+
+\subsubsection{Production structure and capability diffusion}
+
+Most discussions can be represented with three moving parts:
+\begin{enumerate}
+\item a production function with labor, capital, and intangible capabilities;
+\item an adoption process that is uneven across sectors and firm sizes; and
+\item an institutional filter that shapes pass-through, mobility, and rents.
+\end{enumerate}
+
+In this framing, model disagreement typically does not come from whether AI can raise technical efficiency.
+It comes from assumptions about timing, diffusion breadth,
+managerial adaptation, market structure, and transition frictions.
+
+A useful baseline writes output as:
+\[
+Y_t = A_t \cdot F\left(K_t, L_t, X_t\right),
+\]
+where $X_t$ captures AI-enabled intangible capability,
+including model access, organizational know-how,
+and data/feedback loops embedded in workflows.
+
+The policy-relevant question is not only whether $A_t$ rises,
+but how the distribution of gains maps into wages, prices, profits,
+and public revenue under realistic institutional constraints.
+
+\subsubsection{Task decomposition and occupation bundles}
+
+A task-level view separates occupations into bundles of routine,
+non-routine analytical, social, and coordination tasks.
+AI changes these bundles through four channels:
+\begin{enumerate}
+\item direct automation of codifiable subtasks,
+\item augmentation that improves speed or quality of human work,
+\item re-bundling that changes team composition and role boundaries,
+\item new task creation around oversight, integration, and governance.
+\end{enumerate}
+
+This decomposition is operationally important because policy instruments target channels differently.
+For example, training vouchers help with re-bundling and mobility,
+while competition policy affects pass-through and rent concentration.
+
+\subsubsection{Adoption heterogeneity and complementarity}
+
+Adoption is almost always heterogeneous.
+High-capability frontier firms adopt early and often capture outsized gains
+because they already possess data infrastructure, managerial depth,
+and capital for experimentation.
+Smaller firms may face delayed adoption due to integration costs,
+cybersecurity concerns, procurement constraints,
+or lack of internal champions.
+
+Complementary investment is often the decisive factor.
+Historical GPT episodes suggest that raw capability becomes broad productivity growth
+only after process redesign, standards maturation,
+and organizational learning cycles.
+Thus, policy interpretation should treat early productivity data as leading indicators,
+not final long-run outcomes.
+
+\subsection{From technical capability to macro outcomes}
+
+\subsubsection{Why equally capable systems generate unequal economies}
+
+Two countries can have access to similar frontier models yet realize very different outcomes.
+Differences often arise from:
+\begin{itemize}
+\item competition intensity and pass-through behavior,
+\item labor mobility and social-insurance architecture,
+\item digital infrastructure quality and energy reliability,
+\item education pipeline responsiveness,
+\item fiscal capacity to fund transitions and public digital goods.
+\end{itemize}
+
+In practice, this means "technology policy" cannot be evaluated in isolation.
+Macroeconomic outcomes are co-produced by labor institutions,
+market design, infrastructure planning,
+and credibility of implementation agencies.
+
+\subsubsection{Pass-through mechanics and distribution channels}
+
+Distribution can be organized into three accounting channels:
+\begin{enumerate}
+\item consumer surplus via lower prices or better quality,
+\item labor income via wages, hours, and employment stability,
+\item capital income via profits, equity appreciation, and platform rents.
+\end{enumerate}
+
+A high-level identity is useful for communication:
+\[
+\Delta \text{Total Gains} = \Delta \text{Consumer Surplus}
++ \Delta \text{Labor Income}
++ \Delta \text{Capital Income}
++ \Delta \text{Public Revenue}.
+\]
+
+The identity is simple, but attribution is difficult.
+Analysts should avoid implying precision where data are noisy.
+Still, explicit decomposition prevents headlines from collapsing welfare and distribution into one number.
+
+\subsubsection{Time lags and non-linear transition paths}
+
+Short-run and medium-run dynamics can differ sharply.
+In early phases, firms can realize measurable speed gains with limited workforce redesign.
+Later, deeper process integration may alter role architecture,
+procurement patterns, and capital intensity.
+This creates non-linear trajectories where employment remains stable for a period,
+then diverges by sector and skill tier.
+
+Policy dashboards should therefore combine high-frequency indicators
+(entry hiring, overtime, vacancy composition)
+with lower-frequency indicators (wage share, mobility, cohort progression).
+Single-metric monitoring is not robust in non-linear transitions.
+
+\subsection{Labor dynamics beyond headline unemployment}
+
+\subsubsection{Career-ladder mechanics}
+
+Labor-market harm may first appear in "career ladders" rather than aggregate employment.
+When junior tasks are automated faster than mid-level demand expands,
+organizations can reduce entry cohorts while keeping total headcount stable.
+This pattern weakens long-run mobility and may reduce diversity of future senior pipelines.
+
+A complete diagnosis should track:
+\begin{itemize}
+\item entry hiring rate by exposure tier,
+\item promotion velocity by cohort,
+\item tenure-adjusted wage trajectories,
+\item internal transfer rates,
+\item share of work performed under supervised AI workflows.
+\end{itemize}
+
+\subsubsection{Augmentation quality and job design}
+
+Not all augmentation is equivalent.
+High-quality augmentation preserves worker agency,
+clarifies accountability,
+and improves quality or safety outcomes.
+Low-quality augmentation can increase monitoring pressure,
+reduce discretion,
+and create hidden unpaid coordination labor.
+
+This distinction matters because productivity and dignity are joint policy objectives.
+A reporting regime that counts only output per hour can miss severe job-quality deterioration.
+A more complete framework includes autonomy, learning pathways,
+error burden, schedule stability,
+and escalation rights.
+
+\subsubsection{Mobility frictions and transition debt}
+
+Even when new jobs emerge,
+workers may face geographic, credential, childcare, transport,
+or digital-access constraints that slow transitions.
+If policy ignores these frictions, short-run displacement costs can accumulate into "transition debt":
+a combination of lost earnings, reduced confidence,
+and lower re-entry probability.
+
+Transition debt is not only a welfare issue.
+It can dampen political legitimacy of technology deployment and slow responsible adoption.
+Early, targeted support is usually cheaper than late, generalized crisis response.
+
+\subsection{Scenario architecture for policy stress testing}
+
+A robust policy process uses multiple scenarios,
+not because scenario planning predicts the future,
+but because it tests whether policies remain functional under plausible variation.
+
+\begin{table*}[!t]
+\centering
+\caption{Scenario Families for Macro and Labor Policy Stress Testing.}
+\label{tab:macro_labor_scenarios_extended}
+\begin{tabular}{p{0.17\textwidth} p{0.22\textwidth} p{0.26\textwidth} p{0.27\textwidth}}
+\toprule
+Scenario family & Adoption profile & Labor/distribution profile & Policy interpretation \\
+\midrule
+Broad diffusion with moderate concentration & AI capabilities diffuse across large firms and SME segments within 3--5 years & Net reallocation with manageable displacement; wage pressure mixed by sector & Prioritize transition supports, interoperability, and measured competition enforcement \\
+\addlinespace
+Frontier concentration with fast capability gains & Frontier firms capture most high-value workloads and tooling ecosystems & Entry-level contraction in exposed knowledge roles; rent concentration rises & Increase pro-competition tools, procurement leverage, and targeted worker pathways \\
+\addlinespace
+Fragmented diffusion under institutional bottlenecks & Uneven adoption due to skills, standards, and infrastructure gaps & Modest aggregate productivity gains; regional divergence increases & Invest in capacity building, common standards, and execution quality \\
+\addlinespace
+Energy-constrained scaling & Demand for compute rises faster than clean power and grid upgrades & Costs increase; deployment prioritized to high-margin use cases & Align AI strategy with grid planning, reporting mandates, and demand shaping \\
+\addlinespace
+Geopolitically disrupted supply chains & Export controls, chokepoints, or conflict increase hardware uncertainty & Slower capability expansion; substitution pressure in selected sectors & Build resilience buffers, diversify suppliers, and coordinate internationally \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Core uncertainty dimensions}
+
+For implementation, four uncertainty dimensions dominate:
+\begin{enumerate}
+\item diffusion speed and breadth,
+\item pass-through and concentration,
+\item labor mobility and adaptation capacity,
+\item energy/carbon intensity under deployment growth.
+\end{enumerate}
+
+Policies that are brittle across these dimensions are poor candidates,
+even if they perform well in one favored scenario.
+
+\subsubsection{Robustness criteria}
+
+A policy component is "robust" when it:
+\begin{itemize}
+\item remains feasible under fast and slow diffusion,
+\item improves outcomes even if model capability growth underperforms,
+\item has low irreversible downside,
+\item can be adjusted with clear trigger conditions.
+\end{itemize}
+
+Robustness is especially important in AI governance because capability and market structures evolve rapidly,
+while institutional updates are comparatively slow.
+
+\subsection{Quantitative teaching examples}
+
+This section provides compact numerical examples suitable for classroom discussion.
+The objective is not forecast precision,
+but disciplined reasoning about channels and trade-offs.
+
+\subsubsection{Example A: productivity gain with partial pass-through}
+
+Assume unit production costs decline by 10\% after AI integration.
+Observed prices decline by 3\%.
+Demand elasticity implies output rises by 5\%.
+Labor hours fall by 4\% in routine tasks,
+while non-routine hours rise by 1\%.
+
+Interpretation steps:
+\begin{enumerate}
+\item identify unpassed gains (a rent-capture signal),
+\item separate output expansion from labor composition change,
+\item assess whether job-quality and mobility indicators offset wage pressure.
+\end{enumerate}
+
+A strong policy response combines competition scrutiny,
+worker transition pathways,
+and transparent reporting on within-firm gain distribution.
+
+\subsubsection{Example B: entry-cohort stress with stable employment}
+
+Suppose sector employment stays near 1,000,000 for three years,
+but entry hiring falls 25\% and promotion velocity declines.
+Aggregate unemployment may look stable,
+yet long-run mobility weakens.
+
+This pattern implies that distributional risk can rise before aggregate employment deteriorates.
+Policy should therefore include early-warning triggers linked to entry pathways,
+not only unemployment rates.
+
+\subsubsection{Example C: rebound under efficiency gains}
+
+Assume per-request inference energy falls 30\%,
+but total request volume triples.
+Grid carbon intensity improves 10\%.
+Total emissions scale approximately as:
+\[
+0.7 \times 3.0 \times 0.9 = 1.89,
+\]
+indicating an 89\% increase versus baseline.
+
+The example highlights why efficiency metrics must be paired with absolute-impact tracking,
+location-aware reporting,
+and demand-side governance.
+
+\subsection{Empirical interpretation protocol}
+
+Policy discourse often mixes evidence types.
+To reduce confusion,
+this report applies a simple interpretation protocol:
+\begin{enumerate}
+\item classify evidence by causal strength and context transferability,
+\item state uncertainty explicitly,
+\item avoid point forecasts when scenario envelopes are more defensible,
+\item link policy recommendations to observable indicators.
+\end{enumerate}
+
+\subsubsection{Common inference errors}
+
+Frequent errors include:
+\begin{itemize}
+\item equating exposure with displacement,
+\item treating one-sector evidence as economy-wide,
+\item interpreting short-run stability as long-run safety,
+\item assuming technical feasibility implies institutional feasibility,
+\item presenting model outputs as predictions without caveats.
+\end{itemize}
+
+High-quality analysis flags these errors early and makes assumptions inspectable.
+
+\subsection{Policy translation framework}
+
+A practical macro-labor policy package usually combines five pillars:
+\begin{enumerate}
+\item transition supports and career-ladder protection,
+\item pro-competition measures and interoperability,
+\item transparency requirements for distribution and ecology,
+\item public-interest digital infrastructure,
+\item iterative evaluation with pre-committed trigger actions.
+\end{enumerate}
+
+No single instrument can achieve all objectives.
+Packages should be modular,
+so components can be tightened or relaxed as evidence updates.
+
+\begin{table*}[!t]
+\centering
+\caption{Illustrative Policy Trigger Matrix for Macro-Labor Governance.}
+\label{tab:macro_labor_trigger_matrix}
+\begin{tabular}{p{0.18\textwidth} p{0.23\textwidth} p{0.25\textwidth} p{0.24\textwidth}}
+\toprule
+Monitoring signal & Trigger threshold (illustrative) & Policy action & Expected near-term effect \\
+\midrule
+Entry hiring collapse in exposed sectors & Two consecutive quarters below baseline band & Expand apprenticeship subsidies and supervised entry-track mandates & Stabilize early-career pathways; reduce transition debt \\
+\addlinespace
+Rising profit share with weak price pass-through & Persistent widening of price-cost gap in concentrated markets & Competition review, interoperability requirements, procurement diversification & Improve pass-through and reduce lock-in risk \\
+\addlinespace
+Mobility decline across affected cohorts & Fall in cross-firm transfer and promotion rates & Mobility grants, credential bridge programs, and counseling support & Increase reallocation speed and reduce scarring \\
+\addlinespace
+Rebound-driven emissions growth & Absolute emissions rise despite per-unit efficiency gains & Strengthen reporting, siting standards, and demand-response integration & Align scaling with climate and grid constraints \\
+\addlinespace
+Regional divergence in adoption and productivity & Multi-year widening between frontier and lagging regions & Targeted infrastructure and SME technical-assistance programs & Broaden diffusion and reduce inequality of opportunity \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Implementation pitfalls and safeguards}
+
+\subsubsection{Pitfall 1: metric gaming}
+
+Narrow dashboards can be optimized without improving real outcomes.
+For example,
+reporting aggregate productivity alone may hide subgroup harms.
+Safeguard: combine balanced scorecards,
+independent audit,
+and rotating metric review.
+
+\subsubsection{Pitfall 2: fragmented governance}
+
+When labor, competition, and energy policies are designed in silos,
+agencies may issue conflicting incentives.
+Safeguard: establish a central coordination mechanism
+with conflict-resolution authority and public reporting.
+
+\subsubsection{Pitfall 3: delayed intervention}
+
+Waiting for severe unemployment spikes can miss earlier,
+less visible pathway harms.
+Safeguard: define pre-committed triggers tied to entry hiring,
+promotion velocity,
+and wage progression.
+
+\subsubsection{Pitfall 4: overconfidence in one model family}
+
+Overreliance on a single model can create brittle policy.
+Safeguard: require cross-model triangulation
+and scenario stress tests before major policy shifts.
+
+\subsection{Detailed concept glossary for macro-labor analysis}
+
+\paragraph{Adoption diffusion.}
+The speed and breadth by which AI capabilities move across firms,
+sectors, and geographies.
+Diffusion shape affects both aggregate productivity and distribution timing.
+
+\paragraph{Pass-through.}
+The extent to which cost/quality gains flow to prices,
+wages, and public value rather than being retained as rents.
+Pass-through is influenced by competition,
+contract structures,
+and bargaining institutions.
+
+\paragraph{Career-ladder health.}
+The robustness of entry pathways,
+promotion mobility,
+and skill progression under technological change.
+Career-ladder health can deteriorate even when aggregate unemployment remains stable.
+
+\paragraph{Transition debt.}
+Accumulated social and economic costs created when reallocation support lags behind task disruption.
+Transition debt includes earnings scarring,
+confidence loss,
+and reduced long-run mobility.
+
+\paragraph{Robust policy.}
+A policy component that remains useful across plausible uncertainty dimensions,
+has low irreversible downside,
+and includes clear update triggers.
+
+\subsection{Extended learning questions}
+
+\subsubsection{Short-answer prompts}
+
+\begin{enumerate}
+\item Why can a high measured productivity gain coexist with stagnant median wages?
+\item Give two reasons why diffusion speed differs across sectors even with equal model access.
+\item Explain one mechanism through which mobility frictions amplify inequality.
+\item Why are point forecasts less appropriate than scenario envelopes for many AI policy questions?
+\item How does competition policy influence labor outcomes indirectly?
+\item What is the difference between consumer surplus gains and inclusive productivity gains?
+\item Why is entry-hiring data often an early indicator of labor stress?
+\item How can ecological constraints alter macro projections?
+\end{enumerate}
+
+\subsubsection{Essay prompts}
+
+\begin{enumerate}
+\item Design a policy package that balances productivity growth with career-ladder protection.
+Specify timeline, institutional owners, and evaluation triggers.
+\item Critique the claim that "AI growth automatically lifts all incomes."
+Build a channel-based argument using pass-through and concentration concepts.
+\item Propose a measurement strategy for distinguishing short-run transition turbulence
+from long-run structural displacement.
+\end{enumerate}
+
+\subsection{Practical checklist for decision makers}
+
+Before approving a major AI strategy,
+ask whether the proposal includes:
+\begin{itemize}
+\item explicit scenario assumptions,
+\item distribution accounting across consumers, workers, owners, and public sector,
+\item career-ladder protection instruments,
+\item competition and interoperability safeguards,
+\item ecological constraints integrated into deployment planning,
+\item clear trigger conditions for policy adjustment.
+\end{itemize}
+
+If two or more items are missing,
+implementation risk is likely high.
+
+\subsection{Synthesis}
+
+The macro-labor question is not whether AI can produce large gains.
+It is whether institutions can convert capability into broadly shared prosperity
+while preserving mobility, resilience, and ecological feasibility.
+That conversion requires coordinated governance,
+not isolated policy interventions.
+
+This appendix provides the expanded framework,
+so readers can evaluate claims with disciplined reasoning,
+translate uncertainty into robust policy,
+and build implementation plans that remain credible as evidence evolves.
