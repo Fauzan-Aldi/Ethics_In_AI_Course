@@ -1,0 +1,300 @@
+\section{KPI Dictionary, Formulas, and Data Governance}
+
+This appendix defines a practical KPI set for monitoring AI-at-scale outcomes.
+Metrics are grouped by labor, productivity, market structure, ecology, and governance quality.
+For each metric, the key is consistency, transparent formula choice, and documented data lineage.
+
+\subsection{Measurement design principles}
+
+\paragraph{Comparability over time.}
+Definitions should be stable across reporting periods.
+When definitions change, dual reporting windows should be used for continuity.
+
+\paragraph{Disaggregation by group.}
+Aggregate metrics can hide distributional harms.
+At minimum, reporting should include disaggregation by gender, age cohort,
+region, and income decile where feasible and lawful.
+
+\paragraph{Leading and lagging indicators.}
+Leading indicators detect early pressure (for example, entry-level hiring decline),
+while lagging indicators capture realized outcomes (for example, unemployment duration).
+Both are needed for robust policy response.
+
+\paragraph{Auditability and reproducibility.}
+Every metric should include source, transformation logic,
+and quality controls. Reproducible pipelines reduce disputes and improve trust.
+
+\subsection{Labor and inclusion KPIs}
+
+\paragraph{L1: Entry-level hiring rate (high-exposure occupations).}
+Formula: hires in entry-level roles divided by total openings in high-exposure roles.
+Interpretation: early signal of career-ladder stress.
+
+\paragraph{L2: Transition placement rate.}
+Formula: workers completing transition program and employed within six months,
+divided by total program completers.
+Interpretation: effectiveness of transition support.
+
+\paragraph{L3: Median wage change post-transition.}
+Formula: median post-transition wage minus pre-transition wage,
+normalized by baseline wage.
+Interpretation: quality of reallocation outcomes.
+
+\paragraph{L4: Wage dispersion index.}
+Formula: 90th percentile wage divided by 10th percentile wage,
+within and across occupations.
+Interpretation: tracks polarization and compression patterns.
+
+\paragraph{L5: Promotion velocity (entry-to-mid).}
+Formula: median time from entry-level to mid-level role.
+Interpretation: detects career-ladder compression.
+
+\paragraph{L6: Job-quality composite.}
+Components: schedule stability, autonomy, learning opportunity,
+and reported stress.
+Interpretation: captures non-wage labor welfare effects.
+
+\paragraph{L7: Training coverage ratio.}
+Formula: workers receiving role-relevant AI training divided by workers in affected roles.
+Interpretation: readiness and inclusion in capability upgrading.
+
+\paragraph{L8: Training completion and retention.}
+Formula: completers retained in relevant employment after 12 months.
+Interpretation: durability of training gains.
+
+\paragraph{L9: Digital access parity index.}
+Components: device access, connectivity quality, and tool availability by group.
+Interpretation: risk of exclusion by infrastructure gaps.
+
+\paragraph{L10: Displacement duration.}
+Formula: median duration of involuntary unemployment after displacement event.
+Interpretation: severity of transition friction.
+
+\subsection{Productivity and diffusion KPIs}
+
+\paragraph{P1: Within-firm productivity lift.}
+Formula: output per labor hour after adoption minus baseline,
+adjusted for demand seasonality.
+Interpretation: realized productivity rather than pilot claims.
+
+\paragraph{P2: Adoption depth index.}
+Components: share of workflows using AI,
+frequency of use, and integration level with core systems.
+Interpretation: distinguishes experimentation from operational transformation.
+
+\paragraph{P3: Quality-adjusted throughput.}
+Formula: completed tasks multiplied by quality score,
+divided by total labor hours.
+Interpretation: avoids speed-only optimization.
+
+\paragraph{P4: Error correction burden.}
+Formula: time spent correcting model outputs divided by total task time.
+Interpretation: captures hidden integration costs.
+
+\paragraph{P5: Time-to-decision in public services.}
+Formula: median processing time for service requests before and after adoption.
+Interpretation: citizen-facing efficiency outcome.
+
+\paragraph{P6: Complementarity ratio.}
+Formula: share of AI use that augments human workflow
+vs share that substitutes labor hours.
+Interpretation: directional signal for labor impact.
+
+\paragraph{P7: Diffusion breadth.}
+Formula: number of sectors with material adoption divided by total priority sectors.
+Interpretation: breadth of economy-wide diffusion.
+
+\paragraph{P8: SME adoption parity.}
+Formula: SME adoption depth relative to large-firm adoption depth.
+Interpretation: inclusion of smaller organizations in productivity gains.
+
+\paragraph{P9: Public-sector service gain index.}
+Composite of turnaround time, error rates,
+and citizen satisfaction in AI-supported services.
+Interpretation: social return in government deployment.
+
+\paragraph{P10: Investment complement index.}
+Tracks complementary investment in training,
+process redesign, and data quality infrastructure.
+Interpretation: predictor of durable productivity effects.
+
+\subsection{Market structure and competition KPIs}
+
+\paragraph{C1: Cloud concentration (HHI).}
+Formula: sum of squared market shares in cloud services segment.
+Interpretation: structural concentration and contestability risk.
+
+\paragraph{C2: Accelerator concentration (HHI).}
+Same approach for AI accelerator market.
+Interpretation: hardware dependency and bargaining asymmetry.
+
+\paragraph{C3: Top-3 concentration ratio (CR3).}
+Formula: combined market share of top three providers.
+Interpretation: simple concentration snapshot for communication.
+
+\paragraph{C4: Switching cost index.}
+Components: migration time, retraining cost,
+contract penalties, and technical dependencies.
+Interpretation: practical lock-in intensity.
+
+\paragraph{C5: Interoperability compliance rate.}
+Formula: systems meeting required portability and API standards divided by audited systems.
+Interpretation: effectiveness of interoperability policy.
+
+\paragraph{C6: Procurement diversity score.}
+Measures concentration of public contracts across vendors.
+Interpretation: public-sector contribution to market contestability.
+
+\paragraph{C7: API dependency ratio.}
+Formula: share of critical workflows tied to single external API provider.
+Interpretation: operational concentration risk.
+
+\paragraph{C8: Outage concentration impact.}
+Estimated share of workflows disrupted by largest-provider outage scenario.
+Interpretation: resilience and systemic risk.
+
+\paragraph{C9: Local capability share.}
+Formula: domestic or regional share of AI value chain activities.
+Interpretation: dependency and industrial-capacity trajectory.
+
+\paragraph{C10: Competition enforcement cycle time.}
+Time from complaint initiation to decision and remedy monitoring.
+Interpretation: practical responsiveness of competition governance.
+
+\subsection{Ecology and infrastructure KPIs}
+
+\paragraph{E1: Training energy intensity.}
+Formula: total training energy divided by effective model capability increment.
+Interpretation: efficiency of capability scaling.
+
+\paragraph{E2: Inference energy per transaction.}
+Formula: total inference energy divided by served requests,
+with workload class stratification.
+Interpretation: deployment-stage efficiency.
+
+\paragraph{E3: Carbon intensity of compute.}
+Formula: emissions per unit compute,
+using location-specific grid intensity where possible.
+Interpretation: climate alignment of deployment.
+
+\paragraph{E4: Water intensity of compute.}
+Formula: water consumption per unit compute,
+reported with local water-stress context.
+Interpretation: environmental justice and resource pressure.
+
+\paragraph{E5: PUE and utilization pair metric.}
+Reporting PUE together with compute utilization.
+Interpretation: avoids misleading efficiency claims from low utilization systems.
+
+\paragraph{E6: Embodied-emissions ratio.}
+Formula: embodied hardware emissions divided by total lifecycle emissions.
+Interpretation: hardware turnover sustainability.
+
+\paragraph{E7: Hardware lifetime index.}
+Average useful life of accelerators and servers in deployment.
+Interpretation: circularity performance and embodied impact control.
+
+\paragraph{E8: E-waste recovery compliance.}
+Share of retired hardware processed through certified recovery channels.
+Interpretation: downstream environmental governance quality.
+
+\paragraph{E9: Grid-flex participation rate.}
+Share of controllable workloads enrolled in demand-response schemes.
+Interpretation: contribution to grid stability.
+
+\paragraph{E10: Climate-path alignment indicator.}
+Compares projected compute emissions trajectory with target pathway for sector/jurisdiction.
+Interpretation: strategic feasibility of scaling plans.
+
+\subsection{Governance quality KPIs}
+
+\paragraph{G1: Audit completion rate.}
+Formula: completed independent audits divided by planned audits.
+Interpretation: compliance with oversight architecture.
+
+\paragraph{G2: Corrective-action closure time.}
+Median time to close audit findings and incident recommendations.
+Interpretation: governance execution quality.
+
+\paragraph{G3: Incident reporting latency.}
+Time from incident detection to required disclosure.
+Interpretation: transparency responsiveness.
+
+\paragraph{G4: Appeal resolution time.}
+Median time to resolve user or worker appeals in consequential systems.
+Interpretation: contestability performance.
+
+\paragraph{G5: Explanation quality score.}
+Quality rubric for user-facing explanations:
+clarity, actionability, and consistency with decision logic.
+Interpretation: practical procedural fairness.
+
+\paragraph{G6: Documentation completeness index.}
+Assesses model cards, data sheets, change logs,
+and deployment governance artifacts.
+Interpretation: readiness for audit and accountability.
+
+\paragraph{G7: Cross-agency coherence score.}
+Measures consistency of guidance and reporting standards across agencies.
+Interpretation: fragmentation risk.
+
+\paragraph{G8: Public reporting regularity.}
+Share of scheduled public updates delivered on time.
+Interpretation: transparency discipline.
+
+\paragraph{G9: Stakeholder participation index.}
+Tracks inclusion of workers, civil society,
+and affected groups in governance cycles.
+Interpretation: legitimacy and procedural inclusion.
+
+\paragraph{G10: Policy adaptation velocity.}
+Time from evidence of emerging risk to policy or operational adjustment.
+Interpretation: adaptive governance capacity.
+
+\subsection{Data schema and governance notes}
+
+\paragraph{Minimum schema fields.}
+For policy dashboards, minimum fields include: jurisdiction, sector,
+time period, metric identifier, value, denominator,
+data source, method version, and quality flag.
+
+\paragraph{Versioning policy.}
+Each metric release should include a method version and changelog.
+Breaking definition changes require backfilled comparable series where feasible.
+
+\paragraph{Quality controls.}
+Quality controls include missingness thresholds,
+outlier review procedures, cross-source validation,
+and reproducible transformation scripts.
+
+\paragraph{Privacy and security constraints.}
+Disaggregation should respect privacy law and statistical disclosure controls.
+When individual-level reporting is not permissible,
+aggregated stratification should still preserve policy usefulness.
+
+\paragraph{Interpretation governance.}
+Dashboards should include plain-language interpretation notes
+and known limitations for each metric.
+This reduces misuse and supports better public communication.
+
+\subsection{Recommended reporting cadence}
+
+\begin{itemize}
+\item Monthly: operational and incident metrics for high-impact deployments.
+\item Quarterly: labor transition, adoption depth, and concentration metrics.
+\item Semi-annual: environmental lifecycle updates and audit summaries.
+\item Annual: integrated stress test and policy-adjustment report.
+\end{itemize}
+
+\subsection{From metrics to decisions}
+
+Metrics are useful only when tied to action thresholds.
+Each KPI should have:
+(1) target band,
+(2) warning threshold,
+(3) trigger response,
+and (4) accountable owner.
+
+This decision linkage converts monitoring from descriptive reporting into active governance.
+It also allows policymakers to evaluate whether interventions are improving outcomes
+for productivity, fairness, resilience, and ecological sustainability simultaneously.
