@@ -86,3 +86,26 @@ def perm_test_gap(metric_a, metric_b, n_perm=1000):
         if abs(a.mean() - b.mean()) >= abs(observed):
             count += 1
     return count / n_perm
+\end{lstlisting}
+
+\subsection{Kolmogorov-Smirnov drift test}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def ks_statistic(x, y):
+    x = np.sort(x)
+    y = np.sort(y)
+    n = len(x)
+    m = len(y)
+    i = j = 0
+    cdf_x = cdf_y = 0.0
+    d = 0.0
+    while i < n and j < m:
+        if x[i] <= y[j]:
+            i += 1
+            cdf_x = i / n
+        else:
+            j += 1
+            cdf_y = j / m
+        d = max(d, abs(cdf_x - cdf_y))
+    return d
