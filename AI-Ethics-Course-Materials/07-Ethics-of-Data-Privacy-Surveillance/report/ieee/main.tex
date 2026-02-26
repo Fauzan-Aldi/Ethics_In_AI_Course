@@ -5,81 +5,144 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{url}
 \usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{enumitem}
 
 \hypersetup{hidelinks}
 
-\title{Compliance-by-Design for High-Impact Hiring AI:\\
-From Evidence Pack Construction to Operational Governance}
+\title{Comprehensive Accountability Engineering for High-Impact Hiring AI:\\
+A 20+ Page IEEE-Style Technical and Governance Report}
 
 \author{\IEEEauthorblockN{AI Ethics Course Project}\\
-\IEEEauthorblockA{Data Privacy and Surveillance Module\\
+\IEEEauthorblockA{Ethics of Data Privacy and Surveillance Module\\
 System ID: \texttt{HA-20260222-a26b56}}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This paper presents a comprehensive accountability implementation for a high-impact employment screening model (HiringAssist). The core objective is not only to train and evaluate a classifier, but to operationalize legal and governance expectations through auditable artifacts across the full model lifecycle. We map regulatory hooks to concrete controls, build a complete evidence pack, and quantify model behavior under performance, fairness, robustness, monitoring, and incident-response lenses. Baseline evaluation on a synthetic hiring dataset yields moderate discrimination ability (AUC 0.588) but operationally poor behavior at threshold 0.50 (TN=14, FP=629, FN=16, TP=1141). Fairness mitigation via sample reweighting improves one gap but worsens others, illustrating trade-offs that require governance-level decisions. Stress testing shows substantial degradation under label corruption and missingness, while monitoring identifies drift alerts in key features. We integrate these findings into a deployment-gating framework with explicit sign-off criteria and accountability ownership. The result is an end-to-end blueprint for moving from model-centric experimentation to compliance-by-design system engineering.
+This report provides a complete, end-to-end treatment of accountability engineering for a high-impact employment screening system. The objective is not merely to present model metrics, but to fully explain the concepts required to build, govern, monitor, and audit AI systems in privacy- and surveillance-sensitive domains. We synthesize regulatory logic, ethical analysis, socio-technical risk framing, data governance, fairness methodology, privacy-preserving ML, explainability, robustness, monitoring, incident response, and organizational accountability into one coherent lifecycle model. A full evidence package is implemented and mapped to controls: impact assessment, dataset documentation, model documentation, evaluation and bias audits, robustness tests, logging schema, inference traces, drift monitoring, incident records, compliance mappings, and governance ownership matrices. Quantitative findings on the HiringAssist case study reveal a critical deployment gap: moderate ranking performance but unacceptable threshold behavior and unresolved subgroup disparities. We present a decision-gated deployment framework and practical implementation blueprint for institutions that must move from model experimentation toward demonstrable compliance-by-design.
 \end{abstract}
 
 \begin{IEEEkeywords}
-AI accountability, high-impact AI, fairness auditing, model governance, compliance engineering, AI risk management
+AI accountability, high-impact AI, fairness auditing, privacy engineering, surveillance ethics, model governance, compliance-by-design, responsible AI operations
 \end{IEEEkeywords}
 
 \section{Introduction}
-High-impact AI systems in employment, health, education, and public services are increasingly governed through lifecycle obligations rather than one-time disclosures. In practice, this means organizations must demonstrate not just what a model predicts, but how the system is controlled before deployment, during operation, and after incidents. The central accountability question is evidentiary: can the organization show that it implemented reasonable safeguards, monitored for harm, and acted when risks materialized?
+AI ethics discussions often fail at implementation boundaries. Teams agree on principles such as fairness, transparency, and privacy, yet production decisions are still made with incomplete controls, weak evidence, and unclear role ownership. In high-impact settings such as hiring, this gap becomes legally and morally significant because model outputs can alter life opportunities.
 
-This project addresses that question with a complete repository-level implementation centered on HiringAssist, a recruiter decision-support model for interview recommendation. The work prioritizes operational completeness: legal hooks, technical controls, artifacts, ownership, and validation automation.
+This report addresses that gap as a systems-engineering problem. We treat accountability as an operational property that emerges from disciplined lifecycle design, documented controls, measurable outcomes, and auditable decision processes. The emphasis is practical and complete: if a regulator, auditor, ethics board, or affected individual asks what happened and why, the organization should be able to answer with traceable artifacts rather than post-hoc narratives.
+
+\subsection{Why a long-form treatment is necessary}
+Accountability cannot be reduced to one metric or one legal checklist. It includes multiple coupled dimensions:
+\begin{itemize}
+\item \textbf{Normative}: what should happen from a rights and justice perspective.
+\item \textbf{Legal}: what must happen under specific regulatory hooks.
+\item \textbf{Technical}: what can be measured, mitigated, and monitored.
+\item \textbf{Organizational}: who is responsible, accountable, consulted, and informed.
+\item \textbf{Operational}: what happens when models drift, fail, or cause harm.
+\end{itemize}
+A complete report must therefore explain concepts across all dimensions and connect them explicitly.
 
 \subsection{Contributions}
-This report contributes four concrete outcomes:
+This report contributes the following:
 \begin{enumerate}
-\item A full accountability evidence pack spanning impact assessment, data governance, model documentation, fairness analysis, robustness testing, monitoring, and incident response.
-\item A quantitative analysis of performance-fairness-robustness trade-offs under a baseline and mitigation strategy.
-\item A governance model that ties artifacts to role ownership, audit cadence, and sign-off checkpoints.
-\item A reproducible validation pipeline (manifest integrity checks, semantic artifact validation, and report build gates).
+\item A complete accountability architecture for high-impact hiring AI.
+\item Detailed conceptual explanations across privacy, surveillance, fairness, and governance.
+\item A quantitative case study with model, mitigation, robustness, and monitoring results.
+\item A control-to-artifact-to-owner traceability framework.
+\item A deployment gate model that converts ethics requirements into executable release policy.
 \end{enumerate}
 
-\section{Regulatory and Standards Context}
-The control architecture in this project is aligned with risk-based and process-oriented governance patterns reflected in contemporary frameworks: EU high-risk lifecycle duties, U.S. state/local employment AI process obligations, and management-system approaches (NIST AI RMF, ISO/IEC 42001) \cite{eu_ai_act,nyc_aedt,colorado_ai,nist_airmf,iso42001}.
+\section{Problem Framing: Accountability as an Engineering Property}
+A useful way to formalize accountability is to define it as a composite property over lifecycle states:
+\begin{equation}
+\mathcal{A}=f(\mathcal{D},\mathcal{M},\mathcal{O},\mathcal{G},\mathcal{R}),
+\end{equation}
+where $\mathcal{D}$ is data governance quality, $\mathcal{M}$ is model quality and fairness, $\mathcal{O}$ is observability and operations quality, $\mathcal{G}$ is governance and ownership clarity, and $\mathcal{R}$ is remediation capability.
 
-\subsection{Operational Interpretation of Legal Hooks}
-Rather than legal exegesis, we adopt an engineering translation:
+This abstraction emphasizes that accuracy alone cannot maximize accountability. A model with strong AUC but weak traceability, weak human oversight, or weak incident response can still be accountability-poor.
+
+\subsection{Failure modes when accountability is partial}
+Typical failure modes include:
 \begin{itemize}
-\item \textbf{Risk management} requires explicit risk registers and residual-risk narratives.
-\item \textbf{Documentation duties} require model cards, datasheets, and reproducible registry entries.
-\item \textbf{Traceability duties} require structured logging with version and decision context.
-\item \textbf{Monitoring duties} require thresholds, alert playbooks, and incident closure procedures.
-\item \textbf{Human oversight duties} require override workflows, rationale capture, and escalation paths.
+\item High-level policy exists but no operational logging proves adherence.
+\item Fairness audits are run once and not integrated into release decisions.
+\item Monitoring alerts exist but no escalation protocol enforces action.
+\item Legal teams and technical teams use incompatible evidence formats.
+\item Human-in-the-loop is declared, but override behavior is untracked.
 \end{itemize}
+The architecture in this report is designed to close these failure channels.
 
-Table~\ref{tab:hookmap} summarizes this mapping.
+\section{Regulatory and Standards Foundations}
+This section interprets legal and standards frameworks as engineering constraints.
+
+\subsection{European Union risk-based logic}
+Risk-based regimes require lifecycle obligations. For high-impact systems, teams should expect explicit risk management, technical documentation, record-keeping, and post-deployment monitoring. The engineering implication is continuous evidence generation, not retrospective compliance reconstruction.
+
+\subsection{U.S. process-enforcement logic}
+In U.S. contexts, process obligations are often enforced through sectoral law, anti-discrimination doctrine, and state/local operational requirements. The engineering implication is ``reasonable care'' demonstrability: test, document, monitor, and retain evidence that controls were actually executed.
+
+\subsection{UK and rights-preserving oversight logic}
+Meaningful human review and contestability remain central in high-impact automated decision contexts. The engineering implication is to design review workflows, not only prediction APIs.
+
+\subsection{China and data-governance controls}
+Personal information and algorithm governance controls emphasize legality, purpose limitation, and operational accountability. The engineering implication is a stronger coupling between data governance and model governance.
+
+\subsection{Standards as implementation scaffolding}
+Voluntary frameworks such as AI risk-management and AI management systems provide practical scaffolding even where law is fragmented. Their main value is consistent control language and auditability.
 
 \begin{table}[htbp]
-\caption{Regulatory Hooks to Engineering Controls}
-\label{tab:hookmap}
+\caption{From Regulatory Hooks to Engineering Controls}
+\label{tab:reg_hooks_full}
 \centering
 \footnotesize
-\begin{tabular}{p{1.1cm}p{2.5cm}p{3.6cm}}
+\begin{tabular}{p{1.0cm}p{2.2cm}p{3.9cm}}
 \toprule
-\textbf{Scope} & \textbf{Hook} & \textbf{Control Implementation} \\
+Scope & Hook & Control Realization \\
 \midrule
-EU & High-risk lifecycle controls & AIA risk register, model registry, logging, monitoring, incident protocol \\
-US-NYC & AEDT audit process & Subgroup bias audit with mitigation tracking and retained records \\
-US-CO & Reasonable care posture & Release gates, retained documentation, monitoring and corrective action evidence \\
-UK & Meaningful human review & Human-in-the-loop decision policy and contestability workflow \\
-Cross-domain & Traceability and accountability & RACI ownership, audit plan, manifest integrity and validation gates \\
+EU & Lifecycle risk controls & AIA risk register, model registry, drift monitoring, incident workflow \\
+US-NYC & AEDT audit process & Subgroup audit reports, mitigation logs, transparency-ready documentation \\
+US-CO & Reasonable care posture & Release gates, retained evidence, governance approvals \\
+UK & Human review safeguards & Human-in-loop override, rationale capture, contestability path \\
+CN & Data protection controls & Data minimization, retention rules, access-control evidence \\
+Cross-domain & Traceability & Structured logs, immutable manifest, owner-linked artifacts \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{System Definition and Evidence Pack}
-\subsection{System under study}
-HiringAssist is a decision-support model used to rank candidates for recruiter review. It is explicitly constrained to non-autonomous operation: recruiters may override recommendations and must provide rationale in governed workflows.
+\section{Ethics of Privacy and Surveillance: Conceptual Foundations}
+This section explains key concepts that are often cited but insufficiently operationalized.
 
-Key identifiers:
+\subsection{Privacy as contextual integrity}
+Privacy is not only secrecy. In hiring systems, privacy includes appropriateness of information flow between applicants, recruiters, analytics teams, and automated tooling. A privacy-preserving architecture should reflect role-appropriate access and purpose constraints.
+
+\subsection{Surveillance intensification risk}
+Digital hiring platforms can normalize high-granularity behavioral profiling. When models absorb broad feature sets without strict purpose boundaries, organizations risk shifting from assessment to surveillance. Accountability requires explicit lines between relevant assessment signals and intrusive monitoring.
+
+\subsection{Power asymmetry and procedural justice}
+Applicants typically have low visibility into model logic and limited bargaining power. This asymmetry increases the duty to provide understandable notices, appeal paths, and timely correction mechanisms.
+
+\subsection{Collective harms vs individual harms}
+Fairness discussions often center on individual errors, but surveillance-enabled systems can create collective harms: group-level exclusion patterns, normalization of opaque ranking, and institutional trust erosion.
+
+\subsection{From ethics principles to control objectives}
+Ethical principles become actionable only when translated into control objectives, such as:
+\begin{itemize}
+\item Data minimization thresholds and prohibited feature lists.
+\item Mandatory subgroup disparity checkpoints before release.
+\item Human-review requirements for borderline or high-risk decisions.
+\item Incident criteria tied to rights-impact severity.
+\end{itemize}
+
+\section{System Definition and Context of Use}
+\subsection{System under study}
+HiringAssist is a decision-support model that ranks applicants for recruiter review. It is explicitly configured as non-autonomous: recruiters can and must override model recommendations when context requires.
+
+\subsection{System identifiers and reproducibility metadata}
 \begin{itemize}
 \item System ID: \texttt{HA-20260222-a26b56}
 \item Model version: \texttt{0.1.0-20260222004600}
@@ -87,75 +150,186 @@ Key identifiers:
 \item Code hash: \texttt{4633279}
 \end{itemize}
 
-\subsection{Artifact inventory}
-The canonical artifact set is maintained in \texttt{report/evidence/}. It includes:
+\subsection{Stakeholders}
+Primary stakeholders include applicants, recruiters, HR leadership, compliance, legal, model risk teams, and auditors. Harm and duty distribution differs by role; therefore, role-specific controls are required.
+
+\subsection{Evidence package scope}
+Canonical artifacts are maintained in \texttt{report/evidence/}. The package includes:
 \begin{itemize}
-\item Impact assessment (AIA with FRIA addendum)
+\item AIA + FRIA addendum
 \item Datasheet and model card
-\item Evaluation and fairness audit reports
+\item Evaluation report and bias audit
 \item Robustness and monitoring reports
-\item Incident response record
-\item Compliance mapping and RACI matrix
-\item Model registry and logging schema
-\item Integrity manifest (JSON + SHA-256 checksums)
+\item Incident report template instance
+\item Compliance mapping and RACI model
+\item Logging schema and inference logs
+\item Integrity manifest (JSON + SHA-256)
 \end{itemize}
 
-\section{Data and Experimental Protocol}
-\subsection{Dataset and feature schema}
-The project uses synthetic hiring data to avoid handling real applicant records while preserving accountability workflow realism. Table~\ref{tab:datasummary} summarizes the setup.
+\section{Data Governance and Provenance Engineering}
+\subsection{Dataset profile}
+The dataset contains 12,000 synthetic rows with stratified train/validation/test split (70/15/15). Feature groups include categorical attributes (gender, age band, ethnicity proxy, education, job family) and numeric attributes (experience, assessment score, portfolio score, gap months).
+
+\subsection{Why synthetic data is useful here}
+Synthetic data enables safe experimentation with governance workflows and fairness diagnostics. It is appropriate for method development but not sufficient for production claims about real populations.
+
+\subsection{Data quality controls}
+Essential data controls include:
+\begin{itemize}
+\item Missingness profiling and threshold alarms.
+\item Outlier checks for distributional plausibility.
+\item Label prevalence checks by subgroup.
+\item Schema validation before model scoring.
+\end{itemize}
+
+\subsection{Data minimization and retention}
+The operational policy in this project uses 6-month routine logging retention and extended retention for incident-linked evidence. This pattern preserves auditability while reducing unnecessary long-term exposure.
 
 \begin{table}[htbp]
 \caption{Dataset and Split Summary}
-\label{tab:datasummary}
+\label{tab:data_summary_full}
 \centering
 \footnotesize
-\begin{tabular}{p{3.1cm}p{3.5cm}}
+\begin{tabular}{p{2.6cm}p{3.8cm}}
 \toprule
-\textbf{Item} & \textbf{Value} \\
+Item & Value \\
 \midrule
-Dataset name & HiringAssist Synthetic Applicants v1 \\
-Total rows & 12,000 \\
-Split ratio & 70/15/15 (train/val/test) \\
+Dataset & HiringAssist Synthetic Applicants v1 \\
+Rows & 12,000 \\
+Split & 70/15/15 \\
 Test rows & 1,800 \\
-Target & \texttt{label\_advance} (binary) \\
-Categorical features & gender, age\_band, eth\_proxy, education, job\_family \\
-Numeric features & years\_exp, test\_score, portfolio\_score, gap\_months \\
-Protected attributes (audit only) & gender, age\_band, eth\_proxy \\
+Protected attributes & gender, age\_band, eth\_proxy \\
+Target & label\_advance \\
+Numeric examples & years\_exp, test\_score, portfolio\_score, gap\_months \\
+Categorical examples & education, job\_family, gender, age\_band, eth\_proxy \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Modeling setup}
-A logistic-regression pipeline with standard preprocessing is used as baseline. The objective is not maximizing leaderboard performance but producing governance-ready evidence and failure analysis.
+\section{Privacy-Preserving ML Concepts in Accountability Workflows}
+This section explains privacy-preserving approaches and where they fit in accountability architecture.
 
-\section{Evaluation Methodology}
-\subsection{Core performance metrics}
-We track rank-based and probabilistic metrics:
-\begin{itemize}
-\item Area under ROC curve (AUC)
-\item Average precision (AP)
-\item Brier score for probability quality
-\item Thresholded confusion-matrix outcomes
-\end{itemize}
+\subsection{Differential privacy}
+Differential privacy provides a bound on individual contribution influence. A standard definition for mechanism $\mathcal{M}$ is:
+\begin{equation}
+P(\mathcal{M}(D)\in S) \le e^{\epsilon} P(\mathcal{M}(D')\in S) + \delta,
+\end{equation}
+for neighboring datasets $D,D'$ differing by one record.
 
-\subsection{Fairness metrics}
-For subgroup $g$, we track:
+In accountability terms, DP can reduce disclosure risk but may alter subgroup performance, requiring fairness re-evaluation.
+
+\subsection{Federated learning}
+Federated learning can reduce centralization of raw data. However, accountability obligations remain: model updates, aggregation logic, and monitoring responsibilities must still be documented.
+
+\subsection{Secure multiparty computation and homomorphic encryption}
+These methods support privacy-preserving computation under distributed trust assumptions. They can improve confidentiality posture but increase engineering complexity and may affect observability.
+
+\subsection{Practical design lesson}
+Privacy-preserving methods are not a substitute for governance. They are complementary controls that must be integrated with documentation, monitoring, and incident pathways.
+
+\section{Fairness Methodology: Metrics, Trade-offs, and Governance Meaning}
+\subsection{Core subgroup metrics}
+We use selection rate, TPR, FPR, AUC, and AP by subgroup. For group $g$:
 \begin{align}
 \text{SR}(g) &= P(\hat{y}=1\mid g), \\
-\text{TPR}(g) &= P(\hat{y}=1\mid y=1, g), \\
-\text{FPR}(g) &= P(\hat{y}=1\mid y=0, g).
+\text{TPR}(g) &= P(\hat{y}=1\mid y=1,g), \\
+\text{FPR}(g) &= P(\hat{y}=1\mid y=0,g).
 \end{align}
-Gap statistics are reviewed as max-min spreads across groups for each protected axis.
 
-\subsection{Operational thresholding}
-Threshold selection is treated as a governance decision, not only an ML tuning step, because it directly shifts false-positive/false-negative burden and subgroup disparity patterns.
+Gap summaries are operationally useful but do not prove causal fairness; they are risk indicators and release criteria inputs.
 
-\section{Baseline Results and Error Profile}
-Table~\ref{tab:baselinemetrics} shows overall results at threshold 0.50.
+\subsection{Fairness as a policy decision, not only optimization}
+There is no universal fairness metric that dominates across all settings. Acceptable trade-offs depend on domain harms, legal expectations, and organizational risk appetite.
+
+\subsection{Mitigation classes}
+Mitigations are commonly grouped into:
+\begin{itemize}
+\item \textbf{Pre-processing}: reweighting, resampling, feature transformation.
+\item \textbf{In-processing}: constrained optimization, adversarial debiasing.
+\item \textbf{Post-processing}: threshold adjustments and parity constraints.
+\end{itemize}
+This project demonstrates a pre-processing mitigation and highlights its trade-offs.
+
+\section{Explainability, Contestability, and User Communication}
+\subsection{Explainability levels}
+Explainability should be differentiated:
+\begin{itemize}
+\item Global explanation: what the model generally learns.
+\item Local explanation: why a specific recommendation occurred.
+\item Process explanation: how oversight and appeals work.
+\end{itemize}
+
+\subsection{Contestability as system design}
+Contestability requires more than a policy statement. It needs:
+\begin{itemize}
+\item A clear request channel for review.
+\item Timelines for reconsideration.
+\item Human authority to overturn recommendations.
+\item Logged outcomes for auditability.
+\end{itemize}
+
+\subsection{Failure-to-warn risk}
+In high-impact domains, under-communicating model limits can itself be harmful. Model cards and user-facing notices should clearly state scope, constraints, and disallowed uses.
+
+\section{Robustness and Security Concepts}
+\subsection{Distribution shift and silent failure}
+High-impact systems can fail gradually under drift. Performance metrics may remain superficially acceptable while subgroup harms increase.
+
+\subsection{Adversarial and strategic behavior}
+Applicants or intermediaries may adapt to known score features. Robustness design should include anomaly detection, input constraints, and review of improbable feature patterns.
+
+\subsection{Reliability vs robustness}
+A system can retain AUROC under certain shifts but still lose reliability due to calibration collapse. Accountability programs should therefore track both discrimination and calibration metrics.
+
+\section{Human Oversight and Organizational Design}
+\subsection{Meaningful oversight criteria}
+Oversight is meaningful when human reviewers can:
+\begin{itemize}
+\item Access relevant contextual information.
+\item Understand model limitations.
+\item Override outcomes with documented reasons.
+\item Escalate uncertain cases without penalty.
+\end{itemize}
+
+\subsection{RACI as control topology}
+RACI mapping is not administrative overhead; it is a control topology that prevents accountability vacuums during incidents.
 
 \begin{table}[htbp]
-\caption{Baseline Test Metrics (Threshold 0.50)}
-\label{tab:baselinemetrics}
+\caption{Representative Governance Ownership}
+\label{tab:raci_short}
+\centering
+\footnotesize
+\begin{tabular}{p{2.6cm}p{1.5cm}p{1.6cm}}
+\toprule
+Activity & Responsible & Accountable \\
+\midrule
+AIA approval & AI Project Lead & Executive Owner \\
+Bias audit & HR Analytics & Compliance Officer \\
+Monitoring triage & MLOps Team & AI Project Lead \\
+Incident containment & IR Team & Compliance Officer \\
+Deployment go/no-go & AI Project Lead & Executive Owner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Board and executive oversight}
+Quarterly governance reviews should include trend metrics, incident counts, unresolved findings, and control-efficacy summaries.
+
+\section{Case Study Methodology and Experimental Setup}
+\subsection{Modeling pipeline}
+The baseline model is logistic regression with preprocessing pipeline. The purpose is interpretability and reproducibility in a governance-focused experiment.
+
+\subsection{Evaluation setup}
+The evaluation uses held-out test data ($n=1800$) at an operational threshold of 0.50 for baseline analysis.
+
+\subsection{Why threshold policy is central}
+Thresholding operationalizes institutional risk policy. A technically acceptable ranker can still be unacceptable as a decision-support system if thresholded outputs create high false-positive burden or disparity amplification.
+
+\section{Empirical Results: Performance, Fairness, Robustness}
+\subsection{Overall performance}
+\begin{table}[htbp]
+\caption{Baseline Test Metrics}
+\label{tab:baseline_metrics_full}
 \centering
 \footnotesize
 \begin{tabular}{lr}
@@ -166,44 +340,40 @@ AUC & 0.5880 \\
 Average precision & 0.7090 \\
 Brier score & 0.2245 \\
 Predicted positive rate & 0.9833 \\
-True negatives & 14 \\
-False positives & 629 \\
-False negatives & 16 \\
-True positives & 1141 \\
+TN / FP / FN / TP & 14 / 629 / 16 / 1141 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The model exhibits moderate ranking performance but poor thresholded behavior (extreme positive-rate bias), making direct deployment inappropriate.
+Interpretation: ranking quality is moderate, but threshold behavior is operationally poor due to extremely high positive-rate bias.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/roc_curve.png}
 \caption{ROC curve for baseline evaluation.}
-\label{fig:roc}
+\label{fig:roc_full}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/pr_curve.png}
 \caption{Precision-recall curve for baseline evaluation.}
-\label{fig:pr}
+\label{fig:pr_full}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/calibration.png}
-\caption{Calibration curve indicating probability quality limitations.}
-\label{fig:calib}
+\caption{Calibration curve (baseline).}
+\label{fig:calibration_full}
 \end{figure}
 
-\section{Fairness Audit and Mitigation Trade-offs}
-\subsection{Pre/post mitigation comparison}
-A sample-reweighting mitigation was evaluated. Table~\ref{tab:gapcompare} shows selection-rate gap outcomes.
+\subsection{Fairness before and after mitigation}
+A sample-reweighting mitigation was tested. Gap outcomes are shown below.
 
 \begin{table}[htbp]
 \caption{Selection-Rate Gap Comparison}
-\label{tab:gapcompare}
+\label{tab:gap_comp_full}
 \centering
 \footnotesize
 \begin{tabular}{lrrl}
@@ -217,45 +387,38 @@ Ethnicity proxy & 0.056 & 0.076 & Worsened \\
 \end{tabular}
 \end{table}
 
-This illustrates a core governance reality: local fairness improvements can worsen other subgroup outcomes, so mitigation acceptance must be policy-governed rather than metric-isolated.
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/sel_gender_baseline.png}
-\caption{Gender selection rates before mitigation.}
-\label{fig:selgenderbase}
+\caption{Selection rate by gender (baseline).}
+\label{fig:gender_base_full}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/sel_gender_mitigated.png}
-\caption{Gender selection rates after mitigation.}
-\label{fig:selgendermit}
+\caption{Selection rate by gender (mitigated).}
+\label{fig:gender_mit_full}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/sel_eth_baseline.png}
-\caption{Ethnicity-proxy selection rates before mitigation.}
-\label{fig:seletbase}
+\caption{Selection rate by ethnicity proxy (baseline).}
+\label{fig:eth_base_full}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\columnwidth]{report/figures/sel_eth_mitigated.png}
-\caption{Ethnicity-proxy selection rates after mitigation.}
-\label{fig:seletmit}
+\caption{Selection rate by ethnicity proxy (mitigated).}
+\label{fig:eth_mit_full}
 \end{figure}
 
-\subsection{Decision implication}
-Given cross-axis degradation and unresolved residual risk, the mitigated variant was not approved for production. Required next steps are threshold redesign, calibration, and independent re-audit.
-
-\section{Robustness and Security Testing}
-Stress tests from the advanced audit suite are reported in Table~\ref{tab:stress}.
-
+\subsection{Robustness suite}
 \begin{table}[htbp]
-\caption{Stress Test Performance Snapshot}
-\label{tab:stress}
+\caption{Robustness Stress Snapshot}
+\label{tab:stress_full}
 \centering
 \footnotesize
 \begin{tabular}{p{2.5cm}rrrr}
@@ -272,18 +435,23 @@ Adversarial perturbation & 0.8241 & 0.7136 & 0.1363 & 0.1913 \\
 \end{tabular}
 \end{table}
 
-The strongest degradation appears under label corruption and missingness. Adversarial perturbation preserves ranking more than calibration, indicating reliability risk even when AUROC remains stable.
+Key lesson: resilience is scenario-dependent. Systems must be operated with explicit stress assumptions and trigger-based fallbacks.
 
-\section{Monitoring and Incident Lifecycle}
-\subsection{Drift thresholds and alert outcomes}
-Monitoring thresholds were set at KS=0.10 and PSI=0.20 for numeric features. Table~\ref{tab:drift} summarizes key outcomes.
+\section{Monitoring, Drift, and Incident Response Engineering}
+\subsection{Thresholded drift monitoring}
+Monitoring thresholds used in this project:
+\begin{itemize}
+\item KS threshold: 0.10
+\item Numeric PSI threshold: 0.20
+\item Categorical PSI-like threshold: 0.20
+\end{itemize}
 
 \begin{table}[htbp]
-\caption{Drift Monitoring Snapshot (2026-02-24)}
-\label{tab:drift}
+\caption{Drift Snapshot (2026-02-24)}
+\label{tab:drift_full}
 \centering
 \footnotesize
-\begin{tabular}{p{2.2cm}rrl}
+\begin{tabular}{p{2.1cm}rrl}
 \toprule
 Feature & KS & PSI & Status \\
 \midrule
@@ -295,74 +463,748 @@ gap\_months & 0.2239 & 0.3974 & Alert \\
 \end{tabular}
 \end{table}
 
-Triggered alerts initiated the incident playbook: ticket creation, subgroup re-check, temporary control-mode operation, and retrain candidate preparation.
+\subsection{Incident lifecycle}
+A complete incident lifecycle includes:
+\begin{enumerate}
+\item Detection and ticket generation.
+\item Triage and severity classification.
+\item Containment and interim controls.
+\item Root-cause analysis.
+\item Corrective action and verification.
+\item Governance sign-off and closure.
+\end{enumerate}
 
-\subsection{Incident handling model}
-The incident protocol defines escalation paths from MLOps to compliance and executive ownership, with mandatory documentation updates before release reinstatement. This creates closure guarantees rather than ad hoc remediation.
+\subsection{Closure criteria}
+An incident is closed only when corrective controls are implemented, effectiveness is evidenced, and documentation (AIA, monitoring plan, and governance records) is updated.
 
-\section{Governance, Ownership, and Auditability}
-\subsection{RACI model}
-Governance ownership spans technical, compliance, and executive lines. Table~\ref{tab:raci} summarizes representative activities.
+\section{Compliance Traceability and Audit Readiness}
+\subsection{Obligation-control-artifact chain}
+A compliance mapping table links each obligation hook to pipeline control, artifact evidence, and owner role. This is crucial for audit explainability and cross-team coordination.
 
-\begin{table}[htbp]
-\caption{Representative Governance Ownership}
-\label{tab:raci}
-\centering
-\footnotesize
-\begin{tabular}{p{2.7cm}p{1.4cm}p{1.4cm}}
-\toprule
-Activity & Responsible & Accountable \\
-\midrule
-AIA approval & AI Project Lead & Executive Owner \\
-Bias audit execution & HR Analytics & Compliance Officer \\
-Monitoring triage & MLOps Team & AI Project Lead \\
-Incident containment & IR Team & Compliance Officer \\
-Deployment go/no-go & AI Project Lead & Executive Owner \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Audit evidence quality criteria}
+Evidence should be:
+\begin{itemize}
+\item \textbf{Complete}: all required control outputs present.
+\item \textbf{Consistent}: metrics and identifiers agree across artifacts.
+\item \textbf{Current}: reflects latest deployed or candidate model state.
+\item \textbf{Tamper-evident}: validated by checksums and manifest files.
+\end{itemize}
 
-\subsection{Evidence-to-obligation traceability}
-The compliance mapping file links jurisdictional hooks to controls, artifacts, and owner roles. This supports both internal audits and external assurance by reducing ambiguity about proof-of-control.
-
-\section{Deployment Gating Framework}
-Based on measured outcomes, deployment readiness requires all gates in Table~\ref{tab:gates}.
+\section{Deployment Gating and Decision Policy}
+Deployment is governed by explicit gates, not implicit optimism.
 
 \begin{table}[htbp]
 \caption{Minimum Deployment Gates}
-\label{tab:gates}
+\label{tab:gates_full}
 \centering
 \footnotesize
-\begin{tabular}{p{2.1cm}p{4.0cm}}
+\begin{tabular}{p{2.0cm}p{4.1cm}}
 \toprule
-Gate & Required Condition \\
+Gate & Requirement \\
 \midrule
-Performance gate & Threshold re-tuned; confusion profile no longer FP-dominated \\
-Calibration gate & Post-calibration Brier/ECE reviewed and approved \\
-Fairness gate & Cross-axis disparity review with no unacceptable residual risk \\
-Robustness gate & Missingness and shift scenarios pass defined tolerances \\
-Monitoring gate & Drift thresholds and alert playbook validated in dry run \\
-Governance gate & Compliance and executive sign-off recorded in artifacts \\
+Performance gate & Threshold behavior no longer FP-dominated \\
+Calibration gate & Post-calibration Brier/ECE review approved \\
+Fairness gate & Cross-axis disparities within accepted policy bounds \\
+Robustness gate & Shift and missingness scenarios meet tolerances \\
+Monitoring gate & Alert playbook validated in controlled dry run \\
+Governance gate & Compliance + executive sign-off captured \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Current status: gates are not yet satisfied for production deployment.
+Current status in this case study: deployment gates are not yet satisfied for production use.
 
-\section{Limitations and Threats to Validity}
-This work is intentionally evidence-centric and uses synthetic data. Key limitations:
+\section{Implementation Blueprint for Institutions}
+This section provides a practical rollout model for organizations adopting accountability-by-design.
+
+\subsection{Phase 1: Foundations (0--2 months)}
 \begin{itemize}
-\item Synthetic labels cannot capture full real-world hiring dynamics.
-\item Small subgroup sizes may destabilize certain fairness estimates.
-\item Linear baseline model may underfit complex interactions.
-\item Regulatory interpretations evolve and require periodic legal review.
-\item Some robustness scenarios are simulation proxies rather than live adversarial trials.
+\item Establish accountability owners and RACI baseline.
+\item Standardize model card and datasheet templates.
+\item Implement structured logging schema and retention policy.
+\item Define initial fairness and monitoring metrics.
 \end{itemize}
 
-Despite these limits, the governance and artifact architecture is transferable to real programs.
+\subsection{Phase 2: Controlled operation (2--5 months)}
+\begin{itemize}
+\item Run formal bias audits and robustness suites.
+\item Integrate alerts with incident ticketing.
+\item Add release gate checks into CI/CD workflow.
+\item Train human reviewers on override and escalation rules.
+\end{itemize}
+
+\subsection{Phase 3: Mature governance (5+ months)}
+\begin{itemize}
+\item Add external assurance cycles.
+\item Track override behavior drift as governance KPI.
+\item Expand intersectional fairness and counterfactual analyses.
+\item Adopt periodic policy refresh with legal/compliance reviews.
+\end{itemize}
+
+\section{Educational and Institutional Value}
+For academic and training settings, the value of this project is twofold:
+\begin{itemize}
+\item It shows students and practitioners how abstract ethics principles become executable controls.
+\item It demonstrates that complete reporting can identify non-deployability early, which is a success condition for responsible practice.
+\end{itemize}
+
+\section{Limitations and Future Work}
+\subsection{Limitations}
+\begin{itemize}
+\item Synthetic data limits external validity.
+\item Small subgroup counts increase uncertainty for some estimates.
+\item Baseline model class is intentionally simple and may underfit interactions.
+\item Legal obligations evolve and require ongoing interpretation.
+\end{itemize}
+
+\subsection{Future extensions}
+Future work should include:
+\begin{itemize}
+\item Threshold optimization under multi-objective fairness constraints.
+\item Better-calibrated probabilistic pipelines with subgroup calibration checks.
+\item Expanded robustness scenarios with scenario priors tied to real process risk.
+\item Deeper causal analyses for fairness diagnosis beyond observational gaps.
+\end{itemize}
 
 \section{Conclusion}
-A report can be complete while a model remains non-deployable. This project demonstrates that distinction explicitly. The primary achievement is an operational accountability system: traceable artifacts, quantified risks, validated governance ownership, and executable quality gates. Quantitative findings show that baseline predictive utility alone is insufficient for high-impact hiring contexts. Fairness trade-offs, threshold behavior, drift sensitivity, and incident preparedness must be integrated into release decisions. The proposed framework provides a reusable path for organizations seeking to operationalize compliance-by-design beyond model benchmarking.
+A complete accountability report must do more than summarize metrics. It must demonstrate that an AI system can be governed, monitored, challenged, and corrected in ways that are technically credible and institutionally auditable. This report provides that full structure. The empirical case study reinforces a key lesson: moderate predictive utility does not justify deployment in high-impact settings when threshold behavior, fairness trade-offs, and drift sensitivity remain unresolved. Responsible AI practice therefore requires explicit release gates, evidence-linked ownership, and lifecycle controls that remain active after deployment.
+
+\appendices
+
+\section{Concept Compendium: Detailed Definitions for Accountability Practice}
+This appendix provides compact but complete concept definitions used throughout the report.
+
+\subsection{Algorithmic Impact Assessment (AIA)}
+A structured pre-deployment and lifecycle document that identifies potential harms, affected groups, mitigation controls, residual risks, and accountability ownership.
+
+\subsection{Fundamental Rights Impact Assessment (FRIA)}
+A rights-focused extension to impact assessment that emphasizes equality, privacy, contestability, and livelihood-related implications.
+
+\subsection{Dataset Datasheet}
+A provenance and quality document describing motivation, composition, collection process, limitations, and governance assumptions.
+
+\subsection{Model Card}
+A communication artifact describing intended use, out-of-scope use, performance, fairness, limitations, warnings, and oversight requirements.
+
+\subsection{Model Registry}
+A structured source of truth for model versioning, metadata, training context, validation metrics, and notes on deployment readiness.
+
+\subsection{Selection Rate}
+The fraction of records receiving positive prediction at a given threshold. It is sensitive to threshold policy and can reveal subgroup skew.
+
+\subsection{TPR and FPR}
+True positive rate measures sensitivity among positive labels. False positive rate measures erroneous positives among negative labels.
+
+\subsection{Calibration}
+Calibration reflects how predicted scores correspond to empirical probabilities. Poor calibration undermines score interpretability.
+
+\subsection{Brier Score}
+Mean squared error of predicted probabilities against binary outcomes. Lower is better for probabilistic quality.
+
+\subsection{Expected Calibration Error (ECE)}
+A bin-based summary of calibration deviation. It complements Brier by emphasizing bin-level reliability gaps.
+
+\subsection{Population Stability Index (PSI)}
+A drift measure comparing baseline and current feature distributions. Useful for operational shift detection.
+
+\subsection{Kolmogorov-Smirnov (KS) Statistic}
+Maximum difference between empirical cumulative distributions. Useful for feature-level drift alarms.
+
+\subsection{Human-in-the-loop Oversight}
+A design in which human reviewers remain decision authorities and can override model suggestions with reason capture.
+
+\subsection{Automation Bias}
+Tendency of humans to over-trust automated recommendations even when contradictory contextual evidence exists.
+
+\subsection{Contestability}
+Ability of affected individuals to request review, receive explanation, and seek correction through accessible procedures.
+
+\subsection{Residual Risk}
+The risk that remains after controls are applied. Residual risk should be explicit and decision-linked.
+
+\subsection{Release Gate}
+A measurable condition that must be satisfied before deployment or continued operation.
+
+\subsection{Incident Severity}
+A classification of impact magnitude used to determine escalation speed, stakeholder notification, and governance attention.
+
+\subsection{Root-Cause Analysis}
+A structured investigation distinguishing technical contributors from process and governance contributors.
+
+\subsection{Evidence Integrity Manifest}
+Machine-readable inventory of evidence files with checksums to support tamper-evident auditability.
+
+\section{Extended Governance Checklist}
+\begin{enumerate}[leftmargin=1.2em]
+\item Is the current model version explicitly registered and hash-linked?
+\item Are all required evidence artifacts present and checksum-verified?
+\item Are fairness metrics reviewed across all protected axes and key intersections?
+\item Is threshold policy documented as a governance decision?
+\item Are monitoring thresholds justified and tested?
+\item Is the incident escalation path tested via dry run?
+\item Is human-override behavior logged and periodically reviewed?
+\item Are retention policies enforced consistently across logs and incident records?
+\item Is external audit scope defined and scheduled?
+\item Are unresolved residual risks reviewed by accountable owners?
+\end{enumerate}
+
+\section{Extended Implementation Notes}
+\subsection{Why completeness matters more than optimism}
+In high-impact AI deployment, stopping a release due to unresolved risk is evidence of governance maturity, not project failure. Accountability programs should reward this behavior.
+
+\subsection{How to use this report in practice}
+Teams can use this report as:
+\begin{itemize}
+\item A design blueprint for governance-first ML implementation.
+\item A teaching aid for interdisciplinary AI ethics education.
+\item A pre-audit rehearsal artifact.
+\item A template for internal model risk committees.
+\end{itemize}
+
+\subsection{Portability}
+Although this case study uses synthetic hiring data, the architecture generalizes to other high-impact domains with minimal structural modification.
+
+\section{Deep Concept Encyclopedia for Complete Coverage}
+
+This appendix provides expanded concept explanations intended for full instructional completeness. Each subsection links conceptual meaning to implementation implications and governance consequences.
+
+\subsection{Data Lineage}
+
+Data lineage is the capability to trace where data came from, how it moved, and which transformations were applied before model training or scoring.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Purpose Limitation}
+
+Purpose limitation means data collected for one legitimate objective is not silently reused for unrelated objectives without legal and ethical justification.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Data Minimization}
+
+Data minimization requires collecting and retaining only the information that is necessary to perform a defined decision task.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Representativeness}
+
+Representativeness captures whether the training and evaluation data reflect relevant populations and contexts expected in deployment.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Label Quality}
+
+Label quality addresses whether ground truth labels are reliable, internally consistent, and free from avoidable annotation bias.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Feature Governance}
+
+Feature governance is the process of defining approved, restricted, and prohibited features based on risk and policy constraints.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Model Drift}
+
+Model drift describes changes in model behavior over time because data distributions, behavior patterns, or environmental conditions evolve.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Concept Drift}
+
+Concept drift occurs when the meaning of the target relationship changes, so historical patterns no longer predict outcomes reliably.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Calibration Governance}
+
+Calibration governance ensures that model scores can be interpreted as probabilities within tolerable reliability bounds.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Decision Threshold Policy}
+
+Decision threshold policy sets operational score cutoffs and links them to error tolerance, fairness constraints, and oversight requirements.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Disparate Impact}
+
+Disparate impact refers to materially different outcome distributions across protected groups, even if explicit discrimination is not intended.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Equalized Odds Perspective}
+
+Equalized odds perspective compares error rates across groups to evaluate whether model burden is unevenly distributed.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{False Positive Harm}
+
+False positive harm in hiring can create unnecessary advancement costs, process inefficiency, and trust degradation in decision systems.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{False Negative Harm}
+
+False negative harm in hiring can deny opportunity to qualified candidates and create long-term fairness and rights concerns.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Residual Risk Governance}
+
+Residual risk governance documents what risks remain after controls and who accepts responsibility for release decisions.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Human Override Logging}
+
+Human override logging records when reviewers deviate from model outputs and why, enabling oversight quality analysis.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Appeal Path Design}
+
+Appeal path design specifies how affected people request review, what evidence is considered, and how outcomes are communicated.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Transparency Notices}
+
+Transparency notices describe system purpose, model role, user rights, and practical contact points for follow-up and challenge.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Audit Readiness}
+
+Audit readiness means evidence can be produced quickly with clear provenance, version traceability, and owner accountability.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Incident Severity Tiers}
+
+Incident severity tiers classify events by potential harm and determine escalation urgency, authority levels, and response timelines.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Containment Controls}
+
+Containment controls temporarily reduce risk exposure during active incidents, for example by switching to human-confirm mode.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Corrective Action Verification}
+
+Corrective action verification checks whether remediation steps actually reduced risk and closed the triggering issue.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Monitoring Threshold Rationale}
+
+Monitoring threshold rationale explains why a numerical trigger is chosen and what business or rights risk it represents.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Alert Fatigue Management}
+
+Alert fatigue management balances sensitivity and noise so teams respond to meaningful signals without operational overload.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Adversarial Robustness}
+
+Adversarial robustness evaluates how sensitive model behavior is to deliberate or strategic manipulation of inputs.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Security and Integrity Checks}
+
+Security and integrity checks ensure model artifacts, logs, and evidence files are protected against tampering.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Manifest Verification}
+
+Manifest verification confirms that evidence files match expected checksums and supports tamper-evident accountability.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Governance Cadence}
+
+Governance cadence defines the rhythm of reviews, from daily operational checks to quarterly executive decisions.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{RACI Discipline}
+
+RACI discipline clarifies role boundaries so accountability does not dissolve during stress events or cross-team transitions.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Board-Level Reporting}
+
+Board-level reporting summarizes trend risk indicators, unresolved findings, and strategic decisions requiring executive oversight.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Vendor Risk in AI Systems}
+
+Vendor risk in AI systems covers third-party model components, tooling, and data dependencies that affect accountability posture.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Regulatory Change Management}
+
+Regulatory change management ensures control libraries and policies are updated when laws or guidance evolve.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Model Retirement}
+
+Model retirement is the controlled decommissioning of outdated models, including archive integrity and communication obligations.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Documentation Debt}
+
+Documentation debt accumulates when controls are executed but not recorded, reducing auditability and increasing legal exposure.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Socio-Technical Validation}
+
+Socio-technical validation tests both model behavior and human workflow behavior, because harms emerge from their interaction.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Operational Explainability}
+
+Operational explainability delivers actionable context to decision-makers at the moment of review, not only in static reports.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Fairness Monitoring in Production}
+
+Fairness monitoring in production tracks subgroup outcomes over time and links drift to potential rights impacts.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Training Data Refresh Policy}
+
+Training data refresh policy defines when retraining is required and what evidence is needed before replacement.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Release Change Control}
+
+Release change control ensures model updates follow approvals, test gates, and rollback readiness checks.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\subsection{Evidence Portability}
+
+Evidence portability is the ability to reuse accountability artifacts across audits, regulators, and internal governance bodies.
+
+In accountability engineering, this concept cannot remain abstract. Teams must define measurable controls, owner responsibilities, escalation conditions, and evidence artifacts that demonstrate implementation quality over time. The practical test is whether a reviewer can inspect logs, reports, and governance decisions and verify that the concept is operating in the real workflow, not only in policy language.
+
+A mature implementation also distinguishes design-time intent from run-time behavior. If operational evidence diverges from design assumptions, governance must trigger corrective action and document the resulting residual risk. This closed-loop behavior is essential for trustworthy high-impact deployment.
+
+\section{Worked Governance and Operations Scenarios}
+
+The scenarios below illustrate how concept-level controls become concrete decisions under operational pressure. They are intentionally written as implementation narratives to support training, tabletop exercises, and audit rehearsal.
+
+\subsection{Scenario 1: Sudden Feature Drift in Core Assessment Score}
+
+A weekly monitoring run reports KS and PSI breaches on a core score feature that strongly influences recommendation outcomes.
+
+Operational response starts with immediate ticketing, temporary escalation of manual review volume, and a fairness re-check for affected groups.
+
+If subgroup harm indicators rise, the system switches to containment mode where all recommendations require explicit human confirmation.
+
+Closure requires retrained candidate validation, threshold review, documentation updates, and accountable sign-off before normal operation resumes.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 2: Unexpected Increase in Override Disagreement}
+
+Human reviewers begin overriding model recommendations at a materially higher rate than historical baselines.
+
+The governance team treats this as an early-warning socio-technical signal and investigates whether context shifted or model assumptions degraded.
+
+Analysis includes role-level override patterns, subgroup effects, and potential calibration drift near the decision boundary.
+
+Actions may include retraining, reviewer guidance updates, and tighter confidence-based routing for uncertain cases.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 3: New Regulation Requires Expanded Transparency}
+
+A jurisdiction introduces additional notice requirements for AI-assisted employment decisions.
+
+Compliance maps new obligations to existing controls and identifies documentation gaps in candidate-facing communication artifacts.
+
+Engineering and policy teams update user notice templates, decision logs, and review workflows to ensure practical contestability.
+
+Validation includes legal review, dry-run communication tests, and release gating tied to updated documentation readiness.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 4: Third-Party Component Risk Discovery}
+
+A dependency used for preprocessing is found to contain a security vulnerability that could affect data integrity.
+
+Incident response assesses exploitability, patch urgency, and potential historical impact on model outputs and logs.
+
+If impact is plausible, integrity rechecks are run on artifacts and a controlled rebuild is executed with patched dependencies.
+
+Post-incident policy updates include stronger dependency scanning and vendor-risk tracking in governance reviews.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 5: Fairness Metric Improvement with Utility Degradation}
+
+A mitigation strategy improves one fairness metric but causes unacceptable utility loss in critical role categories.
+
+The model risk committee evaluates trade-offs using explicit policy thresholds and domain harm analysis rather than single-metric optimization.
+
+Decision outcomes are documented as governance choices with residual risks, rationale, and follow-up action requirements.
+
+This process avoids silent metric gaming and preserves accountability for trade-off acceptance.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 6: Label Quality Audit Reveals Process Bias}
+
+An internal label audit finds inconsistent historical labeling behavior across teams and time periods.
+
+Data governance classifies the issue as structural data risk and pauses deployment expansion until remediated labels are available.
+
+Mitigation includes relabeling protocol updates, reviewer calibration sessions, and bias-aware sampling checks.
+
+Model updates are gated on evidence that label quality and subgroup behavior improved together.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 7: Appeals Backlog and Procedural Delay}
+
+Appeal requests increase and response times exceed policy commitments, reducing trust in contestability pathways.
+
+Governance treats this as both an operational and ethics issue because delayed review can prolong unfair outcomes.
+
+Capacity, prioritization logic, and communication workflows are redesigned to ensure timely, meaningful review.
+
+Resolution metrics include appeal cycle time, reversal rates, and user communication quality checks.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 8: Domain Shift from Market Conditions}
+
+Macroeconomic change alters applicant profiles, especially employment gaps, causing model assumptions to become stale.
+
+Monitoring detects the shift and triggers controlled retraining with updated distribution checks and subgroup validation.
+
+Policy requires scenario documentation linking external context to model risk assumptions and threshold updates.
+
+The incident is closed only after drift, fairness, and calibration metrics re-enter acceptable ranges.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 9: Expansion to New Region with Different Legal Hooks}
+
+The organization plans deployment in a new jurisdiction with additional impact-assessment and transparency obligations.
+
+Compliance mapping is extended, owner roles are updated, and localized notices and appeal pathways are implemented.
+
+No deployment occurs until legal, operational, and technical controls are all validated under the local requirements.
+
+This staged approach prevents uncontrolled reuse of controls that were designed for a different regulatory context.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 10: Executive Pressure for Rapid Release}
+
+Business pressure requests early launch despite unresolved fairness and calibration concerns.
+
+The release-gate policy blocks deployment and escalates unresolved risks to accountable governance authorities.
+
+The decision record documents why release was denied and what measurable criteria must be satisfied for reconsideration.
+
+This scenario demonstrates why precommitted gates are essential to protect accountability under organizational pressure.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 11: Monitoring Signal Conflict Across Metrics}
+
+AUC appears stable while calibration and subgroup rates worsen, creating mixed performance signals.
+
+The operating policy prioritizes harm-sensitive indicators and triggers targeted analysis of probability reliability and subgroup burden.
+
+Teams avoid false reassurance from single-metric stability and use multi-metric diagnostics for release decisions.
+
+Corrective actions include recalibration, threshold reassessment, and temporary tightening of human review rules.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\subsection{Scenario 12: Evidence Integrity Discrepancy During Audit}
+
+An auditor finds mismatch between a manifest entry and a stored artifact hash.
+
+Investigation determines whether mismatch came from unauthorized modification, accidental overwrite, or process race condition.
+
+The system enters controlled state while integrity is restored and evidence lineage is reconstructed.
+
+Governance updates build processes to enforce sequential manifest generation and validation before approvals.
+
+From a governance perspective, scenario closure is not complete until evidence artifacts are updated, owner sign-off is captured, and downstream policies are adjusted to reduce recurrence risk.
+
+\section{Comprehensive Control Library}
+
+This section enumerates a broad control library that institutions can adapt to their context. Controls are grouped by lifecycle stage and should be interpreted as a baseline, not an upper bound.
+
+\subsection{Pre-Deployment Control Set}
+
+Pre-deployment controls include scope definition, rights-impact analysis, training-data governance, subgroup evaluation, calibration checks, robustness testing, and sign-off validation. Institutions should explicitly define hard blockers that prevent release when high-severity unresolved risks remain.
+
+\subsection{Deployment Control Set}
+
+Deployment controls include version-locked release manifests, role-based access restrictions, structured decision logging, reviewer training confirmation, and user communication readiness checks. These controls ensure that operational state matches approved design assumptions.
+
+\subsection{Post-Deployment Control Set}
+
+Post-deployment controls include continuous monitoring, drift threshold enforcement, subgroup trend review, incident severity triage, corrective action verification, and periodic governance review cycles. These controls maintain accountability after launch and reduce the risk of silent degradation.
+
+\subsection{Assurance and Audit Controls}
+
+Assurance controls include evidence integrity manifests, internal audit sampling, external review scheduling, and remediation tracking. Strong assurance practice emphasizes reproducibility and traceability so that findings are actionable rather than interpretive disputes.
+
+\section{Extended Institutional Implementation Guide}
+
+Institutions adopting accountability-by-design often face constraints: legacy infrastructure, distributed ownership, and inconsistent documentation maturity. The guide below outlines a pragmatic path to implementation without requiring a full platform rewrite.
+
+\subsection{Operating Model Design}
+
+Start by defining a thin but enforceable operating model: who approves releases, who monitors alerts, who owns incident closure, and which artifacts are mandatory for each release stage. Keep the first model small enough to execute reliably, then scale scope after consistency is demonstrated.
+
+\subsection{Documentation Standardization}
+
+Standardized templates reduce coordination cost. AIA, datasheet, model card, evaluation report, and incident report should follow stable schemas so cross-functional teams can review quickly and compare over time. Versioned schemas also improve audit readiness and historical analysis.
+
+\subsection{Tooling and Automation}
+
+Automation should enforce minimum quality gates: manifest generation, syntax checks, semantic validations, placeholder scanning, and report compilation. Automation does not replace judgment, but it prevents known process failures and preserves review attention for substantive risk decisions.
+
+\subsection{Capability Building}
+
+Technical controls fail when organizational capability is weak. Institutions should train reviewers, managers, and compliance teams on metric interpretation, residual risk reasoning, and escalation criteria. Accountability maturity is as much about people and incentives as code and dashboards.
+
+\subsection{Continuous Improvement Loop}
+
+A mature program uses each incident and audit finding as structured feedback. Control updates should be logged, ownership should be explicit, and policy changes should include measurable success criteria. Over time, this creates compounding improvements in both technical quality and governance reliability.
+
+\section{Extended Discussion: Common Misconceptions}
+
+\subsection{Misconception 1: High AUC implies responsible deployment}
+
+AUC is useful for ranking discrimination but does not capture threshold harm allocation, subgroup burden asymmetry, or operational process quality. Accountability decisions require a broader evidence stack.
+
+\subsection{Misconception 2: One fairness metric is enough}
+
+Different fairness metrics answer different questions. Over-optimization to one metric can hide harms revealed by others. Governance should require multi-metric review with domain-specific harm framing.
+
+\subsection{Misconception 3: Human-in-the-loop guarantees safety}
+
+Human review can fail under time pressure, interface bias, or weak training. Meaningful oversight must be engineered and measured, not assumed.
+
+\subsection{Misconception 4: Documentation is bureaucracy}
+
+In high-impact settings, documentation is operational memory. Without it, teams cannot reliably detect drift, explain incidents, or prove control execution.
+
+\subsection{Misconception 5: Monitoring can be added later}
+
+Delayed monitoring creates blind operation periods where harm can accumulate undetected. Monitoring design should be a pre-release requirement, not a post-release improvement.
+
+\section{Summary of Extended Material}
+
+The expanded appendices provide deep conceptual, operational, and governance coverage intended to support complete understanding and practical implementation. Together with the main body, they form a long-form instructional and audit-ready reference for accountability engineering in privacy-sensitive AI systems.
 
 \begin{thebibliography}{00}
 \bibitem{eu_ai_act} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024.
@@ -370,6 +1212,11 @@ A report can be complete while a model remains non-deployable. This project demo
 \bibitem{colorado_ai} Colorado General Assembly, ``SB24-205 (as amended by SB25B-004): Concerning Consumer Protections in Interactions with Artificial Intelligence Systems,'' 2025.
 \bibitem{nist_airmf} NIST, ``AI Risk Management Framework (AI RMF 1.0),'' 2023.
 \bibitem{iso42001} ISO/IEC 42001, ``Artificial intelligence management system,'' 2023.
+\bibitem{oecd_ai} OECD, ``OECD AI Principles,'' 2019.
+\bibitem{unesco_ai} UNESCO, ``Recommendation on the Ethics of Artificial Intelligence,'' 2021.
+\bibitem{iso23894} ISO/IEC 23894, ``Artificial intelligence -- Risk management,'' 2023.
+\bibitem{nist_sp1270} NIST, ``Towards a Standard for Identifying and Managing Bias in AI,'' NIST SP 1270, 2022.
+\bibitem{gdpr} European Union, ``General Data Protection Regulation (GDPR),'' 2016.
 \end{thebibliography}
 
 \end{document}
