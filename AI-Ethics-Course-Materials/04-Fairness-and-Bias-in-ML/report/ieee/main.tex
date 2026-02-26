@@ -452,6 +452,126 @@ Even well-intentioned audits can fail if key assumptions are ignored. Common pit
 
 A separate literature studies fairness using causal models and counterfactual reasoning. While this report is primarily statistical, causal approaches can help clarify which variables should be conditioned on and whether observed disparities reflect unjust mechanisms or legitimate causal pathways. In practice, causal analysis requires stronger assumptions and domain expertise, and should be used alongside statistical audits rather than as a replacement.
 
+\section{Mathematical foundations and proof sketches}
+
+\subsection{Incompatibility of calibration and equalized odds}
+
+Let $\pi_a = P(Y=1\mid A=a)$ denote the base rate for group $a$. Suppose the score $R$ satisfies calibration by group, and suppose it also satisfies separation (equalized odds for scores), i.e., $R \perp A \mid Y$. Then for any score value $r$ with positive density in both classes:
+\begin{equation}
+P(Y=1\mid R=r, A=a) = \frac{P(R=r\mid Y=1)\pi_a}{P(R=r\mid Y=1)\pi_a + P(R=r\mid Y=0)(1-\pi_a)}.
+\end{equation}
+Calibration requires the left side to equal $r$ for all groups $a$. If base rates differ ($\pi_0 \neq \pi_1$), the only way for the right side to be equal across groups is for $P(R=r\mid Y=1)$ or $P(R=r\mid Y=0)$ to be zero for each $r$ (i.e., perfect prediction). Otherwise, calibration and separation cannot both hold. This is the core incompatibility result highlighted by prior work \cite{kleinbergTradeoffs,chouldechovaDisparateImpact,pleissCalibration}.
+
+\textbf{Proof sketch.} The formula above follows from Bayes' rule and the separation assumption. If $\pi_a$ differs by group and both likelihoods are nonzero, the fraction varies with $\pi_a$, contradicting calibration. Therefore, either base rates must be equal or the score must be perfectly separating.
+
+\subsection{Threshold choice as expected utility}
+
+Let $c_{FP}$ be the cost of a false positive and $c_{FN}$ the cost of a false negative. The expected utility of a threshold $t$ can be written as:
+\begin{equation}
+U(t) = B_{TP}\,TP(t) - c_{FP}\,FP(t) - c_{FN}\,FN(t),
+\end{equation}
+where $B_{TP}$ is the benefit of a true positive. This makes explicit that the ``optimal'' threshold depends on policy costs rather than purely on accuracy. When fairness constraints are added, the optimization becomes:
+\begin{equation}
+\max_t U(t)\ \ \text{subject to }\ \ \Delta_{EOD}(t) \leq \epsilon,
+\end{equation}
+which directly trades off utility against parity.
+
+\subsection{Group-conditional thresholds}
+
+For group-conditional thresholds $(t_0, t_1)$, the policy can be chosen to satisfy parity constraints while minimizing loss. The feasible set is constrained by the ROC curves of each group. The notebook's threshold search is an empirical approximation to this optimization, and its results illustrate how parity constraints can shift error burdens between groups.
+
+\section{Additional worked examples}
+
+\subsection{Worked example: equalized odds gap}
+
+Suppose group-level metrics at a threshold are:
+\begin{itemize}[leftmargin=*]
+\item $A=0$: TPR $=0.80$, FPR $=0.20$.
+\item $A=1$: TPR $=0.65$, FPR $=0.30$.
+\end{itemize}
+The equalized odds gap is:
+\begin{equation}
+\Delta_{EOD} = \max(|0.80-0.65|, |0.20-0.30|) = \max(0.15, 0.10) = 0.15.
+\end{equation}
+This indicates a substantial error-burden disparity even if selection rates are similar.
+
+\subsection{Worked example: predictive parity}
+
+Suppose PPV for $A=0$ is $0.70$ and PPV for $A=1$ is $0.55$. The predictive parity gap is $0.15$. If the policy objective is to ensure equal benefit from positive decisions, this gap is unacceptable even if TPR parity is satisfied.
+
+\subsection{Worked example: calibration bins}
+
+Consider a calibration bin where scores are between 0.6 and 0.7. If the observed positive rate is 0.65 for $A=0$ but 0.50 for $A=1$, then the calibration error in that bin is $|0.65-0.50|=0.15$. This indicates that the score has different meanings across groups and can mislead decision-makers.
+
+\section{Practical coding walkthroughs}
+
+The following walkthroughs describe how to implement common fairness audits. They are designed to map directly to the provided notebooks.
+
+\subsection{Compute group metrics}
+\begin{verbatim}
+# y_true, y_pred, group are 1D arrays
+for g in [0, 1]:
+    idx = (group == g)
+    yt = y_true[idx]
+    yp = y_pred[idx]
+    tp = sum((yp==1) & (yt==1))
+    fp = sum((yp==1) & (yt==0))
+    fn = sum((yp==0) & (yt==1))
+    tn = sum((yp==0) & (yt==0))
+    tpr = tp / (tp + fn)
+    fpr = fp / (fp + tn)
+    ppv = tp / (tp + fp)
+    sel = (yp==1).mean()
+\end{verbatim}
+
+\subsection{Threshold sweep}
+\begin{verbatim}
+# scores in [0,1]
+for t in thresholds:
+    y_pred = (scores >= t).astype(int)
+    compute metrics
+    store t, accuracy, gaps
+plot metrics vs t
+\end{verbatim}
+
+\subsection{Bootstrap confidence intervals}
+\begin{verbatim}
+# resample indices with replacement
+for b in range(B):
+    idx = np.random.choice(n, n, replace=True)
+    compute metric on idx
+ci = np.quantile(boot, [0.025, 0.975])
+\end{verbatim}
+
+\subsection{Calibration curve}
+\begin{verbatim}
+# bin scores, compute mean score and mean label
+bins = np.linspace(0, 1, 11)
+for b in range(len(bins)-1):
+    idx = (scores >= bins[b]) & (scores < bins[b+1])
+    conf = scores[idx].mean()
+    acc = y_true[idx].mean()
+\end{verbatim}
+
+\section{Domain-specific considerations}
+
+\subsection{Health}
+
+Health data often encode access to care rather than true need. Labels such as ``diagnosis'' or ``treatment'' can reflect institutional bias. Fairness audits should therefore emphasize measurement bias, missingness, and whether the decision objective aligns with health outcomes rather than utilization.
+
+\subsection{Finance and credit}
+
+Financial data often include proxies for socioeconomic status (credit history, zip code). These can embed historical disadvantage. Audits should consider disparate impact metrics, sensitivity to proxy removal, and the policy implications of equalizing error rates versus equalizing access.
+
+\subsection{Natural language processing}
+
+NLP systems can encode demographic and dialect biases. Labels derived from human annotation may reflect annotator bias or normative assumptions. Fairness audits should test model performance across dialects, topics, and demographic indicators, and should evaluate how errors affect downstream decisions.
+
+\subsection{Computer vision}
+
+Vision models are sensitive to dataset composition. Under-representation of certain skin tones or contexts can produce systematic errors. Fairness audits should include stratified evaluation by demographic attributes, domain shift tests, and sensitivity to lighting or sensor conditions.
+
+
 \appendices
 \section{Metric formulas}
 
@@ -1614,6 +1734,140 @@ A governance playbook turns audit results into operational practice. A strong pl
 \item Are third-party audits leveraged for independent validation?
 \item Are audit scopes reviewed after incidents or complaints?
 \item Are fairness reports made accessible to non-technical stakeholders?
+\end{itemize}
+
+\section{Learning companion and study guide}
+
+\subsection*{Learning objectives}
+\begin{itemize}[leftmargin=*]
+\item Distinguish independence, separation, and sufficiency families of fairness definitions.
+\item Compute core group metrics (TPR, FPR, PPV, selection rate) from confusion matrices.
+\item Explain why base rate differences induce metric incompatibilities.
+\item Interpret threshold sweeps and fairness--utility trade-offs.
+\item Identify pipeline-level sources of bias beyond model choice.
+\item Translate technical metrics into governance artifacts and documentation.
+\end{itemize}
+
+\subsection*{Suggested study path}
+\begin{itemize}[leftmargin=*]
+\item Read Sections I--III to build the conceptual foundation.
+\item Work through Section V and Table II to understand group metrics.
+\item Study Sections VI--VIII to see trade-offs and impossibility results.
+\item Review Sections IX--XI to connect metrics to pipeline bias and governance.
+\item Complete the worked examples and exercises in the appendices.
+\end{itemize}
+
+\subsection*{Key concept map}
+\begin{table*}[t]
+\centering
+\caption{Concept map: fairness definitions, intuition, and pitfalls.}
+\label{tab:conceptmap}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Concept & Formal idea & Intuition & Common pitfall \\
+\midrule
+Demographic parity & $\hat{Y} \perp A$ & Equal access & Masks unequal error burdens \\
+Equal opportunity & $\text{TPR}_0 = \text{TPR}_1$ & Reduce false negatives & Ignores false positives \\
+Equalized odds & TPR and FPR parity & Equalize error burdens & Can reduce accuracy \\
+Predictive parity & PPV parity & Equal benefit of positive decisions & Conflicts with equalized odds \\
+Calibration & $P(Y=1\mid R=r,A)$ matches $r$ & Score means same risk & Does not ensure parity \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Worked example walkthrough}
+
+This worked example illustrates how group metrics are computed and how parity gaps arise.
+
+\subsection*{Toy predictions}
+\begin{table}[t]
+\centering
+\caption{Toy predictions and outcomes (illustrative).}
+\label{tab:toydata}
+\begin{tabular}{ccccc}
+\toprule
+ID & $A$ & $Y$ & $R$ & $\hat{Y}$ \\
+\midrule
+1 & 0 & 1 & 0.90 & 1 \\
+2 & 0 & 1 & 0.70 & 1 \\
+3 & 0 & 0 & 0.60 & 1 \\
+4 & 0 & 0 & 0.20 & 0 \\
+5 & 1 & 1 & 0.80 & 1 \\
+6 & 1 & 1 & 0.40 & 0 \\
+7 & 1 & 0 & 0.55 & 1 \\
+8 & 1 & 0 & 0.10 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From Table~\ref{tab:toydata}, the confusion counts are:
+\begin{itemize}[leftmargin=*]
+\item Group $A=0$: $TP=2$, $FP=1$, $FN=0$, $TN=1$.
+\item Group $A=1$: $TP=1$, $FP=1$, $FN=1$, $TN=1$.
+\end{itemize}
+
+Compute metrics:
+\begin{itemize}[leftmargin=*]
+\item $A=0$: TPR $=2/(2+0)=1.00$, FPR $=1/(1+1)=0.50$, PPV $=2/(2+1)=0.67$.
+\item $A=1$: TPR $=1/(1+1)=0.50$, FPR $=1/(1+1)=0.50$, PPV $=1/(1+1)=0.50$.
+\end{itemize}
+
+Interpretation: the groups share the same FPR but differ in TPR and PPV, so equalized odds and predictive parity are violated. This is a small example, but it mirrors the larger trade-offs seen in the notebook.
+
+\section{Interpretation guidance}
+
+\subsection*{When metrics disagree}
+
+If metrics conflict, do not search for the ``best'' metric. Instead, identify which error type is most harmful in the decision context and choose the metric family that aligns with that harm. Document the rationale and the trade-offs accepted.
+
+\subsection*{Choosing thresholds}
+
+Threshold selection should be treated as policy, not a purely technical step. In high-stakes contexts, thresholds should be chosen with explicit cost models, fairness constraints, and stakeholder review. Single-threshold reporting is insufficient; always present trade-off curves or a threshold sweep summary.
+
+\subsection*{Reading parity gaps}
+
+Small parity gaps are not always acceptable, and large gaps are not always disqualifying. The interpretation depends on context, sample size, and harm severity. Always report absolute gaps alongside uncertainty or stability measures.
+
+\section{Notebook learning activities}
+
+These activities map directly to the provided notebooks and are designed for learning:
+\begin{itemize}[leftmargin=*]
+\item Vary measurement bias and observe how TPR/FPR gaps change.
+\item Increase label bias and compare calibration across groups.
+\item Sweep thresholds and identify regions where parity constraints are closest.
+\item Compare single-threshold vs group-conditional thresholds.
+\item Simulate selective labels and compare naive vs counterfactual audits.
+\item Document how each intervention changes both utility and parity.
+\end{itemize}
+
+\section{Exercises and discussion questions}
+
+\subsection*{Exercises}
+\begin{itemize}[leftmargin=*]
+\item Compute group metrics from Table~\ref{tab:toydata} at a different threshold.
+\item Construct a confusion matrix where demographic parity holds but equalized odds fails.
+\item Explain why predictive parity and equalized odds conflict when base rates differ.
+\item Identify which fairness metric is most appropriate for a scholarship allocation.
+\item Propose a monitoring plan for a deployed hiring model.
+\end{itemize}
+
+\subsection*{Discussion questions}
+\begin{itemize}[leftmargin=*]
+\item When is a fairness metric inappropriate because the label is unjust?
+\item What trade-offs should be made explicit to affected communities?
+\item How should audits be adapted when protected attributes are unavailable?
+\item Should fairness goals be fixed or revisited as policy changes?
+\item Who should have authority to halt deployment after audit failures?
+\end{itemize}
+
+\section{Mini-project ideas}
+\begin{itemize}[leftmargin=*]
+\item Reproduce the notebook results with alternative base rates and compare parity gaps.
+\item Build a small audit report for a hypothetical loan approval system.
+\item Implement a fairness-regularized loss and compare to post-processing thresholds.
+\item Design a datasheet and model card for a synthetic dataset.
+\item Evaluate how a distribution shift changes calibration by group.
 \end{itemize}
 
 \balance
