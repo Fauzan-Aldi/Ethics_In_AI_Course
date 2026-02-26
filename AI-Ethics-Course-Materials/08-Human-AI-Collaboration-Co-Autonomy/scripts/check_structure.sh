@@ -9,6 +9,14 @@ required_files=(
   "code/README.md"
   "report/README.md"
   "code/notebooks/human_ai/human_ai_interaction_paperready_v4.ipynb"
+  "code/src/human_ai_toolkit/metrics.py"
+  "code/tools/check_notebook_contract.py"
+  "code/tools/check_canonical_artifacts.py"
+  "code/tools/generate_notebook_walkthrough.py"
+  "code/tools/run_worked_examples.py"
+  "code/tests/test_metrics.py"
+  "scripts/build_code_artifacts.sh"
+  "scripts/check_code_contracts.sh"
   "report/canonical/ieee_human_ai/main.tex"
   "code/archive/manifest.csv"
   "report/archive/manifest.csv"
@@ -31,6 +39,10 @@ active_roots=(
   code/notebooks
   code/artifacts
   code/requirements
+  code/src
+  code/tools
+  code/tests
+  code/docs
   report/active
   report/canonical
 )
