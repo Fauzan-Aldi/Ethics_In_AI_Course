@@ -364,6 +364,94 @@ The notebook and this report show that fairness metrics are computable and valua
 
 Future extensions could include (i) causal or counterfactual fairness analyses with explicit causal graphs; (ii) simulation of institutional feedback, strategic behavior, and selective label correction; (iii) richer intersectional analyses beyond a single protected attribute; and (iv) a reproducible experiment runner that generates figures and tables directly from configuration files.
 
+\section{Mitigation strategies and interventions}
+
+Fairness interventions can be grouped by where they occur in the pipeline. Pre-processing changes the data, in-processing changes the learning objective, post-processing changes the decision rule, and non-technical interventions change the institutional context. No intervention is universally correct; each encodes a value judgment about which errors matter and who bears them.
+
+\subsection{Pre-processing interventions}
+
+Typical pre-processing approaches include reweighting, resampling, or relabeling to correct observed imbalances; feature audits to identify proxies for protected attributes; and data collection changes that improve measurement quality. These methods act before model training and can improve downstream parity metrics, but they may also change the meaning of the target variable if the label itself is biased.
+
+\subsection{In-processing interventions}
+
+In-processing approaches modify the learning objective to include fairness constraints or regularization terms. Examples include adding penalty terms that reduce TPR or FPR gaps, or training with constrained optimization to enforce equalized odds within a tolerance. These methods often improve parity but can reduce raw accuracy, highlighting the need for explicit trade-off documentation.
+
+\subsection{Post-processing interventions}
+
+Post-processing modifies decision thresholds after model training. Group-conditional thresholds, randomized decisions within score bands, or calibration adjustments can reduce parity gaps without retraining the model. These methods are attractive for governance because they are easier to explain and update, but they can be politically or legally contentious if they involve differential treatment.
+
+\subsection{Non-technical interventions}
+
+Some of the most effective mitigations are institutional rather than algorithmic. Examples include redefining the decision objective, reducing reliance on automated decisions, increasing human oversight, adding appeals processes, and investing in community accountability. These interventions address structural sources of harm that metrics alone cannot resolve.
+
+\begin{table*}[t]
+\centering
+\caption{Illustrative mitigation strategies and trade-offs.}
+\label{tab:mitigation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Stage & Example intervention & Trade-offs or notes \\
+\midrule
+Pre-processing & Reweight or relabel data & Improves parity but may alter label meaning \\
+In-processing & Fairness-regularized loss & Reduces gaps but may reduce accuracy \\
+Post-processing & Group thresholds & Easier to govern; may raise differential treatment concerns \\
+Institutional & Appeals and oversight & Addresses harms not captured by metrics \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Audit workflow and decision documentation}
+
+A practical audit workflow should be reproducible and aligned with policy decisions. A minimal workflow includes:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Scope definition:} define the decision, the protected attributes for audit, and the fairness criteria to be reported.
+\item \textbf{Data audit:} examine measurement quality, missingness patterns, and potential proxies for protected attributes.
+\item \textbf{Model audit:} report overall and group metrics, calibration, and error disparities across thresholds.
+\item \textbf{Policy selection:} choose a decision rule and document the fairness constraint that motivates it.
+\item \textbf{Stakeholder review:} review trade-offs with domain experts and affected stakeholders.
+\item \textbf{Monitoring plan:} define drift triggers and re-audit cadence.
+\end{itemize}
+
+\section{Uncertainty, sample size, and statistical testing}
+
+Fairness metrics are estimates with sampling variability. Small groups can produce noisy parity gaps that are not stable over time. Reporting confidence intervals or bootstrap ranges is therefore critical for honest interpretation. When multiple metrics or many subgroups are tested, false positives can occur; practitioners should document how many comparisons were made and whether any correction or thresholding was applied.
+
+Statistical uncertainty is not only a technical issue. It is also a governance issue: when uncertainty is large, policy decisions should err on the side of caution, delay deployment, or invest in better data collection before making high-stakes decisions.
+
+\section{Feedback loops and temporal dynamics}
+
+Deployment can change the data that future models see. Decisions influence who is observed, which labels are collected, and which behaviors are incentivized. These feedback loops can create apparent model improvement while masking long-term harm. A robust audit therefore treats fairness as a longitudinal phenomenon, not a single snapshot.
+
+\section{Case study walkthroughs}
+
+\subsection{Lending and credit}
+
+In credit settings, base rate differences may reflect structural inequality rather than individual risk. Audits should consider how labels are generated (defaults are only observed for approved loans) and how policies interact with selection effects. A fairness constraint that equalizes error rates can still yield unequal access to credit if base rates differ substantially.
+
+\subsection{Hiring and employment}
+
+Automated employment decision tools are subject to legal requirements for bias audits and transparency. Here, selection rate disparities can have direct disparate impact consequences. In addition, proxies such as educational background or employment history may encode historical disadvantage and should be audited for proxy bias.
+
+\subsection{Health and public services}
+
+In health or welfare systems, labels often reflect access to care rather than underlying need. Audits should therefore emphasize measurement bias and data completeness, and consider whether the decision objective is aligned with public health goals or resource constraints.
+
+\section{Common pitfalls and failure modes}
+
+Even well-intentioned audits can fail if key assumptions are ignored. Common pitfalls include:
+\begin{itemize}[leftmargin=*]
+\item interpreting biased labels as ground truth;
+\item ignoring selective labels and feedback loops;
+\item reporting only a single metric or a single threshold;
+\item using proxies for protected attributes without auditing their impact;
+\item overlooking small subgroups where harms may be concentrated.
+\end{itemize}
+
+\section{Causal and counterfactual perspectives (brief)}
+
+A separate literature studies fairness using causal models and counterfactual reasoning. While this report is primarily statistical, causal approaches can help clarify which variables should be conditioned on and whether observed disparities reflect unjust mechanisms or legitimate causal pathways. In practice, causal analysis requires stronger assumptions and domain expertise, and should be used alongside statistical audits rather than as a replacement.
+
 \appendices
 \section{Metric formulas}
 
@@ -547,7 +635,489 @@ For any real-world adaptation, the following minimum steps should be documented:
 \item Establish monitoring and re-audit triggers for drift and feedback loops.
 \end{itemize}
 
+\section{Expanded metric catalog}
+
+This appendix provides a compact catalog of common fairness and performance metrics used in audits. Each metric should be interpreted in context, and none alone is sufficient.
+
+\subsection*{H1. Rate-based metrics}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Selection rate:} $P(\hat{Y}=1 \mid A=g)$. Measures allocation parity.
+\item \textbf{True positive rate (TPR):} $P(\hat{Y}=1 \mid Y=1, A=g)$. Measures sensitivity.
+\item \textbf{False positive rate (FPR):} $P(\hat{Y}=1 \mid Y=0, A=g)$. Measures error burden on negatives.
+\item \textbf{False negative rate (FNR):} $P(\hat{Y}=0 \mid Y=1, A=g)$. Complements TPR.
+\item \textbf{True negative rate (TNR):} $P(\hat{Y}=0 \mid Y=0, A=g)$. Complements FPR.
+\end{itemize}
+
+\subsection*{H2. Predictive value metrics}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Positive predictive value (PPV):} $P(Y=1 \mid \hat{Y}=1, A=g)$. Predictive parity of positives.
+\item \textbf{Negative predictive value (NPV):} $P(Y=0 \mid \hat{Y}=0, A=g)$. Predictive parity of negatives.
+\item \textbf{False discovery rate (FDR):} $1-\text{PPV}$. Fraction of predicted positives that are incorrect.
+\item \textbf{False omission rate (FOR):} $1-\text{NPV}$. Fraction of predicted negatives that are incorrect.
+\end{itemize}
+
+\subsection*{H3. Calibration and reliability}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Brier score:} mean squared error of predicted probabilities.
+\item \textbf{Expected calibration error (ECE):} weighted gap between confidence and accuracy across score bins.
+\item \textbf{Calibration by group:} $P(Y=1 \mid R=r, A=g)$ should match $r$ within tolerance.
+\end{itemize}
+
+\subsection*{H4. Aggregate performance}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Accuracy:} $P(\hat{Y}=Y)$.
+\item \textbf{Balanced accuracy:} mean of TPR and TNR.
+\item \textbf{AUC (ROC/PR):} threshold-independent ranking metrics.
+\end{itemize}
+
+\section{Confusion matrix and derived metrics}
+
+Let $TP$, $FP$, $FN$, and $TN$ denote counts for true positives, false positives, false negatives, and true negatives, respectively.
+
+\begin{table}[t]
+\centering
+\caption{Confusion matrix notation.}
+\label{tab:confusion}
+\begin{tabular}{lcc}
+\toprule
+ & $Y=1$ & $Y=0$ \\
+\midrule
+$\hat{Y}=1$ & $TP$ & $FP$ \\
+$\hat{Y}=0$ & $FN$ & $TN$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Derived metrics:
+\begin{align}
+\text{TPR} &= \frac{TP}{TP+FN},\quad
+\text{FPR} = \frac{FP}{FP+TN},\\
+\text{PPV} &= \frac{TP}{TP+FP},\quad
+\text{NPV} = \frac{TN}{TN+FN},\\
+\text{Accuracy} &= \frac{TP+TN}{TP+FP+FN+TN}.
+\end{align}
+
+\section{Worked example with synthetic counts}
+
+Consider the illustrative confusion matrices below for two groups. These counts are hypothetical and are used only to demonstrate how metrics are computed.
+
+\begin{table}[t]
+\centering
+\caption{Illustrative counts by group.}
+\label{tab:counts}
+\begin{tabular}{lrrrr}
+\toprule
+Group & TP & FP & FN & TN \\
+\midrule
+$A=0$ & 320 & 180 & 80 & 420 \\
+$A=1$ & 280 & 220 & 120 & 380 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Derived metrics (rounded):
+\begin{itemize}[leftmargin=*]
+\item $A=0$: TPR $=0.80$, FPR $=0.30$, PPV $=0.64$, NPV $=0.84$, Accuracy $=0.74$.
+\item $A=1$: TPR $=0.70$, FPR $\approx 0.37$, PPV $=0.56$, NPV $=0.76$, Accuracy $=0.66$.
+\end{itemize}
+
+This example shows how small differences in counts can yield meaningful parity gaps.
+
+\section{Calibration diagnostics and reliability}
+
+Calibration evaluates whether predicted scores behave like probabilities. A common summary is the Brier score:
+\begin{equation}
+\text{Brier} = \frac{1}{n}\sum_{i=1}^{n}(p_i - y_i)^2.
+\end{equation}
+
+Expected calibration error (ECE) bins predictions and measures the weighted gap between average confidence and average accuracy per bin:
+\begin{equation}
+\text{ECE} = \sum_{b=1}^{B} \frac{n_b}{n} \left| \text{acc}(b) - \text{conf}(b) \right|.
+\end{equation}
+
+Reliability diagrams visualize these gaps. Group-wise calibration checks should be performed when scores are used for decision thresholds or to communicate risk to stakeholders.
+
+\section{Threshold sweep and constrained optimization (detailed)}
+\begin{verbatim}
+Input: scores R, labels Y, group A, grid T, fairness tolerance eps
+best = None
+for t0 in T:
+  for t1 in T:
+    yhat = 1[R>=t0] for A=0
+    yhat = 1[R>=t1] for A=1
+    compute metrics (TPR0, FPR0, TPR1, FPR1, acc)
+    gap = max(|TPR0-TPR1|, |FPR0-FPR1|)
+    if gap <= eps:
+       if best is None or acc > best.acc:
+          best = (t0, t1, acc, gap)
+return best
+
+document trade-offs:
+  - chosen eps and justification
+  - resulting accuracy and error gaps
+  - sensitivity to grid resolution
+\end{verbatim}
+
+\section{Model card template (full)}
+
+\subsection*{Model details}
+\begin{itemize}[leftmargin=*]
+\item Model name and version
+\item Model type and architecture
+\item Input features and preprocessing
+\item Output type (score, decision)
+\item Training data time range
+\item Intended use domain
+\end{itemize}
+
+\subsection*{Intended use and users}
+\begin{itemize}[leftmargin=*]
+\item Primary intended use
+\item Secondary uses
+\item Out-of-scope uses
+\item Intended users and decision-makers
+\end{itemize}
+
+\subsection*{Data}
+\begin{itemize}[leftmargin=*]
+\item Data sources and collection process
+\item Known data quality issues
+\item Sensitive attributes and access controls
+\item Label definition and labeling process
+\item Known biases and limitations
+\end{itemize}
+
+\subsection*{Evaluation}
+\begin{itemize}[leftmargin=*]
+\item Overall metrics (AUC, accuracy)
+\item Group metrics and parity gaps
+\item Calibration diagnostics
+\item Threshold sensitivity results
+\item Robustness or stress tests
+\end{itemize}
+
+\subsection*{Ethical considerations}
+\begin{itemize}[leftmargin=*]
+\item Potential harms and affected groups
+\item Trade-offs accepted and rationale
+\item Recourse and contestability measures
+\item Monitoring and update plan
+\end{itemize}
+
+\section{Datasheet template (full)}
+
+\subsection*{Motivation}
+\begin{itemize}[leftmargin=*]
+\item Why was the dataset created?
+\item What tasks are supported?
+\item Who funded or sponsored it?
+\end{itemize}
+
+\subsection*{Composition}
+\begin{itemize}[leftmargin=*]
+\item What does each instance represent?
+\item What fields are included?
+\item What groups are represented?
+\item Are there missing labels or attributes?
+\end{itemize}
+
+\subsection*{Collection process}
+\begin{itemize}[leftmargin=*]
+\item How was the data collected?
+\item Over what time period?
+\item Was consent obtained?
+\item What sampling or filtering was applied?
+\end{itemize}
+
+\subsection*{Preprocessing}
+\begin{itemize}[leftmargin=*]
+\item Cleaning steps and imputations
+\item Feature engineering or normalization
+\item Label transformations
+\end{itemize}
+
+\subsection*{Uses and limitations}
+\begin{itemize}[leftmargin=*]
+\item Recommended uses
+\item Out-of-scope uses
+\item Known biases or gaps
+\end{itemize}
+
+\section{AIA template (full)}
+
+\subsection*{System description}
+\begin{itemize}[leftmargin=*]
+\item Purpose and decision context
+\item Stakeholders and affected parties
+\item Decision outputs and automation level
+\end{itemize}
+
+\subsection*{Risk assessment}
+\begin{itemize}[leftmargin=*]
+\item Disparate impact risks
+\item Disparate mistreatment risks
+\item Miscalibration risks
+\item Data quality and label bias risks
+\item Transparency and contestability risks
+\end{itemize}
+
+\subsection*{Mitigations}
+\begin{itemize}[leftmargin=*]
+\item Technical mitigations
+\item Policy or governance mitigations
+\item Human oversight and appeals
+\end{itemize}
+
+\subsection*{Monitoring}
+\begin{itemize}[leftmargin=*]
+\item Drift detection plan
+\item Re-audit cadence
+\item Incident response and escalation
+\end{itemize}
+
+\section{Audit questionnaire}
+
+\begin{itemize}[leftmargin=*]
+\item What is the decision being automated or assisted?
+\item What is the decision objective and cost model?
+\item What protected attributes are audited and why?
+\item How are labels defined and collected?
+\item Are labels observed for all individuals or only a subset?
+\item What are the base rates by group?
+\item Are any proxy variables suspected?
+\item What metrics are reported at which thresholds?
+\item How are trade-offs documented and approved?
+\item What recourse options exist for individuals?
+\item How often is the system re-audited?
+\item What triggers model updates or rollback?
+\end{itemize}
+
+\section{Governance mapping to NIST AI RMF}
+
+\begin{table*}[t]
+\centering
+\caption{Illustrative mapping of audit activities to NIST AI RMF functions.}
+\label{tab:nistmap}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+NIST function & Example activities \\
+\midrule
+Govern & Define accountability, roles, and oversight\; establish documentation requirements \\
+Map & Identify context, stakeholders, and potential harms \\
+Measure & Compute performance and fairness metrics; stress tests \\
+Manage & Mitigation selection, monitoring, and incident response \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Glossary of key terms}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Algorithmic accountability:} practices that ensure oversight, contestability, and responsibility for automated decisions.
+\item \textbf{Allocation parity:} equality of selection rates across groups.
+\item \textbf{Base rate:} prevalence of the positive label within a group.
+\item \textbf{Calibration:} the agreement between predicted probabilities and observed outcomes.
+\item \textbf{Calibration by group:} calibration evaluated separately for each protected group.
+\item \textbf{Causal fairness:} fairness criteria defined using causal models and counterfactual reasoning.
+\item \textbf{Confusion matrix:} the $2 \times 2$ table of prediction outcomes (TP, FP, FN, TN).
+\item \textbf{Counterfactual fairness:} a decision is fair if it is unchanged in relevant counterfactual worlds.
+\item \textbf{Decision policy:} the rule that maps scores to actions (e.g., thresholds, ranking cutoffs).
+\item \textbf{Demographic parity:} equality of selection rates across groups.
+\item \textbf{Disparate impact:} unequal outcomes that disproportionately affect protected groups.
+\item \textbf{Disparate treatment:} differential treatment of individuals based on protected attributes.
+\item \textbf{Distribution shift:} changes in data distribution between training and deployment.
+\item \textbf{Equal opportunity:} equality of TPR across groups.
+\item \textbf{Equalized odds:} equality of TPR and FPR across groups.
+\item \textbf{Error parity:} equality of error rates across groups.
+\item \textbf{False discovery rate:} fraction of predicted positives that are incorrect.
+\item \textbf{False omission rate:} fraction of predicted negatives that are incorrect.
+\item \textbf{Feedback loop:} deployment effects that alter future data and labels.
+\item \textbf{In-processing:} fairness interventions applied during model training.
+\item \textbf{Intersectionality:} overlapping social categories that shape compounded disadvantage.
+\item \textbf{Label bias:} systematic distortion in the observed label relative to the latent target.
+\item \textbf{Measurement bias:} systematic errors in feature measurement across groups.
+\item \textbf{Post-processing:} fairness interventions applied after model training, at the decision stage.
+\item \textbf{Pre-processing:} fairness interventions applied to data before training.
+\item \textbf{Proxy variable:} a feature correlated with a protected attribute that may encode bias.
+\item \textbf{Recourse:} mechanisms for challenging or appealing automated decisions.
+\item \textbf{Representation bias:} under- or over-representation of groups in data.
+\item \textbf{Risk score:} a model output interpreted as probability-like risk.
+\item \textbf{Selection bias:} bias from observing outcomes only for a selected subset.
+\item \textbf{Selective labels:} outcomes observed only for those who receive a decision.
+\item \textbf{Separation:} fairness family requiring $\hat{Y} \perp A \mid Y$.
+\item \textbf{Sufficiency:} fairness family requiring $Y \perp A \mid R$.
+\item \textbf{Threshold sweep:} evaluation of metrics across many thresholds.
+\item \textbf{Utility function:} explicit model of costs and benefits used to select decisions.
+\item \textbf{Validation drift:} degradation of metrics under deployment distribution shift.
+\end{itemize}
+
+\section{Comprehensive audit questionnaire}
+
+\subsection*{Decision and scope}
+\begin{itemize}[leftmargin=*]
+\item What decision is being automated or assisted?
+\item What is the stated objective and who defined it?
+\item Which protected attributes are in scope and why?
+\item What legal or policy constraints apply to this decision?
+\item Who has authority to approve or override the decision policy?
+\item What are the known harms of false positives and false negatives?
+\item What resources or budgets constrain decisions?
+\item What is the expected frequency of decision use?
+\item Who are the primary affected groups and stakeholders?
+\item What is the planned recourse pathway for affected individuals?
+\end{itemize}
+
+\subsection*{Data and labeling}
+\begin{itemize}[leftmargin=*]
+\item How were features collected and by whom?
+\item Are there systematic measurement differences across groups?
+\item Are any labels missing or observed only for a subset?
+\item What is the labeling process and who labels the data?
+\item Are labels defined consistently across contexts and time?
+\item Are there known incentives that could distort labels?
+\item What is the base rate by group?
+\item Are any groups under-represented or missing?
+\item Are sensitive attributes collected with informed consent?
+\item What access controls protect sensitive data?
+\item How is data cleaned, imputed, or filtered?
+\item Are there known proxy variables in the feature set?
+\item What data sources are used and are they auditable?
+\item What time period does the data cover?
+\item Are there known distribution shifts over time?
+\item What data governance policies apply?
+\item How is data retention handled?
+\item Is the dataset versioned and reproducible?
+\item Are there external validation datasets?
+\item Are there mechanisms to correct label errors?
+\end{itemize}
+
+\subsection*{Modeling and evaluation}
+\begin{itemize}[leftmargin=*]
+\item What model family and hyperparameters are used?
+\item How are train/test splits performed and stratified?
+\item What baseline models are compared?
+\item What performance metrics are reported?
+\item What fairness metrics are reported and why?
+\item Are metrics reported across thresholds?
+\item Is calibration evaluated by group?
+\item Are confidence intervals or uncertainty estimates reported?
+\item How are small subgroup metrics handled?
+\item Are stress tests performed for measurement or label bias?
+\item Is there evidence of overfitting or leakage?
+\item Are post-processing policies evaluated?
+\item What decision thresholds are chosen and why?
+\item Are alternative thresholds documented?
+\item Are results reproducible with fixed seeds?
+\item Is the model robust to distribution shift?
+\item Are error trade-offs documented and approved?
+\item Are auditing scripts version-controlled?
+\item Are fairness constraints encoded as explicit policy?
+\item Is there a plan to revisit metrics after deployment?
+\end{itemize}
+
+\subsection*{Deployment and monitoring}
+\begin{itemize}[leftmargin=*]
+\item Who deploys the model and who maintains it?
+\item What human oversight is required before decisions?
+\item What explanation or transparency is provided to users?
+\item What recourse process is available and documented?
+\item How is drift detected and reported?
+\item What triggers a re-audit or rollback?
+\item How are incidents logged and investigated?
+\item Are there periodic fairness reviews?
+\item How are updates communicated to stakeholders?
+\item Are there limits on automation or decision scope?
+\item How are decisions recorded for auditability?
+\item Is there a fallback policy if the model fails?
+\item Are model outputs used downstream or cascaded?
+\item Are there safeguards against gaming or manipulation?
+\item What training is provided to human decision-makers?
+\item How is accountability assigned for harms?
+\item Are changes in policy reflected in model updates?
+\item Is monitoring aligned with legal requirements?
+\item Are affected communities consulted after deployment?
+\item Is the system periodically reviewed for decommissioning?
+\end{itemize}
+
+\subsection*{Governance and accountability}
+\begin{itemize}[leftmargin=*]
+\item Who owns the system and who is accountable?
+\item What governance body reviews fairness trade-offs?
+\item Are audit results publicly disclosed?
+\item How are conflicts of interest managed?
+\item Are vendors required to provide documentation?
+\item What regulatory reporting is required?
+\item Are independent audits commissioned?
+\item How are stakeholder complaints handled?
+\item What legal counsel reviews the system?
+\item Are ethics reviews conducted and documented?
+\end{itemize}
+
+\section{Comprehensive data documentation questionnaire}
+
+\begin{itemize}[leftmargin=*]
+\item What is the dataset name, version, and owner?
+\item What is the dataset license and permitted use?
+\item What is the unit of observation?
+\item What are all included fields and their definitions?
+\item What data sources are combined?
+\item How are duplicate or conflicting records resolved?
+\item Are there known errors or anomalies?
+\item How are missing values handled?
+\item Are any variables derived or engineered?
+\item Are protected attributes directly present or inferred?
+\item Are there proxy variables for protected attributes?
+\item What is the time coverage and update cadence?
+\item Are any groups excluded or under-sampled?
+\item What sampling or filtering steps were applied?
+\item How is data quality assessed?
+\item Are data validation rules documented?
+\item Is the dataset stable across versions?
+\item How are corrections communicated to downstream users?
+\item Are data access logs maintained?
+\item What retention and deletion policies apply?
+\item Are consent and privacy requirements satisfied?
+\item Are any records synthetic or simulated?
+\item Are there known measurement biases?
+\item Are label definitions consistent across sources?
+\item Are labels outcome-based, judgment-based, or proxy-based?
+\end{itemize}
+
+\section{Comprehensive model evaluation report template}
+
+\begin{itemize}[leftmargin=*]
+\item Summary of model purpose and decision context
+\item Dataset description and preprocessing steps
+\item Train/test split and validation strategy
+\item Overall performance metrics with confidence intervals
+\item Group performance metrics and parity gaps
+\item Calibration by group and overall calibration
+\item Threshold sweep results with trade-off curves
+\item Robustness checks and stress tests
+\item Error analysis with representative examples
+\item Fairness constraint justification and policy rationale
+\item Known limitations and failure modes
+\item Recommended monitoring metrics and cadence
+\item Responsible use guidelines and out-of-scope warnings
+\end{itemize}
+
+\section{Comprehensive deployment monitoring plan}
+
+\begin{itemize}[leftmargin=*]
+\item Define monitoring metrics for performance and fairness
+\item Set baseline thresholds for drift alerts
+\item Track distribution shifts in key features
+\item Monitor changes in base rates by group
+\item Log decision outcomes and recourse usage
+\item Implement periodic re-audits on recent data
+\item Review error cases and stakeholder complaints
+\item Maintain incident response and rollback procedures
+\item Document all model updates and policy changes
+\item Conduct annual governance reviews
+\end{itemize}
+
 \balance
+
 \begin{thebibliography}{99}
 
 \bibitem{fairmlbook}
