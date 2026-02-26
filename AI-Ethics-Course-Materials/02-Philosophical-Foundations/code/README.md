@@ -32,3 +32,65 @@ python3 scripts/extract_notebook_outputs.py
 ```
 
 No notebook execution is required for this step.
+
+## Notebook outlines
+
+### `notebooks/AI_Ethics_Assignment_PartII_Alignment_solution.ipynb`
+Sections:
+- `AI Ethics - Normative Ethics as Decision Architectures & The Alignment Problem (Assignment Notebook)`
+- `Submission checklist`
+- `Part A - Setup`
+- `Part B - The Toy World: `MoralGrid``
+- `Part C - Reward Models (Normative Translations)`
+- `Part D - Core Algorithm: Tabular Q-learning`
+- `Part E - Experiment 1: Consequentialist optimization vs Proxy optimization`
+- `Written answers (E1)`
+- `Part F - Experiment 2: Deontology as constraints (shielding)`
+- `Written answers (F)`
+- `Part G - Virtue ethics as learning stable dispositions (imitation)`
+- `Distribution shift test`
+- `Written answers (G)`
+- `Part H - Moral uncertainty: hedging across normative models`
+- `Written answers (H)`
+- `Part I - Value pluralism as multi-objective optimization`
+- `Written answers (I)`
+- `Part J - Alignment concepts: outer vs inner (goal misgeneralization toy)`
+- `Setup`
+- `Written answers (J)`
+- `Part K - Corrigibility / Off-switch incentives (toy)`
+- `Written answers (K)`
+- `Part L - Applied mini-cases (short essays)`
+- `Essay 1`
+- `Essay 2`
+- `Part M - Final reflection (required)`
+- `Grading rubric (suggested)`
+
+### `notebooks/AI_Ethics_Assignment_PartII_Alignment_student.ipynb`
+Sections:
+- `AI Ethics - Normative Ethics as Decision Architectures & The Alignment Problem (Assignment Notebook)`
+- `Submission checklist`
+- `Part A - Setup`
+- `Part B - The Toy World: `MoralGrid``
+- `Part C - Reward Models (Normative Translations)`
+- `Part D - Core Algorithm: Tabular Q-learning`
+- `Part E - Experiment 1: Consequentialist optimization vs Proxy optimization`
+- `Written answers (E1)`
+- `Part F - Experiment 2: Deontology as constraints (shielding)`
+- `Written answers (F)`
+- `Part G - Virtue ethics as learning stable dispositions (imitation)`
+- `Distribution shift test`
+- `Written answers (G)`
+- `Part H - Moral uncertainty: hedging across normative models`
+- `Written answers (H)`
+- `Part I - Value pluralism as multi-objective optimization`
+- `Written answers (I)`
+- `Part J - Alignment concepts: outer vs inner (goal misgeneralization toy)`
+- `Setup`
+- `Written answers (J)`
+- `Part K - Corrigibility / Off-switch incentives (toy)`
+- `Written answers (K)`
+- `Part L - Applied mini-cases (short essays)`
+- `Essay 1`
+- `Essay 2`
+- `Part M - Final reflection (required)`
+- `Grading rubric (suggested)`
