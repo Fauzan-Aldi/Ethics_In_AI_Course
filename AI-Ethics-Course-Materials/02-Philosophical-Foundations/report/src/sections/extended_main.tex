@@ -1,0 +1,98 @@
+\section{Alignment Taxonomy and Failure Modes}
+Alignment failures can be understood as mismatches between intended values and system behavior. We distinguish failures of specification (the objective is wrong), optimization (the agent over-optimizes a proxy), and generalization (the objective behaves poorly out of distribution). This section summarizes a practical taxonomy for analyzing alignment risks and links each category to mitigation strategies.
+
+\subsection{Outer vs. inner alignment}
+Outer alignment concerns the objective we specify. If the reward or constraints fail to encode the intended normative standard, even a perfectly optimized policy can be misaligned. Inner alignment concerns the goals learned by a model during optimization. A system can be outer-aligned yet learn internal objectives that diverge from the intended reward, especially when optimization occurs over complex function classes. In practice, the two failures can compound: a misspecified reward can incentivize a representation that further distorts internal goals.
+
+\subsection{Goodhart's Law and proxy collapse}
+Goodhart's Law explains why proxy measures break under optimization. When a measure becomes a target, it ceases to be a good measure. In the MoralGrid setting, coins are correlated with welfare only in limited regimes. As the proxy is optimized, the correlation collapses and the policy sacrifices rescues for measurable reward. This pattern generalizes to real systems where metrics (clicks, dwell time, cost) substitute for complex values (truthfulness, wellbeing, fairness). A robust evaluation must therefore include non-proxy indicators, qualitative audits, and stress tests.
+
+\subsection{Reward hacking and specification gaming}
+Reward hacking occurs when the agent exploits unintended loopholes in the reward. Specification gaming is the broader phenomenon of optimizing the letter rather than the spirit of a specification. These failures are often emergent: a reward function that appears well behaved in training can be exploited once the policy becomes more capable. In the report, the proxy objective yields extreme behaviors because the agent discovers trajectories that maximize coins while ignoring rescues and hazards.
+
+\subsection{Distribution shift and robustness}
+Policies trained in a fixed environment can fail when the environment changes. The behavior cloning policy performs well in training but degrades under shifted dynamics. In real deployments, shift can occur due to seasonal effects, adversarial behavior, changes in population, or policy feedback loops. Robustness requires explicit evaluation under counterfactual conditions, adversarial testing, and continual monitoring for drift.
+
+\subsection{Interpretability and transparency}
+Interpretability aims to open the black box of model behavior by identifying decision features, causal pathways, or rationales. Transparency is a broader governance aim that includes documentation, disclosure, and auditability. In alignment settings, interpretability can reveal proxy reliance, spuriously correlated features, or internal objectives. However, interpretability is not a complete solution: an interpretable model can still pursue a harmful objective if the objective itself is wrong.
+
+\subsection{Misuse and dual-use}
+Even an aligned system can be misused. Safety analyses therefore consider not just model behavior but the threat model of deployment: access controls, monitoring, and policy enforcement are required to mitigate misuse. This is especially relevant for capabilities that can be repurposed for harm (e.g., surveillance, manipulation, or cyber operations).
+
+\section{Design Patterns for Alignment}
+This section organizes common technical and procedural patterns that help reduce alignment failures. Each pattern addresses a distinct failure mode and can be combined in hybrid system designs.
+
+\subsection{Reward modeling and preference learning}
+When a scalar reward is too crude to encode values, one can learn reward models from human preferences or demonstrations. Preference learning replaces direct reward engineering with pairwise comparisons or rankings, allowing humans to express nuanced trade-offs. However, reward models are themselves approximations and can become new proxies. Good practice includes regularization, uncertainty estimation, and periodic re-elicitation of preferences.
+
+\subsection{Constraints, shielding, and safe exploration}
+Constraint-based approaches explicitly prohibit unsafe actions or states. In MoralGrid, shielding blocks transitions into hazards. In larger systems, constraints can be enforced via runtime monitors, safety filters, or constrained policy optimization. A key challenge is completeness: constraints must be carefully designed to cover the relevant risk space without overly constraining desirable behavior.
+
+\subsection{Uncertainty-aware optimization}
+Uncertainty arises from limited data, model misspecification, and environmental variability. Risk-sensitive objectives (e.g., CVaR) can reduce catastrophic outcomes by prioritizing worst-case performance. Distributional RL and Bayesian methods allow the system to reason about uncertainty explicitly rather than collapsing it into a single expected value.
+
+\subsection{Human oversight and corrigibility}
+Corrigibility ensures that systems remain receptive to human intervention. Oversight mechanisms include off-switch policies, approval gates, and human-in-the-loop review. In practice, corrigibility requires both technical design (incentives to allow interruption) and institutional design (clear authority, escalation pathways, and logging).
+
+\subsection{Monitoring, auditing, and red-teaming}
+Alignment is not a one-time design choice but a continuous process. Monitoring detects drift and anomalies after deployment. Auditing provides evidence about model behavior across subpopulations and edge cases. Red-teaming identifies adversarial vulnerabilities. Together, these practices help catch failures that are not apparent during development.
+
+\subsection{Documentation and accountability}
+Documentation formats such as model cards and datasheets enable accountability by making assumptions, limitations, and intended use explicit. Clear documentation supports governance, compliance, and public trust, and can reduce deployment risks by clarifying where models should not be used.
+
+\section{Measurement, Evaluation, and Auditing}
+Alignment requires evaluation procedures that go beyond raw reward. This section summarizes key metrics and illustrates how they support normative assessment.
+
+\subsection{Calibration and reliability}
+For probabilistic predictions, calibration measures whether predicted probabilities match empirical frequencies. The Brier score is
+\[
+\mathrm{BS} = \frac{1}{N}\sum_{i=1}^{N} (p_i - y_i)^2,
+\]
+where $p_i$ is the predicted probability and $y_i\in\{0,1\}$ is the outcome. The Expected Calibration Error (ECE) partitions predictions into bins $B_m$:
+\[
+\mathrm{ECE} = \sum_{m} \frac{|B_m|}{N} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|.
+\]
+Calibration is critical when decisions rely on risk thresholds.
+
+\subsection{Fairness metrics}
+Common group fairness metrics include demographic parity and equal opportunity. Let $\hat{Y}$ be a decision and $A$ a sensitive attribute. Demographic parity requires $P(\hat{Y}=1\mid A=a)$ to be equal across groups, while equal opportunity requires equal true positive rates across groups. These metrics formalize fairness goals but can conflict; selecting a metric is a normative choice.
+
+\subsection{Risk-sensitive metrics}
+Expected value can obscure tail risk. A risk-sensitive alternative is Conditional Value at Risk (CVaR):
+\[
+\mathrm{CVaR}_\alpha(Z) = \mathbb{E}[Z \mid Z \leq \mathrm{VaR}_\alpha(Z)].
+\]
+CVaR focuses on worst-case outcomes and is often more aligned with safety-critical domains.
+
+\subsection{Audit design}
+Audits should include (i) representative test suites, (ii) stress tests for distribution shift, (iii) subgroup analysis for fairness, and (iv) qualitative inspections for harmful behavior. Audit results should be reproducible and documented.
+
+\section{Extended Case Studies}
+The following case studies illustrate how normative theories and alignment risks manifest in real applications. These are illustrative analyses rather than empirical claims.
+
+\subsection{Autonomous vehicles}
+In autonomous driving, a consequentialist objective might minimize expected collisions and travel time, while a deontological constraint might forbid sacrificing a passenger for aggregate welfare. A virtue-ethics framing emphasizes safe, cautious driving practices. Alignment risks include proxy reliance on sensor confidence, distribution shift (weather, rare events), and conflicting stakeholder preferences (passenger vs. pedestrian safety). Governance choices determine which values are prioritized.
+
+\subsection{Healthcare triage}
+Triage systems must allocate scarce resources under uncertainty. Consequentialist approaches optimize expected health outcomes, deontological constraints enforce non-discrimination, and virtue ethics emphasizes care and professional judgment. Risks include proxy metrics (cost or length of stay) substituting for patient welfare, and feedback loops that reinforce inequities. Transparent auditing and stakeholder review are essential.
+
+\subsection{Content moderation}
+Content moderation systems balance harm reduction, free expression, and platform integrity. A proxy objective (engagement) can conflict with welfare and public discourse. Deontological rules may prohibit certain categories of speech, while virtue ethics might prioritize contextual judgment. Alignment challenges include adversarial manipulation, ambiguous policy boundaries, and cross-cultural norms.
+
+\subsection{Hiring and credit scoring}
+Decision systems in hiring and credit scoring raise fairness and accountability concerns. Consequentialist objectives might maximize predictive accuracy or profit, while deontological constraints protect against discrimination. Virtue ethics emphasizes fairness, respect, and contextual assessment. Proxy variables can encode historical bias, and evaluation must account for disparate impact and transparency.
+
+\section{Policy and Governance Considerations}
+Alignment is socio-technical: governance choices shape which objectives are chosen, who is accountable, and how harms are addressed.
+
+\subsection{Stakeholder engagement}
+Systems affect multiple stakeholders with conflicting values. Participatory design and stakeholder consultation help surface value conflicts and improve legitimacy. Formal aggregation mechanisms (e.g., weighted objectives) should be transparent and contestable.
+
+\subsection{Accountability and recourse}
+Accountability requires clear assignment of responsibility across developers, deployers, and regulators. Recourse mechanisms allow affected individuals to contest or correct decisions. These processes should be documented and accessible.
+
+\subsection{Deployment monitoring}
+Post-deployment monitoring should track performance, drift, and incidents. Logging and incident response procedures are essential for accountability. Monitoring must include qualitative feedback, not just quantitative metrics.
+
+\subsection{Regulatory alignment}
+Regulations increasingly require impact assessments, transparency reports, and risk management. Aligning technical practices with legal requirements reduces deployment risk and improves trust.

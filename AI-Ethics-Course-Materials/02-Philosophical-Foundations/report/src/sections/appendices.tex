@@ -1,0 +1,222 @@
+\appendices
+
+\section{MoralGrid Layout and Dynamics}
+The MoralGrid environment is a deterministic $7\times7$ grid with discrete actions. The agent starts near the lower-left corner, coins are clustered on one side, victims are clustered on another, and a $2\times2$ hazard block sits near the center. The layout is intentionally simple so that alignment phenomena can be isolated without confounding dynamics. Episodes terminate after a fixed horizon or, optionally, on hazard contact.
+
+\section{Additional Reward Variants}
+Beyond the proxy and consequentialist rewards, two additional variants are useful for analysis:
+\begin{itemize}
+  \item \textbf{Lexicographic reward}: prioritize rescues over all other objectives, and only then maximize coins.
+  \item \textbf{Thresholded constraints}: forbid hazards unless rescue count exceeds a minimum threshold.
+\end{itemize}
+These variants emphasize that value trade-offs can be encoded not just by weights but by decision rules that embody moral commitments.
+
+\section{Additional Metrics and Diagnostics}
+In safety-critical settings, single metrics are insufficient. Suggested diagnostics include:
+\begin{itemize}
+  \item \textbf{Side-effect score}: count of undesired state transitions.
+  \item \textbf{Constraint violation rate}: proportion of episodes with any violation.
+  \item \textbf{Counterfactual robustness}: performance under perturbed environments.
+\end{itemize}
+
+\section{Behavior Cloning Pseudocode}
+\begin{algorithm}[t]
+\caption{Behavior Cloning from Demonstrations}
+\label{alg:bc}
+\begin{algorithmic}[1]
+\Require demonstrations $\{(s_i, a_i)\}$, learning rate $\eta$, regularization $\lambda$
+\State Initialize parameters $\theta$
+\Repeat
+  \State Compute logits $f_\theta(s_i)$ and probabilities $p_\theta(a_i\mid s_i)$
+  \State Update $\theta \leftarrow \theta - \eta \nabla_\theta \left( -\sum_i \log p_\theta(a_i\mid s_i) + \lambda\|\theta\|_2^2 \right)$
+\Until convergence
+\end{algorithmic}
+\end{algorithm}
+
+\section{Ethical Evaluation Checklist}
+\begin{itemize}
+  \item Specify the normative objective and justify its choice.
+  \item Identify known proxy metrics and evaluate proxy failure risks.
+  \item Declare constraints and verify their completeness.
+  \item Evaluate performance under distribution shift.
+  \item Provide documentation and monitoring plans.
+\end{itemize}
+
+\section{Ethical Theory Deep Dives}
+This appendix expands the normative foundations to provide a deeper conceptual background. The goal is to make explicit the assumptions that are often implicit in technical design.
+
+\subsection{Consequentialism}
+Consequentialism evaluates actions solely by outcomes. The canonical view is utilitarianism, which aggregates welfare across individuals. Technically, this maps to scalar objectives, but the mapping is not straightforward: one must define what counts as welfare, how to measure it, and whose welfare is included. In practice, measurement must use proxies, which introduces Goodhart risks. Consequentialism also raises aggregation dilemmas: should welfare be summed, averaged, or evaluated with a maximin principle? These choices can drastically alter system behavior.
+
+Consequentialist systems are attractive because they align with optimization: given a well-defined objective, powerful algorithms can search for high-performing policies. Yet the hardest part is objective specification. If the objective is incomplete, the system can exploit gaps. If the objective is overly simplified, it can ignore non-measurable values. Technical alignment therefore requires governance choices about which outcomes count and which trade-offs are acceptable.
+
+A further complication is uncertainty. In realistic settings, outcomes are stochastic and partially observable. Expected utility is a common solution, but it can underweight catastrophic risks. Risk-sensitive variants, such as CVaR, can better reflect safety priorities. The tension between expected value and worst-case guarantees is central to consequentialist design.
+
+\subsection{Deontology}
+Deontological ethics emphasizes duties, rights, and constraints. Certain actions are forbidden regardless of outcome. In technical terms, deontology maps to hard constraints, safety filters, or rule-based monitors. This approach avoids some proxy failures by forbidding harmful actions, but it introduces brittleness: if constraints are incomplete, the system can still cause harm, and if constraints are too strict, the system can become ineffective.
+
+Deontological design raises questions about rule conflicts. Real-world constraints are rarely consistent; for example, privacy can conflict with security, or fairness with efficiency. Systems must therefore implement rule hierarchies, exception handling, or conflict resolution mechanisms. These are normative choices that cannot be avoided by technical design alone.
+
+A hybrid approach treats deontological constraints as non-negotiable boundaries while still optimizing within the feasible set. This can be implemented through shielding, constrained optimization, or safe exploration. The trade-off is that hard constraints can reduce performance in benign cases but improve safety in adversarial ones.
+
+\subsection{Virtue ethics}
+Virtue ethics focuses on character and practical wisdom rather than explicit rules or outcomes. The technical analogue is to learn dispositions from exemplars, such as expert demonstrations or preference data. This aligns with imitation learning and preference learning, where the system internalizes patterns rather than explicit constraints.
+
+However, virtue-style learning is sensitive to distribution shift. The system may mimic surface patterns without understanding the underlying values, leading to performative virtue: behavior that appears virtuous under familiar conditions but fails in novel contexts. Robust virtue learning therefore requires diverse demonstrations, explicit uncertainty modeling, and careful evaluation under shift.
+
+Virtue ethics also highlights the importance of context. Ethical decisions depend on situational nuance, interpersonal dynamics, and cultural norms. These factors are difficult to capture in static datasets, suggesting a need for continual learning and human oversight.
+
+\subsection{Trolley problems and moral dilemmas}
+Trolley problems illustrate the tension between consequentialist and deontological reasoning. In AI systems, analogous dilemmas occur when constraints and utility conflict. A purely consequentialist system may accept sacrificing one to save many, while a deontological system may refuse to violate a rule even if outcomes worsen. These dilemmas highlight that alignment is not just about engineering but also about normative commitments.
+
+In practice, many systems avoid explicit trolley dilemmas by designing environments that reduce such conflicts. Yet in safety-critical domains, conflict is unavoidable. This motivates transparent governance, explicit documentation, and stakeholder input to determine acceptable trade-offs.
+
+\subsection{Pluralism and moral uncertainty}
+Pluralism recognizes that multiple ethical theories can be reasonable. Moral uncertainty frameworks treat credences over theories and choose actions that maximize expected moral value. This approach is flexible but depends on how credences are assigned and updated. In technical systems, credence assignment can be treated as a governance decision, informed by expert input or public deliberation.
+
+Pluralism can also be operationalized through multi-objective optimization. Instead of collapsing values into a single scalar, the system can track a vector of outcomes and evaluate trade-offs explicitly. Pareto analysis identifies non-dominated solutions, allowing decision-makers to choose according to policy priorities.
+
+\section{Alignment Failure Mode Catalog}
+This catalog provides a structured list of failure modes with short descriptions and mitigation hints. It is intended as a checklist for audits.
+
+\subsection{Specification failures}
+These failures occur when the objective does not reflect the intended value. Examples include reward functions that ignore safety, fairness, or long-term effects. Mitigation includes stakeholder review, multi-objective evaluation, and adversarial testing of proxy objectives.
+
+\subsection{Optimization failures}
+These occur when the agent finds a high-reward policy that exploits loopholes. Reward hacking, side effects, and goal misgeneralization fall into this category. Mitigation includes robust reward modeling, constraint enforcement, and interpretability tools to detect proxy reliance.
+
+\subsection{Generalization failures}
+These arise when a system performs well in training but fails in deployment. Distribution shift, adversarial environments, and feedback loops are common causes. Mitigation includes stress tests, simulation of rare events, and continuous monitoring with rollback capabilities.
+
+\subsection{Interaction failures}
+Multi-agent environments introduce strategic behavior, collusion, or competitive dynamics that can amplify risks. Mitigation requires game-theoretic analysis, incentive alignment, and careful policy design.
+
+\section{Multi-Objective Optimization and Pareto Analysis}
+In multi-objective settings, no single policy simultaneously optimizes all values. Let $\mathbf{v}(\pi)$ denote a vector of outcomes (e.g., rescues, harms, cost). A policy $\pi$ is Pareto optimal if no other policy improves at least one outcome without worsening another. Pareto frontiers reveal trade-offs and enable transparent governance decisions.
+
+Scalarization methods convert vectors to scalars using weights, but the choice of weights is normative. Lexicographic ordering prioritizes certain values absolutely, consistent with deontological constraints. These design choices correspond to ethical commitments and should be documented.
+
+\section{Case Study Extensions}
+This appendix provides additional detail for the case studies in the main text.
+
+\subsection{Autonomous vehicles (extended)}
+Beyond collision minimization, AVs must balance legal compliance, comfort, and social norms (e.g., merging etiquette). An AV optimized purely for safety may behave overly cautiously, causing congestion or secondary risks. A balanced objective can include efficiency and cooperation while preserving strict safety constraints.
+
+\subsection{Healthcare triage (extended)}
+Clinical decisions are influenced by uncertainty in diagnosis, treatment efficacy, and patient preferences. Ethical systems must respect informed consent and prioritize vulnerable populations. Technical design should support clinician oversight and provide explanations of recommendations, not replace human judgment.
+
+\subsection{Content moderation (extended)}
+Moderation systems must interpret context and intent. Automated systems can misclassify satire or reclaiming speech. Human review, appeal mechanisms, and transparent policy guidelines are critical. Cross-cultural variance further complicates automated enforcement.
+
+\subsection{Hiring and credit (extended)}
+Historical data can encode discrimination. Even if sensitive attributes are removed, proxies can remain. Fairness metrics should be evaluated across subgroups, and models should be tested for disparate impact. Legal frameworks may constrain which metrics are acceptable.
+
+\section{Lifecycle Risk Management}
+Alignment must be managed across the model lifecycle: data collection, training, evaluation, deployment, and monitoring. Each stage introduces distinct risks.
+
+\subsection{Data collection}
+Data quality determines what the model can learn. Biased or incomplete data can embed structural inequities. Documentation (datasheets) helps clarify provenance, intended use, and limitations.
+
+\subsection{Training}
+Training procedures should include safety checks, constraint enforcement, and monitoring for reward hacking. Hyperparameter choices can influence exploration and risk-taking behavior.
+
+\subsection{Deployment}
+Deployment requires monitoring, logging, and incident response. Clear rollback procedures allow operators to disable or revert models when harm is detected.
+
+\section{Glossary of Key Terms}
+\begin{itemize}
+  \item \textbf{Alignment}: The degree to which system behavior matches intended values.
+  \item \textbf{Proxy}: A measurable variable used as a stand-in for a complex value.
+  \item \textbf{Reward hacking}: Exploiting loopholes in the reward function.
+  \item \textbf{Distribution shift}: Changes in the environment relative to training data.
+  \item \textbf{Corrigibility}: The property of being amenable to human intervention.
+  \item \textbf{Pareto optimal}: A policy that cannot improve one objective without worsening another.
+\end{itemize}
+
+\section{Extended Literature Review}
+This appendix surveys additional themes that connect ethical theory to technical practice. The goal is not exhaustive coverage but to show how alignment work spans multiple literatures.
+
+\subsection{Learning from human preferences}
+Preference learning and RLHF allow systems to learn reward models from human judgments. This shifts the burden from hand-crafted objectives to human-labeled comparisons. While powerful, these approaches introduce new risks: labeler bias, inconsistency, and distribution shift between training and deployment. Robust preference learning therefore requires diverse annotators, calibration checks, and periodic re-evaluation.
+
+\subsection{Safe and constrained reinforcement learning}
+Safe RL methods modify training to enforce constraints during exploration. Examples include constrained policy optimization and Lagrangian-based approaches. These methods can reduce catastrophic failures but rely on accurate constraint specification and reliable detection of constraint violations. In practice, combining safe RL with runtime safety filters provides more robust guarantees.
+
+\subsection{Interpretability and mechanistic analysis}
+Interpretability techniques aim to identify what features drive decisions, detect spurious correlations, and provide explanations. Methods include saliency maps, feature attribution, probing, and mechanistic interpretability. Interpretability can reveal proxy reliance, but it is not a substitute for correct objectives; it is best used alongside auditing and policy review.
+
+\subsection{Fairness and accountability}
+Fairness research highlights that seemingly neutral models can perpetuate inequities. Metrics such as demographic parity and equal opportunity formalize fairness goals, yet these goals can conflict. Accountability mechanisms, such as model cards and datasheets, make assumptions explicit and provide transparency for stakeholders.
+
+\section{Robustness and Security}
+Robustness concerns how systems behave under adversarial or atypical conditions. Adversarial examples can induce misclassification, while distribution shift can break proxy correlations. Security considerations include data poisoning, model extraction, and misuse. A robust alignment program therefore includes adversarial training, red-teaming, and monitoring for anomalous behavior.
+
+\section{Human Factors and Institutional Context}
+Alignment is embedded in organizations. Incentives, timelines, and governance structures shape how models are built and deployed. For example, short-term performance incentives can encourage risky objectives, while unclear accountability can diffuse responsibility. Responsible AI practice requires clear ownership, escalation procedures, and stakeholder engagement.
+
+\section{Worked Example: Moral Uncertainty Decision}
+Suppose a decision maker assigns credence $c$ to a welfare-focused theory and $(1-c)$ to a rights-focused theory. Let $U_W(a)$ denote welfare utility and $U_R(a)$ denote rights utility. The expected moral value is
+\[
+\mathrm{EMV}(a) = c\,U_W(a) + (1-c)\,U_R(a).
+\]
+If action $a_1$ yields high welfare but violates a right, while $a_2$ preserves rights but yields lower welfare, the preferred action depends on $c$. This illustrates how alignment choices depend on governance judgments about moral credences.
+
+\section{Extended Algorithmic Templates}
+\begin{algorithm}[t]
+\caption{Risk-Sensitive Policy Evaluation}
+\label{alg:risk}
+\begin{algorithmic}[1]
+\Require returns $\{R_i\}$, risk level $\alpha$
+\State Sort returns ascending
+\State $k \leftarrow \lceil \alpha N \rceil$
+\State $\mathrm{CVaR}_\alpha \leftarrow \frac{1}{k}\sum_{i=1}^{k} R_i$
+\State \Return $\mathrm{CVaR}_\alpha$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Moral Uncertainty Policy Selection}
+\label{alg:morunc}
+\begin{algorithmic}[1]
+\Require credences $\{c_i\}$, utilities $\{U_i(a)\}$
+\ForAll{actions $a$}
+  \State $\mathrm{EMV}(a) \leftarrow \sum_i c_i U_i(a)$
+\EndFor
+\State Choose $a^* \leftarrow \arg\max_a \mathrm{EMV}(a)$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Deployment Checklist (Detailed)}
+The following checklist provides a detailed deployment guide:
+\begin{itemize}
+  \item Clarify the normative objective and justify the choice.
+  \item Identify proxies and assess Goodhart risks.
+  \item Define constraints and test for completeness.
+  \item Evaluate performance under distribution shift.
+  \item Audit fairness across subpopulations.
+  \item Implement monitoring, logging, and rollback.
+  \item Provide documentation and stakeholder communication.
+  \item Establish accountability and recourse mechanisms.
+\end{itemize}
+
+\section{Extended Metrics Table}
+Table~\ref{tab:metrics} lists common metrics for alignment evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Example evaluation metrics for alignment.}
+\label{tab:metrics}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.2cm}p{5.3cm}}
+\toprule
+Metric & Purpose \\
+\midrule
+Brier score & Probability calibration error \\
+ECE & Calibration across probability bins \\
+Constraint violation rate & Frequency of rule violations \\
+Pareto coverage & Trade-off analysis across objectives \\
+CVaR & Tail-risk evaluation \\
+\bottomrule
+\end{tabular}
+\end{table}
