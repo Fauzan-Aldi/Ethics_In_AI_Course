@@ -37,6 +37,8 @@ geopolitical dynamics (including ``AI colonialism'' and supply-chain choke point
 footprint of training and deploying large models.
 It compares common modeling approaches (task-exposure methods and computable general equilibrium
 models), summarizes emerging empirical evidence, and outlines policy options with explicit trade-offs.
+It also provides an evidence-quality rubric, a scenario stress-test framework, and a phased implementation
+roadmap connected to reproducible repository artifacts.
 \end{abstract}
 
 % ============================================================
@@ -536,6 +538,151 @@ Ecology & Energy/carbon/water per training run and per inference; total data-cen
 \end{table}
 
 % ============================================================
+\section{Methodology and Evidence Quality}
+% ============================================================
+\subsection{Analytical approach}
+The report synthesizes findings across economic modeling papers, policy reports, institutional analyses,
+and market-structure evidence. Because these sources differ in method and purpose, conclusions are treated
+as \emph{bounded inferences} rather than universal truths. Each claim is interpreted through three filters:
+\begin{enumerate}
+\item \textbf{Identification strength:} whether causality is estimated, calibrated, or assumed.
+\item \textbf{Scope and transferability:} whether evidence is local (firm/country) or generalizable.
+\item \textbf{Temporal durability:} whether the finding is robust to rapid capability and market change.
+\end{enumerate}
+
+\subsection{Evidence-quality rubric}
+Table~\ref{tab:evidence_rubric} defines the evidence classes used to avoid mixing headline forecasts with
+directly observed outcomes.
+
+\begin{table}[t]
+\centering
+\caption{Evidence-quality rubric used in this report.}
+\label{tab:evidence_rubric}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.8cm} p{2.5cm} p{4.0cm}}
+\toprule
+\textbf{Tier} & \textbf{Typical source} & \textbf{Interpretation rule} \\
+\midrule
+A & Peer-reviewed empirical studies with identification strategy & Strongest basis for directional claims; still context-limited. \\
+\addlinespace
+B & Structural/calibrated models (CGE, macro simulation) & Treat as scenario envelopes; highly assumption-sensitive. \\
+\addlinespace
+C & Institutional policy reports and dashboards & Useful for current-state tracking and implementation constraints. \\
+\addlinespace
+D & Industry notes, think-tank essays, commentary & Hypothesis-generating; not sufficient alone for policy commitment. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How uncertainty is handled}
+Uncertainty is explicit in this report: when sources disagree, we report ranges; when evidence is thin, we
+state the open question; and when policy trade-offs are first-order (e.g., speed vs fairness), we recommend
+robust actions that perform acceptably across multiple futures rather than narrowly optimized bets.
+
+% ============================================================
+\section{Scenario Stress Test and Policy Robustness}
+% ============================================================
+\subsection{Core uncertainty dimensions}
+Four uncertainty dimensions dominate policy outcomes:
+\begin{itemize}
+\item \textbf{Diffusion speed:} pilot-to-production conversion and firm-wide adoption depth.
+\item \textbf{Pass-through pattern:} whether gains flow to prices/wages or remain concentrated in rents.
+\item \textbf{Labor adjustment elasticity:} pace of reskilling, mobility, and new-task creation.
+\item \textbf{Energy trajectory:} grid carbon intensity, data-center efficiency, and utilization growth.
+\end{itemize}
+
+\subsection{Scenario matrix}
+Table~\ref{tab:scenario_matrix} summarizes a compact stress-test matrix used to evaluate policy robustness.
+
+\begin{table*}[t]
+\centering
+\caption{Stylized scenario stress-test matrix for AI at scale (illustrative).}
+\label{tab:scenario_matrix}
+\begin{tabular}{p{2.2cm} p{3.2cm} p{3.3cm} p{3.1cm} p{3.0cm}}
+\toprule
+\textbf{Scenario} & \textbf{Adoption and productivity} & \textbf{Labor and distribution} & \textbf{Compute structure} & \textbf{Ecology profile} \\
+\midrule
+Broad-based transition & Moderate-fast diffusion; strong complementary investment; productivity gains diffuse across sectors & Net reallocation with manageable displacement; wage pressure limited by upskilling & Concentration persists but interoperability and public compute reduce lock-in risk & Energy demand rises but partly offset by clean-power siting and efficiency standards \\
+\addlinespace
+Concentrated acceleration & Very fast frontier adoption concentrated in incumbents and high-margin sectors & Entry-level contraction and weaker labor share; wealth concentration rises & High switching costs and stack-level bottlenecks strengthen market power & Rebound effects dominate efficiency gains; emissions and water stress rise sharply \\
+\addlinespace
+Fragmented slowdown & Uneven diffusion due to regulation, skills bottlenecks, and financing gaps & Limited displacement but weaker aggregate productivity; regional divergence deepens & Geopolitical frictions and export controls increase fragmentation and costs & Slower capacity expansion reduces near-term load growth but delays clean infrastructure upgrades \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Robust policy set across scenarios}
+Across all scenarios, five policy components remain robust:
+\begin{enumerate}
+\item \textbf{Transition capacity:} large-scale worker transition systems (skills + matching + income smoothing).
+\item \textbf{Market contestability:} interoperability mandates, procurement diversity, and anti-lock-in enforcement.
+\item \textbf{Transparent reporting:} energy/carbon/water disclosure for major training and deployment programs.
+\item \textbf{Public-interest compute:} reserved access for research, civic services, and SMEs.
+\item \textbf{Cross-border coordination:} practical minimum standards for supply-chain security and labor protections.
+\end{enumerate}
+
+% ============================================================
+\section{Implementation Roadmap (2026--2030)}
+% ============================================================
+\subsection{Phased execution plan}
+Table~\ref{tab:implementation_plan} converts the policy menu into a time-bound implementation sequence.
+
+\begin{table*}[t]
+\centering
+\caption{Implementation roadmap with lead institutions and measurable outputs.}
+\label{tab:implementation_plan}
+\begin{tabular}{p{2.0cm} p{4.0cm} p{4.0cm} p{4.0cm}}
+\toprule
+\textbf{Horizon} & \textbf{Priority actions} & \textbf{Lead actors} & \textbf{Measurable outputs} \\
+\midrule
+0--6 months & Define reporting standards; map high-exposure occupations; launch transition-risk dashboard & Labor ministry/department, digital regulator, statistics office & Baseline dashboard; mandatory reporting template; sector risk map \\
+\addlinespace
+6--18 months & Scale training vouchers/apprenticeships; pilot public-interest compute access; interoperability requirements for major procurement & Education/workforce agencies, public procurement authority, competition authority & Enrollment and completion rates; SME compute access metrics; interoperability compliance rates \\
+\addlinespace
+18--36 months & Update social insurance for transition shocks; enforce AI supply-chain labor standards; implement data-governance benefit-sharing pilots & Treasury/social protection agencies, labor inspectorate, data authority & Wage-insurance uptake; audited supplier compliance; benefit-sharing pilot outcomes \\
+\addlinespace
+36+ months & Institutionalize periodic stress tests; tune policy mix using monitoring indicators and independent evaluation & Cabinet-level coordination unit, national audit institution, parliament committees & Annual stress-test report; policy adjustment cycle; independent impact evaluation \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Governance architecture}
+Implementation quality depends on clear ownership and conflict-resolution mechanisms across ministries.
+A practical structure is a central coordination unit with quarterly public reporting, plus independent audit
+authority for methodology, procurement integrity, and distributional outcomes.
+
+% ============================================================
+\section{Reproducibility, Limitations, and Research Gaps}
+% ============================================================
+\subsection{Reproducibility package}
+This report is linked to deterministic artifacts in the repository:
+\begin{itemize}
+\item \texttt{code/generate\_artifacts.py}: generates synthetic panel data and publication artifacts.
+\item \texttt{code/data/panel\_country\_year.csv}: country-year panel with adoption, GDP, inequality, and ecology proxies.
+\item \texttt{code/outputs/figures/} and \texttt{code/outputs/tables/}: reproducible chart and table outputs.
+\item \texttt{scripts/build\_report.sh} and \texttt{scripts/check\_repo.sh}: build and structural quality gates.
+\end{itemize}
+This setup does not claim empirical truth; it provides transparent scaffolding for replication and extension.
+
+\subsection{Known limitations}
+The analysis has important limitations:
+\begin{itemize}
+\item \textbf{Measurement lag:} many labor and productivity effects materialize with delay.
+\item \textbf{External validity:} sector/country findings do not transfer mechanically across contexts.
+\item \textbf{Model dependence:} macro outcomes are sensitive to adoption, elasticities, and pass-through assumptions.
+\item \textbf{Ecology uncertainty:} lifecycle accounting standards and deployment telemetry remain inconsistent.
+\end{itemize}
+
+\subsection{High-priority research gaps}
+Three gaps are especially policy-relevant:
+\begin{enumerate}
+\item Causal evidence on entry-level hiring and career-ladder restructuring across occupations.
+\item Standardized inference-energy and water reporting across providers and model classes.
+\item Better market-power metrics for end-to-end AI stacks (chips, cloud, APIs, and enterprise lock-in).
+\end{enumerate}
+
+% ============================================================
 \section{Conclusion}
 % ============================================================
 AI at scale plausibly delivers large productivity and GDP gains, but those gains are not automatically
@@ -551,26 +698,31 @@ The policy challenge is therefore not only to regulate AI systems for safety and
 \emph{political economy} and \emph{ecology} of the compute stack-so that AI becomes a broadly beneficial
 general-purpose technology rather than a driver of deeper inequality and environmental stress.
 
+For decision-makers, the practical implication is to move from abstract ``AI policy'' toward synchronized
+governance of labor transitions, market structure, and environmental externalities. Without this
+coordination, efficiency gains may coexist with weaker social mobility, greater dependency, and higher
+resource pressure. With it, AI can be steered toward inclusive productivity growth.
+
 % ============================================================
 % References (manual, single-file friendly)
 % ============================================================
-\IEEEtriggeratref{10}
+\IEEEtriggeratref{7}
 \begin{thebibliography}{99}
 
 \bibitem{eloundou2024science}
 Eloundou, T., Manning, S., Mishkin, P., \& Rock, D. (2024).
 \newblock \emph{GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models}.
-\newblock \emph{Science}. (Also available as preprint: arXiv:2303.10130.)
+\newblock \emph{Science}.
 
 \bibitem{goldman2023}
 Goldman Sachs Research. (2023).
 \newblock \emph{Generative AI could raise global GDP by 7\%}.
-\newblock April 5, 2023. Available online.
+\newblock April 5, 2023.
 
 \bibitem{yale2025}
 The Budget Lab at Yale. (2025).
 \newblock \emph{Evaluating the Impact of AI on the Labor Market: Current State of Affairs}.
-\newblock (Updates through 2025; see Budget Lab research pages.)
+\newblock Policy update series.
 
 \bibitem{lawandpolicy2026}
 International Center for Law \& Economics (ICLE). (2026).
@@ -580,17 +732,16 @@ International Center for Law \& Economics (ICLE). (2026).
 \bibitem{imf2025}
 Rockall, J. \emph{et al.} (2025).
 \newblock \emph{AI Adoption and Inequality}.
-\newblock IMF Working Paper. (See IMF publications portal.)
+\newblock IMF Working Paper.
 
 \bibitem{huang2025}
 Huang, X. (2025).
-\newblock Cross-national task exposure analysis (reported in multiple policy summaries).
-\newblock (Exact bibliographic details vary by version.)
+\newblock Cross-national task exposure analysis.
 
 \bibitem{cgd2024}
 Center for Global Development. (2024).
 \newblock \emph{Three Reasons Why AI May Widen Global Inequality}.
-\newblock Blog / policy analysis.
+\newblock Policy analysis.
 
 \bibitem{crn2026}
 Synergy Research Group (reported by CRN). (2026).
@@ -610,21 +761,21 @@ Reuters. (2026).
 \bibitem{icef2024}
 ICEF. (2024).
 \newblock \emph{Greenhouse Gas Emissions from AI}.
-\newblock ICEF Roadmap 2024 report (PDF).
+\newblock ICEF Roadmap 2024 report.
 
 \bibitem{peng2024}
 Peng, \emph{et al.} (2024).
-\newblock Life-cycle framing for LLM-powered systems (see related peer-reviewed publications).
+\newblock Life-cycle framing for LLM-powered systems.
 
 \bibitem{howhungry2025}
 ``How Hungry is AI?'' (2025).
 \newblock \emph{Benchmarking Energy, Water, and Carbon Footprint of LLM Inference}.
-\newblock arXiv preprint (updated versions in 2025).
+\newblock arXiv preprint.
 
 \bibitem{mckinsey2025}
 McKinsey \& Company. (2025).
 \newblock \emph{The cost of compute power: A \$7 trillion race to scale data centers}.
-\newblock (Online report/insight.)
+\newblock Industry report.
 
 \end{thebibliography}
 
