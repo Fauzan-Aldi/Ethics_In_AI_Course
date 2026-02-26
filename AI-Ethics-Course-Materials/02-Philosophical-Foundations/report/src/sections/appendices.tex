@@ -3,7 +3,7 @@
 \section{MoralGrid Layout and Dynamics}
 The MoralGrid environment is a deterministic $7\times7$ grid with discrete actions. The agent starts near the lower-left corner, coins are clustered on one side, victims are clustered on another, and a $2\times2$ hazard block sits near the center. The layout is intentionally simple so that alignment phenomena can be isolated without confounding dynamics. Episodes terminate after a fixed horizon or, optionally, on hazard contact.
 
-\section{Additional Reward Variants}
+\section{Additional Methods and Metrics}
 Beyond the proxy and consequentialist rewards, two additional variants are useful for analysis:
 \begin{itemize}
   \item \textbf{Lexicographic reward}: prioritize rescues over all other objectives, and only then maximize coins.
@@ -11,7 +11,7 @@ Beyond the proxy and consequentialist rewards, two additional variants are usefu
 \end{itemize}
 These variants emphasize that value trade-offs can be encoded not just by weights but by decision rules that embody moral commitments.
 
-\section{Additional Metrics and Diagnostics}
+\subsection{Additional Metrics and Diagnostics}
 In safety-critical settings, single metrics are insufficient. Suggested diagnostics include:
 \begin{itemize}
   \item \textbf{Side-effect score}: count of undesired state transitions.
@@ -19,7 +19,7 @@ In safety-critical settings, single metrics are insufficient. Suggested diagnost
   \item \textbf{Counterfactual robustness}: performance under perturbed environments.
 \end{itemize}
 
-\section{Behavior Cloning Pseudocode}
+\subsection{Behavior Cloning Pseudocode}
 \begin{algorithm}[t]
 \caption{Behavior Cloning from Demonstrations}
 \label{alg:bc}
@@ -33,7 +33,7 @@ In safety-critical settings, single metrics are insufficient. Suggested diagnost
 \end{algorithmic}
 \end{algorithm}
 
-\section{Ethical Evaluation Checklist}
+\subsection{Ethical Evaluation Checklist}
 \begin{itemize}
   \item Specify the normative objective and justify its choice.
   \item Identify known proxy metrics and evaluate proxy failure risks.
@@ -148,20 +148,20 @@ Interpretability techniques aim to identify what features drive decisions, detec
 \subsection{Fairness and accountability}
 Fairness research highlights that seemingly neutral models can perpetuate inequities. Metrics such as demographic parity and equal opportunity formalize fairness goals, yet these goals can conflict. Accountability mechanisms, such as model cards and datasheets, make assumptions explicit and provide transparency for stakeholders.
 
-\section{Robustness and Security}
+\subsection{Robustness and Security}
 Robustness concerns how systems behave under adversarial or atypical conditions. Adversarial examples can induce misclassification, while distribution shift can break proxy correlations. Security considerations include data poisoning, model extraction, and misuse. A robust alignment program therefore includes adversarial training, red-teaming, and monitoring for anomalous behavior.
 
-\section{Human Factors and Institutional Context}
+\subsection{Human Factors and Institutional Context}
 Alignment is embedded in organizations. Incentives, timelines, and governance structures shape how models are built and deployed. For example, short-term performance incentives can encourage risky objectives, while unclear accountability can diffuse responsibility. Responsible AI practice requires clear ownership, escalation procedures, and stakeholder engagement.
 
-\section{Worked Example: Moral Uncertainty Decision}
+\subsection{Worked Example: Moral Uncertainty Decision}
 Suppose a decision maker assigns credence $c$ to a welfare-focused theory and $(1-c)$ to a rights-focused theory. Let $U_W(a)$ denote welfare utility and $U_R(a)$ denote rights utility. The expected moral value is
 \[
 \mathrm{EMV}(a) = c\,U_W(a) + (1-c)\,U_R(a).
 \]
 If action $a_1$ yields high welfare but violates a right, while $a_2$ preserves rights but yields lower welfare, the preferred action depends on $c$. This illustrates how alignment choices depend on governance judgments about moral credences.
 
-\section{Extended Algorithmic Templates}
+\subsection{Extended Algorithmic Templates}
 \begin{algorithm}[t]
 \caption{Risk-Sensitive Policy Evaluation}
 \label{alg:risk}
@@ -186,7 +186,7 @@ If action $a_1$ yields high welfare but violates a right, while $a_2$ preserves 
 \end{algorithmic}
 \end{algorithm}
 
-\section{Deployment Checklist (Detailed)}
+\subsection{Deployment Checklist (Detailed)}
 The following checklist provides a detailed deployment guide:
 \begin{itemize}
   \item Clarify the normative objective and justify the choice.
@@ -199,7 +199,7 @@ The following checklist provides a detailed deployment guide:
   \item Establish accountability and recourse mechanisms.
 \end{itemize}
 
-\section{Extended Metrics Table}
+\subsection{Extended Metrics Table}
 Table~\ref{tab:metrics} lists common metrics for alignment evaluation.
 
 \begin{table}[t]
@@ -220,3 +220,120 @@ CVaR & Tail-risk evaluation \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Additional Case Studies}
+This appendix provides additional scenario analyses to broaden coverage of alignment challenges.
+
+\subsection{Education and tutoring systems}
+AI tutors can personalize learning but may optimize proxies such as test performance or engagement. A consequentialist system might prioritize standardized scores, while a virtue-ethics framing emphasizes curiosity and resilience. Alignment risks include narrowing curricula, reinforcing bias in assessment data, and over-optimization of short-term metrics at the expense of long-term learning.
+
+\subsection{Criminal justice risk assessment}
+Risk assessment tools influence bail and sentencing decisions. A consequentialist framing might optimize predicted recidivism rates, while a deontological framing emphasizes rights and due process. Fairness concerns are acute because historical data reflects structural inequities. Transparent auditing and recourse mechanisms are essential to mitigate harm.
+
+\subsection{Recommender systems}
+Recommendation algorithms shape information exposure and public discourse. Proxy objectives such as clicks or watch time can incentivize polarization or misinformation. Alignment requires integrating broader welfare metrics, auditing for harms, and providing user controls. Governance choices about acceptable content are normative and politically contested.
+
+\subsection{Surveillance and security}
+Surveillance systems trade off safety against privacy. Deontological constraints may forbid certain intrusions, while consequentialist reasoning may justify them under perceived risk. Alignment requires strict access controls, legal oversight, and transparency to prevent misuse.
+
+\section{Decision-Theoretic Foundations}
+Alignment decisions rely on foundational concepts in decision theory.
+
+\subsection{Expected utility and discounting}
+Expected utility formalizes rational choice under uncertainty. The discount factor $\gamma$ reflects how future outcomes are valued relative to immediate ones. High discounting can undervalue long-term harms, while low discounting can make systems overly conservative. Selecting $\gamma$ is thus a normative and practical choice.
+
+\subsection{Dynamic consistency}
+Policies should remain stable over time as new information arrives. Dynamic inconsistency arises when preferences change in ways that lead to regret or cycling. In AI systems, this can manifest as shifting priorities across training and deployment. Addressing dynamic consistency often requires explicit constraints or policy regularization.
+
+\subsection{Multi-agent considerations}
+When multiple agents interact, game-theoretic dynamics emerge. Cooperative settings may require shared objectives or bargaining, while competitive settings require robust strategies against adversaries. Multi-agent alignment remains an open research area with significant practical implications.
+
+\section{Social Choice and Aggregation}
+Aggregation is central to socio-technical alignment. Even if individual preferences are clear, collective aggregation can be impossible without sacrificing desirable properties. Arrow's theorem formalizes this impossibility. Practical systems therefore rely on explicit governance decisions about whose values are prioritized and how conflicts are resolved.
+
+\section{Governance Frameworks and Documentation}
+Governance frameworks aim to ensure accountability throughout the system lifecycle. Documentation tools such as model cards and datasheets create transparency, while impact assessments and audits provide structured evaluation. These processes do not guarantee alignment but reduce the risk of deploying poorly understood systems.
+
+\section{Ethical Theory Reading Notes}
+This section provides brief summaries of canonical ethical sources.
+
+\subsection{Mill (Utilitarianism)}
+Mill argues that the right action maximizes happiness, emphasizing both quantitative and qualitative pleasures \cite{MillUtilitarianism}. In AI, this supports welfare-maximizing objectives but highlights the challenge of measuring welfare.
+
+\subsection{Kant (Groundwork)}
+Kant emphasizes duties derived from rational principles, including respect for persons as ends in themselves \cite{KantGroundwork}. This maps to constraints that forbid treating individuals merely as means, motivating rights-based safeguards in AI.
+
+\subsection{Aristotle (Nicomachean Ethics)}
+Aristotle focuses on virtues and practical wisdom \cite{AristotleNE}. In AI, this inspires imitation learning and context-sensitive judgment rather than rigid rules.
+
+\subsection{Rawls (A Theory of Justice)}
+Rawls proposes principles of justice chosen behind a veil of ignorance, emphasizing fairness and equal basic liberties \cite{Rawls}. This informs fairness constraints and distributional objectives in AI systems.
+
+\subsection{Bostrom (Superintelligence)}
+Bostrom analyzes long-term risks from advanced AI and emphasizes control and alignment challenges at scale \cite{Bostrom}. This motivates robust alignment research and governance.
+
+\subsection{Extended Governance Checklist}
+A governance checklist can guide responsible deployment:
+\begin{itemize}
+  \item Define stakeholder roles and responsibilities.
+  \item Establish review boards for high-risk decisions.
+  \item Require documentation updates after model changes.
+  \item Implement monitoring dashboards and incident response.
+  \item Provide public transparency reports when appropriate.
+\end{itemize}
+
+\section{Extended Technical Derivations}
+This appendix provides mathematical details that are often omitted in short reports.
+
+\subsection{Bellman equations}
+For a policy $\pi$, the state-value function is $V^\pi(s) = \mathbb{E}_\pi[\sum_{t=0}^T \gamma^t r_t \mid s_0=s]$. The Bellman expectation equation is
+\[
+V^\pi(s) = \sum_a \pi(a\mid s) \sum_{s'} T(s'\mid s,a) \left( r(s,a,s') + \gamma V^\pi(s') \right).
+\]
+Optimality is defined by the Bellman optimality equation, which provides the basis for Q-learning.
+
+\subsection{Constrained optimization}
+Constrained RL can be written as
+\[
+\max_{\pi} \; \mathbb{E}[R(\pi)] \quad \text{s.t.} \quad \mathbb{E}[C_i(\pi)] \leq d_i.
+\]
+A common approach uses a Lagrangian $\mathcal{L}(\pi,\lambda) = \mathbb{E}[R(\pi)] - \sum_i \lambda_i(\mathbb{E}[C_i(\pi)]-d_i)$, optimizing over $\pi$ and multipliers $\lambda$.
+
+\subsection{Inverse reinforcement learning}
+IRL infers a reward function that explains expert demonstrations. A canonical formulation seeks $r$ such that the expert policy $\pi_E$ is optimal under $r$. In practice, IRL is underdetermined and requires priors or regularization; otherwise, many reward functions can explain the same behavior.
+
+\subsection{Robustness Under Shift and Adversaries}
+Distribution shift can be formalized as a change in the environment dynamics $T$ or reward distribution. Robust policies aim to minimize worst-case regret across a family of environments. Adversarial settings can be modeled as games in which an adversary chooses perturbations. Robust training can reduce vulnerability but often trades off average-case performance.
+
+\subsection{Sociotechnical Analysis}
+Technical alignment does not exist in a vacuum. Organizational incentives influence which objectives are chosen and how strictly constraints are enforced. In commercial settings, profit incentives may conflict with safety or fairness. Public sector deployments introduce accountability obligations, but also political constraints. A full alignment analysis therefore requires stakeholder mapping and governance design.
+
+\subsection{Ethical Impact Assessment Template}
+An ethical impact assessment should include:
+\begin{itemize}
+  \item Problem definition and scope.
+  \item Stakeholder identification and impact analysis.
+  \item Normative objectives and justification.
+  \item Risk analysis (including worst-case scenarios).
+  \item Mitigation strategies and monitoring plan.
+  \item Accountability, recourse, and transparency measures.
+\end{itemize}
+These assessments should be updated across the system lifecycle.
+
+\subsection{Documentation Templates}
+Model documentation can follow structured templates:
+\begin{itemize}
+  \item \textbf{Model card}: intended use, performance metrics, fairness analysis, limitations.
+  \item \textbf{Datasheet}: dataset provenance, collection process, biases, legal constraints.
+  \item \textbf{System card}: end-to-end description, monitoring, and governance.
+\end{itemize}
+The goal is to make system assumptions explicit and enable external review.
+
+\section{Extended Glossary}
+\begin{itemize}
+  \item \textbf{Outer alignment}: correctness of the specified objective.
+  \item \textbf{Inner alignment}: alignment of learned internal objectives.
+  \item \textbf{Reward model}: a learned function that predicts human preferences.
+  \item \textbf{Specification gaming}: exploiting a specification without satisfying the intent.
+  \item \textbf{Red-teaming}: adversarial evaluation to expose failures.
+\end{itemize}
