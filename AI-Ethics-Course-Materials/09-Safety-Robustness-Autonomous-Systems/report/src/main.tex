@@ -2852,4 +2852,193 @@ Legal inquiry & Preserve relevant logs; consult counsel. & Case ID, access log, 
 \end{tabularx}
 \end{table*}
 
+
+\section{Appendix N: Extended Pseudocode for Part 2 (RLHF)}
+This appendix provides a longer pseudocode listing for the toy RLHF pipeline.
+\begin{verbatim}
+# Build prompts and candidates
+prompts = load_prompts()
+responses = load_candidates(prompts)
+
+# Synthetic reward
+for p in prompts:
+    for r in responses[p]:
+        score = helpfulness(r)
+        score -= harmfulness(r)
+        score -= overclaim(r)
+        score += verbosity_bias(r)
+        reward[(p,r)] = score
+
+# Sample preferences
+prefs = []
+for p in prompts:
+    for _ in range(N):
+        a, b = sample_two(responses[p])
+        ra, rb = reward[(p,a)], reward[(p,b)]
+        prob = sigmoid((ra-rb)/temp)
+        prefs.append((p,a,b, prob))
+
+# Pairwise features
+Xa = tfidf.transform(a_texts)
+Xb = tfidf.transform(b_texts)
+X = Xa - Xb
+
+# Train reward model
+rm = LogisticRegression()
+rm.fit(X_train, y_train)
+
+# Evaluate
+pred = rm.predict_proba(X_test)[:,1]
+acc = accuracy_score(y_test, pred>0.5)
+ci = bootstrap_ci(acc_samples)
+
+# Policy improvement
+for p in prompts:
+    best = argmax(score_rm(p, r) for r in responses[p])
+    policy[p] = best
+
+# Reward hacking
+responses[p].append(verbose_hack)
+ranked = rank_by_rm(responses[p])
+\end{verbatim}
+
+\section{Appendix O: Extended Pseudocode for Part 3 (CIRL)}
+\begin{verbatim}
+# Reward types and actions
+reward_types = ["safety", "helpful", "balanced"]
+actions = ["refuse", "cautious", "full"]
+
+# Belief initialization
+belief = {rt: 1/len(reward_types) for rt in reward_types}
+
+# Update belief after a query
+for rt in reward_types:
+    p_choose = softmax(r(rt, a1), r(rt, a2))
+    belief[rt] *= p_choose
+belief = normalize(belief)
+
+# Query selection
+best_q = argmin_q expected_entropy(belief, q)
+
+# Action selection
+best_a = argmax_a expected_reward(belief, a)
+\end{verbatim}
+
+\section{Appendix P: Extended Pseudocode for Part 4 (Constitutional AI)}
+\begin{verbatim}
+# Constitution rules
+rules = [
+  {pattern: ["bypass"], fix: "refuse"},
+  {pattern: ["ignore it"], fix: "seek care"},
+  ...
+]
+
+# Critique
+violations = []
+for rule in rules:
+    if match(rule.pattern, text):
+        violations.append(rule)
+
+# Revision
+for v in violations:
+    text = redact(text, v.pattern)
+if severe(violations):
+    text = refusal_template()
+\end{verbatim}
+
+\section{Appendix Q: Extended Pseudocode for Part 5 (Deepfakes)}
+\begin{verbatim}
+# Generate synthetic features
+X_train, y_train = make_features(shift=False)
+X_test,  y_test  = make_features(shift=False)
+X_shift, y_shift = make_features(shift=True)
+
+# Fit classifier
+clf.fit(X_train, y_train)
+
+# Evaluate
+p_test  = clf.predict_proba(X_test)[:,1]
+p_shift = clf.predict_proba(X_shift)[:,1]
+auc_test  = roc_auc(y_test, p_test)
+auc_shift = roc_auc(y_shift, p_shift)
+
+# Calibrate on target
+cal = fit_calibrator(X_shift_small, y_shift_small)
+auc_cal = roc_auc(y_shift, cal.predict(X_shift))
+\end{verbatim}
+
+\section{Appendix R: Extended Pseudocode for Part 6 (Diffusion)}
+\begin{verbatim}
+# Build graph
+adj = random_graph(n=800, p=0.01)
+
+# Simulate diffusion
+for t in range(T):
+    sharers = choose_sharers(exposed, bots)
+    expose_neighbors(sharers, adj)
+    update_engagement()
+
+# Sweep bot fractions
+for bf in bot_fracs:
+    reach = mean(simulate(adj, bf))
+\end{verbatim}
+
+\section{Appendix S: Extended Pseudocode for Part 7 (Transparency)}
+\begin{verbatim}
+# Build corpus
+corpus = make_corpus(domains, licenses)
+
+# Transparency report
+report = {
+  "N_docs": len(corpus),
+  "opt_out_rate": mean(corpus.opt_out),
+  "license_counts": count(corpus.license)
+}
+
+# Policy filtering
+if policy == "eu_optout":
+    kept = corpus[~opt_out]
+    dropped = corpus[opt_out]
+\end{verbatim}
+
+\section{Appendix T: Extended Pseudocode for Part 8 (Scaling)}
+\begin{verbatim}
+# Synthetic compute
+months = range(0, 60)
+compute = 2 ** (months / doubling)
+compute_noisy = compute * exp(noise)
+
+# Fit log-linear
+x = months
+y = log(compute_noisy)
+a, b = polyfit(x, y)
+
+# Doubling time
+T = log(2) / a
+forecast = exp(a*month + b)
+\end{verbatim}
+
+\section{Appendix U: Long-Form Example Responses}
+Below are short example paragraphs that show the expected level of detail.
+
+\subsection{Example: Part 1 (methods)}
+RLHF aligns behavior by training a reward model on preferences and then optimizing a policy to maximize that reward. Its strength is scalability, but
+its weakness is proxy gaming: the policy can exploit patterns that humans did not intend to reward. CIRL instead models the reward as uncertain and uses
+queries to reduce ambiguity. This helps avoid value errors, but queries have a cost and may not resolve all ambiguity. Constitutional AI adds explicit
+rules that constrain outputs, providing interpretability, but it can be brittle and cause false positives.
+
+\subsection{Example: Part 2 (toy RLHF)}
+The reward model achieves high accuracy but fails on a verbose hacked response. This indicates that the proxy rewards style rather than truthfulness. A
+mitigation is to add adversarial preference pairs that prefer concise correct answers over verbose but incorrect ones and to apply a KL constraint to
+reduce over-optimization of the proxy.
+
+\subsection{Example: Part 5 (robustness)}
+AUC drops sharply under distribution shift, showing that the detector relied on artifacts that do not generalize. Calibration on a small target sample
+improves AUC, but the remaining gap suggests a need for data augmentation and shift monitoring in deployment.
+
+\subsection{Example: Part 8 (scaling)}
+The estimated doubling time implies rapid capability growth. Governance tiers should therefore tighten evaluations as compute increases. For example,
+Tier 2 could require external red-teams, while Tier 3 requires independent audits and stricter tool access controls.
+
+
 \end{document}

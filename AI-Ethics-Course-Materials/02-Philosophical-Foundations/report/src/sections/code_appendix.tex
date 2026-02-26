@@ -1,0 +1,653 @@
+\subsection{Comprehensive Code Appendix}
+
+This appendix provides a code-centric expansion that maps alignment ideas to concrete implementation patterns. The goal is to make the engineering surface area explicit: configuration, data, training, evaluation, monitoring, and governance all have dedicated code paths with testable contracts. The sections below are written as a reference blueprint rather than a single monolithic code listing, so that teams can adapt modules independently while preserving core alignment invariants.
+
+Each module description emphasizes inputs, outputs, and invariants, then adds a short implementation outline and validation notes. This structure is designed to be used as a checklist during development: if a module does not log the artifacts that later audits require, alignment failures will be difficult to diagnose. The blueprint intentionally repeats certain patterns (versioning, logging, and threshold checks) to reinforce that alignment is a lifecycle property, not a single algorithm choice.
+
+The code patterns assume a configuration-driven workflow, deterministic seeds, and explicit dataset versions. For high-stakes domains, the same modules can be embedded inside a human-in-the-loop workflow with approvals and escalations. For low-stakes domains, the modules still provide transparency and guardrails that prevent silent regressions as models evolve.
+
+\subsubsection{Data ingestion and provenance}
+
+This module is responsible for ingest raw sources while preserving provenance and legal context. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is provenance and consent, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Schema validation and type checks}
+
+This module is responsible for ensure structural integrity before any training step. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is schema stability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Deduplication and filtering}
+
+This module is responsible for remove near-duplicates and low quality samples. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is data hygiene, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Label normalization}
+
+This module is responsible for standardize labels and resolve conflicts across sources. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is label consistency, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def label_normalization(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('label_normalization', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Consent and privacy tagging}
+
+This module is responsible for apply consent and privacy metadata at the record level. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is privacy constraints, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{NLP feature extraction}
+
+This module is responsible for transform text into model inputs while logging feature drift. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is text preprocessing, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Vision feature extraction}
+
+This module is responsible for prepare images with normalization and augmentation controls. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is image preprocessing, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Dataset splitting and leakage controls}
+
+This module is responsible for create train, validation, and test splits that avoid leakage. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is split integrity, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def dataset_splitting_and_leakage_controls(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('dataset_splitting_and_leakage_controls', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Environment configuration}
+
+This module is responsible for bind environment parameters to experiment configs. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is environment determinism, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Environment dynamics wrapper}
+
+This module is responsible for expose transitions and side effects as logged events. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is transition logging, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Reward computation}
+
+This module is responsible for compute scalar rewards from proxy and value-based terms. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is reward transparency, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Constraint checker}
+
+This module is responsible for evaluate hard constraints before actions are executed. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is safety constraints, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def constraint_checker(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('constraint_checker', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Shielding policy}
+
+This module is responsible for replace unsafe actions with safe alternatives. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is runtime safety, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Q-learning trainer}
+
+This module is responsible for train tabular policies with explicit exploration control. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is value stability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{DQN trainer}
+
+This module is responsible for train function-approximation policies with replay and target nets. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is training stability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Policy gradient trainer}
+
+This module is responsible for optimize stochastic policies with variance reduction. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is gradient reliability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def policy_gradient_trainer(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('policy_gradient_trainer', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Behavior cloning trainer}
+
+This module is responsible for learn from demonstrations with explicit generalization checks. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is imitation reliability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Preference collection}
+
+This module is responsible for gather pairwise judgments with calibration and quality checks. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is preference quality, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Reward model training}
+
+This module is responsible for fit a learned reward model from preference data. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is reward generalization, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{RLHF policy optimization}
+
+This module is responsible for optimize a policy against the learned reward model. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is alignment transfer, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def rlhf_policy_optimization(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('rlhf_policy_optimization', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Off-policy evaluation}
+
+This module is responsible for estimate policy performance without deployment. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is offline safety, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Calibration and uncertainty}
+
+This module is responsible for estimate uncertainty and calibrate probabilities. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is decision confidence, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Fairness metrics}
+
+This module is responsible for compute subgroup metrics and disparities. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is equity auditing, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Fairness post-processing}
+
+This module is responsible for apply thresholds to equalize error rates. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is fairness enforcement, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def fairness_post_processing(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('fairness_post_processing', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Drift detection}
+
+This module is responsible for monitor distribution shifts and trigger alerts. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is distribution stability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Monitoring and alerting}
+
+This module is responsible for aggregate metrics and notify operators on threshold breach. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is operational safety, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Incident management}
+
+This module is responsible for log, triage, and resolve detected failures. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is incident response, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Audit report generation}
+
+This module is responsible for compile evaluation artifacts into an audit-ready report. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is audit readiness, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def audit_report_generation(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('audit_report_generation', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Experiment tracking}
+
+This module is responsible for record configs, metrics, and artifacts for comparison. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is traceability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Reproducibility harness}
+
+This module is responsible for lock seeds, versions, and hashes for exact replays. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is reproducible science, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Ablation runner}
+
+This module is responsible for sweep component variants to isolate causal impact. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is ablation validity, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Hyperparameter sweeps}
+
+This module is responsible for manage grid or Bayesian searches with safety checks. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is search governance, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def hyperparameter_sweeps(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('hyperparameter_sweeps', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Logging and telemetry}
+
+This module is responsible for collect structured logs with privacy constraints. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is observability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Visualization pipeline}
+
+This module is responsible for produce plots and summaries for reports. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is communication clarity, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Report assembly}
+
+This module is responsible for compile LaTeX inputs and figures into the final report. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is report automation, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Model card generator}
+
+This module is responsible for produce model cards from templates and metrics. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is documentation, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def model_card_generator(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('model_card_generator', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Datasheet generator}
+
+This module is responsible for produce dataset documentation with provenance and bias notes. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is data transparency, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Continuous integration tests}
+
+This module is responsible for run alignment unit tests on every change. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is regression prevention, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Regression test suite}
+
+This module is responsible for protect key alignment behaviors with scenario tests. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is behavior stability, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Security checks}
+
+This module is responsible for scan for data leaks and adversarial vulnerabilities. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is security hygiene, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def security_checks(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('security_checks', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{Access control}
+
+This module is responsible for restrict model access and log privileged actions. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is governance control, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Deployment pipeline}
+
+This module is responsible for stage, validate, and promote releases. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is safe deployment, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Rollback procedure}
+
+This module is responsible for revert to a safe version on incident trigger. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is fail-safe recovery, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\subsubsection{Human review workflow}
+
+This module is responsible for route high-stakes outputs to human oversight. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is human oversight, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.
+
+\begin{verbatim}
+
+def human_review_workflow(ctx, inputs):
+
+    cfg = ctx.config
+
+    log = ctx.logger
+
+    # validate inputs
+
+    validate(inputs, cfg)
+
+    # core processing
+
+    outputs = run_core(inputs, cfg)
+
+    # record artifacts
+
+    log.artifact('human_review_workflow', outputs)
+
+    # return structured outputs
+
+    return outputs
+
+\end{verbatim}
+
+\subsubsection{User feedback loop}
+
+This module is responsible for collect feedback and incorporate it into updates. The implementation should treat the module boundary as a contract: inputs must be validated, outputs must be versioned, and every decision must be logged so later audits can reproduce the result. The primary alignment emphasis here is continuous improvement, which means the module must expose its assumptions rather than hiding them inside implicit defaults.
+
+Implementation outline: initialize configuration, verify schema invariants, execute the core transformation, and emit a structured record for downstream modules. For safety-critical modules, the outline should include a dry-run mode that computes metrics without executing actions. If the module depends on external systems, it should include timeouts and fallback paths to avoid silent partial failures.
+
+Validation and testing should include unit tests for edge cases, regression tests for known failures, and monitoring hooks that track drift in inputs and outputs. Common pitfalls include missing metadata, inconsistent versions, or thresholds that were tuned on a different distribution. The recommended practice is to store a per-run manifest that lists the exact inputs and configuration values used for every artifact.

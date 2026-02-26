@@ -5,12 +5,15 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{hyperref}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{array}
 
 \hypersetup{hidelinks}
+\Urlmuskip=0mu plus 1mu\relax
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\?\do\&\do\=\do\%\do\#}
+\setlength{\emergencystretch}{2em}
 \graphicspath{{../code/outputs/figures/}}
 
 \title{Comparative AI Regulation and Governance: \\
@@ -1646,8 +1649,10 @@ This result formalizes why threshold governance should be explicit: policy prior
 \subsection{PAC-Bayes Generalization Bound for Governance Assurance}
 Let hypothesis space $\mathcal{H}$, prior $P$ (independent of data), posterior $Q$, bounded loss $\ell(h,z)\in[0,1]$, sample $S=\{z_i\}_{i=1}^n$. Define Gibbs empirical and true risks:
 \begin{equation}
-\widehat{L}(Q)=\mathbb{E}_{h\sim Q}\left[\frac{1}{n}\sum_{i=1}^{n}\ell(h,z_i)\right], \quad
-L(Q)=\mathbb{E}_{h\sim Q}\mathbb{E}_{z\sim \mathcal{D}}[\ell(h,z)].
+\begin{aligned}
+\widehat{L}(Q)&=\mathbb{E}_{h\sim Q}\left[\frac{1}{n}\sum_{i=1}^{n}\ell(h,z_i)\right], \\
+L(Q)&=\mathbb{E}_{h\sim Q}\mathbb{E}_{z\sim \mathcal{D}}[\ell(h,z)].
+\end{aligned}
 \end{equation}
 
 \noindent\textbf{Proposition 5 (PAC-Bayes KL form, sketch).}
@@ -1740,7 +1745,7 @@ make check
 \textbf{Learning checkpoints}:
 \begin{enumerate}[leftmargin=*]
 \item Verify that all required figures and tables are generated with fixed filenames.
-\item Inspect \texttt{code/outputs/metrics/results\_summary.json} for seed and row counts.
+\item Inspect \path{code/outputs/metrics/results_summary.json} for seed and row counts.
 \item Confirm report tables are imported from generated LaTeX artifacts, not manually edited.
 \item Ensure check gates pass without bypassing scripts.
 \end{enumerate}
@@ -1750,7 +1755,7 @@ make check
 
 \textbf{Steps}:
 \begin{enumerate}[leftmargin=*]
-\item Open \texttt{code/data/enforcement\_actions\_sample.csv}.
+\item Open \path{code/data/enforcement_actions_sample.csv}.
 \item Add one new row with all required columns populated and consistent types.
 \item Re-run \texttt{make pipeline}.
 \item Validate that updated outputs keep contract filenames unchanged.
@@ -1778,7 +1783,7 @@ make check
 
 \textbf{Suggested flow}:
 \begin{enumerate}[leftmargin=*]
-\item Load generated CSV outputs from \texttt{code/outputs/tables/}.
+\item Load generated CSV outputs from \path{code/outputs/tables/}.
 \item Build domain filters (health, finance, NLP, vision) as notebook-only views.
 \item Compare policy-gap and enforcement patterns across selected domains.
 \item Document interpretation caveats in markdown cells.
@@ -1788,7 +1793,7 @@ make check
 Notebook exploration is valuable for learning, but canonical repository claims should remain script-generated and check-gated.
 
 \subsection{Walkthrough 5: Full Notebook Cell-by-Cell Code Map}
-The canonical notebook \texttt{code/AI\_Regulation\_Governance\_Assignment.ipynb} has six cells. The map below ties each cell to concrete code behavior.
+The canonical notebook \path{code/AI_Regulation_Governance_Assignment.ipynb} has six cells. The map below ties each cell to concrete code behavior.
 
 \noindent\textbf{Cell 1 (Markdown: notebook contract).}
 Defines notebook purpose: run the canonical pipeline and inspect reproducible outputs. This cell encodes execution intent and prevents ad hoc divergence.
@@ -2874,7 +2879,9 @@ This final bank is designed for viva, defense, and peer-review preparation.
 \end{enumerate}
 
 % END EXTENDED_50PAGE_COMPENDIUM
+{\sloppy
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+}
 
 \end{document}

@@ -70,3 +70,189 @@ if missing:
     raise ValueError(f"Missing columns: {missing}")
 
 raw.to_parquet(OUT, index=False)
+\end{lstlisting}
+
+\subsection{Data validation and quality checks}
+\begin{lstlisting}[language=Python]
+# src/validate.py
+import pandas as pd
+
+VALID_RANGES = {
+    "dti": (0.0, 1.0),
+    "delinquencies": (0, 10),
+    "credit_age": (0, 40),
+}
+
+def validate_ranges(df):
+    for col, (lo, hi) in VALID_RANGES.items():
+        if (df[col] < lo).any() or (df[col] > hi).any():
+            raise ValueError(f"Out of range values in {col}")
+
+
+def validate_missing(df, max_missing=0.02):
+    missing = df.isna().mean()
+    if (missing > max_missing).any():
+        raise ValueError("Missingness exceeds threshold")
+
+
+df = pd.read_parquet("data/processed/credit.parquet")
+validate_ranges(df)
+validate_missing(df)
+\end{lstlisting}
+
+\subsection{Training and model persistence}
+\begin{lstlisting}[language=Python]
+# src/train.py
+import joblib
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+Xy = pd.read_parquet("data/processed/credit.parquet")
+X = Xy[["dti", "delinquencies", "credit_age"]]
+y = Xy["defaulted"].values
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+joblib.dump(model, "models/credit_v2.joblib")
+\end{lstlisting}
+
+\subsection{Evaluation and metrics}
+\begin{lstlisting}[language=Python]
+# src/evaluate.py
+import json
+import joblib
+import pandas as pd
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+model = joblib.load("models/credit_v2.joblib")
+Xy = pd.read_parquet("data/processed/credit.parquet")
+X = Xy[["dti", "delinquencies", "credit_age"]]
+y = Xy["defaulted"].values
+
+probs = model.predict_proba(X)[:, 1]
+preds = (probs >= 0.5).astype(int)
+
+report = {
+    "roc_auc": float(roc_auc_score(y, probs)),
+    "pr_auc": float(average_precision_score(y, probs)),
+    "accuracy": float((preds == y).mean()),
+}
+
+with open("output/eval_report.json", "w") as f:
+    json.dump(report, f, indent=2)
+\end{lstlisting}
+
+\subsection{Fairness evaluation}
+\begin{lstlisting}[language=Python]
+# src/fairness.py
+import pandas as pd
+
+Xy = pd.read_parquet("data/processed/credit.parquet")
+Xy["pred"] = preds
+
+summary = []
+for g, d in Xy.groupby("group"):
+    tp = ((d.defaulted == 1) & (d.pred == 1)).sum()
+    fp = ((d.defaulted == 0) & (d.pred == 1)).sum()
+    fn = ((d.defaulted == 1) & (d.pred == 0)).sum()
+    tn = ((d.defaulted == 0) & (d.pred == 0)).sum()
+    tpr = tp / max(tp + fn, 1)
+    fpr = fp / max(fp + tn, 1)
+    sr = (tp + fp) / max(len(d), 1)
+    summary.append({"group": g, "TPR": tpr, "FPR": fpr, "SR": sr})
+
+fairness = pd.DataFrame(summary)
+fairness.to_csv("output/fairness_metrics.csv", index=False)
+\end{lstlisting}
+
+\subsection{Evidence bundle packaging}
+\begin{lstlisting}[language=Python]
+# src/package.py
+import json
+import hashlib
+from pathlib import Path
+
+ARTIFACTS = [
+    "output/eval_report.json",
+    "output/fairness_metrics.csv",
+    "output/model_card.md",
+    "output/datasheet.md",
+    "output/aia.json",
+]
+
+bundle = []
+for name in ARTIFACTS:
+    path = Path(name)
+    data = path.read_bytes()
+    bundle.append({
+        "file": name,
+        "sha256": hashlib.sha256(data).hexdigest(),
+    })
+
+Path("output/evidence_bundle.json").write_text(json.dumps(bundle, indent=2))
+\end{lstlisting}
+
+\subsection{Release gate checks}
+\begin{lstlisting}[language=Python]
+# src/release_gate.py
+import json
+
+with open("output/eval_report.json") as f:
+    report = json.load(f)
+
+if report["roc_auc"] < 0.75:
+    raise SystemExit("Release gate failed: ROC AUC below threshold")
+
+# Load fairness metrics
+import pandas as pd
+fairness = pd.read_csv("output/fairness_metrics.csv")
+
+di = fairness["SR"].min() / fairness["SR"].max()
+if di < 0.85:
+    raise SystemExit("Release gate failed: DI below threshold")
+
+print("Release gate passed")
+\end{lstlisting}
+
+\subsection{Monitoring job}
+\begin{lstlisting}[language=Python]
+# src/monitor.py
+import json
+from datetime import date
+
+metrics = {
+    "date": date.today().isoformat(),
+    "psi": 0.12,
+    "di": 0.88,
+    "ece": 0.04,
+}
+
+with open("output/monitoring_metrics.json", "w") as f:
+    json.dump(metrics, f, indent=2)
+
+if metrics["psi"] > 0.20 or metrics["di"] < 0.85:
+    print("Alert: monitoring threshold breached")
+\end{lstlisting}
+
+\subsection{Incident creation}
+\begin{lstlisting}[language=Python]
+# src/incident.py
+import json
+from datetime import datetime
+
+incident = {
+    "id": "INC-2026-021",
+    "severity": "high",
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "trigger": "DI below threshold",
+    "status": "open",
+    "owner": "compliance",
+}
+
+with open("output/incident.json", "w") as f:
+    json.dump(incident, f, indent=2)
