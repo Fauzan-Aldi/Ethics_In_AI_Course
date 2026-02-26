@@ -35,6 +35,6 @@ make validate-report
 
 This validates:
 
-- PDF page count is at least 20.
+- PDF page count is at least 50.
 - Required report section themes are present.
 - Bibliography is included.
