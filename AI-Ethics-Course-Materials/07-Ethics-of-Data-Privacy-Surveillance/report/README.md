@@ -1,47 +1,43 @@
 # Report Directory
 
-This folder is organized into clean, purpose-specific subdirectories.
+This folder contains the final IEEE report plus the canonical evidence pack used to justify accountability claims.
 
 ## Structure
+- `evidence/` - canonical accountability evidence pack (markdown, JSON, CSV, logs, model registry)
+- `figures/` - charts referenced by the report
+- `ieee/` - IEEE report source and compiled PDF outputs
+- `archive/legacy_reports/` - older report drafts preserved for traceability
 
-- `evidence/`: canonical accountability evidence pack (markdown, JSON, CSV, logs, and model registry).
-- `figures/`: charts used by the report and evidence discussions.
-- `ieee/`: final IEEE-style report source and compiled PDF outputs.
-- `archive/legacy_reports/`: older report drafts and historical PDFs retained for traceability.
-
-## Canonical Output
-
-Primary final report PDF:
-
+## Canonical output
 - `report/ieee/output/Accountability_Frameworks_AI_IEEE_Report.pdf`
 
 ## Build
-
-From repository root:
-
 ```bash
 make report-ieee
 ```
 
-Generate/refresh evidence integrity manifests:
+Or manually:
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
+```
 
+## Evidence integrity
+Generate and verify the evidence manifest:
 ```bash
 make manifest
 ```
 
-Or directly:
+The manifest lives at:
+- `report/evidence/manifest.json`
+- `report/evidence/manifest.sha256`
 
-```bash
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory report/ieee/output report/ieee/main.tex
-```
-
-## Evidence Quality
-
-The evidence pack in `report/evidence/` is fully completed and includes:
-
+## Evidence content
+The evidence pack contains:
 - Impact assessment (AIA + FRIA)
-- Data governance and model documentation
+- Datasheet and model card
 - Evaluation and fairness audits
-- Robustness and monitoring records
+- Robustness and monitoring reports
 - Incident response, compliance mapping, and RACI ownership
+
+See `report/evidence/README.md` for a file by file explanation.

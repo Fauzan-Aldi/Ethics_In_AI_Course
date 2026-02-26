@@ -1,13 +1,15 @@
 # Answers Directory
 
-This folder contains submission-style deliverables.
+This folder contains submission style deliverables. It mirrors the canonical evidence pack but is organized for coursework review rather than internal validation.
 
 ## Contents
+- `Accountability_Frameworks_AI_Assignment.ipynb`
+  - Assignment notebook snapshot.
+- `Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb`
+  - Final submission copy with placeholders resolved.
+- `artifacts/`
+  - Completed evidence documents (AIA, datasheet, model card, audits, logs, governance files).
 
-- `Accountability_Frameworks_AI_Assignment.ipynb`: assignment notebook submission snapshot.
-- `Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb`: finalized submission notebook copy.
-- `artifacts/`: completed evidence documents (AIA, datasheet, model card, audits, logs, and governance files).
-
-## Purpose
-
-Use this directory as the packaged answer output for coursework review. For the cleaned canonical report layout and IEEE output, refer to `report/`.
+## When to use this folder
+- Use `answers/` for grading or submission packaging.
+- Use `report/evidence/` for the canonical, integrity checked evidence pack used by the IEEE report.

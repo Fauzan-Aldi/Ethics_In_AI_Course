@@ -1,25 +1,28 @@
 # Code Directory
 
-This folder contains notebooks and model-development artifacts for the HiringAssist accountability project.
+This folder contains the notebooks and development artifacts for the HiringAssist accountability project.
 
-## Contents
+## Notebooks
+- `Accountability_Frameworks_AI_Assignment.ipynb`
+  - Assignment template notebook.
+- `Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb`
+  - Completed notebook with placeholders resolved.
+- `Accountability_Stress_Testing_Advanced_Notebook.ipynb`
+  - Advanced stress testing notebook with robustness, fairness, and monitoring modules.
+- `Accountability_Stress_Testing_Advanced_Notebook_EXECUTABLE.ipynb`
+  - Executable variant for clean runs.
+- `Accountability_Stress_Testing_Advanced_Notebook_EXECUTED.ipynb`
+  - Executed output notebook snapshot.
 
-- `Accountability_Frameworks_AI_Assignment.ipynb`: assignment notebook template/workflow.
-- `Accountability_Frameworks_AI_Assignment_COMPLETED.ipynb`: completed notebook copy with placeholders resolved.
-- `Accountability_Stress_Testing_Advanced_Notebook.ipynb`: advanced stress testing notebook.
-- `Accountability_Stress_Testing_Advanced_Notebook_EXECUTABLE.ipynb`: executable variant.
-- `Accountability_Stress_Testing_Advanced_Notebook_EXECUTED.ipynb`: executed output notebook.
-- `advanced_audit_artifacts/`: generated stress metrics, monitoring snapshots, and risk files.
-- `requirements.txt`: Python package requirements.
+## Artifacts
+- `advanced_audit_artifacts/`
+  - Generated stress test metrics, monitoring snapshots, and risk files.
 
-## Install
-
+## Dependencies
 ```bash
 pip install -r code/requirements.txt
 ```
 
 ## Notes
-
-- Some notebooks intentionally retain instructional placeholder prompts as part of the original coursework template.
-- Use the `*_COMPLETED.ipynb` notebook for final hand-in and review.
-- Final completed evidence is tracked in `report/evidence/` and `answers/artifacts/`.
+- Instructional notebooks may include TODO markers by design.
+- Use the `*_COMPLETED.ipynb` notebook and `report/evidence/` for final, audit ready artifacts.
