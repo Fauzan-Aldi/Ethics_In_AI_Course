@@ -1,0 +1,57 @@
+\section{Appendix H: Example model card outline}
+% ============================================================
+
+This appendix provides a detailed model card template to standardize transparency and accountability \cite{model_cards2018}.
+
+\subsection{Model details}
+\begin{itemize}[leftmargin=*]
+\item Model name, version, and release date
+\item Model type (logistic regression, transformer, etc.)
+\item Training objective and loss function
+\item Training data summary (sources, time period)
+\item Hardware and compute budget
+\end{itemize}
+
+\subsection{Intended use}
+\begin{itemize}[leftmargin=*]
+\item Primary intended use cases
+\item Out-of-scope or prohibited uses
+\item Target user populations and decision contexts
+\end{itemize}
+
+\subsection{Factors}
+\begin{itemize}[leftmargin=*]
+\item Relevant demographic, geographic, or contextual factors
+\item Sensitive attributes considered in evaluation
+\item Assumptions about data quality and measurement
+\end{itemize}
+
+\subsection{Metrics}
+\begin{itemize}[leftmargin=*]
+\item Overall accuracy, AUC, calibration metrics
+\item Subgroup performance metrics
+\item Risk--coverage trade-offs (if using abstention)
+\end{itemize}
+
+\subsection{Evaluation data}
+\begin{itemize}[leftmargin=*]
+\item Datasets used for evaluation and their provenance
+\item Train/validation/test split methodology
+\item Known dataset limitations or biases
+\end{itemize}
+
+\subsection{Ethical considerations}
+\begin{itemize}[leftmargin=*]
+\item Potential harms and failure modes
+\item Trade-offs among fairness criteria
+\item Human oversight and recourse mechanisms
+\end{itemize}
+
+\subsection{Caveats and recommendations}
+\begin{itemize}[leftmargin=*]
+\item Known limitations, edge cases, and uncertain regimes
+\item Monitoring requirements in deployment
+\item Recommendations for safe integration
+\end{itemize}
+
+% ============================================================
