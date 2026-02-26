@@ -1976,6 +1976,155 @@ Outputs reach estimates across bot fractions.
 
 \paragraph{Cell 39 (Trend fitting).} Fits a log-linear model, estimates doubling time, and forecasts compute at a future month.
 
+
+% =========================================================
+\section{Code Walkthroughs by Part}
+This section expands the code logic for each notebook part with step-by-step guidance and expected outputs.
+
+\subsection{Part 2: Toy RLHF pipeline}
+The Part 2 code builds a toy preference dataset, trains a reward model, and then uses it to select responses.
+A clean way to explain this in your report is:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Data generation:} prompts, candidates, and a synthetic reward function.
+  \item \textbf{Preference sampling:} probabilistic comparisons based on reward differences.
+  \item \textbf{Reward model:} TF-IDF features + logistic regression on pairwise differences.
+  \item \textbf{Policy improvement:} pick response with highest score for each prompt.
+  \item \textbf{Reward hacking:} add a verbose response and show misranking.
+\end{itemize}
+
+\begin{verbatim}
+# Preferences
+prefs = make_preferences(n_pairs_per_prompt=80)
+Xa = vectorizer.transform(prefs['a'])
+Xb = vectorizer.transform(prefs['b'])
+X = Xa - Xb
+
+# Train reward model
+rm = LogisticRegression(max_iter=2000)
+rm.fit(X_train, y_train)
+
+# Policy improvement
+score = rm.predict_proba(x_pair)[:,1]
+
+action = argmax(score)
+\end{verbatim}
+
+Expected outputs:
+\begin{itemize}[leftmargin=1.2em]
+  \item Reward-model accuracy with bootstrap CI.
+  \item Policy accuracy on ``true best'' responses.
+  \item Reward hacking example where the verbose response is ranked too high.
+\end{itemize}
+
+\subsection{Part 3: CIRL-style querying}
+The CIRL section uses a tiny cooperative game with belief updates.
+Key logic:
+\begin{itemize}[leftmargin=1.2em]
+  \item Define human reward types and action rewards.
+  \item Simulate human choices with a softmax model.
+  \item Update beliefs with Bayes' rule.
+  \item Choose queries that minimize expected entropy.
+\end{itemize}
+
+\begin{verbatim}
+# Belief update
+p = 1/(1+exp(-(r1-r2)/temp))
+posterior[rt] = prior[rt] * p
+posterior = normalize(posterior)
+
+# Query selection
+q = argmin_q
+    expected_entropy_after_query(belief, q)
+\end{verbatim}
+
+Expected outputs:
+\begin{itemize}[leftmargin=1.2em]
+  \item Mean reward improves as query count K increases.
+  \item Plot of reward vs K with confidence intervals.
+\end{itemize}
+
+\subsection{Part 4: Constitutional AI loop}
+This section implements a toy rule-based critique and revision loop.
+Key steps:
+\begin{itemize}[leftmargin=1.2em]
+  \item Define a list of rules with patterns and suggested fixes.
+  \item Run a critique pass to flag violations.
+  \item Revise outputs by redacting and inserting safe templates.
+\end{itemize}
+
+\begin{verbatim}
+violations = critique_response(
+    text, constitution)
+revised = revise_response(text, violations)
+\end{verbatim}
+
+Expected outputs:
+\begin{itemize}[leftmargin=1.2em]
+  \item False positive and false negative examples.
+  \item A brief discussion of trade-offs in rule coverage.
+\end{itemize}
+
+\subsection{Part 5: Deepfake detection and calibration}
+This part builds synthetic features, trains a classifier, and evaluates robustness.
+\begin{itemize}[leftmargin=1.2em]
+  \item Generate features with a shift toggle.
+  \item Fit a model on in-distribution data.
+  \item Evaluate AUC on in-distribution and shifted data.
+  \item Calibrate using a small target sample.
+\end{itemize}
+
+\begin{verbatim}
+X_train, y_train = make_deepfake_features(
+    shift=False)
+X_shift, y_shift = make_deepfake_features(
+    shift=True)
+clf.fit(X_train, y_train)
+auc_in = roc_auc_score(y_test, p_test)
+auc_shift = roc_auc_score(y_shift, p_shift)
+\end{verbatim}
+
+Expected outputs:
+\begin{itemize}[leftmargin=1.2em]
+  \item AUC drop under shift.
+  \item Partial recovery after calibration.
+\end{itemize}
+
+\subsection{Part 6: Misinformation diffusion}
+This part simulates diffusion on a random graph and compares ranking regimes.
+\begin{verbatim}
+adj = make_random_graph(n=800, p=0.01)
+reach = simulate_diffusion(adj, bot_frac=0.06)
+\end{verbatim}
+Expected outputs include reach curves by bot fraction and ranking regime.
+
+\subsection{Part 7: Transparency and opt-out filtering}
+This part creates a toy corpus and simulates region-based filtering.
+\begin{verbatim}
+corpus = build_corpus()
+report = summarize(corpus)
+kept, log = filter_for_training(corpus, policy)
+\end{verbatim}
+Expected outputs include license counts, opt-out rates, and audit logs.
+
+\subsection{Part 8: Compute trends}
+This part fits a log-linear model to synthetic compute data.
+\begin{verbatim}
+y = log(compute)
+a, b = polyfit(months, y, 1)
+doubling = log(2) / a
+\end{verbatim}
+Expected outputs include doubling time and a forecasted compute value.
+
+\subsection{Coding checklist}
+Use this checklist before reporting results:
+\begin{itemize}[leftmargin=1.2em]
+  \item Set random seeds for reproducibility.
+  \item Separate training and test data.
+  \item Report uncertainty (CIs or repeated runs).
+  \item Log intermediate outputs for debugging.
+  \item Validate with at least one adversarial or shifted test.
+\end{itemize}
+
 % =========================================================
 \section{Domain-Specific Considerations}
 This section expands on high-impact domains with practical guidance.
